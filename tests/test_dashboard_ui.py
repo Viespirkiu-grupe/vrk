@@ -1957,7 +1957,7 @@ class CsvRowTests(unittest.TestCase):
         self.assertEqual(cells["deklaruota_litais"], "taip")
         self.assertEqual(cells["tik_darbo_santykiu_pajamos"], "")
         self.assertEqual(cells["deklaracija_be_sutuoktinio"], "taip")
-        self.assertEqual(cells["klaida_vrk_puslapyje"], "pajamos_eur")
+        self.assertEqual(cells["priestaringa_suma"], "pajamos_eur")
         self.assertEqual(cells["pajamos_atskaicius_mokescius"], "")
 
     def test_money_is_comma_decimal_and_a_formula_is_neutralised(self):

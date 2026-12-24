@@ -342,12 +342,17 @@ def income_is_employment_only(record: dict) -> bool:
     return deklaruotos_pajamos(declarations)["saltinis"] == INCOME_EMPLOYMENT
 
 
-def mistyped_money(election_id: str, candidate_id: str | None) -> list[int]:
-    """The indexes into MONEY_FIELDS whose figure is a reviewed typing error
-    of VRK's page (scraper/shared/source_errors.py). The amount stays as
+def contradicted_money(election_id: str, candidate_id: str | None, employment_income: bool) -> list[int]:
+    """The indexes into MONEY_FIELDS whose figure another figure of the same
+    form contradicts (scraper/shared/source_errors.py). The amount stays as
     printed; this is what lets the page mark it instead of ranking it."""
     error = SOURCE_ERRORS.get((election_id, candidate_id))
-    return [i for i, field in enumerate(MONEY_FIELDS) if error and field in error.fields]
+    if error is None:
+        return []
+    figures = list(MONEY_FIELDS)
+    if employment_income:
+        figures[INCOME_FIELD_INDEX] = "gautos-pajamos-darbo-santykiu"
+    return [i for i, field in enumerate(figures) if field in error.fields]
 
 
 def person_key(name: str | None, birth: str | None) -> str:
@@ -736,7 +741,11 @@ def build_index(
                     **({"m": r["money"]} if any(v is not None for v in r["money"]) else {}),
                     **({"lt": True} if r["litas"] and any(v is not None for v in r["money"]) else {}),
                     **({"ds": True} if r["employmentIncome"] else {}),
-                    **({"me": mistyped} if (mistyped := mistyped_money(r["election"], r["candidateId"])) else {}),
+                    **(
+                        {"me": contradicted}
+                        if (contradicted := contradicted_money(r["election"], r["candidateId"], r["employmentIncome"]))
+                        else {}
+                    ),
                     **({"vg": True} if r["ownDeclaration"] and any(v is not None for v in r["money"]) else {}),
                     **({"p": r["party"]} if r["party"] else {}),
                     **(

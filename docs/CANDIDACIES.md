@@ -21,7 +21,7 @@ Reads `data/`, `docs/concept-map.json` and the registries; writes to `dist/`
 | `vrk.sqlite` | the same two as tables, plus `elections`, `persons`, `parties`, `party_predecessors`, `municipalities`, with indexes |
 
 The projector only reads: every value is derivable again from the record
-files. `scraper/shared/source_errors.py` lists 22 declarations with a figure
+files. `scraper/shared/source_errors.py` lists 33 declarations with a figure
 that matches VRK's page while the page contradicts itself; they carry
 `quality_flags: saltinio-klaida` and are not filtered.
 
@@ -146,8 +146,10 @@ columns**:
   tax re-grossed, empty where a net figure's tax row is unpublished.
 - `income_floor_only` — the archive records whose figure is the employment
   row alone (a floor, not a total); `income_tax_eur` is that row's tax.
-- `quality_flags` — `saltinio-klaida` on the 22 declarations whose page
-  contradicts itself, empty on every other row.
+- `quality_flags` — `saltinio-klaida` on the 33 declarations listed in
+  `scraper/shared/source_errors.py`, whose page contradicts itself in a figure
+  this table carries. Empty is not a guarantee: only the cases a reviewer
+  could prove are listed.
 
 **Campaign finance.**
 

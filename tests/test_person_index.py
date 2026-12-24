@@ -673,7 +673,7 @@ class GroupingTests(unittest.TestCase):
         self.assertEqual(entry["m"], [None, None, 49059.02, 110564.47])
         self.assertTrue(entry.get("lt"))
 
-    def test_a_reviewed_source_error_is_flagged_and_its_amount_kept(self):
+    def test_a_contradicted_figure_is_flagged_and_its_amount_kept(self):
         # Korotajeva 1997: VRK's page prints 355,397,021 Lt of year-end wealth
         # against 3,553 at the start of the year. It led the biggest falls as
         # a loss of 103 million euro.
@@ -693,8 +693,26 @@ class GroupingTests(unittest.TestCase):
     def test_every_source_error_names_a_figure_the_index_carries(self):
         for candidacy, error in build_person_index.SOURCE_ERRORS.items():
             with self.subTest(candidacy):
-                self.assertTrue(error.fields)
-                self.assertLessEqual(set(error.fields), set(build_person_index.MONEY_FIELDS))
+                employment = "gautos-pajamos-darbo-santykiu" in error.fields
+                self.assertEqual(
+                    len(build_person_index.contradicted_money(*candidacy, employment)), len(error.fields)
+                )
+
+    def test_contradicted_wages_are_flagged_where_they_are_the_income(self):
+        # Paliakas 2000: wages of 8,112,436 Lt inside a total of 96,295.36.
+        # The parser refuses the total, so the wages are the charted income.
+        eid, candidate = "2000-kovo-19-savivaldybiu-tarybu", "paliakas-juozapas-91090"
+        record = _record("Juozapas PALIAKAS", "1950-01-01")
+        record["normalized"]["turto-ir-pajamu-deklaracijos"] = {
+            "gautos-pajamos": None,
+            "gautos-pajamos-darbo-santykiu": 8112436.0,
+            "valiuta": "Lt",
+        }
+        entry = self._build([(eid, candidate, record)])["people"][0]["e"][0]
+        self.assertEqual((entry["me"], entry["ds"]), ([2], True))
+        # A total the parser did accept is another figure, and not flagged.
+        record["normalized"]["turto-ir-pajamu-deklaracijos"]["gautos-pajamos"] = 96295.36
+        self.assertNotIn("me", self._build([(eid, candidate, record)])["people"][0]["e"][0])
 
     def test_a_source_error_quotes_the_figures_of_its_record(self):
         # The flag rests on what the page prints, so the reason must quote it:

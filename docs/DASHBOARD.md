@@ -148,7 +148,7 @@ Written to `dashboard/` by `scripts/person_index_files.py` (sizes from the
 | `people-list.json` | per person `n`, `b`, `ph`, `ak`; per candidacy election, nominator, outcome, place, office, nationality | 3.9 MB | 0.7 MB |
 | `people-workplaces.json` | per candidacy `wp` | 4.6 MB | 0.7 MB |
 | `people-figures.json` | `campaigns`; per candidacy `m`, `lt`, `ds`, `me`, `vg`, `ed`, `v`, `cv`, `ck` | 4.4 MB | 1.0 MB |
-| `people/<xx>.json` | everything about the people whose pid starts `p<xx>`, and their campaigns | 256 × 100 KB | 256 × 27 KB |
+| `people/<xx>.json` | everything about the people whose pid starts `p<xx>`, and their campaigns | 256 × 126 KB | 256 × 27 KB |
 
 What a view fetches, besides the version and the tables:
 
@@ -318,8 +318,8 @@ names and the address are left out on purpose.
 | `m` | money series, in `MONEY_FIELDS` order |
 | `lt` | the declaration was in litas and has been converted |
 | `ds` | the income figure is the employment row, not a declared total |
-| `me` | the indexes into `m` whose figure is a typing error of VRK's page (22 candidacies, reviewed in `scraper/shared/source_errors.py`); the amount stays as printed |
-| `vg` | a resident's own asset declaration, without the spouse's assets (`deklaracijos-apimtis` is `gyventojo`; in 2002–2003 it includes minor children's). Absent where it is the family's, where the page does not say (1996–2000, declarant and minor children), and from 2008 on, when one heading serves both; absent too where no amount in `m` is declared |
+| `me` | the indexes into `m` whose figure another one of the same form contradicts (33 candidacies, reviewed in `scraper/shared/source_errors.py`); the amount stays as printed |
+| `vg` | a resident's own asset declaration, without the spouse's assets (`deklaracijos-apimtis` is `gyventojo`; in 2002–2003 it includes minor children's). Absent where it is the family's, where the page does not say (1996–2000, whose forms cover the declarant and minor children, and a few later records), and from 2008 on, when one heading serves both; absent too where no amount in `m` is declared |
 | `ck` | index into `campaigns` (`{k, d, n}`: campaignKey, donations in euro, candidacies sharing it) |
 | `tb` | index into `nationalities` (45 groups; an unclaimed spelling fails the build) |
 | `c` | record ids |
@@ -345,10 +345,10 @@ Top-level tables: `elections`, `parties` (`{n, t, f, pr, nr}`), `campaigns`,
 - **Amounts** are printed as declared, in euro. What makes two of them
   incomparable is said beside them: income is after tax in the forms before
   2004 and before tax later; the assets of a `vg` declaration leave the
-  spouse's out; `me` figures are misprints of VRK's page, kept out of the
-  ranking and the chart's scale. The CSV says the same in
+  spouse's out; a `me` figure contradicts another one of the same form, so it is
+  marked and kept out of the ranking and the chart's scale. The CSV says the same in
   `pajamos_atskaicius_mokescius`, `deklaracija_be_sutuoktinio` and
-  `klaida_vrk_puslapyje`.
+  `priestaringa_suma`.
 - **Search** wants every word, in any order, among a person's names (former
   ones too), birth date, nominators and workplaces. People with the words
   side by side come first.

@@ -740,7 +740,7 @@ test('Back and Forward move between a person and the statistics', async ({ page 
   await expect(page.locator('#person h1')).toHaveText('Ona NAUJOJI');
   await selectView(page, 'aggBtn');
   await expect(page.locator('#person h1')).toHaveText('Rinkimų suvestinė');
-  await expect(page).toHaveURL(/:8792\/suvestine$/);
+  await expect(page).toHaveURL(/:\d+\/suvestine$/);
   await page.goBack();
   await expect(page.locator('#person h1')).toHaveText('Ona NAUJOJI');
   await expect(page).toHaveURL(/\/asmuo\/ona-naujoji-test-anna$/);
@@ -896,7 +896,7 @@ test('legacy links canonicalize and Back/Forward restore the selected person', a
   await page.locator(`#results a[href="${JONAS}"]`).click();
   await expect(page.locator('#person h1')).toHaveText('Jonas BANDOMASIS');
   await page.locator('.navbar-brand').click();
-  await expect(page).toHaveURL(/:8792\/$/);
+  await expect(page).toHaveURL(/:\d+\/$/);
   await expect(page.getByRole('heading', { name: 'Kandidatai ir rinkimai', exact: true })).toBeVisible();
   await expect(page.locator('#results .row')).toHaveCount(3);
 });
@@ -1446,7 +1446,7 @@ test('the whole row opens the person, and the space round its checkbox marks the
   const box = await row.boundingBox(), check = await row.locator('.cmpbox').boundingBox();
   await page.mouse.click(check.x + check.width + 5, check.y - 8);
   await expect(row.locator('.cmpbox')).toBeChecked();
-  await expect(page).toHaveURL(/:8792\/$/);
+  await expect(page).toHaveURL(/:\d+\/$/);
   await page.mouse.click(box.x + box.width - 6, box.y + box.height - 4);
   await expect(page).toHaveURL(new RegExp(`${JONAS}$`));
 });
@@ -1494,7 +1494,7 @@ test('the coverage table keeps its elections in sight and its figures legible', 
   expect(worst).toBeGreaterThanOrEqual(4.5);
 });
 
-test('a misprinted figure is printed and marked, and left out of the ranking and the chart', async ({ page }) => {
+test('a contradicted figure is printed and marked, and left out of the ranking and the chart', async ({ page }) => {
   const anna = { ...people[0], e: [{ ...people[0].e[0], m: [99000000, 500, 20000, null], me: [0] }, people[0].e[1]] };
   await routeIndex(page, { ...index, people: [anna, ...people.slice(1)] });
   await page.route('**/data/2020-seimo/test-anna-2020-seimo.json', route => route.fulfill({
@@ -1503,11 +1503,11 @@ test('a misprinted figure is printed and marked, and left out of the ranking and
   }));
   await ready(page, ANNA);
   await page.getByRole('button', { name: 'Turtas ir pajamos', exact: true }).click();
-  await expect(page.locator('#person table:visible')).toContainText(/99\s000\s000\s€ \(akivaizdi klaida VRK puslapyje/);
+  await expect(page.locator('#person table:visible')).toContainText(/99\s000\s000\s€ \(prieštarauja kitai tos pačios deklaracijos sumai/);
   await expect(page.locator('#person svg:visible rect')).toHaveCount(5);
   await expect(page.locator('.chart-axis span').last()).toHaveText(/^\d\d\s000\s€$/);
   await page.getByRole('button', { name: 'Palyginimas tarp rinkimų', exact: true }).click();
-  await expect(page.locator('#person table:visible')).toContainText('akivaizdi klaida VRK puslapyje');
+  await expect(page.locator('#person table:visible')).toContainText('prieštarauja kitai tos pačios deklaracijos sumai');
   await selectView(page, 'moversBtn');
   await expect(page.locator('table.ranking')).toBeVisible();
   await expect(page.locator('table.ranking tbody tr')).toHaveCount(0);

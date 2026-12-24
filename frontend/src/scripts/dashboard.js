@@ -62,26 +62,28 @@ function moneyCell(value, record) {
 //: pajamų suma“; scraper/shared/deklaracijos.py). The figures are shown as
 //: declared, so whatever sets them side by side says which is which.
 const incomeIsNet = (id) => ((ELECTIONS.get(id) || {}).date || "9") < "2004";
-const NET_INCOME_NOTE = "Iki 2004 m. rinkimų pajamos deklaruotos atskaičius mokesčius, vėliau — prieš mokesčius, "
-  + "todėl tiesiogiai nepalyginamos.";
+const NET_INCOME_NOTE = "Iki 2004 m. rinkimų pajamos deklaruotos atskaičius mokesčius (2002 m. šeimos deklaracijose — "
+  + "kartu su sutuoktinio), vėliau — prieš mokesčius, todėl tiesiogiai nepalyginamos.";
 
-//: A figure VRK's own page misprints (`me` in the index: 334 million litas of
-//: income beside 11 thousand of wages on one form). It is printed as
-//: published, marked, and left out of whatever ranks or scales.
-const isMisprint = (e, series) => (e.me || []).includes(series);
-const MISPRINT_NOTE = "akivaizdi klaida VRK puslapyje";
+//: A figure that another one of the same form contradicts (`me` in the index:
+//: 334 million litas of income beside 11 thousand of wages). It is printed as
+//: published, marked, and left out of whatever ranks or scales. The note does
+//: not call it the wrong one: the form does not always say which of them is.
+const isContradicted = (e, series) => (e.me || []).includes(series);
+const CONTRADICTED_NOTE = "prieštarauja kitai tos pačios deklaracijos sumai";
 //: The comparison rows that print a figure of MONEY_SERIES, in its order.
 const SERIES_CONCEPTS = ["privalomas-registruoti-turtas", "pinigines-lesos", "gautos-pajamos", "turtas-ir-pinigines-lesos"];
 
-//: A resident's declaration and not a family's (`vg`: 2002, most of 2007,
-//: some of 2004) beside one that may be either. Only the assets differ: the
-//: income return is a person's own in every form since 2004.
+//: A resident's declaration and not a family's (`vg`: a third of 2002, most of
+//: 2007, some of 2004) beside one that may be either. Only the assets differ:
+//: the income return is a person's own in every form since 2004, and
+//: NET_INCOME_NOTE covers the 2002 family's.
 const SCOPE_NOTE = "„Be sutuoktinio“ — gyventojo, ne šeimos deklaracija: sutuoktinio turto joje nėra. Kitos gali apimti ir šeimos turtą, "
   + "todėl skirtumas tarp jų nebūtinai yra paties asmens turto pokytis.";
 
 function conceptCell(row, value, record, e) {
   const shown = row.format ? row.format(value, record, e) : compactValue(value);
-  return shown != null && isMisprint(e, SERIES_CONCEPTS.indexOf(row.concept)) ? `${shown} (${MISPRINT_NOTE})` : shown;
+  return shown != null && isContradicted(e, SERIES_CONCEPTS.indexOf(row.concept)) ? `${shown} (${CONTRADICTED_NOTE})` : shown;
 }
 
 // The income row resolves through the `deklaruotos-pajamos` concept, so the
@@ -1613,9 +1615,9 @@ function exportCSV() {
     // them, because a party campaign's total is its whole list's.
     "tautybe", "kampanijos_aukos_eur", "kampanijos_kandidatavimu",
     // What the page says beside the amounts: a declaration without the
-    // spouse's assets, the column whose figure VRK's page misprints, and an
-    // income stated after tax.
-    "deklaracija_be_sutuoktinio", "klaida_vrk_puslapyje", "pajamos_atskaicius_mokescius",
+    // spouse's assets, the column whose figure another one of the form
+    // contradicts, and an income stated after tax.
+    "deklaracija_be_sutuoktinio", "priestaringa_suma", "pajamos_atskaicius_mokescius",
   ];
   const amounts = ["turtas_eur", "pinigines_lesos_eur", "pajamos_eur", "turtas_ir_lesos_eur"];
   const rows = [header];
@@ -3202,7 +3204,7 @@ function showMovers() {
       // candidacies count — a filtered person's own first and last figure
       // is still what the row compares (issue #148).
       if (f.any && !p.e.some(e => candidacyMatches(e, f))) continue;
-      const vals = p.e.filter(e => e.m && e.m[s] != null && !isMisprint(e, s));
+      const vals = p.e.filter(e => e.m && e.m[s] != null && !isContradicted(e, s));
       if (vals.length < 2) continue;
       const first = vals[0], last = vals[vals.length - 1];
       if (first.id === last.id) continue;
@@ -3433,7 +3435,7 @@ function buildAssetPane(loaded, failedCount, width) {
     employmentOnly: incomeIsEmploymentOnly(r),
     net: incomeIsNet(e.id),
     ownOnly: !!e.vg,
-    misprints: e.me || [],
+    contradicted: e.me || [],
   }));
   const allValues = cols.flatMap(c => c.values.filter(v => v != null));
   if (!allValues.length) {
@@ -3446,7 +3448,7 @@ function buildAssetPane(loaded, failedCount, width) {
     return pane;
   }
 
-  const drawn = cols.map(col => col.values.map((v, s) => (col.misprints.includes(s) ? null : v)));
+  const drawn = cols.map(col => col.values.map((v, s) => (col.contradicted.includes(s) ? null : v)));
   const max = Math.max(...drawn.flat().filter(v => v != null), 1);
   const H = 340;
   const mL = 84, mR = 12, mT = 16, mB = 64;
@@ -3530,9 +3532,9 @@ function buildAssetPane(loaded, failedCount, width) {
       if (path === INCOME_PATH && col.values[s] != null && col.employmentOnly) {
         employmentOnly = true;
         td.textContent += " *";
-        td.title = "Tik su darbo santykiais susijusios pajamos — puslapyje paskelbta bendra suma nepatikima";
+        td.title = "Tik su darbo santykiais susijusios pajamos";
       }
-      if (col.misprints.includes(s)) td.textContent += ` (${MISPRINT_NOTE}, diagramoje nerodoma)`;
+      if (col.contradicted.includes(s)) td.textContent += ` (${CONTRADICTED_NOTE}, diagramoje nerodoma)`;
     });
   });
   const tableWrap = makeScrollWrap(t);
