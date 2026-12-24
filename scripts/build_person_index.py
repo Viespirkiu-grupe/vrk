@@ -568,6 +568,11 @@ def build_index(
     registry = load_registry() if registry is None else registry
     overrides = load_overrides() if overrides is None else overrides
     concept_map = load_concept_map() if concept_map is None else concept_map
+    # An election that lacks one of these did not ask. A map that lacks one has
+    # renamed it, and the field would go missing from everybody.
+    read_here = {*WORKPLACE_CONCEPTS, "tautybe", "deklaracijos-apimtis"}
+    if renamed := read_here - set(concept_map["concepts"]):
+        raise ValueError(f"no such concept in the map: {sorted(renamed)}")
     # The concept x election availability matrix the coverage view draws
     # (issue #162): per election, how many records answer each concept its
     # form asks. Counted here because this pass reads every record anyway.

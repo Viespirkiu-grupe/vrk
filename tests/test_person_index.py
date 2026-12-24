@@ -471,6 +471,15 @@ class GroupingTests(unittest.TestCase):
         self.assertEqual(entry["wp"], "AB Žeimena, inspektorė")
         self.assertEqual(entry["ed"], 10)
 
+    def test_a_concept_the_map_renamed_fails_the_build(self):
+        # Workers only see the paths of their election, where a missing name
+        # reads as a question not asked: every workplace would be gone, quietly.
+        for name in (*build_person_index.WORKPLACE_CONCEPTS, "tautybe", "deklaracijos-apimtis"):
+            concept_map = build_person_index.load_concept_map()
+            concept_map["concepts"][f"{name}-2"] = concept_map["concepts"].pop(name)
+            with self.subTest(name), self.assertRaisesRegex(ValueError, name):
+                build_person_index.build_index(Path("not-read"), concept_map=concept_map)
+
     def test_the_votes_and_the_constituency_ride_into_the_index(self):
         # Issue #133: 29.5 million preference votes on 59,275 candidacies
         # reached no consumer; the constituency was dropped on the way to
