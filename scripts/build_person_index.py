@@ -653,9 +653,9 @@ def build_index(
             # "ds" an income figure that is the 1990s form's employment row
             # rather than a declared total (the `deklaruotos-pajamos` concept).
             # "me" lists the "m" indexes whose figure is a reviewed typing
-            # error of VRK's page, and "vg" marks a declaration that covers
-            # the candidate alone: from 2008 on the one heading may include
-            # the family, so an amount before and one after are not a change.
+            # error of VRK's page, and "vg" marks an asset declaration without
+            # the spouse's: from 2008 on the one heading may include them, so
+            # an amount before and one after are not a change.
             # "p" is the canonical nominator id, "sv" an index into the
             # top-level municipalities list, "r" the offices on a
             # council-and-mayor ballot -- "m" a mayoral run alone, "tm" both,

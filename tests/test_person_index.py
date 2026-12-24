@@ -687,7 +687,20 @@ class GroupingTests(unittest.TestCase):
                 self.assertTrue(error.fields)
                 self.assertLessEqual(set(error.fields), set(build_person_index.MONEY_FIELDS))
 
-    def test_a_declaration_of_the_candidate_alone_is_flagged(self):
+    def test_a_source_error_quotes_the_figures_of_its_record(self):
+        # The flag rests on what the page prints, so the reason must quote it:
+        # a corrected record, or a slug that names somebody else, shows here.
+        for (election_id, candidate), error in build_person_index.SOURCE_ERRORS.items():
+            path = REPO_ROOT / "data" / election_id / f"{candidate}-{election_id}.json"
+            if not path.is_file():
+                self.skipTest("the corpus is not in this checkout")
+            declared = json.loads(path.read_text(encoding="utf-8"))["normalized"]["turto-ir-pajamu-deklaracijos"]
+            for field in error.fields:
+                with self.subTest(candidate, field=field):
+                    figure = f"{declared[field]:,.2f}".removesuffix(".00")
+                    self.assertIn(f"{figure} Lt", error.why)
+
+    def test_a_declaration_without_the_spouse_is_flagged(self):
         def declared(scope, **amounts):
             record = _record("A B", "1970-01-01")
             record["normalized"]["turto-ir-pajamu-deklaracijos"] = {"deklaracijos-apimtis": scope, **amounts}
