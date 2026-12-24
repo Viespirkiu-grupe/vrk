@@ -163,4 +163,5 @@ pytest tests/test_tracked_fixtures.py         # git and the 1 MiB rule agree
 python scripts/fixture_record_hashes.py       # the fixtures still parse to the recorded records
 ```
 
-`.github/workflows/tests.yml` runs the suite on every push and pull request.
+`.github/workflows/tests.yml` runs the suite on every pull request, and on
+every push to main, where `build-image.yml` calls it before it publishes.
