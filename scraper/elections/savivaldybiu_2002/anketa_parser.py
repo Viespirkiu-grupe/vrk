@@ -64,7 +64,7 @@ from scraper.shared.anketa_tabs import (
     tag_text,
 )
 from scraper.shared.anomalies import build_anomaly_event
-from scraper.shared.deklaracijos import SCOPE_FAMILY, SCOPE_OWN
+from scraper.shared.deklaracijos import SCOPE_FAMILY, SCOPE_OWN, prints_family_item_2002
 from scraper.shared.files import load_candidate_index, write_candidate_record
 from scraper.shared.savivaldybiu_archive_1997 import normalize_birth_date
 from scraper.shared.values import as_money
@@ -126,15 +126,11 @@ DEKLARACIJA_OUTPUT_ORDER = [
 
 # Whose declaration it is. The 2002 and 2003 pages print one of two forms --
 # "Lietuvos Respublikos gyventojo turto ir pajamų deklaracija" and its šeimos
-# variant -- and every numbered item follows suit, the individual form asking
-# after "Deklaruotojo (įskaitant vaikų)" and the family one after
-# "Deklaruotojų". So the scope is in the items whether or not the heading
-# reached rawData: it did for 2003 (`forma`), and not for 2002.
-#
-# Measured over both elections: 10,135 of 2002's 10,138 records are individual
-# declarations and three publish no item at all; 2003 splits 18 individual to
-# 9 family. Neither election has a spouse declaration -- that is the 2007
-# municipal form (see scraper/shared/deklaracijos.py).
+# variant. The heading reached rawData for 2003 (`forma`) and not for 2002,
+# whose family form is known by an item of its own
+# (`prints_family_item_2002`): every item of both 2002 forms says
+# "Deklaruotojo", also where the figure is the couple's. Neither election has
+# a spouse declaration -- that is the 2007 municipal form.
 DEKLARACIJA_SCOPE_MARKERS = (
     ("deklaruotojų", SCOPE_FAMILY),
     ("deklaruotojams", SCOPE_FAMILY),
@@ -498,14 +494,16 @@ def _deklaracija_scope(payload: dict[str, Any]) -> str | None:
     """`gyventojo` or `seimos`, from whichever of the two forms the page prints.
 
     The heading names it where the page's parser keeps one (`forma`, the 2003
-    pages); otherwise the numbered items do, each addressed to "Deklaruotojo"
-    on the individual form and "Deklaruotojų" on the family one. A page with
-    neither -- three of 2002's records publish no item at all -- has no scope.
+    pages); otherwise the family form's own item does, and only then the
+    wording of the others. A page with none of these -- three of 2002's
+    records publish no item at all -- has no scope.
     """
     heading = normalize_space(str(payload.get("forma") or "")).lower()
     for marker, scope in (("šeimos", SCOPE_FAMILY), ("gyventojo", SCOPE_OWN)):
         if marker in heading:
             return scope
+    if prints_family_item_2002(payload):
+        return SCOPE_FAMILY
     for item in payload.get("items", []):
         if not isinstance(item, dict):
             continue

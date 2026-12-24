@@ -117,7 +117,7 @@ the page printed, each with these keys:
 |---|---|
 | `deklaracijos-metai` | the tax year, where the page states it (33,494 of 84,402 sectioned declarations). The 2004, 2007, 2011 and 2015 pages, `2016-seimo` and `2020-seimo` state none |
 | `deklaracijos-forma` | `GPM302`/`GPM305`/`GPM308`/`GPM311`, or `FR0462` for 2004 and 2007 |
-| `deklaracijos-apimtis` | `gyventojo`, `seimos`, or `gyventojo-seimos` (every page from 2008); also on the 2002–2003 municipal form |
+| `deklaracijos-apimtis` | `gyventojo`, `seimos`, or `gyventojo-seimos` (every page from 2008); also on the 2002 and 2003 forms |
 
 **Do not compare amounts across elections without reading
 `deklaracijos-metai`.** Null means the year is not on the page.

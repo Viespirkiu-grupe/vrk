@@ -727,6 +727,24 @@ class GroupingTests(unittest.TestCase):
                 index = self._build([("2007-vasario-25-savivaldybiu", "a-b", declared(scope, **amounts))])
                 self.assertIs(index["people"][0]["e"][0].get("vg"), want)
 
+    def test_a_family_form_of_2002_is_not_the_residents_own(self):
+        # Releases up to corpus-2026-10-24 store `gyventojo` on both forms.
+        family_item = "9. Deklaruotojo, jo sutuoktinio ir/arba vaikų bendros piniginės lėšos"
+        for election_id, prompt, want in (
+            ("2002-gruodzio-22-savivaldybiu-tarybu", family_item, None),
+            ("2002-gruodzio-22-savivaldybiu-tarybu", "9. Deklaruotojo gautų paskolų suma", True),
+            # The individual form of 2003 prints the item as well.
+            ("2003-birzelio-15-seimo-nauji", family_item, True),
+        ):
+            with self.subTest(election_id, prompt=prompt):
+                record = _record("A B", "1970-01-01")
+                record["rawData"] = {**record.get("rawData", {}), "deklaracija": {"items": [{"prompt": prompt}]}}
+                record["normalized"]["turto-ir-pajamu-deklaracijos"] = {
+                    "deklaracijos-apimtis": "gyventojo", "pinigines-lesos": 5, "valiuta": "Lt",
+                }
+                index = self._build([(election_id, "a-b", record)])
+                self.assertIs(index["people"][0]["e"][0].get("vg"), want)
+
     def test_undeclared_litas_record_carries_no_flag(self):
         record = _record("A B", "1970-01-01")
         record["normalized"]["turto-ir-pajamu-deklaracijos"] = {"valiuta": "Lt"}

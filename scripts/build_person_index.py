@@ -123,8 +123,10 @@ from scraper.shared.corpus_pool import (  # noqa: E402
 from scraper.shared.deklaracijos import (  # noqa: E402
     INCOME_EMPLOYMENT,
     LITAS_PER_EURO,
+    SCOPE_FAMILY,
     SCOPE_OWN,
     deklaruotos_pajamos,
+    prints_family_item_2002,
 )
 from scraper.shared.education import LEVELS as EDUCATION_LEVELS  # noqa: E402
 from scraper.shared.education import issilavinimas  # noqa: E402
@@ -142,6 +144,8 @@ from scraper.shared.tautybe import tautybe  # noqa: E402
 import field_coverage  # noqa: E402
 from build_web_portraits import PORTRAITS_DIR, apply_portrait_flags  # noqa: E402
 from person_index_files import INDEX_DIR, LIST_NAME, person_order, person_pid, write_index  # noqa: E402
+
+MUNICIPAL_2002 = "2002-gruodzio-22-savivaldybiu-tarybu"
 
 DATA_ROOT = Path("data")
 OUTPUT_PATH = INDEX_DIR / LIST_NAME
@@ -496,6 +500,11 @@ def scan_records(task: tuple[str, str | None, dict[str, Any], list[Path]]) -> di
             if "deklaracijos-apimtis" in questions
             else None
         )
+        # A corpus parsed before the two forms of 2002 were told apart, as
+        # every release up to corpus-2026-10-24 is, calls them all the
+        # resident's own.
+        if election_id == MUNICIPAL_2002 and prints_family_item_2002((record.get("rawData") or {}).get("deklaracija")):
+            scope = SCOPE_FAMILY
         fragment = {
             "election": election_id,
             "candidateId": record.get("candidateId"),
