@@ -20,6 +20,7 @@ GitHub release ships:
                             `photos` table (one row per unique portrait,
                             naming the part that holds it), and the
                             per-election anomaly log
+    vrk-corpus.sqlite.xz    the same database, a third of the .gz's size
     vrk-photos-N.sqlite     the portraits themselves, deduplicated by
                             content hash, in as many parts as keep every
                             asset under GitHub's 2 GiB cap (issue #130)
@@ -97,6 +98,7 @@ import argparse
 import gzip
 import hashlib
 import json
+import lzma
 import os
 import shlex
 import shutil
@@ -105,6 +107,7 @@ import subprocess
 import sys
 import tarfile
 from collections import Counter
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -164,11 +167,18 @@ RELEASE_ARTIFACTS = (
     "coverage.tsv",
     "vrk.sqlite.gz",
     "vrk-corpus.sqlite.gz",
+    "vrk-corpus.sqlite.xz",
 )
 
 #: Level 6 for the ~1 GB corpus database — minutes faster than 9 for a few
 #: per-cent of size; the small artifacts can afford 9.
 CORPUS_GZIP_LEVEL = 6
+
+#: The same database as .xz. A party's campaign block repeats on every record
+#: of its list, further apart than gzip's 32 KB window reaches: the whole file
+#: is 282 MB as .gz and 91 MB as .xz. Preset 3 takes 42 s over it, beside
+#: gzip's 23. The .gz stays because scripts out there may name it.
+CORPUS_XZ_PRESET = 3
 
 #: GitHub refuses a release asset larger than this.
 RELEASE_ASSET_LIMIT = 2 * 1024**3
@@ -760,6 +770,12 @@ def gzip_file(source: Path, target: Path, level: int) -> None:
             shutil.copyfileobj(raw, handle, length=1024 * 1024)
 
 
+def xz_file(source: Path, target: Path, preset: int) -> None:
+    """Compress a file to .xz, streaming."""
+    with open(source, "rb") as raw, lzma.open(target, "wb", preset=preset) as handle:
+        shutil.copyfileobj(raw, handle, length=1024 * 1024)
+
+
 def sha256_file(path: Path) -> str:
     digest = hashlib.sha256()
     with open(path, "rb") as handle:
@@ -1022,8 +1038,17 @@ def build_distribution(
             if subset is None
             else None
         )
-        gzip_file(staging / "vrk.sqlite", staging / "vrk.sqlite.gz", 9)
-        gzip_file(staging / "vrk-corpus.sqlite", staging / "vrk-corpus.sqlite.gz", CORPUS_GZIP_LEVEL)
+        corpus = staging / "vrk-corpus.sqlite"
+        # Side by side, so the .xz adds only what it takes beyond the .gz.
+        # Threads are enough: zlib and lzma release the GIL to compress.
+        with ThreadPoolExecutor() as pool:
+            jobs = [
+                pool.submit(gzip_file, staging / "vrk.sqlite", staging / "vrk.sqlite.gz", 9),
+                pool.submit(gzip_file, corpus, staging / "vrk-corpus.sqlite.gz", CORPUS_GZIP_LEVEL),
+                pool.submit(xz_file, corpus, staging / "vrk-corpus.sqlite.xz", CORPUS_XZ_PRESET),
+            ]
+            for job in jobs:
+                job.result()
         check_asset_sizes(staging, release_assets(corpus_counts))
         manifest = write_manifest(
             staging, stats, corpus_counts, subset, profile, registered=len(registry_by_id), built=built

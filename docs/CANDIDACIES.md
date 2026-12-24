@@ -222,6 +222,7 @@ python scripts/build_distribution.py --profile full     # the archive verbatim
 | `coverage.tsv` | every concept of `docs/concept-map.json` and every column of this table against every election (`mapped` 0 where the form never asks) |
 | `vrk.sqlite.gz` | the analysis database, with `coverage.tsv` as its `coverage` table |
 | `vrk-corpus.sqlite.gz` | **everything but the image bytes**: the analysis tables plus `records`, `photos`, `anomalies` |
+| `vrk-corpus.sqlite.xz` | the same database in about a third of the size (91 MB against 282); in releases after `corpus-2026-10-24` |
 | `vrk-photos-N.sqlite` | the portraits, one row per unique image, split to keep each asset under GitHub's 2 GiB cap; not gzipped |
 | `vrk-web-portraits.tar` | `portraits/<pid>.webp`, the web portraits the browser shows; production unpacks this instead of the photo parts. Full builds only, refused if `portraits/` disagrees with its manifest |
 | `MANIFEST.json` | `schemaVersion`, per-election counts, build date, `buildCommit` (dirty-aware), `corpusParserCommits`, `photoParts`, `webPortraits` (count, bytes, the version the index's `portraits.v` must match, encoder settings), sha256 + bytes per asset, and the terms (`license`, `dataLicense`, `attribution`, `terms`, `source` — [DATA_TERMS.md](../DATA_TERMS.md)) |

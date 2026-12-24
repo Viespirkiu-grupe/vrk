@@ -10,7 +10,8 @@ Each `corpus-YYYY-MM-DD` GitHub release ships it ready-made:
 
 - `candidacies.csv.gz`: the flat comparison table
 - `vrk-corpus.sqlite.gz`: every record's raw and normalized JSON and the
-  anomaly logs
+  anomaly logs; releases after `corpus-2026-10-24` also have it as `.xz`, a
+  third of the size
 - `vrk-photos-N.sqlite`: the portraits, deduplicated by content hash and
   split to stay under GitHub's 2 GiB per-asset cap
 - `vrk-web-portraits.tar`: one small WebP per person, for the browser

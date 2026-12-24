@@ -26,7 +26,7 @@ covers.
 ## Licence of the compilation
 
 The corpus — every release asset (`candidacies.csv.gz`, `campaigns.csv.gz`,
-`coverage.tsv`, `vrk.sqlite.gz`, `vrk-corpus.sqlite.gz`, the
+`coverage.tsv`, `vrk.sqlite.gz`, `vrk-corpus.sqlite.gz` and `.xz`, the
 `vrk-photos-N.sqlite` portrait parts, `MANIFEST.json`), the record files
 under `data/`, the person index in `dashboard/` and the documentation describing
 them — is published under the **Creative Commons Attribution 4.0

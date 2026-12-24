@@ -16,6 +16,7 @@ import gzip
 import hashlib
 import importlib.util
 import json
+import lzma
 import shutil
 import sqlite3
 import subprocess
@@ -225,6 +226,7 @@ class DistributionBuild(unittest.TestCase):
             "vrk.sqlite.gz",
             "vrk-corpus.sqlite",
             "vrk-corpus.sqlite.gz",
+            "vrk-corpus.sqlite.xz",
             "vrk-photos-1.sqlite",
             "MANIFEST.json",
         ):
@@ -364,11 +366,14 @@ class DistributionBuild(unittest.TestCase):
             self.assertEqual(meta["bytes"], path.stat().st_size, name)
             self.assertEqual(meta["sha256"], dist_mod.sha256_file(path), name)
 
-    def test_gzips_decompress_to_their_sources(self):
-        with gzip.open(self.dist / "vrk-corpus.sqlite.gz", "rb") as handle:
-            self.assertEqual(
-                handle.read(), (self.dist / "vrk-corpus.sqlite").read_bytes()
-            )
+    def test_the_compressed_files_decompress_to_their_sources(self):
+        for name, opener in (
+            ("vrk-corpus.sqlite.gz", gzip.open),
+            ("vrk-corpus.sqlite.xz", lzma.open),
+            ("vrk.sqlite.gz", gzip.open),
+        ):
+            with self.subTest(name), opener(self.dist / name, "rb") as handle:
+                self.assertEqual(handle.read(), (self.dist / name).with_suffix("").read_bytes())
         with gzip.open(self.dist / "candidacies.csv.gz", "rt", encoding="utf-8") as handle:
             rows = list(csv.reader(handle))
         self.assertEqual(len(rows), len(self.records) + 1)  # header + one row each
