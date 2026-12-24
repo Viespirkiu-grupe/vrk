@@ -204,7 +204,7 @@ lists plausible splits, each under its own label:
 - `strong`, `given-name`: a surname kept beside a new one, a key shorter than
   a birth date (`NAME|?`, `NAME|~YYYY`), two spellings of a given name.
 - `married-form`: one birth date, one given name, one surname stem under two
-  women's endings (-ienė, -ė, -ytė, the Russian -a).
+  women's endings (-ienė, -ė, -ytė, the Russian -a and -aja).
 - `respelled`: one birth date and one name in two spellings (Tomaševski,
   Tomaszewski), or within two letters of it.
 - `near-date`: one name and two birth dates a slip apart: one digit, two
@@ -217,7 +217,7 @@ letter or a digit off is listed only when a fact other than the party agrees.
 Under each pair the script prints both halves' birthplace, education, spouse,
 children, workplace, municipality, party, elections and wins, and which of
 them agree. Everything else is `weak` and only in the CSV, most agreements
-first: 386 weak pairs agree on three facts or more, mostly women whose
+first: 385 weak pairs agree on three facts or more, mostly women whose
 surname changed whole at marriage. Nobody has reviewed those yet.
 
 Decisions go in `scraper/person_overrides.json`, one entry per pair with its

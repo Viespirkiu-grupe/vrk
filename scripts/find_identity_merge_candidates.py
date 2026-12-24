@@ -45,8 +45,9 @@ formed within two letters over the whole name.
 
 **Same birth date and given name, one surname in two endings.** The maiden
 rule above knew only -YTĖ/-AITĖ/-UTĖ to -IENĖ. The same stem under any two
-women's endings is one surname, the modern -Ė and the Russian -A included:
-JANINA BUCEVIČIŪTĖ and BUCEVIČĖ, VYTAUTĖ SENKOVA and SENKOVIENĖ.
+women's endings is one surname, the modern -Ė and the Russian -A and -AJA
+included: JANINA BUCEVIČIŪTĖ and BUCEVIČĖ, VYTAUTĖ SENKOVA and SENKOVIENĖ,
+BEATA MALIUŠICKAJA and MALIUŠICKA-STANKEVIČ.
 
 **Same name, two close birth dates.** One digit apart, two neighbouring
 digits swapped, or one day apart: JULIUS SABATAUSKAS was born on 1 March 1958
@@ -152,8 +153,8 @@ MAIDEN_SUFFIXES = ("YTĖ", "AITĖ", "UTĖ", "ŪTĖ", "IŪTĖ")
 #: linked only by one are the review's known false-positive shape.
 SURNAME_SUFFIXES = MAIDEN_SUFFIXES + ("IENĖ",)
 #: Every ending one woman's surname takes, folded and longest first: married,
-#: maiden, the modern -Ė and the Russian -A.
-FEMALE_ENDINGS = ("IENE", "IUTE", "AITE", "YTE", "UTE", "E", "A")
+#: maiden, the modern -Ė and the Russian -AJA and -A.
+FEMALE_ENDINGS = ("IENE", "IUTE", "AITE", "YTE", "UTE", "AJA", "E", "A")
 
 #: Polish letters beside the Lithuanian ones for the same sounds, after
 #: `fold`. SZCZ before SZ and CZ, which it holds.

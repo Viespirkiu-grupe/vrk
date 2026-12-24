@@ -372,6 +372,7 @@ class LaterPassTests(unittest.TestCase):
             ("Regina BALNONAITĖ", "Regina BALNONĖ"),
             ("Vytautė BALNKOVA", "Vytautė BALNKOVIENĖ"),
             ("Ingrida KISELYTĖ-BALNĖ", "Ingrida BALNIENĖ"),
+            ("Beata BALNICKAJA", "Beata BALNICKA-KISEL"),
         ):
             with self.subTest(f"{a}/{b}"):
                 pair = person(a, "1962-12-27", ["2007"]), person(b, "1962-12-27", ["2019"])
