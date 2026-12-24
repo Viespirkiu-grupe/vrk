@@ -233,9 +233,10 @@ whitespace, diacritics kept, paired with `gimimo-data`, falling back to
 The person index (`dashboard/people/`) gives each person a **`pid`**:
 `p` + 12 hex digits of blake2s over `NAME|birth`, anchored at the earliest
 fragment so it is stable. `scraper/person_overrides.json` holds reviewed
-decisions the key cannot make (a changed surname: merged, with old keys under
-`"ak"`, or recorded as distinct). `scripts/find_identity_merge_candidates.py`
-finds candidate pairs; [DASHBOARD.md](DASHBOARD.md) has the workflow.
+decisions the key cannot make (a changed or respelled name, a mistyped birth
+date: merged, with old keys under `"ak"`, or recorded as distinct).
+`scripts/find_identity_merge_candidates.py` finds candidate pairs;
+[DASHBOARD.md](DASHBOARD.md) has the workflow.
 
 ## Joining parties across elections
 

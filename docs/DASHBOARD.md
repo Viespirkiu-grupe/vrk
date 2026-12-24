@@ -199,10 +199,28 @@ a merged person from the fragment with the earliest candidacy. It survives
 rebuilds. Old `name|birth` links and merged-away keys (in `ak`) still resolve.
 
 **Splits are healed by hand.** `scripts/find_identity_merge_candidates.py`
-lists plausible splits: a changed surname, a key shorter than a birth date
-(`NAME|?`, `NAME|~YYYY`), and two spellings of a given name. Two facts rule a
-pair out: both halves in one election (nobody is on a ballot twice), or one
-half a minor at an election the other contested. Decisions go in
+lists plausible splits, each under its own label:
+
+- `strong`, `given-name`: a surname kept beside a new one, a key shorter than
+  a birth date (`NAME|?`, `NAME|~YYYY`), two spellings of a given name.
+- `married-form`: one birth date, one given name, one surname stem under two
+  women's endings (-ienė, -ė, -ytė, the Russian -a).
+- `respelled`: one birth date and one name in two spellings (Tomaševski,
+  Tomaszewski), or within two letters of it.
+- `near-date`: one name and two birth dates a slip apart: one digit, two
+  digits swapped, or one day (31 March for 1 April).
+
+Two facts rule a pair out: both halves in one election (nobody is on a ballot
+twice), or one half a minor at an election the other contested. A pair a
+letter or a digit off is listed only when another fact than the party agrees.
+
+Under each pair the script prints both halves' birthplace, education, spouse,
+children, workplace, municipality, party, elections and wins, and which of
+them agree. Everything else is `weak` and only in the CSV, most agreements
+first: 386 weak pairs agree on three facts or more, mostly women whose
+surname changed whole at marriage. Nobody has reviewed those yet.
+
+Decisions go in
 `scraper/person_overrides.json`, one entry per pair with its evidence:
 `merge` folds the fragments (old keys land in `ak`), `distinct` records two
 people. The builder fails if any override key stops matching.
@@ -436,8 +454,9 @@ rule.
   copies (gitignored), applies overrides, assigns pids, prints audit counts.
 - `scripts/build_web_portraits.py` — builds `portraits/` and stamps `ph`.
 - `scripts/serve_dashboard.py` — the server.
-- `scripts/find_identity_merge_candidates.py` — lists undecided splits;
-  writes `dashboard/merge-review.csv` (gitignored).
+- `scripts/find_identity_merge_candidates.py` — lists undecided splits with
+  their evidence; writes `dashboard/merge-review.csv` (gitignored; it holds
+  spouses' and children's names, and the server does not serve it).
 - `frontend/src/pages/`, `layouts/`, `components/` — the Astro page and shell.
 - `frontend/src/styles/` — tokens and responsive styles.
 - `frontend/src/scripts/`, `lib/` — interactions and domain helpers.
