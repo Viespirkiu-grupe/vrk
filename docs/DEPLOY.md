@@ -71,6 +71,9 @@ anything.
 
 For a new corpus, repeat step 2 first.
 
+A `compose.yml` copied before December 2026 lacks the `init` and `logging`
+lines of `compose.sample.yml`; copy them over.
+
 ## Rolling back
 
 Every push to main builds an image tagged with its commit. In
