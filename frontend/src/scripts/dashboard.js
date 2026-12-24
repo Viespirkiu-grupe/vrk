@@ -546,7 +546,7 @@ const index = openIndex((build) => {
   // asked for with it: they are told instead.
   if (compareSet.size || searchWords().length || activeFilters().any) {
     offerReload();
-    throw new Error("serveryje naujesni duomenys");
+    throw Object.assign(new Error("serveryje naujesni duomenys"), { newerData: true });
   }
   // Once per build, and never without a memory of it: a page that cannot
   // tell it has just reloaded would reload forever.
@@ -564,6 +564,8 @@ const TABLES = once(async () => {
   // Here and not at boot, so that a second try after a failure draws them too.
   drawStats();
   renderList();
+  // The pane may still say that nothing could be reached.
+  if (document.getElementById("bootError")) route();
 });
 //: What the search, the facets and the counts read.
 const LIST = once(async () => {
@@ -602,20 +604,24 @@ const LABELS = once(async () => {
 const recordCache = new Map();
 const compareSet = new Map();
 
-//: The data on the server has moved on from what this tab holds.
-function offerReload() {
-  if (document.getElementById("newerData")) return;
-  const text = "Duomenys atnaujinti. Įkelkite puslapį iš naujo, kad pamatytumėte naujausius.";
-  const line = document.createElement("p");
-  line.id = "newerData";
-  line.append(text, " ");
+const NEWER_DATA = "Duomenys atnaujinti. Įkelkite puslapį iš naujo, kad pamatytumėte naujausius.";
+function retryButton(text, act) {
   const button = document.createElement("button");
   button.type = "button";
-  button.textContent = "Įkelti iš naujo";
-  button.addEventListener("click", () => location.reload());
-  line.append(button);
+  button.textContent = text;
+  button.addEventListener("click", act);
+  return button;
+}
+const reloadButton = () => retryButton("Įkelti iš naujo", () => location.reload());
+
+//: The data on the server has moved on from what this tab holds.
+function offerReload() {
+  announce(NEWER_DATA);
+  if (document.getElementById("newerData")) return;
+  const line = document.createElement("p");
+  line.id = "newerData";
+  line.append(NEWER_DATA, " ", reloadButton());
   document.getElementById("filterrow").after(line);
-  announce(text);
 }
 // Keep the populated introduction when another view replaces the content pane.
 const intro = document.getElementById("intro");
@@ -627,17 +633,14 @@ function bootFailed(err) {
   topstats.textContent = "indekso įkelti nepavyko";
   const root = document.getElementById("person");
   const div = document.createElement("div");
+  div.id = "bootError";
   div.className = "placeholder error-state";
   div.setAttribute("role", "alert");
   const title = document.createElement("h2");
   title.textContent = "Duomenų šiuo metu pasiekti nepavyko";
   const message = document.createElement("p");
   message.textContent = "Duomenų failai šiuo metu nepasiekiami. Bandykite dar kartą. Jei tai nepadeda, praneškite projekto komandai.";
-  const retry = document.createElement("button");
-  retry.type = "button";
-  retry.textContent = "Bandyti dar kartą";
-  retry.addEventListener("click", () => location.reload());
-  div.append(title, message, retry);
+  div.append(title, message, retryButton("Bandyti dar kartą", () => location.reload()));
   root.replaceChildren(intro, div);
 }
 
@@ -661,31 +664,37 @@ function viewFailed(div, err) {
   div.className = "placeholder error-state";
   div.setAttribute("role", "alert");
   const message = document.createElement("p");
-  message.textContent = `Duomenų įkelti nepavyko (${err.message}).`;
-  const retry = document.createElement("button");
-  retry.type = "button";
-  retry.textContent = "Bandyti dar kartą";
-  retry.addEventListener("click", route);
-  div.replaceChildren(message, retry);
+  // Asking again cannot help when the server has moved on.
+  message.textContent = err.newerData ? NEWER_DATA : `Duomenų įkelti nepavyko (${err.message}).`;
+  div.replaceChildren(message, err.newerData ? reloadButton() : retryButton("Bandyti dar kartą", route));
 }
 
-//: The CSV needs every candidacy's figures: the button waits for them.
+//: The CSV needs every candidacy's figures: the button waits for them, and
+//: says itself when they do not come.
+let csvLabel = null;
 async function exportCSVWhenReady() {
   const button = document.getElementById("csvBtn");
   if (!WORKPLACES.ready || !FIGURES.ready) {
-    const label = [...button.childNodes];
+    csvLabel ??= [...button.childNodes];
+    const focused = document.activeElement === button;
     button.disabled = true;
     button.textContent = "kraunama…";
+    let failure = null;
     try {
       await Promise.all([WORKPLACES.get(), FIGURES.get()]);
     } catch (err) {
       console.error("CSV duomenų nepavyko įkelti", err);
-      announce("CSV duomenų įkelti nepavyko. Bandykite dar kartą.");
-      return;
-    } finally {
-      button.disabled = false;
-      button.replaceChildren(...label);
+      failure = err;
     }
+    button.disabled = false;
+    if (failure && !failure.newerData) {
+      button.textContent = "nepavyko, kartoti";
+      announce("CSV duomenų įkelti nepavyko. Bandykite dar kartą.");
+    } else button.replaceChildren(...csvLabel);
+    if (focused && document.activeElement === document.body) button.focus({ preventScroll: true });
+    // The list beside the button may be of a search without the workplaces.
+    if (searchWords().length) renderList();
+    if (failure) return;
   }
   exportCSV();
 }
@@ -1168,9 +1177,7 @@ function resetFilters() {
   for (const id of ["fElection", ...FACET_LABELS.map(([, selectId]) => selectId)]) {
     document.getElementById(id).value = "";
   }
-  renderList();
-  // These views apply the facets too.
-  if (["aggBtn", "nominatorBtn", "moversBtn"].includes(document.querySelector(".view-button.active")?.id)) route();
+  facetChanged();
   announce("Paieška ir filtrai išvalyti.");
 }
 
@@ -1442,8 +1449,13 @@ function personMatches(p, words, f) {
 
 //: Without the punctuation round them: „Kubilius, Andrius“, „A. Kubilius“,
 //: „(TS-LKD)“. What is inside a word stays: „TS-LKD“, „1954-03-05“.
-const searchWords = () => fold(document.getElementById("search").value).split(/[\s,;]+/)
-  .map(word => word.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, "") || word).filter(Boolean);
+//: A sign standing alone is not a word either („Zuokas / LLS“, or a row of
+//: the list copied with its „·“), unless there is nothing else.
+function searchWords() {
+  const typed = fold(document.getElementById("search").value).split(/[\s,;]+/).filter(Boolean);
+  const words = typed.map(word => word.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, "")).filter(Boolean);
+  return words.length ? words : typed;
+}
 
 // Only the first RENDER_LIMIT rows are built. The count says both numbers --
 // it used to report the match count alone ("5,000+ shown") while 300 rows
@@ -1480,6 +1492,8 @@ function renderList() {
   const words = searchWords();
   const f = activeFilters();
   const countLine = document.getElementById("count");
+  // Here as well as on typing: a word may be in the box before this script is.
+  if (words.length) wantWorkplaces();
   if ((words.length || f.any) && !LIST.ready) {
     // The rows on screen stay until there is an answer to replace them with.
     countLine.textContent = "kraunama…";
@@ -1557,11 +1571,16 @@ function renderList() {
   const active = results.contains(document.activeElement) ? document.activeElement : null;
   const held = active && active.closest(".row");
   const { scrollTop } = results;
+  const heldTop = held && held.offsetTop;
   results.replaceChildren(frag);
   const again = held && [...results.children].find(row => row.dataset.key === held.dataset.key);
   if (again) {
-    results.scrollTop = scrollTop;
-    again.querySelector(active.matches(".cmpbox") ? ".cmpbox" : ".rowmain").focus();
+    // At the same height, whatever came in above it, and nothing else moves:
+    // a phone may be showing the person this row opened.
+    results.scrollTop = scrollTop + again.offsetTop - heldTop;
+    again.querySelector(active.matches(".cmpbox") ? ".cmpbox" : ".rowmain").focus({ preventScroll: true });
+  } else if (active) {
+    (results.querySelector(".rowmain") || document.getElementById("search")).focus({ preventScroll: true });
   }
   if (!rows.length && !searching) {
     const empty = document.createElement("div");

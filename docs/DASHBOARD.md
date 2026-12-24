@@ -175,7 +175,9 @@ A person, a comparison and `/apreptis` also read `docs/concept-map.json` and
   be wrong. Nor is the pid, which the page hashes from `k`
   (`frontend/src/lib/pid.js`).
 - Every hashed file but the shards carries the same `build`. A page holding
-  files from two builds re-reads the version file and reloads once.
+  files from two builds re-reads the version file and reloads once. With a
+  search, a filter or people ticked it offers the reload instead, and what
+  needed the file says so.
 
 What waits for a file says „kraunama…“ until it lands. Python reads the
 joined index with `person_index_files.load_index()`; `join_index` over the

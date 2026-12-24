@@ -1640,6 +1640,51 @@ test('a view that covers everybody says when filters are set beside it', async (
   await expect(page.locator('#person')).toContainText('Rinkimų filtras čia netaikomas');
 });
 
+test('clearing the filters leaves what was chosen in the view itself', async ({ page }) => {
+  await ready(page);
+  await openFilters(page);
+  await selectView(page, 'aggBtn');
+  await page.locator('#aggElection').selectOption('2020-seimo');
+  await page.locator('#fWon').selectOption('won');
+  await page.locator('#resetFiltersBtn').click();
+  await expect(page.locator('#fWon')).toHaveValue('');
+  await expect(page.locator('#aggElection')).toHaveValue('2020-seimo');
+  await selectView(page, 'coverageBtn');
+  await page.locator('#fWon').selectOption('won');
+  await expect(page.getByText('šoniniai filtrai jam netaikomi')).toBeVisible();
+  await page.locator('#resetFiltersBtn').click();
+  await expect(page.getByText('šoniniai filtrai jam netaikomi')).toBeHidden();
+});
+
+test('a sign standing alone between words is not a word', async ({ page }) => {
+  await ready(page);
+  const row = page.locator('#results .row');
+  for (const [query, count] of [['Ona · 1975', 1], ['ONA / SENESNĖ', 1], ['Ona –', 2], ['Ona & nieko', 0]]) {
+    await page.locator('#search').fill('');
+    await expect(row).toHaveCount(3);
+    await page.locator('#search').fill(query);
+    await expect(row, query).toHaveCount(count);
+  }
+});
+
+test('the menu opens and closes over the page without moving it', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 600 });
+  await page.goto('/apreptis');
+  await expect(page.locator('table.covgrid')).toBeVisible();
+  await page.evaluate(() => window.scrollTo(0, 400));
+  const at = () => page.evaluate(() => Math.round(window.scrollY));
+  // A plain click where the button is: `locator.click` scrolls by itself.
+  const { x, y, width, height } = await page.locator('#menuToggle').boundingBox();
+  const toggle = () => page.mouse.click(x + width / 2, y + height / 2);
+  expect(await at()).toBe(400);
+  await toggle();
+  await expect(page.locator('#siteMenu .view-button').first()).toBeFocused();
+  expect(await at()).toBe(400);
+  await toggle();
+  await expect(page.locator('#siteMenu')).toBeHidden();
+  expect(await at()).toBe(400);
+});
+
 // Issue #186: a view fetches the files it reads and waits for no others.
 test.describe('loading', () => {
   // An id shaped like a real one, which is what a shared link carries.
@@ -1754,6 +1799,75 @@ test.describe('loading', () => {
     await expect(page.locator('#results .row')).toHaveCount(2);
     await expect(row.locator('.cmpbox')).toBeFocused();
   });
+  test('the late workplaces do not scroll away the person just opened', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 600 });
+    const many = Array.from({ length: 40 }, (_, i) => ({ ...people[1], pid: `p${i + 10}`, k: `VARDENIS ${i + 10}|1975-03-04`, n: `Vardenis ${i + 10}` }));
+    await serve(page, { delays: { workplaces: 1500 } }, { ...index, stats: { ...index.stats, persons: 43 }, people: [...people, ...many] });
+    // The row keeps the focus until the person's records are in.
+    await page.route('**/data/**', async route => { await new Promise(resolve => setTimeout(resolve, 4000)); await route.fallback(); });
+    await page.goto('/');
+    await page.locator('#search').fill('vardenis');
+    await expect(page.locator('#results .row')).toHaveCount(40);
+    const row = page.locator('#results .rowmain').first();
+    await row.click();
+    const top = () => page.locator('#person').evaluate(el => Math.round(el.getBoundingClientRect().top));
+    await expect.poll(top).toBeLessThan(100);
+    await expect(page.locator('#count')).toContainText('ieškoma darbovietėse');
+    await expect(page.locator('#count')).toHaveText('rasta 40', { timeout: 5000 });
+    await expect(row).toBeFocused();
+    expect(await top()).toBeLessThan(100);
+  });
+  test('a word typed before the script is there is looked up like any other', async ({ page }) => {
+    await page.route('**/*.js', async route => { await new Promise(resolve => setTimeout(resolve, 1200)); await route.fallback(); });
+    await page.goto('/', { waitUntil: 'commit' });
+    await page.locator('#search').fill('Bandymų universitetas');
+    await expect(page.locator('#results .row')).toHaveCount(1, { timeout: 8000 });
+    await expect(page.locator('#count')).toHaveText('rasta 1');
+  });
+  test('the keyboard keeps its place when the row it is on is not among the results', async ({ page }) => {
+    await serve(page, { delays: { list: 1200 } });
+    await ready(page);
+    await page.locator('#search').fill('ONA SENESNĖ');
+    const other = page.locator('#results .row', { hasNotText: 'Ona NAUJOJI' }).first().locator('.rowmain');
+    await other.focus();
+    await expect(page.locator('#results .row')).toHaveCount(1, { timeout: 5000 });
+    await expect(page.locator('#results .rowmain')).toBeFocused();
+    await page.locator('#search').evaluate(el => { el.value = 'nieko tokio'; el.dispatchEvent(new Event('input', { bubbles: true })); });
+    await expect(page.locator('#results .empty-results')).toBeVisible();
+    await expect(page.locator('#search')).toBeFocused();
+  });
+  test('the pane stops saying the data cannot be reached once it is in', async ({ page }) => {
+    await serve(page);
+    let failures = 1;
+    await page.route(url => url.pathname === '/people-tables.json' && /v=b\d/.test(url.search), route =>
+      failures-- > 0 ? route.fulfill({ status: 502, body: '' }) : route.fallback());
+    await page.goto('/');
+    await expect(page.locator('#person [role=alert]')).toContainText('pasiekti nepavyko');
+    await page.locator('#search').fill('ona');
+    await expect(page.locator('#results .row')).toHaveCount(2);
+    await expect(page.locator('#person [role=alert]')).toHaveCount(0);
+    await expect(page.locator('#topstats')).toContainText('3 asmenys');
+  });
+  test('the CSV button says when it fails, and the list has what it fetched', async ({ page }) => {
+    await serve(page);
+    const failures = { workplaces: 1, figures: 1 };
+    await page.route(url => /^\/people-(workplaces|figures)\.json$/.test(url.pathname), route => {
+      const part = new URL(route.request().url()).pathname.slice(8, -5);
+      return failures[part]-- > 0 ? route.fulfill({ status: 502, body: '' }) : route.fallback();
+    });
+    await ready(page);
+    await page.locator('#search').fill('Bandymų universitetas');
+    await expect(page.locator('#count')).toHaveText('rasta 0 · darbovietėse ieškoti nepavyko');
+    await page.locator('#csvBtn').click();
+    await expect(page.locator('#csvBtn')).toHaveText('nepavyko, kartoti');
+    await expect(page.locator('#announce')).toContainText('nepavyko');
+    const download = page.waitForEvent('download');
+    await page.locator('#csvBtn').click();
+    await download;
+    await expect(page.locator('#csvBtn')).toHaveText(/CSV$/);
+    await expect(page.locator('#results .row')).toHaveCount(1);
+    await expect(page.locator('#count')).toHaveText('rasta 1');
+  });
   for (const [file, seen] of [['tables', 'indekso įkelti nepavyko'], ['list', 'sąrašo įkelti nepavyko']]) {
     test(`the ${file} failing once leaves no trace when they come later`, async ({ page }) => {
       await serve(page);
@@ -1787,10 +1901,16 @@ test.describe('loading', () => {
     await expect(page.locator('#newerData')).toContainText('Duomenys atnaujinti');
     await expect(page.locator('#csvBtn')).toBeEnabled();
     await expect(page.locator('#fElection')).toHaveValue('2024-seimo');
+    await expect(page.locator('#announce')).toContainText('Duomenys atnaujinti');
     expect(loads).toBe(1);
+    // A view that needs a new file offers the same where the reader looks:
+    // asking for the file again could not help.
+    await selectView(page, 'aggBtn');
+    await expect(page.locator('#person [role=alert]')).toContainText('Duomenys atnaujinti');
+    await expect(page.getByRole('button', { name: 'Bandyti dar kartą' })).toHaveCount(0);
     await page.unrouteAll({ behavior: 'ignoreErrors' });
     await installFixtures(page);
-    await page.getByRole('button', { name: 'Įkelti iš naujo' }).click();
+    await page.locator('#person').getByRole('button', { name: 'Įkelti iš naujo' }).click();
     await expect(page.locator('#newerData')).toHaveCount(0);
     await expect(page.locator('#results .row')).toHaveCount(3);
   });
