@@ -15,7 +15,9 @@ and only the scripts' `main()` asks for more.
 from __future__ import annotations
 
 import argparse
+import multiprocessing
 import os
+import threading
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 from typing import Any, Callable, Iterable, Iterator
@@ -60,6 +62,17 @@ def record_chunks(election_dir: Path) -> Iterator[list[Path]]:
         yield paths[start : start + CHUNK]
 
 
+def _end_with_parent() -> None:
+    """A worker whose script is killed outright would wait for tasks for good."""
+    parent = multiprocessing.parent_process()
+
+    def watch() -> None:
+        parent.join()
+        os._exit(1)
+
+    threading.Thread(target=watch, daemon=True).start()
+
+
 def pool_map(
     function: Callable[[Any], Any],
     tasks: Iterable[Any],
@@ -78,7 +91,7 @@ def pool_map(
     order = list(range(len(tasks)))
     if weight is not None:
         order.sort(key=lambda i: -weight(tasks[i]))
-    pool = ProcessPoolExecutor(max_workers=min(jobs, len(tasks)))
+    pool = ProcessPoolExecutor(max_workers=min(jobs, len(tasks)), initializer=_end_with_parent)
     try:
         futures = {i: pool.submit(function, tasks[i]) for i in order}
         for i in range(len(tasks)):

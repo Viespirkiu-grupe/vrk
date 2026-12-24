@@ -120,6 +120,7 @@ import build_person_index as identity  # noqa: E402
 import build_web_portraits as web_portraits  # noqa: E402
 from pii_inventory import PUBLIC_PROFILE_CONDITIONAL, PUBLIC_PROFILE_DROPS  # noqa: E402
 from scraper.shared import provenance  # noqa: E402
+from scraper.shared.corpus_pool import add_jobs_option, jobs_for  # noqa: E402
 from scraper.shared.files import PORTRAIT_KEYS, write_json  # noqa: E402
 from scraper.shared.image_metadata import strip_metadata  # noqa: E402
 
@@ -928,13 +929,14 @@ def build_distribution(
     subset: list[str] | None,
     max_drop: float = 5.0,
     profile: str = DEFAULT_PROFILE,
+    jobs: int = 1,
 ) -> int:
     built = datetime.now(timezone.utc)
     version = "corpus-" + built.strftime("%Y-%m-%d")
     registry = identity.load_registry(repo_root / "scraper" / "elections.json")
     registry_by_id = {entry["id"]: entry for entry in registry}
 
-    rows, campaigns, elections_table, stats = table.build(repo_root, subset)
+    rows, campaigns, elections_table, stats = table.build(repo_root, subset, jobs)
     persons = stats.pop("persons_rows")
 
     if subset is None:
@@ -1134,13 +1136,16 @@ def main() -> int:
         default=DEFAULT_PROFILE,
         help="public (default): drop third-party contacts, strip portrait metadata; full: the archive verbatim.",
     )
+    add_jobs_option(parser)
     args = parser.parse_args()
+    subset = args.election_id or None
     return build_distribution(
         args.repo_root,
         args.dist or (args.repo_root / "dist"),
-        args.election_id or None,
+        subset,
         args.max_drop,
         args.profile,
+        jobs_for(args.repo_root / "data", subset, args.jobs),
     )
 
 

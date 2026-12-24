@@ -12,6 +12,7 @@ import os
 import subprocess
 import sys
 import tempfile
+import time
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -52,6 +53,23 @@ class PoolMapTests(unittest.TestCase):
         for jobs in (1, 2):
             with self.subTest(jobs=jobs), self.assertRaisesRegex(ValueError, "no 1"):
                 list(corpus_pool.pool_map(refuse, [1, 2], jobs))
+
+    def test_the_workers_end_when_the_script_is_killed(self):
+        # They waited for tasks for good, and held the script's output open.
+        script = (
+            "import multiprocessing, time\n"
+            "from scraper.shared.corpus_pool import pool_map\n"
+            "for n, _ in enumerate(pool_map(time.sleep, [0, 0, 60, 60], 2)):\n"
+            "    if n == 1: print(*[c.pid for c in multiprocessing.active_children()], flush=True)\n"
+        )
+        with subprocess.Popen([sys.executable, "-c", script], cwd=REPO_ROOT, stdout=subprocess.PIPE, text=True) as parent:
+            workers = [int(pid) for pid in parent.stdout.readline().split()]
+            self.assertEqual(len(workers), 2)
+            parent.kill()
+            # The pipe closes when the last of them is gone.
+            started = time.monotonic()
+            self.assertEqual(parent.stdout.read(), "")
+            self.assertLess(time.monotonic() - started, 20)
 
     def test_how_many(self):
         with tempfile.TemporaryDirectory() as tmp:
