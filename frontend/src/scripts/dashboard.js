@@ -65,6 +65,24 @@ const incomeIsNet = (id) => ((ELECTIONS.get(id) || {}).date || "9") < "2004";
 const NET_INCOME_NOTE = "Iki 2004 m. rinkimų pajamos deklaruotos atskaičius mokesčius, vėliau — prieš mokesčius, "
   + "todėl tiesiogiai nepalyginamos.";
 
+//: A figure VRK's own page misprints (`me` in the index: 334 million litas of
+//: income beside 11 thousand of wages on one form). It is printed as
+//: published, marked, and left out of whatever ranks or scales.
+const isMisprint = (e, series) => (e.me || []).includes(series);
+const MISPRINT_NOTE = "akivaizdi klaida VRK puslapyje";
+//: The comparison rows that print a figure of MONEY_SERIES, in its order.
+const SERIES_CONCEPTS = ["privalomas-registruoti-turtas", "pinigines-lesos", "gautos-pajamos", "turtas-ir-pinigines-lesos"];
+
+//: A declaration that covers the candidate alone (`vg`: 2002, most of 2007,
+//: some of 2004) beside one that may cover the family too.
+const SCOPE_NOTE = "„Tik kandidato“ — deklaracija, apimanti vien patį kandidatą. Kitos gali apimti ir šeimos turtą bei pajamas, "
+  + "todėl skirtumas tarp jų nebūtinai yra asmens turto pokytis.";
+
+function conceptCell(row, value, record, e) {
+  const shown = row.format ? row.format(value, record, e) : compactValue(value);
+  return shown != null && isMisprint(e, SERIES_CONCEPTS.indexOf(row.concept)) ? `${shown} (${MISPRINT_NOTE})` : shown;
+}
+
 // The income row resolves through the `deklaruotos-pajamos` concept, so the
 // 1996-2000 records whose declared total the page contradicts show the
 // employment row they do publish, said in so many words rather than left
@@ -2269,16 +2287,14 @@ async function showPerson(p) {
     const th = document.createElement("th"); th.textContent = rowLabel(row); tr.appendChild(th);
     for (const [e, r] of newestLoaded) {
       const { mapped, value } = resolveRow(row, r, e.id);
-      const v = value;
-      const format = row.format;
       const td = tr.insertCell();
-      const c = format ? format(v, r, e) : compactValue(v);
+      const c = conceptCell(row, value, r, e);
       td.textContent = c == null ? "—" : c;
       if (c == null) {
         td.className = mapped ? "null" : "null unmapped";
         if (!mapped) td.title = "Šių rinkimų anketa šio lauko neskelbė";
       }
-      else if (format === moneyCell) td.style.fontVariantNumeric = "tabular-nums";
+      else if (row.format === moneyCell) td.style.fontVariantNumeric = "tabular-nums";
     }
   }
   cmpWrap.appendChild(cmp);
@@ -2396,7 +2412,7 @@ async function showCompare() {
       let cell = null;
       for (const [e, r] of [...records].reverse()) {
         const { value } = resolveRow(row, r, e.id);
-        const c = row.format ? row.format(value, r, e) : compactValue(value);
+        const c = conceptCell(row, value, r, e);
         // "Neklausta" is a real answer state but not this person's answer —
         // keep scanning back for an election that asked.
         if (c == null || c === "Neklausta") continue;
@@ -2535,6 +2551,13 @@ function showAggregates() {
       `išrinkta: ${fmtInt(won)}` +
       (unknown ? `, be rezultatų duomenų: ${fmtInt(unknown)}` : "");
     holder.appendChild(summary);
+    // What the registry says the figures leave out (1996: list-only members).
+    const caveat = (ELECTIONS.get(id) || {}).note;
+    if (caveat) {
+      const note = document.createElement("div"); note.className = "aggnote";
+      note.textContent = caveat;
+      holder.appendChild(note);
+    }
     // A term's figures cover its seat-fills too; say which, and how many
     // candidacies each adds, so the denominator stays explicit.
     const seatFills = new Map();
@@ -3074,7 +3097,7 @@ function showMovers() {
       // candidacies count — a filtered person's own first and last figure
       // is still what the row compares (issue #148).
       if (f.any && !p.e.some(e => candidacyMatches(e, f))) continue;
-      const vals = p.e.filter(e => e.m && e.m[s] != null);
+      const vals = p.e.filter(e => e.m && e.m[s] != null && !isMisprint(e, s));
       if (vals.length < 2) continue;
       const first = vals[0], last = vals[vals.length - 1];
       if (first.id === last.id) continue;
@@ -3095,7 +3118,7 @@ function showMovers() {
       nameCell.appendChild(a);
       // "ds" marks an income figure that is the 1990s form's employment row
       // rather than a declared total (the `deklaruotos-pajamos` concept).
-      const tag = (e) => electionShortName(e.id) + (s === 2 && e.ds ? ", darbo santykiai" : "");
+      const tag = (e) => electionShortName(e.id) + (s === 2 && e.ds ? ", darbo santykiai" : "") + (e.vg ? ", tik kandidato" : "");
       tr.insertCell().textContent = `${fmtEUR(r.first.m[s])} (${tag(r.first)})`;
       tr.insertCell().textContent = `${fmtEUR(r.last.m[s])} (${tag(r.last)})`;
       const d = tr.insertCell();
@@ -3105,10 +3128,14 @@ function showMovers() {
     });
     const wrap = makeScrollWrap(t);
     holder.replaceChildren(wrap);
-    if (MONEY_SERIES[s][1] === INCOME_PATH) {
+    const notes = [
+      MONEY_SERIES[s][1] === INCOME_PATH && NET_INCOME_NOTE,
+      rows.slice(0, 100).some(r => r.first.vg || r.last.vg) && SCOPE_NOTE,
+    ].filter(Boolean);
+    if (notes.length) {
       const note = document.createElement("div");
       note.className = "aggnote";
-      note.textContent = NET_INCOME_NOTE;
+      note.textContent = notes.join(" ");
       holder.prepend(note);
     }
   }
@@ -3300,6 +3327,8 @@ function buildAssetPane(loaded, failedCount = 0) {
     values: MONEY_SERIES.map(([, path]) => moneyEUR(r, path)),
     employmentOnly: incomeIsEmploymentOnly(r),
     net: incomeIsNet(e.id),
+    ownOnly: !!e.vg,
+    misprints: e.me || [],
   }));
   const allValues = cols.flatMap(c => c.values.filter(v => v != null));
   if (!allValues.length) {
@@ -3312,7 +3341,8 @@ function buildAssetPane(loaded, failedCount = 0) {
     return pane;
   }
 
-  const max = Math.max(...allValues, 1);
+  const drawn = cols.map(col => col.values.map((v, s) => (col.misprints.includes(s) ? null : v)));
+  const max = Math.max(...drawn.flat().filter(v => v != null), 1);
   const H = 340;
   const mL = 84, mR = 12, mT = 16, mB = 64;
   // The chart used to be `cols.length * 132 + 100` px wide whatever it had to
@@ -3351,7 +3381,7 @@ function buildAssetPane(loaded, failedCount = 0) {
   const groupW = plotW / cols.length, barW = Math.min(30, Math.max(7, groupW * 0.24));
   cols.forEach((col, i) => {
     const cx = mL + groupW * (i + 0.5);
-    col.values.forEach((v, s) => {
+    drawn[i].forEach((v, s) => {
       const x = cx + (s - 1) * (barW + 3) - barW / 2;
       if (v == null) return;
       const h = Math.max(1.5, (v / axisMax) * plotH);
@@ -3397,6 +3427,7 @@ function buildAssetPane(loaded, failedCount = 0) {
         td.textContent += " *";
         td.title = "Tik su darbo santykiais susijusios pajamos — puslapyje paskelbta bendra suma nepatikima";
       }
+      if (col.misprints.includes(s)) td.textContent += ` (${MISPRINT_NOTE}, diagramoje nerodoma)`;
     });
   });
   const tableWrap = makeScrollWrap(t);
@@ -3407,6 +3438,13 @@ function buildAssetPane(loaded, failedCount = 0) {
     const note = document.createElement("div");
     note.className = "aggnote";
     note.textContent = NET_INCOME_NOTE;
+    pane.appendChild(note);
+  }
+  if (cols.some(col => col.ownOnly) && cols.some(col => !col.ownOnly && col.values.some(v => v != null))) {
+    const note = document.createElement("div");
+    note.className = "aggnote";
+    note.textContent = `Tik kandidato deklaracijos: ${newestCols.filter(col => col.ownOnly).map(col => col.label).join(", ")}. `
+      + "Kitos gali apimti ir šeimos turtą bei pajamas.";
     pane.appendChild(note);
   }
   if (employmentOnly) {

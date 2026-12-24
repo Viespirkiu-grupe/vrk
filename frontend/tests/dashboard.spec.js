@@ -1492,6 +1492,48 @@ test('the coverage table keeps its elections in sight and its figures legible', 
   expect(worst).toBeGreaterThanOrEqual(4.5);
 });
 
+test('a misprinted figure is printed and marked, and left out of the ranking and the chart', async ({ page }) => {
+  const anna = { ...people[0], e: [{ ...people[0].e[0], m: [99000000, 500, 20000, null], me: [0] }, people[0].e[1]] };
+  await routeIndex(page, { ...index, people: [anna, ...people.slice(1)] });
+  await page.route('**/data/2020-seimo/test-anna-2020-seimo.json', route => route.fulfill({
+    contentType: 'application/json',
+    body: JSON.stringify({ normalized: { 'turto-ir-pajamu-deklaracijos': { 'privalomas-registruoti-turtas': 99000000, 'pinigines-lesos': 500, 'gautos-pajamos': 20000 } } }),
+  }));
+  await ready(page, ANNA);
+  await page.getByRole('button', { name: 'Turtas ir pajamos', exact: true }).click();
+  await expect(page.locator('#person table:visible')).toContainText(/99\s000\s000\s€ \(akivaizdi klaida VRK puslapyje/);
+  await expect(page.locator('#person svg:visible rect')).toHaveCount(5);
+  await expect(page.locator('.chart-axis span').last()).toHaveText(/^\d\d\s000\s€$/);
+  await page.getByRole('button', { name: 'Palyginimas tarp rinkimų', exact: true }).click();
+  await expect(page.locator('#person table:visible')).toContainText('akivaizdi klaida VRK puslapyje');
+  await selectView(page, 'moversBtn');
+  await expect(page.locator('table.ranking')).toBeVisible();
+  await expect(page.locator('table.ranking tbody tr')).toHaveCount(0);
+  await page.locator('#mvSeries').selectOption('1');
+  await expect(page.locator('table.ranking tbody tr')).toHaveCount(1);
+});
+
+test('a declaration of the candidate alone says so beside a later one', async ({ page }) => {
+  const anna = { ...people[0], e: [{ ...people[0].e[0], vg: true }, people[0].e[1]] };
+  await routeIndex(page, { ...index, people: [anna, ...people.slice(1)] });
+  await ready(page, ANNA);
+  await page.getByRole('button', { name: 'Turtas ir pajamos', exact: true }).click();
+  await expect(page.locator('#person .aggnote:visible')).toHaveText('Tik kandidato deklaracijos: 2020 Seimas. Kitos gali apimti ir šeimos turtą bei pajamas.');
+  await selectView(page, 'moversBtn');
+  await expect(page.locator('table.ranking tbody tr')).toContainText('2020 Seimas, tik kandidato');
+  await expect(page.locator('#person')).toContainText('gali apimti ir šeimos turtą');
+});
+
+test('an election the registry has a note for prints it in its summary', async ({ page }) => {
+  const [first, second] = index.elections;
+  await routeIndex(page, { ...index, elections: [{ ...first, note: 'Sąraše trūksta kelių narių.' }, second] });
+  await page.goto('/suvestine');
+  await expect(page.locator('#aggElection')).toHaveValue('2024-seimo');
+  await expect(page.locator('#person')).not.toContainText('Sąraše trūksta');
+  await page.locator('#aggElection').selectOption('2020-seimo');
+  await expect(page.locator('#person')).toContainText('Sąraše trūksta kelių narių.');
+});
+
 test('incomes before 2004 say they are after tax wherever they meet later ones', async ({ page }) => {
   const early = { id: '2000-seimo', kind: 'seimo', date: '2000-10-08', name: '2000 m. Seimo rinkimai', shortName: '2000 Seimas' };
   const anna = { ...people[0], e: [{ id: '2000-seimo', c: 'test-early', p: 'test-party', m: [null, null, 700, null] }, ...people[0].e] };
