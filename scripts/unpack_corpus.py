@@ -26,7 +26,8 @@ layout a scrape produces. After it, `scripts/build_person_index.py` and
 
 The `.gz`, the `.xz` and a plain `.sqlite` all do. A compressed one is
 unpacked to a temporary file among the election directories, 2.4 GB for the
-whole corpus, which is removed at the end.
+whole corpus, which is removed at the end. A run that was killed leaves its
+copy there; the next one replaces it.
 
 **What the release no longer holds.** A person's record is dropped from the
 next release when they ask for it (DATA_TERMS.md), but unpacking over an older
@@ -81,7 +82,7 @@ import shutil
 import sqlite3
 import sys
 import tarfile
-import tempfile
+import zlib
 from collections import Counter
 from collections.abc import Iterator
 from contextlib import contextmanager, suppress
@@ -104,25 +105,33 @@ WEB_PORTRAITS_DIR = "portraits"
 #: How a release's database is compressed, by its suffix.
 COMPRESSED = {".gz": gzip.open, ".xz": lzma.open}
 
+#: The decompressed copy, while the script runs.
+COPY_NAME = ".unpacking.sqlite"
+
 
 @contextmanager
 def plain_database(database: Path, into: Path) -> Iterator[Path]:
     """A database SQLite can open: the file itself, or a decompressed copy
     that is gone afterwards. The copy goes into the output directory, which
-    has to be writable and roomy anyway."""
+    has to be writable and roomy anyway, under one fixed name: a dropped ssh
+    session ends the script before it can clean up, and copies named at
+    random would pile up unseen at 2.4 GB each."""
     opener = COMPRESSED.get(database.suffix)
     if opener is None:
         yield database
         return
     into.mkdir(parents=True, exist_ok=True)
-    with tempfile.NamedTemporaryFile(dir=into, prefix=".unpack-", suffix=".sqlite") as copy:
+    copy = into / COPY_NAME
+    copy.unlink(missing_ok=True)
+    try:
         try:
-            with opener(database, "rb") as packed:
-                shutil.copyfileobj(packed, copy, 1024 * 1024)
-        except (EOFError, gzip.BadGzipFile, lzma.LZMAError) as error:
+            with opener(database, "rb") as packed, open(copy, "xb") as plain:
+                shutil.copyfileobj(packed, plain, 1024 * 1024)
+        except (EOFError, gzip.BadGzipFile, zlib.error, lzma.LZMAError) as error:
             raise SystemExit(f"{database} does not decompress ({error}). Download it again.") from error
-        copy.flush()
-        yield Path(copy.name)
+        yield copy
+    finally:
+        copy.unlink(missing_ok=True)
 
 
 def read_meta(connection: sqlite3.Connection) -> dict[str, str]:

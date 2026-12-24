@@ -485,6 +485,21 @@ class CorpusRoundTrip(unittest.TestCase):
                 # The whole tree, so the decompressed copy must be gone too.
                 self.assertEqual(self.tree(into), self.tree(self.into))
 
+    def test_the_copy_a_killed_run_left_is_replaced(self):
+        # As a dropped ssh session does: Python cleans up after neither.
+        into = self.root / "killed"
+        into.mkdir()
+        kill = (
+            "import os, signal, sys; sys.path.insert(0, 'scripts'); import unpack_corpus as unpack\n"
+            "unpack.run = lambda *arguments: os.kill(os.getpid(), signal.SIGKILL)\n"
+            "unpack.main()"
+        )
+        database = self.dist / "vrk-corpus.sqlite.gz"
+        subprocess.run([sys.executable, "-c", kill, str(database), "--into", str(into)], cwd=REPO_ROOT)
+        self.assertEqual(len(list(into.iterdir())), 1)
+        self.assertEqual(self.run_main(database, "--into", into), 0)
+        self.assertEqual(self.tree(into), self.tree(self.into))
+
     def test_compact_changes_the_layout_and_nothing_else(self):
         into = self.root / "compact"
         self.assertEqual(self.run_main(self.dist / "vrk-corpus.sqlite", "--into", into, "--compact"), 0)
@@ -500,16 +515,17 @@ class CorpusRoundTrip(unittest.TestCase):
                 # As text, so that the key order counts.
                 self.assertEqual(json.dumps(json.loads(raw)), json.dumps(json.loads(pretty[path])))
 
-    def test_a_cut_off_download_is_refused_and_leaves_nothing(self):
-        for suffix in (".gz", ".xz"):
-            with self.subTest(suffix):
-                download = self.root / f"cut-off.sqlite{suffix}"
-                whole = (self.dist / f"vrk-corpus.sqlite{suffix}").read_bytes()
-                download.write_bytes(whole[: len(whole) // 2])
-                into = self.root / f"from-cut-off{suffix}"
-                with self.assertRaisesRegex(SystemExit, "Download it again"):
-                    self.run_main(download, "--into", into)
-                self.assertEqual(list(into.iterdir()), [])
+    def test_a_damaged_download_is_refused_and_leaves_nothing(self):
+        for suffix, header in ((".gz", gzip.compress(b"")[:10]), (".xz", lzma.compress(b"")[:12])):
+            whole = (self.dist / f"vrk-corpus.sqlite{suffix}").read_bytes()
+            for damaged in (whole[: len(whole) // 2], header + b"\xff" * 64):
+                with self.subTest(suffix, bytes=len(damaged)):
+                    download = self.root / f"damaged.sqlite{suffix}"
+                    download.write_bytes(damaged)
+                    into = self.root / f"from-damaged{suffix}"
+                    with self.assertRaisesRegex(SystemExit, "Download it again"):
+                        self.run_main(download, "--into", into)
+                    self.assertEqual(list(into.iterdir()), [])
 
     def test_it_refuses_a_database_with_no_records_table(self):
         with self.assertRaises(SystemExit):
