@@ -349,6 +349,10 @@ class PageTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             files.write_index(hand_made(), Path(tmp))
             self.assert_the_page_sees(hand_made(), Path(tmp))
+            jonas = decoded_by_the_page(Path(tmp))["people"][0]["e"][0]
+        # `1 == True` here, and not in the page, which asks for `=== true`.
+        for flag in ("w", "lt", "ds", "vg", "wt", "wm"):
+            self.assertIs(jonas[flag], flag != "wm", flag)
 
     def test_an_index_of_nobody(self):
         index = {**hand_made(), "people": [], "campaigns": []}

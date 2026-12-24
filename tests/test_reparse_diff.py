@@ -189,6 +189,8 @@ class ByteCheckTests(unittest.TestCase):
     def test_what_follows_the_block_is_compared_too(self) -> None:
         differing, histogram = self._compare(self._stamped("2026-09-10", extra=1), self._stamped("2026-09-11"))
         self.assertEqual((differing, histogram), (1, {("extra", "removed"): 1}))
+        # The other way round is a parser that learned to write one more key.
+        self.assertEqual(self._compare(self._stamped("x"), self._stamped("x", extra=1)), (1, {("extra", "added"): 1}))
         with_extra = [self._stamped("2026-09-10", extra={"a": n}) for n in (1, 2)]
         self.assertEqual(self._compare(*with_extra), (1, {("extra.a", "changed"): 1}))
 
