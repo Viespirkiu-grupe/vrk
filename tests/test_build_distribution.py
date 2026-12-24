@@ -588,6 +588,11 @@ class UnpackOverAnOlderTree(unittest.TestCase):
         shutil.copyfile(self.dist / "vrk-corpus.sqlite", self.database)
         # The build above named its elections; a release does not.
         self.sql("DELETE FROM meta WHERE key = 'subset'")
+        # An election leaves the registry before a full build can lack it.
+        self.registry = [{"id": ELECTION}]
+        patch = unittest.mock.patch.object(self.unpack, "load_registry", lambda path: self.registry)
+        patch.start()
+        self.addCleanup(patch.stop)
         self.assertEqual(self.run_main()[0], 0)
         self.before = self.files()
 
@@ -636,6 +641,19 @@ class UnpackOverAnOlderTree(unittest.TestCase):
         self.assertEqual(self.run_main("--prune")[0], 0)
         # The directory too: the index builder takes an empty one for an election.
         self.assertEqual([path.name for path in self.into.iterdir()], [ELECTION])
+
+    def test_prune_leaves_an_election_the_registry_still_has(self):
+        # A full build holds every registered election, so this one was not
+        # removed. It is a scrape newer than the release, or the database is
+        # a subset built before `meta` said so: one of those used to take
+        # every other election in data/ with it.
+        self.sql(f"DELETE FROM records WHERE election_id = '{self.OTHER}'")
+        self.registry.append({"id": self.OTHER})
+        code, out, err = self.run_main("--prune")
+        self.assertEqual(code, 1)
+        self.assertIn(f"{self.OTHER}/: left alone", err)
+        self.assertNotIn("removed", out)
+        self.assertEqual(self.files(), self.before)
 
     def test_named_elections_and_a_subset_database_say_nothing_of_the_others(self):
         self.sql(f"DELETE FROM records WHERE election_id = '{self.OTHER}'")

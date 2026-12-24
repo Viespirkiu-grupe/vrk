@@ -35,7 +35,9 @@ tree writes files and removes none, and `build_person_index.py` reads every
 and the script exits non-zero; `--prune` deletes them and their portraits, and
 prints each one. Without it nothing is ever deleted: on a scraper's own
 machine `data/` may be ahead of the release. Naming elections looks inside
-those alone.
+those alone. An election the database lacks altogether goes only when
+`scraper/elections.json` has no entry for it either: a release holds every
+registered one, so otherwise it is newer than the release, not removed.
 
 `tar -xf vrk-web-portraits.tar` removes no picture either. `--web-portraits`
 with that tar's name, once it is unpacked, treats the pictures it does not
@@ -89,8 +91,10 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from build_distribution import reconstruct_record  # noqa: E402
+from build_person_index import load_registry  # noqa: E402
 from scraper.shared.files import PORTRAIT_KEYS, write_json  # noqa: E402
 
+REGISTRY = Path(__file__).resolve().parents[1] / "scraper" / "elections.json"
 ANOMALIES_NAME = "anomalies.jsonl"
 PHOTOS_DIR = "photos"
 
@@ -414,7 +418,19 @@ def unpack(
 
         if not election_ids and not meta.get("subset"):
             # The whole archive, so an election it lacks is stale entirely.
+            registered = {entry["id"] for entry in load_registry(REGISTRY)}
             for election_dir in sorted(p for p in into.iterdir() if p.is_dir() and p.name not in available):
+                if election_dir.name in registered:
+                    # No full build lacks a registered election
+                    # (build_distribution.py refuses it), so none dropped this
+                    # one: it was scraped after the release, or the database
+                    # is a subset from before `meta` said so.
+                    if any(stale_records(election_dir, set())):
+                        problems.append(
+                            f"{election_dir}/: left alone. The database lacks an election that"
+                            " scraper/elections.json has, so it is older than the election or a subset"
+                        )
+                    continue
                 removed_before = counts["removed"]
                 problems += clear_stale(election_dir, into, set(), set(), prune, counts)
                 if counts["removed"] > removed_before and not any(election_dir.glob("*.json")):

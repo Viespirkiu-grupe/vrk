@@ -269,8 +269,9 @@ python scripts/unpack_corpus.py vrk-corpus.sqlite.gz --no-photos # records only
   instead of 3.4. Every script in this repository reads such a tree.
 - Over an older tree, it reports every record the database does not hold and
   exits non-zero. `--prune` deletes those records and their portraits, and
-  prints each. Name elections and it looks at those alone; a subset build's
-  database never speaks for the elections it lacks.
+  prints each. Name elections and it looks at those alone. An election the
+  database lacks altogether is deleted only if `scraper/elections.json` has
+  no entry for it either.
 - An election whose photo part is missing is refused; `--photos DIR` points
   at the parts.
 - Under `--profile full` and without `--compact` the round trip is exact
