@@ -654,6 +654,16 @@ class ServerTests(unittest.TestCase):
         status, headers, _ = self.get("/portraits/pmissing.webp?v=1")
         self.assertEqual(status, 404)
         self.assertNotIn("Cache-Control", headers)
+
+    def test_what_goes_out_uncompressed_is_not_kept_in_memory(self):
+        # The cache counts entries, not bytes: 512 of the records' photos, up
+        # to 7 MB each, took 400 MB of the container's 1 GB.
+        serve._CACHE.clear()
+        for path in ("/portraits/p0123456789ab.webp?v=1", "/people-list.json", "/data/2016-seimo/x-2016-seimo.json"):
+            self.assertEqual(self.get(path)[0], 200)
+        self.assertEqual(list(serve._CACHE), [])
+        self.get("/data/2016-seimo/x-2016-seimo.json", self.GZIP)
+        self.assertEqual(len(serve._CACHE), 1)
         status, _, _ = self.get("/portraits/")
         self.assertEqual(status, 404)
 

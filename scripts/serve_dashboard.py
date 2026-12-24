@@ -127,10 +127,12 @@ def is_route(url_path: str) -> bool:
 #: public name a proxy passes; it never removes these.
 ALLOWED_HOSTS = {"127.0.0.1", "localhost", "[::1]", "::1"}
 
-#: mtime-keyed cache of the bodies sent: a file gzipped here under its path,
-#: one sent as it is under `<path> as is`, each with the file's mtime. An LRU,
+#: mtime-keyed cache of compressed bodies: a file gzipped here under its path,
+#: a builder's copy under `<path> as is`, each with the file's mtime. An LRU,
 #: so a long browsing session over 113k record files evicts one small entry
 #: rather than throwing away the compressed index with everything else.
+#: Uncompressed ones stay out: the records' photos run to 7 MB each, and 512
+#: of those are 400 MB of the container's 1 GB.
 #: Requests run in threads, and an entry may be evicted between finding it
 #: and marking it used, so every look at it is under the lock.
 _CACHE: OrderedDict[str, tuple[float, bytes]] = OrderedDict()
@@ -306,7 +308,7 @@ def _gzipped(path: Path) -> bytes:
 
 
 def _read(path: Path) -> bytes:
-    """A file as it is, a precompressed copy included.
+    """A precompressed copy, or the version file every page's links need.
 
     From the same LRU, so any number of slow downloads of one index file hold
     one copy of it in memory.
@@ -535,7 +537,7 @@ class GzipHandler(SimpleHTTPRequestHandler):
                 return coding, _read(sibling)
             if "gzip" in accepted:
                 return "gzip", _gzipped(path)
-        return "", _read(path)
+        return "", path.read_bytes()
 
     def _not_modified(self, etag: str, last_modified: str) -> bool:
         # RFC 9110 13.2.2: an If-None-Match decides alone. Behind Cloudflare
