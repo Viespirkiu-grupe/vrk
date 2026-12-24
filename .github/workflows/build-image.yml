@@ -58,8 +58,11 @@ jobs:
 
       # Merges come minutes apart and each builds its own image, to roll back
       # to. `latest` and `main` are the newest commit's, whichever run is last.
+      # Not knowing which that is fails the run: without pipefail it passed for
+      # "not this one", and `latest` stayed on the previous image unnoticed.
       - id: head
         run: |
+          set -o pipefail
           newest=$(git ls-remote origin "$GITHUB_REF" | cut -f1)
           [ "$newest" = "$GITHUB_SHA" ] && newest=true || newest=false
           echo "newest=$newest" >> "$GITHUB_OUTPUT"
