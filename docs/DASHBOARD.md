@@ -153,8 +153,11 @@ What a view fetches, besides the version and the tables:
 | search | the list, then the workplaces |
 | `/suvestine`, `/iskelejai`, `/pokyciai` | the list and the figures |
 | `/partiju-keitimai` | the list |
-| `/apreptis` | nothing more |
+| `/apreptis` | nothing more until the reader turns to the list |
 | ⬇ CSV | the list, the workplaces and the figures |
+
+A person, a comparison and `/apreptis` also read `docs/concept-map.json` and
+`dashboard/field-labels.json`.
 
 - The list, workplaces and figures are columnar: one array per field, over
   every candidacy in list order, `len` saying how many each person has.
@@ -223,7 +226,10 @@ people. The builder fails if any override key stops matching.
   its denominator. **🏛 Iškėlėjai** is the same per nominator. **▦ Aprėptis**
   is the concept × election grid. **📈 Didžiausi pokyčiai** ranks
   first-to-last declared money changes.
-- Every view applies every active facet and names them above its figures.
+- *Rinkimų suvestinė* and *Didžiausi pokyčiai* apply every active facet and
+  name them above their figures; *Iškėlėjai* applies all but the election and
+  has a nominator picker of its own; *Partijų keitimai* and *Anketų aprėptis*
+  cover everybody and say so.
 - Lists and cards show the newest elections first; charts stay chronological.
 
 Display rules:
@@ -236,8 +242,9 @@ Display rules:
 - Under 900 px the document scrolls and the filters fold behind **Filtrai**.
 - Bare URLs render as links (`rel="noopener noreferrer"`).
 - Result rows are a link plus a checkbox; Space ticks the box, Enter opens
-  the person. The person pane takes focus on render and a `role="status"`
-  region announces it. Search is debounced 120 ms.
+  the person. After a move inside the page the pane takes the focus and a
+  `role="status"` region announces the view; at the address the page was
+  opened at it does not, and a skip link leads to it. Search is debounced 120 ms.
 - Each render carries a `renderToken`, so a slow load cannot draw over a
   later view.
 
@@ -288,8 +295,8 @@ names and the address are left out on purpose.
 | `m` | money series, in `MONEY_FIELDS` order |
 | `lt` | the declaration was in litas and has been converted |
 | `ds` | the income figure is the employment row, not a declared total |
-| `me` | the indexes into `m` whose figure is a typing error of VRK's page (3 candidacies, reviewed in `scraper/shared/source_errors.py`); the amount stays as printed |
-| `vg` | the declaration covers the candidate alone (`deklaracijos-apimtis` is `gyventojo`). Absent where it is the family's, where the page does not say (1996–2000), and from 2008 on, when one heading serves both; absent too where no amount in `m` is declared |
+| `me` | the indexes into `m` whose figure is a typing error of VRK's page (22 candidacies, reviewed in `scraper/shared/source_errors.py`); the amount stays as printed |
+| `vg` | a resident's own asset declaration, without the spouse's assets (`deklaracijos-apimtis` is `gyventojo`; in 2002–2003 it includes minor children's). Absent where it is the family's, where the page does not say (1996–2000, declarant and minor children), and from 2008 on, when one heading serves both; absent too where no amount in `m` is declared |
 | `ck` | index into `campaigns` (`{k, d, n}`: campaignKey, donations in euro, candidacies sharing it) |
 | `tb` | index into `nationalities` (45 groups; an unclaimed spelling fails the build) |
 | `c` | record ids |
@@ -314,9 +321,10 @@ Top-level tables: `elections`, `parties` (`{n, t, f, pr, nr}`), `campaigns`,
   `kampanijos_aukos_eur` beside `kampanijos_kandidatavimu`.
 - **Amounts** are printed as declared, in euro. What makes two of them
   incomparable is said beside them: income is after tax in the forms before
-  2004 and before tax later; `vg` declarations leave the family out; `me`
-  figures are misprints of VRK's page, kept out of the ranking and the
-  chart's scale. The CSV has the last two as `deklaracija_tik_kandidato` and
+  2004 and before tax later; the assets of a `vg` declaration leave the
+  spouse's out; `me` figures are misprints of VRK's page, kept out of the
+  ranking and the chart's scale. The CSV says the same in
+  `pajamos_atskaicius_mokescius`, `deklaracija_be_sutuoktinio` and
   `klaida_vrk_puslapyje`.
 - **Search** wants every word, in any order, among a person's names (former
   ones too), birth date, nominators and workplaces. People with the words

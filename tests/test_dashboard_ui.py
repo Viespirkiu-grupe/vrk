@@ -959,7 +959,7 @@ class BootFailureTests(unittest.TestCase):
 
     def test_a_failed_boot_reports_instead_of_freezing(self):
         self.assertIn("function bootFailed(", SOURCE)
-        self.assertIn("renderList(); }, bootFailed);", SOURCE)
+        self.assertIn("TABLES.get().catch(bootFailed);", SOURCE)
         self.assertIn("indekso įkelti nepavyko", SOURCE)
 
 
@@ -1346,8 +1346,8 @@ class ThreeFalsehoods(unittest.TestCase):
         # "Nė vienuose šio asmens rinkimuose turto ar pajamų nedeklaruota" is
         # a claim about the data; with every record failing to load it is a
         # claim about nothing.
-        self.assertIn("function buildAssetPane(loaded, failedCount = 0) {", SOURCE)
-        self.assertIn("buildAssetPane(loaded, failed.length)", SOURCE)
+        self.assertIn("function buildAssetPane(loaded, failedCount, width) {", SOURCE)
+        self.assertIn("buildAssetPane(loaded, failed.length, width)", SOURCE)
         self.assertIn("Nėra ką rodyti:", UNCOMMENTED)
 
     def test_the_header_views_honour_the_sidebar_facets(self):
@@ -1483,7 +1483,7 @@ class AssetChartTests(unittest.TestCase):
         # whole and 20 scrolls 321 px instead of 1,910.
         self.assertIn("function availableWidth() {", SOURCE)
         self.assertIn(
-            "const colW = Math.max(52, Math.min(132, (availableWidth() - mL - mR) / cols.length));",
+            "const colW = Math.max(52, Math.min(132, (width - mL - mR) / cols.length));",
             SOURCE,
         )
         self.assertNotIn("cols.length * 132 + 100", UNCOMMENTED)
@@ -1843,7 +1843,8 @@ class LoadingTests(unittest.TestCase):
         # there is no memory of having done so, and it reloaded forever.
         reload = re.search(r"^const index = openIndex\(.*?^\}\);", SOURCE, re.S | re.M).group(0)
         self.assertRegex(reload, r"catch \{ return false; \}\s+location\.reload\(\);")
-        self.assertEqual(SOURCE.count("location.reload()"), 2)  # and the retry button
+        # And two buttons: after a failure, and when newer data is offered.
+        self.assertEqual(SOURCE.count("location.reload()"), 3)
 
 
 @unittest.skipIf(NODE is None, "node not installed — behavioural checks skipped")
@@ -1893,6 +1894,7 @@ class CsvRowTests(unittest.TestCase):
                 r"^const saysOf = .*?;$",
                 r"^function personMatches\(p, words, f\) \{.*?^\}",
                 r"^const searchWords = .*?;$",
+                r"^const incomeIsNet = .*?;$",
                 r"^function csvField\(value\) \{.*?^\}",
                 r"^function csvMoney\(value\) \{.*?^\}",
                 r"^function exportCSV\(\) \{.*?^\}",
@@ -1954,8 +1956,9 @@ class CsvRowTests(unittest.TestCase):
         self.assertEqual(cells["balsai_apygardoje"], "5678")
         self.assertEqual(cells["deklaruota_litais"], "taip")
         self.assertEqual(cells["tik_darbo_santykiu_pajamos"], "")
-        self.assertEqual(cells["deklaracija_tik_kandidato"], "taip")
+        self.assertEqual(cells["deklaracija_be_sutuoktinio"], "taip")
         self.assertEqual(cells["klaida_vrk_puslapyje"], "pajamos_eur")
+        self.assertEqual(cells["pajamos_atskaicius_mokescius"], "")
 
     def test_money_is_comma_decimal_and_a_formula_is_neutralised(self):
         cells = self._cells()

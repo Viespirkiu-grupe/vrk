@@ -78,7 +78,8 @@ html.nav-open, html.nav-open body { overflow: hidden; }
 #filterrow { display: flex; align-items: center; gap: 10px; margin: 20px 0 0; padding: 12px 0; border-top: var(--border); border-bottom: var(--border); font-size: 12px; }
 #count { flex: 1; min-width: 0; color: var(--muted); font-variant-numeric: tabular-nums; }
 #csvBtn { flex: 0 0 auto; font-size: 12px; padding: 5px 9px; }
-#results { max-height: 62vh; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+/* Isolated: what a row lifts above its link stays under the compare bar. */
+#results { isolation: isolate; max-height: 62vh; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
 /* The room the rows will take, so nothing below jumps when they arrive. */
 #results:empty { height: 62vh; }
 .row { position: relative; display: flex; align-items: flex-start; gap: 10px; padding: 14px 6px; border-bottom: var(--border); cursor: pointer; transition: background var(--transition); }
@@ -97,6 +98,8 @@ html.nav-open, html.nav-open body { overflow: hidden; }
 .row .pt { display: block; color: var(--muted); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 3px; }
 .row .cnt { color: var(--muted); font-size: 11px; white-space: nowrap; padding-top: 3px; font-variant-numeric: tabular-nums; }
 .row .cmpbox { display: block; margin: 3px 0 0; }
+#newerData { margin: 12px 0; padding: 10px 12px; border: var(--border); border-radius: var(--radius-md); background: var(--accent-soft); font-size: 13px; }
+#newerData button { margin-top: 6px; padding: 5px 10px; font-size: 12px; }
 .comparison-hint { margin: 14px 0 0; color: var(--muted); font-size: 11px; }
 #cmpbar { position: sticky; bottom: 0; display: flex; align-items: center; flex-wrap: wrap; gap: 8px; padding: 12px 8px; background: var(--shade); border-top: var(--border); font-size: 12px; }
 #cmpbar[hidden] { display: none; }
@@ -165,16 +168,17 @@ dl { display: grid; grid-template-columns: minmax(150px, 28%) minmax(0, 1fr); ma
 dt { color: var(--muted); overflow-wrap: anywhere; }
 dd { margin: 0; overflow-wrap: anywhere; white-space: pre-wrap; }
 dd a { font-size: 12px; }
-.tablewrap { min-width: 0; max-width: 100%; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: thin; --fade: 32px; --l: 0px; --r: 0px; --sticky: 0px; --bar: 0px; }
+.tablewrap { min-width: 0; max-width: 100%; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: thin; --fade: 32px; --l: 0px; --r: 0px; --sticky: 0px; --bar: 0px; --vbar: 0px; }
 /* A side with more to scroll fades its content out (issue #190). A mask, not
    painted shadows: opaque sticky cells covered those, and no one cover colour
    matches both panels and the page. The fade starts after a sticky first
-   column (--sticky, set by makeScrollWrap) and stops above a classic
-   scrollbar (--bar), so both stay fully opaque. */
+   column (--sticky, set by makeScrollWrap) and stops short of the classic
+   scrollbars (--bar, --vbar), so all three stay fully opaque. */
 .tablewrap:is([data-more-left], [data-more-right]) {
   --edge: linear-gradient(to right, #000 var(--sticky), transparent var(--sticky), #000 calc(var(--sticky) + var(--l)), #000 calc(100% - var(--r)), transparent);
-  -webkit-mask: var(--edge) top / 100% calc(100% - var(--bar)) no-repeat, linear-gradient(#000 0 0) bottom / 100% var(--bar) no-repeat;
-  mask: var(--edge) top / 100% calc(100% - var(--bar)) no-repeat, linear-gradient(#000 0 0) bottom / 100% var(--bar) no-repeat;
+  --strips: linear-gradient(#000 0 0) bottom / 100% var(--bar) no-repeat, linear-gradient(#000 0 0) right / var(--vbar) 100% no-repeat;
+  -webkit-mask: var(--edge) top left / calc(100% - var(--vbar)) calc(100% - var(--bar)) no-repeat, var(--strips);
+  mask: var(--edge) top left / calc(100% - var(--vbar)) calc(100% - var(--bar)) no-repeat, var(--strips);
 }
 .tablewrap[data-more-left] { --l: var(--fade); }
 .tablewrap[data-more-right] { --r: var(--fade); }
@@ -182,6 +186,10 @@ dd a { font-size: 12px; }
 .chart > svg { display: block; max-width: none; font-family: var(--font-sans); }
 /* Laid over the chart's own left margin, whose columns pass under it. */
 .chart-axis { position: sticky; left: 0; background: var(--panel); color: var(--muted); font-size: 11px; line-height: 1; }
+/* Its own fade, down to the axis: the wrapper's would run through the names
+   of the elections below, which start under the amounts. */
+.chartwrap[data-more-left] { --l: 0px; }
+.chartwrap[data-more-left] .chart-axis::after { content: ''; position: absolute; top: 0; bottom: 0; left: 100%; width: var(--fade); background: linear-gradient(to right, var(--panel), transparent); }
 .chart-axis > span { position: absolute; right: 8px; transform: translateY(-50%); white-space: nowrap; }
 /* Preserve words when sizing columns; only long URLs need arbitrary breaks. */
 table { font-variant-numeric: tabular-nums; overflow-wrap: break-word; word-break: normal; }
@@ -234,9 +242,9 @@ table.covgrid th.concept { position: sticky; left: 0; background: var(--panel); 
 table.covgrid td.never { color: var(--muted); background: repeating-linear-gradient(45deg,var(--shade),var(--shade) 3px,var(--panel) 3px,var(--panel) 6px); }
 /* The column heads stay in sight on a wide window: a sticky row holds on to
    what scrolls, which for a table wider than the pane is its wrapper. Not on
-   a phone, where a scroller inside the page traps the finger. */
-@media (min-width: 901px) {
-  .tablewrap:has(> :is(table.cmp:not(.ranking), table.covgrid)) { max-height: calc(100dvh - 90px); overflow-y: auto; }
+   a phone, held either way: a scroller inside the page traps the finger. */
+@media screen and (min-width: 901px) and (min-height: 600px) {
+  .tablewrap:has(> :is(table.cmp:not(.ranking), table.covgrid)) { max-height: calc(100dvh - 90px); overflow-y: auto; scroll-padding-top: 60px; }
   table.covgrid thead th { position: sticky; top: 0; z-index: 2; background: var(--panel); }
   table.covgrid thead th.concept { z-index: 3; }
 }
@@ -337,10 +345,10 @@ table.covgrid td.never { color: var(--muted); background: repeating-linear-gradi
   *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; }
 }
 @media print {
-  .site-header-shell, .view-navigation, #left, .site-footer-shell, .tabs { display: none; }
+  .skip-link, .site-header-shell, .view-navigation, #left, .site-footer-shell, .tabs { display: none; }
   .dashboard-workspace { display: block; }
   #person { padding: 0; }
-  .tablewrap, table.rec { overflow: visible; max-height: none !important; }
+  .tablewrap, table.rec { overflow: visible; }
   .tablewrap:is([data-more-left], [data-more-right]) { -webkit-mask: none; mask: none; }
   body { background: #fff; }
 }
