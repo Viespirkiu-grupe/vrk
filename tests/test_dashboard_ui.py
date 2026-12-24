@@ -1893,7 +1893,7 @@ class CsvRowTests(unittest.TestCase):
                 r"^function candidacyMatches\(e, f\) \{.*?^\}",
                 r"^const saysOf = .*?;$",
                 r"^function personMatches\(p, words, f\) \{.*?^\}",
-                r"^const searchWords = .*?;$",
+                r"^function searchWords\(\) \{.*?^\}",
                 r"^const incomeIsNet = .*?;$",
                 r"^function csvField\(value\) \{.*?^\}",
                 r"^function csvMoney\(value\) \{.*?^\}",

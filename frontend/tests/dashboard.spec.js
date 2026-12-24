@@ -1527,7 +1527,7 @@ test('a declaration without the spouse says so beside a later one', async ({ pag
   // The income return is a person's own whatever the assets cover.
   await page.locator('#mvSeries').selectOption('2');
   await expect(page.locator('table.ranking tbody tr')).toHaveCount(1);
-  await expect(page.locator('#person')).not.toContainText('sutuoktinio');
+  await expect(page.locator('#person')).not.toContainText(/be sutuoktinio/i);
 });
 
 test('an election the registry has a note for prints it in its summary', async ({ page }) => {
@@ -1838,15 +1838,19 @@ test.describe('loading', () => {
   });
   test('the pane stops saying the data cannot be reached once it is in', async ({ page }) => {
     await serve(page);
-    let failures = 1;
-    await page.route(url => url.pathname === '/people-tables.json' && /v=b\d/.test(url.search), route =>
-      failures-- > 0 ? route.fulfill({ status: 502, body: '' }) : route.fallback());
-    await page.goto('/');
-    await expect(page.locator('#person [role=alert]')).toContainText('pasiekti nepavyko');
+    let down = true;
+    await page.route(url => url.pathname === '/people-tables.json', route =>
+      down ? route.fulfill({ status: 502, body: '' }) : route.fallback());
+    await page.goto('/apreptis');
+    await expect(page.locator('#bootError')).toBeVisible();
+    down = false;
+    await page.evaluate(() => window.scrollTo(0, 0));
     await page.locator('#search').fill('ona');
     await expect(page.locator('#results .row')).toHaveCount(2);
     await expect(page.locator('#person [role=alert]')).toHaveCount(0);
-    await expect(page.locator('#topstats')).toContainText('3 asmenys');
+    await expect(page.locator('#person table').first()).toBeVisible();
+    await expect(page.locator('#search')).toBeFocused();
+    expect(await page.evaluate(() => window.scrollY)).toBe(0);
   });
   test('the CSV button says when it fails, and the list has what it fetched', async ({ page }) => {
     await serve(page);

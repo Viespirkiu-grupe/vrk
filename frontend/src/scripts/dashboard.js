@@ -564,8 +564,13 @@ const TABLES = once(async () => {
   // Here and not at boot, so that a second try after a failure draws them too.
   drawStats();
   renderList();
-  // The pane may still say that nothing could be reached.
-  if (document.getElementById("bootError")) route();
+  // The pane may still say that nothing could be reached. Whoever made this
+  // try is typing in the search box, so the page stays where it is.
+  if (document.getElementById("bootError")) {
+    const at = window.scrollY;
+    route();
+    window.scrollTo(0, at);
+  }
 });
 //: What the search, the facets and the counts read.
 const LIST = once(async () => {
