@@ -123,12 +123,11 @@ class FileTests(unittest.TestCase):
         self.assertEqual(sorted(section_keys & set(LABELS)), [])
 
     def test_the_page_reads_the_file_and_survives_without_it(self):
-        self.assertIn('fetch("/field-labels.json", { cache: "no-cache" })', SOURCE)
+        self.assertIn('fetchJson("/field-labels.json", { cache: "no-cache" }).catch(', SOURCE)
         self.assertIn("(FIELD_LABELS[key] || {}).lt || deslug(key)", SOURCE)
         # Not fatal: the labels are an improvement on deslug, not a
-        # precondition for the page.
-        self.assertIn(".catch(() => null)", SOURCE)
-        self.assertNotIn("field-labels.json: HTTP", SOURCE)
+        # precondition for the page. The browser suite drives it.
+        self.assertIn("FIELD_LABELS = labels.labels || {};", SOURCE)
 
     def test_the_labels_resolve_after_the_concept_map_and_before_deslug(self):
         resolution = re.search(r"function labelFor\(key\) \{(.*?)\n\}", SOURCE, re.S).group(1)

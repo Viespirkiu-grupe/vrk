@@ -121,48 +121,83 @@ Object.assign(records['/data/2024-seimo/test-jonas-2024-seimo.json'].normalized.
   ],
 });
 
-// The index as the page fetches it (issue #186): the version file, the list
-// and the details, split the way scripts/person_index_files.py splits it.
-// Tests write one whole index; this serves it as the three files. `status`
-// fails all three; `detailsDelay` holds the details back, in ms.
-const LIST_KEYS = ['w', 'sv', 'ap', 'tb', 'wm', 'wt', 'r'];
-const DETAIL_KEYS = ['wp', 'm', 'c', 'lt', 'ed', 'v', 'cv', 'ck', 'ds'];
+// The index as the page fetches it (issue #186), split the way
+// scripts/person_index_files.py splits it: tests/test_person_index_files.py
+// holds the page's decoder to the real splitter, this only has to feed it.
+// Tests write one whole index and `routeIndex` serves it. Every id here is
+// readable, so none is its key's hash and all of them travel in `pid`.
+const FLAGS = new Set(['w', 'wt', 'wm', 'lt', 'ds']);
+const SPARSE = new Set(['r', 'wt', 'wm', 'ap', 'lt', 'ds', 'v', 'cv', 'ck']);
 
 export function splitIndex(whole) {
   const build = 'b' + JSON.stringify(whole).length;
+  const { people, campaigns = [], ...tables } = whole;
   const electionIndex = new Map(whole.elections.map((e, i) => [e.id, i]));
   const partyIds = Object.keys(whole.parties || {}).sort();
-  const people = [];
-  const details = [];
-  for (const p of whole.people) {
-    const entry = {};
-    for (const key of ['pid', 'n', 'b', 'ph', 'ak']) if (key in p) entry[key] = p[key];
-    if (p.k !== `${(p.n || '').toUpperCase()}|${p.b || ''}`) entry.kn = p.k;
-    entry.e = p.e.map(e => {
-      const row = { ei: electionIndex.get(e.id) };
-      if (e.p) row.pi = partyIds.indexOf(e.p);
-      for (const key of LIST_KEYS) if (key in e) row[key] = e[key];
-      return row;
-    });
-    people.push(entry);
-    details.push(p.e.map(e => Object.fromEntries(DETAIL_KEYS.filter(key => key in e).map(key => [key, e[key]]))));
+  const candidacies = people.flatMap(p => p.e);
+  const column = (name) => {
+    const values = candidacies.map(e => (e[name] == null ? null : FLAGS.has(name) ? Number(e[name]) : e[name]));
+    if (!SPARSE.has(name)) return values;
+    const filled = values.flatMap((value, i) => (value == null ? [] : [i]));
+    return [filled.map((at, i) => at - (i ? filled[i - 1] : 0)), filled.map(at => values[at])];
+  };
+  const columns = (names) => Object.fromEntries(names.map(name => [name, column(name)]));
+  const exceptions = (valueOf) => Object.fromEntries(people.map((p, i) => [i, valueOf(p)]).filter(([, value]) => value != null));
+  const partyIndex = (e) => (e.p ? partyIds.indexOf(e.p) : null);
+  const shards = {};
+  for (const p of people) {
+    const shard = (shards[p.pid.slice(1, 3)] ??= { campaigns: {}, people: {} });
+    shard.people[p.pid] = p;
+    for (const e of p.e) if (e.ck != null) shard.campaigns[e.ck] = campaigns[e.ck];
   }
-  const { campaigns, people: _, ...tables } = whole;
   return {
-    version: { build, list: `${build}l`, details: `${build}d` },
-    list: { build, ...tables, partyIds, people },
-    details: { build, campaigns: campaigns || [], people: details },
+    version: {
+      build, tables: `${build}t`, list: `${build}l`, workplaces: `${build}w`, figures: `${build}f`,
+      people: Object.fromEntries(Object.keys(shards).map(name => [name, `${build}${name}`])),
+    },
+    tables: {
+      build, ...tables,
+      first: people.slice(0, 300).map(p => [p.pid, p.n, p.b, partyIndex(p.e.findLast(e => e.p) || {}), p.e.length]),
+    },
+    list: {
+      build,
+      n: people.map(p => p.n || '').join('\n'),
+      b: people.map(p => p.b || '').join('\n'),
+      ph: people.map(p => p.ph || 0),
+      ak: exceptions(p => p.ak),
+      kn: exceptions(p => (p.k === `${(p.n || '').toUpperCase()}|${p.b || ''}` ? null : p.k)),
+      pid: exceptions(p => p.pid),
+      len: people.map(p => p.e.length),
+      ei: candidacies.map(e => electionIndex.get(e.id)),
+      pi: candidacies.map(partyIndex),
+      ...columns(['w', 'sv', 'r', 'wt', 'wm', 'ap', 'tb']),
+    },
+    workplaces: { build, ...columns(['wp']) },
+    figures: {
+      build, campaigns,
+      m: [0, 1, 2, 3].map(i => candidacies.map(e => (e.m ? e.m[i] : null))),
+      ...columns(['lt', 'ds', 'ed', 'v', 'cv', 'ck']),
+    },
+    shards,
   };
 }
 
-export async function routeIndex(page, whole, { status = 200, detailsDelay = 0 } = {}) {
+// `status` fails every file; `delays` holds some back, in ms by part name
+// (`shards` for the files of whole people); `failed` fails the parts it names.
+export async function routeIndex(page, whole, { status = 200, delays = {}, failed = [] } = {}) {
   const files = splitIndex(whole);
-  const body = (doc) => JSON.stringify(status === 200 ? doc : { error: 'fixture unavailable' });
-  await page.route(url => url.pathname === '/people-version.json', route => route.fulfill({ status, contentType: 'application/json', body: body(files.version) }));
-  await page.route(url => url.pathname === '/people-list.json', route => route.fulfill({ status, contentType: 'application/json', body: body(files.list) }));
-  await page.route(url => url.pathname === '/people-details.json', async route => {
-    await new Promise(resolve => setTimeout(resolve, detailsDelay));
-    return route.fulfill({ status, contentType: 'application/json', body: body(files.details) });
+  const serve = async (route, part, doc) => {
+    if (delays[part]) await new Promise(resolve => setTimeout(resolve, delays[part]));
+    const code = failed.includes(part) ? 503 : status;
+    return route.fulfill({ status: doc ? code : 404, contentType: 'application/json', body: JSON.stringify(doc && code === 200 ? doc : { error: 'fixture unavailable' }) });
+  };
+  await page.route(url => /^\/people-\w+\.json$/.test(url.pathname), route => {
+    const part = new URL(route.request().url()).pathname.slice('/people-'.length, -'.json'.length);
+    return serve(route, part, files[part]);
+  });
+  await page.route(url => /^\/people\/[^/]+\.json$/.test(url.pathname), route => {
+    const name = decodeURIComponent(new URL(route.request().url()).pathname).slice('/people/'.length, -'.json'.length);
+    return serve(route, 'shards', files.shards[name]);
   });
 }
 
@@ -174,7 +209,7 @@ const PIXEL = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQ
 // answers, after `photoDelay` ms, with the pixel or an empty 404.
 // `recordPhotos` gives every record an archive sidecar path, which the page
 // must not request (issue #187).
-export async function installFixtures(page, { failedRecord, failedIndex = false, portraits = {}, photoDelay = 0, recordPhotos = false, detailsDelay = 0 } = {}) {
+export async function installFixtures(page, { failedRecord, failedIndex = false, portraits = {}, photoDelay = 0, recordPhotos = false, delays, failed } = {}) {
   const served = {
     ...index,
     people: people.map(p => (p.pid in portraits ? { ...p, ph: 1 } : p)),
@@ -182,7 +217,7 @@ export async function installFixtures(page, { failedRecord, failedIndex = false,
   };
   // UI assets, the real concept map and field labels still pass through the
   // production preview server, so missing bundles / bad base URLs fail the suite.
-  await routeIndex(page, served, { status: failedIndex ? 503 : 200, detailsDelay });
+  await routeIndex(page, served, { status: failedIndex ? 503 : 200, delays, failed });
   await page.route('**/data/**/*.json', route => {
     const path = new URL(route.request().url()).pathname;
     let record = records[path];

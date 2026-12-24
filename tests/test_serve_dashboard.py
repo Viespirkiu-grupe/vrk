@@ -34,6 +34,8 @@ _spec.loader.exec_module(serve)
 
 
 class ServerTests(unittest.TestCase):
+    VERSION = {"build": "b1", "tables": "t1", "list": "l1", "workplaces": "w1", "figures": "f1", "people": {"0a": "aa", "6e": "ee"}}
+
     @classmethod
     def setUpClass(cls) -> None:
         cls._tmp = tempfile.TemporaryDirectory()
@@ -53,13 +55,14 @@ class ServerTests(unittest.TestCase):
         (cls.root / "frontend" / "src" / "private.js").write_text("source only", encoding="utf-8")
         # The split index (issue #186), with the stale whole file an old
         # checkout still holds: it is no longer served.
-        (cls.root / "dashboard" / "people-list.json").write_text(
-            json.dumps({"build": "b1", "people": [{"n": "Vardenė PAVARDENĖ"}] * 200}), encoding="utf-8"
-        )
-        (cls.root / "dashboard" / "people-details.json").write_text(
-            json.dumps({"build": "b1", "people": [[{"wp": "Vilniaus universitetas"}]] * 200}), encoding="utf-8"
-        )
-        (cls.root / "dashboard" / "people-version.json").write_text('{"build": "b1"}', encoding="utf-8")
+        for part in ("tables", "list", "workplaces", "figures"):
+            (cls.root / "dashboard" / f"people-{part}.json").write_text(
+                json.dumps({"build": "b1", "part": part, "n": ["Vardenė PAVARDENĖ"] * 200}), encoding="utf-8"
+            )
+        (cls.root / "dashboard" / "people-version.json").write_text(json.dumps(cls.VERSION), encoding="utf-8")
+        (cls.root / "dashboard" / "people").mkdir()
+        (cls.root / "dashboard" / "people" / "0a.json").write_text('{"people": {}}', encoding="utf-8")
+        (cls.root / "dashboard" / "people" / "notes.json").write_text("{}", encoding="utf-8")
         (cls.root / "dashboard" / "people.json").write_text('{"people": []}', encoding="utf-8")
         (cls.root / "data" / "2016-seimo").mkdir(parents=True)
         (cls.root / "data" / "2016-seimo" / "x-2016-seimo.json").write_text("{}", encoding="utf-8")
@@ -119,18 +122,59 @@ class ServerTests(unittest.TestCase):
                 self.assertEqual(status, 200)
                 self.assertIn(b"Astro dashboard", body)
 
+    def test_the_page_names_the_files_its_url_reads(self):
+        _, headers, _ = self.get("/asmuo/ona-p0a1d6eb067f0", self.GZIP)
+        self.assertIn("</people/0a.json?v=aa>; rel=preload; as=fetch; crossorigin", headers["Link"])
+        self.assertNotIn("people-list", headers["Link"])
+        # Only the page has them.
+        self.assertIsNone(self.get("/people-list.json", self.GZIP)[1].get("Link"))
+        # A rebuilt index names other files, so the page itself has changed:
+        # neither validator may answer 304 with the old names.
+        etag, modified = headers["ETag"], headers["Last-Modified"]
+        self.assertEqual(self.get("/asmuo/ona-p0a1d6eb067f0", {**self.GZIP, "If-None-Match": etag})[0], 304)
+        version = self.root / "dashboard" / "people-version.json"
+        stat = version.stat()
+        try:
+            version.write_text(json.dumps({**self.VERSION, "tables": "t2"}), encoding="utf-8")
+            os.utime(version, (stat.st_atime + 60, stat.st_mtime + 60))
+            for validator in ({"If-None-Match": etag}, {"If-Modified-Since": modified}):
+                with self.subTest(validator):
+                    status, again, _ = self.get("/asmuo/ona-p0a1d6eb067f0", {**self.GZIP, **validator})
+                    self.assertEqual(status, 200)
+                    self.assertIn("people-tables.json?v=t2", again["Link"])
+        finally:
+            version.write_text(json.dumps(self.VERSION), encoding="utf-8")
+            os.utime(version, ns=(stat.st_atime_ns, stat.st_mtime_ns))
+
+    def test_a_page_without_an_index_is_still_served(self):
+        version = self.root / "dashboard" / "people-version.json"
+        moved = version.with_name("moved.json")
+        version.rename(moved)
+        try:
+            status, headers, body = self.get("/", self.GZIP)
+        finally:
+            moved.rename(version)
+        self.assertEqual(status, 200)
+        self.assertIsNone(headers.get("Link"))
+
     def test_the_index_and_labels_are_served_beside_the_page(self):
         # They stay in dashboard/ on disk, where every builder writes them.
         status, _, body = self.get("/field-labels.json")
         self.assertEqual(status, 200)
         self.assertEqual(json.loads(body), {"turtas": "Turtas"})
-        for path in ("/people-list.json", "/people-details.json"):
-            with self.subTest(path):
-                status, _, body = self.get(path)
+        for part in ("tables", "list", "workplaces", "figures"):
+            with self.subTest(part):
+                status, _, body = self.get(f"/people-{part}.json")
                 self.assertEqual(status, 200)
-                self.assertEqual(len(json.loads(body)["people"]), 200)
+                self.assertEqual(json.loads(body)["part"], part)
         status, _, body = self.get("/people-version.json")
-        self.assertEqual(json.loads(body), {"build": "b1"})
+        self.assertEqual(json.loads(body), self.VERSION)
+        status, _, body = self.get("/people/0a.json")
+        self.assertEqual((status, json.loads(body)), (200, {"people": {}}))
+        # Nothing but the 256 names is a person file, and none is listed.
+        for path in ("/people/0b.json", "/people/notes.json", "/people/0A.json", "/people/", "/people", "/dashboard/people/0a.json"):
+            with self.subTest(path):
+                self.assertEqual(self.get(path)[0], 404)
         # The whole index is not written any more; a stale copy stays dark.
         self.assertEqual(self.get("/people.json")[0], 404)
 
@@ -180,7 +224,7 @@ class ServerTests(unittest.TestCase):
         self.assertEqual(status, 200)
         self.assertEqual(headers["Content-Encoding"], "gzip")
         decoded = __import__("gzip").decompress(body)
-        self.assertEqual(len(json.loads(decoded)["people"]), 200)
+        self.assertEqual(len(json.loads(decoded)["n"]), 200)
         self.assertLess(len(body), len(decoded), "gzip must actually compress it")
 
     def test_a_record_and_the_concept_map(self):
@@ -192,7 +236,7 @@ class ServerTests(unittest.TestCase):
         status, headers, body = self.get("/people-list.json")
         self.assertEqual(status, 200)
         self.assertNotIn("Content-Encoding", headers)
-        self.assertEqual(len(json.loads(body)["people"]), 200)
+        self.assertEqual(len(json.loads(body)["n"]), 200)
 
     # -- what is not --------------------------------------------------------
 
@@ -231,7 +275,13 @@ class ServerTests(unittest.TestCase):
             ("portraits/p0123456789ab.webp", True),
             ("docs/concept-map.json", True),
             ("dashboard/people-list.json", True),
-            ("dashboard/people-details.json", True),
+            ("dashboard/people-tables.json", True),
+            ("dashboard/people-workplaces.json", True),
+            ("dashboard/people-figures.json", True),
+            ("dashboard/people/0a.json", True),
+            ("dashboard/people/0a.json.br", False),
+            ("dashboard/people/notes.json", False),
+            ("dashboard/people", False),
             ("dashboard/people-version.json", True),
             ("dashboard/people.json", False),
             ("dashboard/people-list.json.br", False),
@@ -454,7 +504,8 @@ class ServerTests(unittest.TestCase):
             "/index.html": "no-cache",
             "/people-version.json": "no-cache",
             "/people-list.json": "no-cache",
-            "/people-details.json?v=0000000000000000": "no-cache",
+            "/people-figures.json?v=0000000000000000": "no-cache",
+            "/people/0a.json?v=00000000": "no-cache",
             "/people-list.json?v=": "no-cache",
             "/field-labels.json": "no-cache",
             "/field-labels.json?v=x": "no-cache",
@@ -579,6 +630,48 @@ class ServerTests(unittest.TestCase):
                 self.assertNotIn("unsafe-inline", script_policy)
 
 
+class PreloadTests(unittest.TestCase):
+    """The page names the files its URL reads in a `Link` header (issue #186),
+    so a person's link loads that person and not the 60,568-row list."""
+
+    VERSION = ServerTests.VERSION
+    PID = "p0a1d6eb067f0"
+    OTHER = "p6e09fd798d12"
+
+    def names(self, url: str) -> list[str]:
+        return [u.split("?")[0].removeprefix("/") for u in serve.preloads(url, self.VERSION)]
+
+    def test_each_route_names_what_it_reads(self):
+        always = ["people-version.json", "people-tables.json"]
+        labels = ["docs/concept-map.json", "field-labels.json"]
+        for url, expected in {
+            "/": always,
+            "/?q=x": always,
+            "/suvestine": [*always, "people-list.json", "people-figures.json"],
+            "/pokyciai/": [*always, "people-list.json", "people-figures.json"],
+            "/partiju-keitimai": [*always, "people-list.json"],
+            "/apreptis": [*always, *labels],
+            f"/asmuo/ona-naujoji-{self.PID}": [*always, "people/0a.json", *labels],
+            f"/asmuo/{self.PID}/": [*always, "people/0a.json", *labels],
+            f"/palyginti/{self.PID},{self.OTHER}": [*always, "people/0a.json", "people/6e.json", *labels],
+            # Two people of one file, a file that does not exist, an old link.
+            f"/palyginti/{self.PID},p0a0000000000": [*always, "people/0a.json", *labels],
+            "/asmuo/pff0000000000": [*always, *labels],
+            "/asmuo/ona-naujoji": [*always, *labels],
+        }.items():
+            with self.subTest(url):
+                self.assertEqual(self.names(url), expected)
+
+    def test_the_urls_are_the_ones_the_page_asks_for(self):
+        urls = serve.preloads(f"/asmuo/{self.PID}", self.VERSION)
+        self.assertIn("/people-tables.json?v=t1", urls)
+        self.assertIn("/people/0a.json?v=aa", urls)
+
+    def test_the_view_list_is_the_routers(self):
+        self.assertEqual(set(serve.ROUTE_READS), set(serve.ROUTE_PATHS))
+        self.assertLessEqual({n for reads in serve.ROUTE_READS.values() for n in reads}, set(serve.VERSIONED_FILES))
+
+
 class VersionedIndexTests(unittest.TestCase):
     """Step 2 of issue #186: the split index's two big files are cached at the
     edge for good when asked for by their content hash, and leave the server
@@ -642,13 +735,30 @@ class VersionedIndexTests(unittest.TestCase):
         # A request that lands mid-deploy: the old version file's hash, the
         # new file on disk. Pinned for a year, the edge would serve these
         # bytes under the old name to every later visit.
-        for query in ("", "?v=", "?v=0000000000000000", f"?v={self.version}x", f"?x=1&v={self.version[:-1]}"):
+        for query in ("", "?v=", "?v=0000000000000000", f"?v={self.version}x", f"?x=1&v={self.version[:-1]}", f"?v={self.version[:7]}"):
             with self.subTest(query):
                 _, headers, _ = self.get(f"/people-list.json{query}")
                 self.assertEqual(headers["cache-control"], "no-cache")
         self.list.write_bytes(self.LIST.replace(b"b1", b"b2"))
         _, headers, _ = self.get(f"/people-list.json?v={self.version}")
         self.assertEqual(headers["cache-control"], "no-cache")
+
+    def test_a_person_file_is_immutable_under_its_short_hash(self):
+        # The version file names eight digits of each of the 256.
+        body = b'{"campaigns":{},"people":{}}'
+        (self.root / "dashboard" / "people").mkdir()
+        (self.root / "dashboard" / "people" / "0a.json").write_bytes(body)
+        version = __import__("hashlib").blake2s(body, digest_size=8).hexdigest()
+        for query, expected in (
+            (f"?v={version[:8]}", serve.IMMUTABLE_CACHE_CONTROL),
+            (f"?v={version}", serve.IMMUTABLE_CACHE_CONTROL),
+            (f"?v={version[:7]}", "no-cache"),
+            ("?v=00000000", "no-cache"),
+            ("", "no-cache"),
+        ):
+            with self.subTest(query):
+                status, headers, got = self.get(f"/people/0a.json{query}", {"Accept-Encoding": "gzip"})
+                self.assertEqual((status, headers["cache-control"]), (200, expected))
 
     def test_brotli_is_preferred_then_gzip(self):
         status, headers, body = self.get("/people-list.json", {"Accept-Encoding": "gzip, deflate, br"})

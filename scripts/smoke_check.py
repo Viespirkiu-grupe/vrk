@@ -13,12 +13,14 @@ What it asks, each a pass or a failure:
   links are 200 and `immutable` -- the page without its bundle is #183's
   failure, which a status check on `/` alone does not see.
 - `/people-version.json` is 200 `no-cache` JSON naming the index's build and
-  the hash of each half; `/people-list.json?v=<hash>` and
-  `/people-details.json?v=<hash>` are 200, compressed when asked, `immutable`
-  (the server checks `v` against the file it holds, so a mismatch here means
-  the version file and the files disagree), parse, and carry that build.
-- One record from the index (the first person with a portrait, their newest
-  candidacy) is 200 and parses; `--record` names another.
+  the hash of every other file; each `/people-<part>.json?v=<hash>` is 200,
+  compressed when asked, `immutable` (the server checks `v` against the file
+  it holds, so a mismatch here means the version file and the files disagree),
+  parses, and carries that build.
+- `/people/<xx>.json?v=<hash>` holds the first person of the list who has a
+  portrait, whole.
+- One record (that person's newest candidacy) is 200 and parses; `--record`
+  names another.
 - That person's portrait, `/portraits/<pid>.webp?v=<version>`, is 200
   `image/webp` and `immutable`.
 - Their page, `/asmuo/<slug>-<pid>`, and `/suvestine` answer with the page.
@@ -39,7 +41,7 @@ import unicodedata
 import urllib.error
 import urllib.parse
 import urllib.request
-from typing import Dict, List, Optional, Tuple
+from typing import Dict, List, Optional
 
 IMMUTABLE = "immutable"
 NO_CACHE = "no-cache"
@@ -147,32 +149,40 @@ class Checker:
         return value
 
 
-def join_people(listing: dict, details: dict) -> dict:
-    """Enough of person_index_files.join_index to pick a record: `id` and `c`.
-
-    Not an import of it: this script runs on the server with Python and
-    nothing else.
-    """
-    elections = listing.get("elections") or []
-    people = []
-    for entry, rows in zip(listing.get("people") or [], details.get("people") or []):
-        e = [dict(row, id=elections[c["ei"]]["id"]) for c, row in zip(entry.get("e") or [], rows)]
-        people.append(dict(entry, e=e))
-    return {"portraits": listing.get("portraits"), "people": people}
+PARTS = ("tables", "list", "workplaces", "figures")
 
 
-def pick_person(index: dict, record: Optional[str]) -> Tuple[Optional[dict], Optional[dict]]:
-    """The person and candidacy to probe: `--record`'s, or the first with a portrait."""
-    people = index.get("people") or []
-    for person in people:
-        for candidacy in person.get("e") or []:
-            if record and record_path(candidacy) == record:
-                return person, candidacy
-    if record:
-        return None, None
-    with_portrait = [person for person in people if person.get("ph") and person.get("e")]
-    person = (with_portrait or [p for p in people if p.get("e")] or [None])[0]
-    return person, (person["e"][-1] if person else None)
+def misaligned(parts: Dict[str, dict]) -> str:
+    """How the files that run over all candidacies disagree, or "" if they do not."""
+    listing = parts["list"]
+    rows = sum(listing.get("len") or [])
+    lengths = {
+        "ei": len(listing.get("ei") or []),
+        "wp": len(parts["workplaces"].get("wp") or []),
+        "m": len((parts["figures"].get("m") or [[]])[0]),
+    }
+    wrong = [f"{name} has {length}" for name, length in lengths.items() if length != rows]
+    return f"{rows} candidacies, but " + ", ".join(wrong) if wrong else ""
+
+
+def first_person(c: Checker, version: dict, tables: dict) -> Optional[dict]:
+    """The first person of the list with a portrait, from their own file."""
+    hashes = version.get("people") or {}
+    files: Dict[str, Optional[object]] = {}
+    found = None
+    for pid, *_ in (tables.get("first") or [])[:20]:
+        name = pid[1:3]
+        path = f"/people/{name}.json?v={hashes.get(name, '')}"
+        if name not in files:
+            files[name] = c.json(path, c.expect(path, 200, "application/json", IMMUTABLE, gzip_ok=True))
+        shard = files[name]
+        person = (shard.get("people") or {}).get(pid) if isinstance(shard, dict) else None
+        if not c.check(f"{path} holds {pid}", bool(person and person.get("e"))):
+            return found
+        if person.get("ph"):
+            return person
+        found = found or person
+    return found
 
 
 def run(base: str, record: Optional[str] = None) -> int:
@@ -189,41 +199,37 @@ def run(base: str, record: Optional[str] = None) -> int:
             c.expect(asset, 200, cache=IMMUTABLE)
 
     version = c.json("/people-version.json", c.expect("/people-version.json", 200, "application/json", NO_CACHE, gzip_ok=True))
-    halves: Dict[str, dict] = {}
+    parts: Dict[str, dict] = {}
     if isinstance(version, dict):
-        for half in ("list", "details"):
-            path = f"/people-{half}.json?v={urllib.parse.quote(str(version.get(half, '')))}"
+        for part in PARTS:
+            path = f"/people-{part}.json?v={urllib.parse.quote(str(version.get(part, '')))}"
             response = c.expect(path, 200, "application/json", IMMUTABLE, gzip_ok=True)
             if response is not None:
                 c.check(f"{path} is compressed when asked", response.header("content-encoding") in ("gzip", "br", "zstd"), response.header("content-encoding") or "sent uncompressed")
             value = c.json(path, response)
             if isinstance(value, dict):
-                halves[half] = value
+                parts[part] = value
                 c.check(f"{path} is build {version.get('build')}", value.get("build") == version.get("build"), f"it says {value.get('build')!r}")
-    index = None
-    if len(halves) == 2:
-        index = join_people(halves["list"], halves["details"])
-        people = index["people"]
+    person = None
+    if len(parts) == len(PARTS):
+        people = parts["list"].get("len") or []
         c.check("the index lists people", bool(people), f"{len(people)} people")
-        c.check(
-            "list and details align",
-            len(halves["list"].get("people") or []) == len(halves["details"].get("people") or []),
-        )
+        problem = misaligned(parts)
+        c.check("the index files align", not problem, problem)
+        person = first_person(c, version, parts["tables"])
     for path in ("/field-labels.json", "/docs/concept-map.json"):
         c.json(path, c.expect(path, 200, "application/json", NO_CACHE, gzip_ok=True))
 
-    person, candidacy = pick_person(index, record) if isinstance(index, dict) else (None, None)
-    if record and candidacy is None:
-        c.check(f"{record} is a candidacy in the index", False)
-    if candidacy is not None:
-        path = record_path(candidacy)
+    path = record or (record_path(person["e"][-1]) if person else None)
+    if path:
         value = c.json(path, c.expect(path, 200, "application/json", NO_CACHE, gzip_ok=True))
         if value is not None:
-            c.check(f"{path} is the record it names", isinstance(value, dict) and value.get("electionId") == candidacy["id"])
+            election = path.split("/")[2] if path.count("/") >= 3 else ""
+            c.check(f"{path} is the record it names", isinstance(value, dict) and value.get("electionId") == election)
     if person is not None and person.get("ph"):
-        version = (index.get("portraits") or {}).get("v", "")
-        path = f"/portraits/{urllib.parse.quote(person['pid'], safe='')}.webp" + (f"?v={urllib.parse.quote(version)}" if version else "")
-        portrait = c.expect(path, 200, "image/webp", IMMUTABLE if version else NO_CACHE)
+        portraits = (parts["tables"].get("portraits") or {}).get("v", "")
+        path = f"/portraits/{urllib.parse.quote(person['pid'], safe='')}.webp" + (f"?v={urllib.parse.quote(portraits)}" if portraits else "")
+        portrait = c.expect(path, 200, "image/webp", IMMUTABLE if portraits else NO_CACHE)
         if portrait is not None:
             c.check(f"{path} is a WebP", portrait.body[:4] == b"RIFF" and portrait.body[8:12] == b"WEBP")
     elif person is not None:

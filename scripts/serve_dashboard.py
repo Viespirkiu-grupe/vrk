@@ -2,10 +2,9 @@
 
 Build first with `cd frontend && npm ci && npm run build`, then run this script
 from any directory. The site root `/` is frontend/dist (issue #184); the index
-(`/people-version.json`, `/people-list.json`, `/people-details.json`) and
+(`/people-version.json`, the four files it names and `/people/<xx>.json`) and
 `/field-labels.json` are served beside the page from where the builders write
-them, `dashboard/`. Besides
-those, only data/, portraits/ and docs/concept-map.json are reachable. The
+them, `dashboard/`. Besides those, only data/, portraits/ and docs/concept-map.json are reachable. The
 page's own routes (`/asmuo/<pid>`, `/suvestine`, …; see `ROUTE_PATHS`) answer
 with the built index.html, which routes on the client. Every other URL
 resolves inside the build, so no source directory, repository file or listing
@@ -25,12 +24,16 @@ stay allowed beside it, for a health check from inside the container.
 
 Caching (issue #186): Astro's content-hashed `/_astro/*` files are
 `immutable` for a year, and so is a web portrait asked for with its set's
-version (`/portraits/<pid>.webp?v=…`, issue #187), and so is the index's list
-or details file asked for with `?v=` equal to the hash of what is on disk now
-(step 2 of #186); everything else (HTML, the version file, records, the
-concept map, and an index file asked for with any other `v`) is `no-cache`,
-kept but revalidated on every load. docs/DASHBOARD.md has the rules, and
-docs/DEPLOY.md the Cloudflare cache rules production needs beside them.
+version (`/portraits/<pid>.webp?v=…`, issue #187), and so is an index file
+asked for with `?v=` equal to the hash of what is on disk now; everything else
+(HTML, the version file, records, the concept map, and an index file asked for
+with any other `v`) is `no-cache`, kept but revalidated on every load.
+docs/DASHBOARD.md has the rules, and docs/DEPLOY.md the Cloudflare cache rules
+production needs beside them.
+
+The page is sent with a `Link: …; rel=preload` header naming the index files
+its URL will read, so the browser asks for them together with the script
+rather than after running it (`preloads`).
 """
 
 from __future__ import annotations
@@ -38,8 +41,11 @@ from __future__ import annotations
 import argparse
 import gzip
 import hashlib
+import json
 import os
+import re
 import sys
+import threading
 from collections import OrderedDict
 from email.utils import formatdate, parsedate_to_datetime
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
@@ -64,14 +70,26 @@ SERVED_FILES = ("docs/concept-map.json",)
 #: there on disk and are served at the root, beside the page that fetches them
 #: (issue #184).
 INDEX_DIR = "dashboard"
-INDEX_FILES = ("people-version.json", "people-list.json", "people-details.json", "field-labels.json")
+VERSION_FILE = "people-version.json"
 
-#: The two index files the page asks for with `?v=<content hash>`, the hash
-#: people-version.json names (scripts/person_index_files.py). Such a URL is
-#: immutable only while `v` is the hash of the file on disk: a request that
-#: lands mid-deploy, with the old version file's hash and the new file's
-#: bytes, must not be pinned at the edge for a year under the old name.
-VERSIONED_FILES = ("people-list.json", "people-details.json")
+#: The index files the page asks for with `?v=<content hash>`, the hash
+#: people-version.json names (scripts/person_index_files.py), by the name it
+#: gives them. Such a URL is immutable only while `v` is the hash of the file
+#: on disk: a request that lands mid-deploy, with the old version file's hash
+#: and the new file's bytes, must not be pinned at the edge for a year under
+#: the old name.
+VERSIONED_FILES = {
+    "tables": "people-tables.json",
+    "list": "people-list.json",
+    "workplaces": "people-workplaces.json",
+    "figures": "people-figures.json",
+}
+INDEX_FILES = (VERSION_FILE, *VERSIONED_FILES.values(), "field-labels.json")
+
+#: One of the 256 files of whole people, versioned the same way, except that
+#: the version file names only the first digits of each hash.
+SHARD = re.compile(r"people/[0-9a-f]{2}\.json")
+SHARD_VERSION_DIGITS = 8
 
 #: Copies a builder wrote beside a file, most preferred first, by the
 #: Accept-Encoding token that admits them.
@@ -112,7 +130,10 @@ ALLOWED_HOSTS = {"127.0.0.1", "localhost", "[::1]", "::1"}
 #: mtime-keyed gzip cache: path -> (mtime, gzipped body). An LRU, so a long
 #: browsing session over 113k record files evicts one small entry rather
 #: than throwing away the compressed index with everything else.
+#: Requests run in threads, and an entry may be evicted between finding it
+#: and marking it used, so every look at it is under the lock.
 _CACHE: OrderedDict[str, tuple[float, bytes]] = OrderedDict()
+_CACHE_LOCK = threading.Lock()
 _CACHE_MAX_ENTRIES = 512
 
 #: Astro bundles scripts and styles locally. The dynamic record renderers
@@ -142,22 +163,23 @@ def _query_version(query: str) -> str:
 
 def is_versioned(url_path: str) -> bool:
     """Is this one of the index files whose `?v=` can make it immutable?"""
-    path = url_path.split("#", 1)[0].split("?", 1)[0]
-    return path.lstrip("/") in VERSIONED_FILES
+    name = url_path.split("#", 1)[0].split("?", 1)[0].lstrip("/")
+    return name in VERSIONED_FILES.values() or bool(SHARD.fullmatch(name))
 
 
 def cache_control(url_path: str, current: str | None = None) -> str:
     """The Cache-Control a successful response to this URL carries.
 
     `current` is the content hash of the file a versioned index URL names;
-    without it, or with a `v` that is not it, the answer is `no-cache`.
+    without it, or with a `v` that is not it or its first digits, the answer
+    is `no-cache`.
     """
     path, _, query = url_path.split("#", 1)[0].partition("?")
     if path.startswith(IMMUTABLE_PREFIX):
         return IMMUTABLE_CACHE_CONTROL
     if path.startswith(PORTRAITS_PREFIX) and _query_version(query):
         return IMMUTABLE_CACHE_CONTROL
-    if is_versioned(path) and current and _query_version(query) == current:
+    if is_versioned(path) and current and _query_version(query) in (current, current[:SHARD_VERSION_DIGITS]):
         return IMMUTABLE_CACHE_CONTROL
     return REVALIDATE_CACHE_CONTROL
 
@@ -179,6 +201,55 @@ def content_hash(path: Path) -> str | None:
     digest = hashlib.blake2s(path.read_bytes(), digest_size=8).hexdigest()
     _HASHES[str(path)] = (key, digest)
     return digest
+
+
+#: What each view waits for besides the tables, by VERSIONED_FILES name; the
+#: same as `route` in frontend/src/scripts/dashboard.js. The front page fetches
+#: the list too, but opens without it, and naming 0.7 MB here would have it
+#: compete with the script and the fonts the first rows do need.
+ROUTE_READS = {
+    "/suvestine": ("list", "figures"),
+    "/iskelejai": ("list", "figures"),
+    "/pokyciai": ("list", "figures"),
+    "/partiju-keitimai": ("list",),
+    "/apreptis": (),
+}
+#: What a page that draws a person's answers, or names their fields, reads.
+LABEL_URLS = ("/docs/concept-map.json", "/field-labels.json")
+ROUTE_PID = re.compile(r"(?:^|[-/,])p([0-9a-f]{2})[0-9a-f]{10}(?=,|/?$)")
+
+
+def preloads(url_path: str, version: dict) -> list[str]:
+    """The URLs the page at `url_path` fetches first, spelled as it spells them.
+
+    A person's link needs their own file and none of the list, so this is
+    where a shared link is told apart from the front page before any script
+    has run. Their records are not worth naming: measured, they only took
+    bandwidth from the script. `version` is people-version.json. A route this
+    does not know gets the two files every page reads.
+    """
+    path = url_path.split("#", 1)[0].split("?", 1)[0]
+    route = path.rstrip("/") or "/"
+    reads = ["tables", *ROUTE_READS.get(route, ())]
+    urls = [f"/{VERSION_FILE}"]
+    urls += [f"/{VERSIONED_FILES[name]}?v={version[name]}" for name in reads if name in version]
+    if path.startswith(ROUTE_PREFIXES):
+        shards = version.get("people") or {}
+        names = dict.fromkeys(ROUTE_PID.findall(path))
+        urls += [f"/people/{name}.json?v={shards[name]}" for name in names if name in shards]
+    if path.startswith(ROUTE_PREFIXES) or route == "/apreptis":
+        urls += LABEL_URLS
+    return urls
+
+
+def preload_header(url_path: str, index_dir: Path) -> str:
+    """The `Link` value for the page at this URL, empty without an index."""
+    try:
+        urls = preloads(url_path, json.loads(_read(index_dir / VERSION_FILE)))
+    except (OSError, ValueError):
+        return ""
+    # `crossorigin` is what makes the browser hand the response to `fetch`.
+    return ", ".join(f"<{url}>; rel=preload; as=fetch; crossorigin" for url in urls)
 
 
 def accepted_encodings(header: str) -> set[str]:
@@ -240,15 +311,17 @@ def _read(path: Path) -> bytes:
 def _cached(path: Path, make) -> bytes:  # noqa: ANN001 - a zero-argument callable
     key = str(path)
     mtime = path.stat().st_mtime
-    hit = _CACHE.get(key)
-    if hit and hit[0] == mtime:
-        _CACHE.move_to_end(key)
-        return hit[1]
+    with _CACHE_LOCK:
+        hit = _CACHE.get(key)
+        if hit and hit[0] == mtime:
+            _CACHE.move_to_end(key)
+            return hit[1]
     body = make()
-    _CACHE[key] = (mtime, body)
-    _CACHE.move_to_end(key)
-    while len(_CACHE) > _CACHE_MAX_ENTRIES:
-        _CACHE.popitem(last=False)
+    with _CACHE_LOCK:
+        _CACHE[key] = (mtime, body)
+        _CACHE.move_to_end(key)
+        while len(_CACHE) > _CACHE_MAX_ENTRIES:
+            _CACHE.popitem(last=False)
     return body
 
 
@@ -284,7 +357,10 @@ def _is_served(translated: Path, root: Path) -> bool:
         return True
     files = {os.path.normpath(name) for name in SERVED_FILES}
     files |= {os.path.join(INDEX_DIR, name) for name in INDEX_FILES}
-    return relative in files
+    if relative in files:
+        return True
+    folder, _, name = relative.replace(os.sep, "/").partition("/")
+    return folder == INDEX_DIR and bool(SHARD.fullmatch(name))
 
 
 def _host_names(hosts) -> frozenset[str]:  # noqa: ANN001 - any iterable of str
@@ -324,7 +400,7 @@ class GzipHandler(SimpleHTTPRequestHandler):
         name = relative.as_posix()
         if relative.parts[:1] and relative.parts[0] in SERVED_ROOTS or name in SERVED_FILES:
             return str(translated)
-        if name in INDEX_FILES:
+        if name in INDEX_FILES or SHARD.fullmatch(name):
             return str(root / INDEX_DIR / name)
         return str(root / BUILD_DIR / relative)
 
@@ -419,12 +495,21 @@ class GzipHandler(SimpleHTTPRequestHandler):
             return
 
         mtime = path.stat().st_mtime
-        etag = f'W/"{hashlib.blake2s(body, digest_size=8).hexdigest()}"'
+        links = ""
+        if path.suffix == ".html":
+            index_dir = Path(self.directory) / INDEX_DIR
+            links = preload_header(self.path, index_dir)
+            if links:
+                # They name the current index, so a rebuilt one is a changed page.
+                mtime = max(mtime, (index_dir / VERSION_FILE).stat().st_mtime)
+        etag = f'W/"{hashlib.blake2s(body + links.encode(), digest_size=8).hexdigest()}"'
         last_modified = formatdate(mtime, usegmt=True)
         if self._not_modified(etag, mtime):
             self.send_response(304)
             self.send_header("ETag", etag)
             self.send_header("Last-Modified", last_modified)
+            if links:
+                self.send_header("Link", links)
             self.send_header("Content-Length", "0")
             self.end_headers()
             return
@@ -434,6 +519,8 @@ class GzipHandler(SimpleHTTPRequestHandler):
         self.send_header("Content-Length", str(len(body)))
         self.send_header("ETag", etag)
         self.send_header("Last-Modified", last_modified)
+        if links:
+            self.send_header("Link", links)
         self.end_headers()
         self.wfile.write(body)
 
@@ -490,7 +577,7 @@ def main(argv: list[str] | None = None) -> int:
     os.chdir(Path(__file__).resolve().parents[1])
     if not Path("frontend/dist/index.html").is_file():
         print("Astro build not found. Run: cd frontend && npm ci && npm run build", file=sys.stderr)
-    if not Path("dashboard/people-list.json").is_file():
+    if not Path(INDEX_DIR, VERSION_FILE).is_file():
         print("Person index not found. After obtaining the corpus, run: python3 scripts/build_person_index.py", file=sys.stderr)
     server = make_server(args.bind, args.port, args.allow_hosts)
     also = f", also as {', '.join(args.allow_hosts)}" if args.allow_hosts else ""

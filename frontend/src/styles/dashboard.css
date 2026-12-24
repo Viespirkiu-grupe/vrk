@@ -79,6 +79,8 @@ html.nav-open, html.nav-open body { overflow: hidden; }
 #count { flex: 1; min-width: 0; color: var(--muted); font-variant-numeric: tabular-nums; }
 #csvBtn { flex: 0 0 auto; font-size: 12px; padding: 5px 9px; }
 #results { max-height: 62vh; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+/* The room the rows will take, so nothing below jumps when they arrive. */
+#results:empty { height: 62vh; }
 .row { display: flex; align-items: flex-start; gap: 10px; padding: 14px 6px; border-bottom: var(--border); cursor: pointer; transition: background var(--transition); }
 .row:hover { background: var(--shade); }
 .row.active { background: var(--accent-soft); box-shadow: inset 3px 0 0 var(--accent); }
@@ -271,6 +273,9 @@ table.covgrid td.never { color: var(--muted); background: repeating-linear-gradi
   #resetFiltersBtn { min-height: 44px; font-size: 13px; }
   #filterrow { margin-top: 8px; }
   #results { max-height: 40vh; }
+  #results:empty { height: 40vh; }
+  /* A view still loading keeps the footer out of sight, where it ends up. */
+  #person:has(> .loading:only-child), #person:has(> #intro:only-child) { min-height: 100vh; }
   .row { padding-block: 16px; }
   #cmpcount { flex-basis: auto; }
   #person { overflow-y: visible; padding: 28px 24px 36px; }

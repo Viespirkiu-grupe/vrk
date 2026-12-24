@@ -230,7 +230,7 @@ The key is **normalized name + birth date**: NFC, uppercase, collapsed
 whitespace, diacritics kept, paired with `gimimo-data`, falling back to
 `~gimimo-metai` where only a year is published.
 
-The person index (`dashboard/people-list.json`) gives each person a **`pid`**:
+The person index (`dashboard/people/`) gives each person a **`pid`**:
 `p` + 12 hex digits of blake2s over `NAME|birth`, anchored at the earliest
 fragment so it is stable. `scraper/person_overrides.json` holds reviewed
 decisions the key cannot make (a changed surname: merged, with old keys under

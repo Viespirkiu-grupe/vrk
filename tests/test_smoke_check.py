@@ -78,7 +78,8 @@ class AgainstServeDashboard(unittest.TestCase):
             "ok    GET /_astro/index.abc.js -> 200",
             "ok    GET /people-version.json -> 200 application/json",
             "ok    the index lists people",
-            "ok    list and details align",
+            "ok    the index files align",
+            f"holds {synthetic_repo.PID}",
             "ok    GET /data/2020-seimo/vardenis-pavardenis-2020-seimo.json -> 200 application/json",
             f"ok    GET /portraits/{synthetic_repo.PID}.webp?v={synthetic_repo.PORTRAIT_VERSION} -> 200 image/webp",
             f"ok    GET /asmuo/vardenis-pavardenis-{synthetic_repo.PID} -> 200 text/html",
@@ -95,7 +96,7 @@ class AgainstServeDashboard(unittest.TestCase):
         self.assertIn(f"ok    GET {record} -> 200", out)
         code, out = run_quiet(self.base, record="/data/2019-prezidento/nobody-2019-prezidento.json")
         self.assertEqual(code, 1)
-        self.assertIn("is a candidacy in the index", out)
+        self.assertIn("FAIL  GET /data/2019-prezidento/nobody-2019-prezidento.json -> 200", out)
 
     def test_a_page_without_its_bundle_fails(self):
         # #183's failure, one level down: the HTML is there, the bundle is not.

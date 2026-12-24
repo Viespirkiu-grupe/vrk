@@ -18,7 +18,7 @@ root `dist/`, which holds data releases.
 From the repository root:
 
 ```bash
-python scripts/build_person_index.py   # requires data/; writes dashboard/people-{list,details,version}.json
+python scripts/build_person_index.py   # requires data/; writes dashboard/people-*.json and people/
 python scripts/build_web_portraits.py  # requires data/ + the index; writes portraits/, flags the index
 cd frontend
 npm ci
@@ -92,7 +92,7 @@ response carries `nosniff`, a narrow CSP and `no-referrer`.
 | URL | File |
 |---|---|
 | `/`, `/_astro/*`, `/branding/*`, `/fonts/*` | `frontend/dist/` |
-| `/people-version.json`, `/people-list.json`, `/people-details.json`, `/field-labels.json` | `dashboard/` |
+| `/people-{version,tables,list,workplaces,figures}.json`, `/people/<xx>.json`, `/field-labels.json` | `dashboard/` |
 | `/data/<election>/<file>.json` | `data/` |
 | `/portraits/<pid>.webp?v=<version>` | `portraits/` |
 | `/docs/concept-map.json` | `docs/concept-map.json` |
@@ -108,7 +108,7 @@ The page fetches these by absolute URL. Only the view paths fall back to
 |---|---|
 | `/_astro/*` | `public, max-age=31536000, immutable` (content-hashed names) |
 | `/portraits/<pid>.webp?v=<version>` | `public, max-age=31536000, immutable` (`v` is the portrait set's hash) |
-| `/people-list.json?v=<hash>`, `/people-details.json?v=<hash>` | immutable **only while `<hash>` is the content hash of the file on disk**, else `no-cache` |
+| `/people-<part>.json?v=<hash>`, `/people/<xx>.json?v=<hash>` | immutable **only while `<hash>` is the content hash of the file on disk** (or its first 8 digits), else `no-cache` |
 | everything else | `no-cache` |
 
 - `no-cache` keeps the copy but revalidates it; the page's fetches say the
@@ -119,39 +119,58 @@ The page fetches these by absolute URL. Only the view paths fall back to
 - Only 200 and 304 carry `Cache-Control`; a 404 is never immutable. Every
   compressible response carries `Vary: Accept-Encoding`.
 - `build_person_index.py` writes `.br` (quality 11, needs `brotli`) and
-  `.gz` (level 9) beside the list and details files. The server sends the
-  best one the client accepts, if it is not older than the file; anything
-  else is gzipped on the fly into an mtime-keyed LRU.
+  `.gz` (level 9) beside every index file. The server sends the best one the
+  client accepts, if it is not older than the file; anything else is gzipped
+  on the fly into an mtime-keyed LRU.
+- The HTML of a view names the index files that view reads in a
+  `Link: …; rel=preload` header (`ROUTE_READS`, held to the page's `route()`
+  by `tests/test_dashboard_ui.py`), so the browser fetches them alongside the
+  script instead of after it.
 
 `tests/test_serve_dashboard.py` holds all of this. The Cloudflare rule is in
 [DEPLOY.md](DEPLOY.md).
 
 ## The index files
 
-Three files in `dashboard/`, written by `scripts/person_index_files.py`
-(sizes from the 2026-10-24 index):
+Written to `dashboard/` by `scripts/person_index_files.py` (sizes from the
+2026-10-24 index):
 
 | File | Holds | Raw | brotli |
 |---|---|---|---|
-| `people-version.json` | `build`, and `list` / `details`, the content hash of each (blake2s, 16 hex digits) | 79 B | |
-| `people-list.json` | every top-level table but `campaigns`, plus `partyIds`; per person `pid`, `n`, `b`, `ph`, `ak`, `kn`; per candidacy `ei`, `pi`, `w`, `sv`, `ap`, `tb`, `wm`, `wt`, `r` | 9.4 MB | 1.3 MB |
-| `people-details.json` | `campaigns`; per person, per candidacy `{wp, m, c, lt, ed, v, cv, ck, ds}` | 14.8 MB | 2.8 MB |
+| `people-version.json` | `build`, and the content hash of every other file (blake2s; 16 hex digits, 8 for a shard) | 4 KB | 1 KB |
+| `people-tables.json` | every top-level table but `campaigns`, and `first`, the list's 300 opening rows | 106 KB | 22 KB |
+| `people-list.json` | per person `n`, `b`, `ph`, `ak`; per candidacy election, nominator, outcome, place, office, nationality | 3.9 MB | 0.7 MB |
+| `people-workplaces.json` | per candidacy `wp` | 4.6 MB | 0.7 MB |
+| `people-figures.json` | `campaigns`; per candidacy `m`, `lt`, `ds`, `ed`, `v`, `cv`, `ck` | 4.4 MB | 1.0 MB |
+| `people/<xx>.json` | everything about the people whose pid starts `p<xx>`, and their campaigns | 256 × 100 KB | 256 × 27 KB |
 
-- `ei` indexes `elections`; `pi` indexes `partyIds`, the sorted keys of
-  `parties`.
+What a view fetches, besides the version and the tables:
+
+| View | Files |
+|---|---|
+| front page | the list, after the opening rows are drawn |
+| a person, a comparison | one shard per person; the list once the reader turns to it |
+| search | the list, then the workplaces |
+| `/suvestine`, `/iskelejai`, `/pokyciai` | the list and the figures |
+| `/partiju-keitimai` | the list |
+| `/apreptis` | nothing more |
+| ⬇ CSV | the list, the workplaces and the figures |
+
+- The list, workplaces and figures are columnar: one array per field, over
+  every candidacy in list order, `len` saying how many each person has.
+  Fields few candidacies fill are `[gaps, values]`. The decoder is
+  `frontend/src/lib/people.js`.
+- `ei` indexes `elections`; `pi` indexes the sorted keys of `parties`.
 - The natural key `k` is not sent: the page rebuilds it as
   `n.toUpperCase() + "|" + (b || "")`, and `kn` carries it where that would
-  be wrong.
-- `people-details.json`'s `people[i][j]` belongs to the list's
-  `people[i].e[j]`; the page merges them.
-- Both files carry the same `build`. A page holding files from two builds
-  re-reads the version file and reloads once.
+  be wrong. Nor is the pid, which the page hashes from `k`
+  (`frontend/src/lib/pid.js`).
+- Every hashed file but the shards carries the same `build`. A page holding
+  files from two builds re-reads the version file and reloads once.
 
-The page draws the list, facets and name/party search from the list file;
-views that need the details (person, comparison, statistics, nominators,
-movers, CSV) show „kraunama…“ until it lands. Python reads the joined index
-with `person_index_files.load_index()`; `join_index(split_index(x)) == x`
-byte for byte.
+What waits for a file says „kraunama…“ until it lands. Python reads the
+joined index with `person_index_files.load_index()`; `join_index` over the
+tables and shards of `split_index(x)` is `x`, byte for byte.
 
 ## Identity: how candidacies become persons
 
@@ -181,8 +200,8 @@ people. The builder fails if any override key stops matching.
 
 ## What the page offers
 
-- **Search and facets**, answered from the list file: free text over names,
-  party names and workplace; selects for election, nominator, municipality,
+- **Search and facets**, answered from the list file and, for workplaces, the
+  workplaces file: free text over names, party names and workplace; selects for election, nominator, municipality,
   constituency, office, outcome and declared nationality. A person matches
   when one candidacy passes every active filter.
 - **Election picker:** terms, newest first. Picking a general election

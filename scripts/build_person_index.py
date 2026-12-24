@@ -88,8 +88,8 @@ Run from the repo root:
 
     python scripts/build_person_index.py
 
-Reads data/<election-id>/*.json and scraper/elections.json, writes
-dashboard/people-list.json, people-details.json and people-version.json
+Reads data/<election-id>/*.json and scraper/elections.json, writes the index
+to dashboard/ as people-version.json, the files it names and people/<xx>.json
 (scripts/person_index_files.py has the split, issue #186) with their `.br` /
 `.gz` copies, and prints the audit counts so a run is its own sanity check.
 """
@@ -97,7 +97,6 @@ dashboard/people-list.json, people-details.json and people-version.json
 from __future__ import annotations
 
 import argparse
-import hashlib
 import json
 import re
 import sys
@@ -132,7 +131,7 @@ from scraper.shared.tautybe import tautybe  # noqa: E402
 
 import field_coverage  # noqa: E402
 from build_web_portraits import PORTRAITS_DIR, apply_portrait_flags  # noqa: E402
-from person_index_files import INDEX_DIR, LIST_NAME, write_index  # noqa: E402
+from person_index_files import INDEX_DIR, LIST_NAME, person_order, person_pid, write_index  # noqa: E402
 
 DATA_ROOT = Path("data")
 OUTPUT_PATH = INDEX_DIR / LIST_NAME
@@ -331,17 +330,6 @@ def income_is_employment_only(record: dict) -> bool:
 
 def person_key(name: str | None, birth: str | None) -> str:
     return f"{name or '?'}|{birth or '?'}"
-
-
-def person_pid(key: str) -> str:
-    """The persistent person id: `p` + 12 hex digits over the natural key.
-
-    Deterministic — a rebuild, a new election, or a fresh checkout all yield
-    the same id for the same person — and short enough for a URL hash. 48
-    bits over ~61k persons puts an accidental collision around 1e-6; the
-    builder still checks rather than trusts.
-    """
-    return "p" + hashlib.blake2s(key.encode("utf-8"), digest_size=6).hexdigest()
 
 
 def load_overrides(path: Path = OVERRIDES_PATH) -> dict:
@@ -698,7 +686,7 @@ def build_index(
             ],
         }
 
-    entries = sorted(people.values(), key=lambda p: (-len(p["e"]), p["n"] or ""))
+    entries = sorted(people.values(), key=person_order)
     multi = sum(1 for p in entries if len({e["id"] for e in p["e"]}) > 1)
     # Only the elections actually present are carried into the index; the
     # dashboard reads its labels, chronology and term grouping (`parent`)
@@ -867,9 +855,8 @@ def main() -> int:
     # change, scripts/build_web_portraits.py runs next and re-stamps it.
     apply_portrait_flags(index, PORTRAITS_DIR)
 
-    # Split into the list the page needs first and the details it fetches
-    # behind it (issue #186), each through the atomic writer (issue #153);
-    # the version file, which names both, lands last.
+    # Split by what each view of the page reads (issue #186), staged whole and
+    # renamed in one go; the version file, which names the rest, lands last.
     written = write_index(index, INDEX_DIR)
     stats = index["stats"]
     print(f"vintage:                  corpus parsed ≤ {stats['corpusParsedAt']}, index built by {stats['parserCommit']}")
@@ -900,12 +887,11 @@ def main() -> int:
         f"elections:                {len(index['elections'])} of {len(load_registry())} registered "
         f"({generals} general, {len(index['elections']) - generals} grouped under a parent)"
     )
-    for part in ("list", "details"):
-        sizes = written["sizes"][part]
+    for part, sizes in written["sizes"].items():
         print(
-            f"wrote {part + ':':<9}           {sizes['raw'] // 1024} KB, "
+            f"wrote {part + ':':<19} {sizes['raw'] // 1024} KB, "
             + ", ".join(f"{k} {sizes[k] // 1024} KB" for k in ("br", "gz") if k in sizes)
-            + f" (v={written[part]})"
+            + (f" ({len(written['people'])} shards)" if part == "people" else f" (v={written[part]})")
         )
     return 0
 

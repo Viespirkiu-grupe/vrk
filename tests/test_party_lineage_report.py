@@ -130,7 +130,7 @@ class ClassificationTests(unittest.TestCase):
         self.assertEqual(report.classify(("lsdp", "komitetas-musu-jonava", 3, 0.4), reviewed)[0], "unreviewed")
 
 
-@unittest.skipUnless((INDEX_DIR / "people-list.json").exists(), "dashboard/people-list.json not built -- python scripts/build_person_index.py")
+@unittest.skipUnless((INDEX_DIR / "people-tables.json").exists(), "dashboard/ not built -- python scripts/build_person_index.py")
 class BuiltIndexTests(unittest.TestCase):
     def test_every_continuity_pair_of_the_built_index_is_explained(self):
         index = report.load_index(INDEX_DIR)

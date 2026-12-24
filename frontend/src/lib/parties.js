@@ -24,7 +24,7 @@ function partyLineageRoots(parties) {
   return Object.keys(parties).filter(id => (parties[id].pr || []).length && !listed.has(id));
 }
 
-// Nominator labels (issue #189). people.json's "n" is already short -- a
+// Nominator labels (issue #189). the index's "n" is already short -- a
 // shortName, a joint list's member labels ("LLRA-KŠS + Rusų aljansas"), a
 // coalition's quoted brand -- and "f" the full legal name where "n" is not
 // it. A coalition always reads as one: "koalicija" goes before every

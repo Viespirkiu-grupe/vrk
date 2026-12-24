@@ -7,8 +7,11 @@ import { MONEY_SERIES, parseMoney, LITAS_PER_EURO, declaredInLitas, INCOME_PATH,
 import { collapseRuns, electionKinds, nominatorRuns, runYears, organisationRoots, partySwitches } from "../lib/nominators.js";
 import { VIEW_PATHS, personPath, comparePath, parsePath, resolvePersonKey, isRoutableClick } from "../lib/routes.js";
 import { attachTooltip, closeTooltip } from "../lib/tooltip.js";
+import { personPid, pidIn } from "../lib/pid.js";
+import { decodeList, decodeFirst, addWorkplaces, addFigures } from "../lib/people.js";
+import { once, fetchJson, openIndex } from "../lib/index-files.js";
 
-// Election names come from people.json, which copies them from the one
+// Election names come from the index, which copies them from the one
 // registry (scraper/elections.json). No election list lives in this file:
 // three hand-maintained copies is what let 2011-vasario-27-savivaldybiu and
 // six others ship as raw slugs (issue #63). An id the registry does not know
@@ -26,7 +29,7 @@ const electionParent = (id) => (ELECTIONS.get(id) || {}).parent || null;
 // one seat-fill on its own -- though each stays pickable from its group.
 const inElection = (e, id) => e.id === id || electionParent(e.id) === id;
 
-// A nominator's lineage (issue #123): people.json's parties table carries
+// A nominator's lineage (issue #123): the index's parties table carries
 // `pr`, the registry's `predecessors` -- the organisations an entry
 // continues, by a merger under a new name (TS-LKD from Tėvynės sąjunga and
 // LKD), a change of legal form (the Vieningas Kaunas party from its
@@ -277,13 +280,13 @@ function declarationScopeCell(value) {
   return DECLARATION_SCOPES[value] || deslug(value);
 }
 
-// Campaign money (issue #162): the candidacy's campaign from people.json's
-// top-level campaigns table, never a per-candidate figure. A party campaign
+// Campaign money (issue #162): the campaign the candidacy points at, which
+// comes with the person's own file, never a per-candidate figure. A party campaign
 // is one participant for its whole list, so its total is printed with the
 // number of candidacies it covers -- summed once per candidate, the corpus's
 // campaigns read €2.68 bn where they declared €25.7 M (issue #97).
 function campaignCell(_value, _record, e) {
-  const campaign = e && e.ck != null ? (INDEX.campaigns || [])[e.ck] : null;
+  const campaign = e && e.campaign;
   if (!campaign) return null;
   const shared = campaign.n > 1
     ? ` — visa kampanija, bendra ${fmtInt(campaign.n)} ${plural(campaign.n, "kandidatavimui", "kandidatavimams", "kandidatavimų")}`
@@ -337,7 +340,7 @@ function declarationsCell(_value, record, e) {
 // 2020-on wording of the pre-2020 pagrindine-darboviete, and without the
 // chain each half rendered permanently empty for the other's era. A `format`
 // is (value, record, candidacy) => string for concepts a bare compactValue()
-// renders wrongly -- `candidacy` is the people.json entry, which the campaign
+// renders wrongly -- `candidacy` is the index's entry, which the campaign
 // and declaration rows read; `derived: true` marks concepts the formatter
 // resolves from the whole record (the map's `derived` block), so no path
 // lookup happens.
@@ -474,23 +477,77 @@ function labelFor(key) {
 //: between words shows results (issue #147).
 const SEARCH_DEBOUNCE_MS = 120;
 
+//: What the page holds of the index (issue #186): the tables from
+//: people-tables.json, and `people` and `campaigns` once their files are in.
 let INDEX = null;
 let CONCEPTS = {};
-//: The index arrives in two files (issue #186, step 2): the list, which the
-//: search, the facets and the rows need, and the details -- record ids,
-//: declared money, workplaces, votes, education, campaigns -- fetched behind
-//: it. `detailsReady` settles when they are merged into INDEX; everything
-//: that reads them waits on it (`whenDetails`).
-let detailsReady = null;
-let detailsLoaded = false;
+//: The rows an unfiltered list opens with, which come with the tables.
+let FIRST_PEOPLE = [];
+//: Every candidacy in the list's order, which the other two files follow.
+let CANDIDACIES = [];
+
+//: One file per kind of question, each fetched when a view first asks it:
+//: a shared link to a person needs the tables, the labels and that person's
+//: own file, and none of the 60,568-person list.
+const index = openIndex((build) => {
+  // Once per build, and never without a memory of it: a page that cannot
+  // tell it has just reloaded would reload forever.
+  try {
+    if (sessionStorage.getItem("vrk-index-reloaded") === build) return false;
+    sessionStorage.setItem("vrk-index-reloaded", build);
+  } catch { return false; }
+  location.reload();
+  return true;
+});
+const TABLES = once(async () => {
+  INDEX = await index.tables.get();
+  ELECTIONS = new Map((INDEX.elections || []).map(e => [e.id, e]));
+  FIRST_PEOPLE = decodeFirst(INDEX.first || [], INDEX);
+});
+//: What the search, the facets and the counts read.
+const LIST = once(async () => {
+  const [list] = await Promise.all([index.part("list"), TABLES.get()]);
+  const { people, candidacies } = decodeList(list, INDEX);
+  INDEX.people = people;
+  CANDIDACIES = candidacies;
+});
+//: Workplaces, for the search box and the CSV.
+const WORKPLACES = once(async () => {
+  const [workplaces] = await Promise.all([index.part("workplaces"), LIST.get()]);
+  addWorkplaces(CANDIDACIES, workplaces);
+  await foldInSlices("_w", p => p.e.map(e => e.wp));
+});
+//: Declared money, votes, education and campaigns, for the statistics.
+const FIGURES = once(async () => {
+  const [figures] = await Promise.all([index.part("figures"), LIST.get()]);
+  addFigures(CANDIDACIES, figures);
+  INDEX.campaigns = figures.campaigns;
+});
+//: The concept map the comparison rows resolve through, so the page carries
+//: no path list of its own, and the labels of the record fields.
+const LABELS = once(async () => {
+  const [conceptMap, labels] = await Promise.all([
+    fetchJson("/docs/concept-map.json", { cache: "no-cache" }),
+    // Not fatal: a page without the labels de-slugs, which is what it did
+    // before the file existed. It says so once, in the console.
+    fetchJson("/field-labels.json", { cache: "no-cache" }).catch((err) => {
+      console.warn(`field-labels.json neįkeltas (${err.message}); laukų vardai bus be diakritikų`);
+      return {};
+    }),
+  ]);
+  FIELD_LABELS = labels.labels || {};
+  readConceptMap(conceptMap);
+});
 const recordCache = new Map();
 const compareSet = new Map();
 // Keep the populated introduction when another view replaces the content pane.
 const intro = document.getElementById("intro");
+const topstats = document.getElementById("topstats");  // inside it
 
 function bootFailed(err) {
   console.error("VRK duomenų nepavyko įkelti", err);
-  document.getElementById("topstats").textContent = "indekso įkelti nepavyko";
+  renderToken += 1;  // whatever was being drawn waits for the same files
+  topstats.textContent = "indekso įkelti nepavyko";
   const root = document.getElementById("person");
   const div = document.createElement("div");
   div.className = "placeholder error-state";
@@ -507,92 +564,46 @@ function bootFailed(err) {
   root.replaceChildren(intro, div);
 }
 
-//: The list file as the rest of the page reads it: `e.id`, `e.p` and `p.k`
-//: put back from the election and party indexes and the name (see
-//: scripts/person_index_files.py). `kn` is the natural key wherever
-//: `NAME|birth` would not spell it.
-function decodeList(list) {
-  const elections = list.elections || [];
-  const partyIds = list.partyIds || [];
-  for (const p of list.people) {
-    p.k = p.kn || `${(p.n || "").toUpperCase()}|${p.b || ""}`;
-    for (const e of p.e) {
-      e.id = elections[e.ei].id;
-      if (e.pi != null) e.p = partyIds[e.pi];
-    }
-  }
-  return list;
-}
-
-function versionedUrl(name, hash) {
-  return `/${name}?v=${encodeURIComponent(hash || "")}`;
-}
-
-//: The details file, merged into the list's candidacies by position. Both
-//: carry the build they were split from; a page that caught one file from
-//: each of two builds (a deploy between the two requests) asks the version
-//: file again. If that names a newer list too, the list on screen is the
-//: stale one and the page reloads, once per build.
-async function loadDetails(version) {
-  for (let attempt = 0; attempt < 3; attempt++) {
-    const res = await fetch(versionedUrl("people-details.json", version.details), attempt ? { cache: "reload" } : {});
-    if (!res.ok) throw new Error(`people-details.json: HTTP ${res.status}`);
-    const details = await res.json();
-    if (details.build === INDEX.build && details.people.length === INDEX.people.length) {
-      INDEX.campaigns = details.campaigns || [];
-      INDEX.people.forEach((p, i) => {
-        const rows = details.people[i];
-        p.e.forEach((e, j) => Object.assign(e, rows[j]));
-        p._f = haystack(p);
-      });
-      detailsLoaded = true;
-      return;
-    }
-    const again = await fetch("/people-version.json", { cache: "no-cache" });
-    if (!again.ok) throw new Error(`people-version.json: HTTP ${again.status}`);
-    version = await again.json();
-    if (version.build !== INDEX.build) {
-      const key = "vrk-index-reloaded";
-      let reloaded = null;
-      try { reloaded = sessionStorage.getItem(key); sessionStorage.setItem(key, version.build); } catch { /* private mode */ }
-      if (reloaded !== version.build) { location.reload(); return new Promise(() => {}); }
-    }
-  }
-  throw new Error(`people-details.json: build ${INDEX.build} not found`);
-}
-
-//: Draw a view that reads the details once they are in; until then the pane
-//: says so. A newer view started meanwhile wins (`renderToken`).
-function whenDetails(draw) {
-  if (detailsLoaded) { draw(); return; }
+//: Draw a view once the files it reads are in; until then the pane says so.
+//: A newer view started meanwhile wins (`renderToken`).
+function whenLoaded(resources, draw) {
+  if (resources.every(r => r.ready)) { draw(); return; }
   const token = ++renderToken;
-  const root = document.getElementById("person");
   const div = document.createElement("div");
   div.className = "loading";
   div.textContent = "kraunama…";
-  root.replaceChildren(div);
-  detailsReady.then(
+  document.getElementById("person").replaceChildren(div);
+  Promise.all(resources.map(r => r.get())).then(
     () => { if (token === renderToken) draw(); },
-    (err) => {
-      if (token !== renderToken) return;
-      div.className = "placeholder error-state";
-      div.setAttribute("role", "alert");
-      div.textContent = `Išsamių duomenų įkelti nepavyko (${err.message}). Bandykite dar kartą vėliau.`;
-    },
+    (err) => { if (token === renderToken) viewFailed(div, err); },
   );
+}
+
+function viewFailed(div, err) {
+  console.error("Rodinio duomenų nepavyko įkelti", err);
+  div.className = "placeholder error-state";
+  div.setAttribute("role", "alert");
+  const message = document.createElement("p");
+  message.textContent = `Duomenų įkelti nepavyko (${err.message}).`;
+  const retry = document.createElement("button");
+  retry.type = "button";
+  retry.textContent = "Bandyti dar kartą";
+  retry.addEventListener("click", route);
+  div.replaceChildren(message, retry);
 }
 
 //: The CSV needs every candidacy's figures: the button waits for them.
 async function exportCSVWhenReady() {
   const button = document.getElementById("csvBtn");
-  if (!detailsLoaded) {
+  if (!WORKPLACES.ready || !FIGURES.ready) {
     const label = [...button.childNodes];
     button.disabled = true;
     button.textContent = "kraunama…";
     try {
-      await detailsReady;
+      await Promise.all([WORKPLACES.get(), FIGURES.get()]);
     } catch (err) {
-      console.error("people-details.json neįkeltas", err);
+      console.error("CSV duomenų nepavyko įkelti", err);
+      announce("CSV duomenų įkelti nepavyko. Bandykite dar kartą.");
       return;
     } finally {
       button.disabled = false;
@@ -602,73 +613,58 @@ async function exportCSVWhenReady() {
   exportCSV();
 }
 
-// A merged person answers to every name they ran under, so the search
-// haystack folds in each natural key's name — the canonical key's (the
-// display name follows the latest election and can differ from it: the
-// Gerasimovičienė→Gasperavičienė remarriage displays only the second
-// name) and every merged-away fragment's from "ak" — plus the canonical
-// names of every party that nominated them and, once the details are in,
-// each candidacy's workplace/position string, so the box also answers
+// A merged person answers to every name they ran under, so the search text
+// folds in each natural key's name — the canonical key's (the display name
+// follows the latest election and can differ from it: the
+// Gerasimovičienė→Gasperavičienė remarriage displays only the second name)
+// and every merged-away fragment's from "ak" — plus the canonical names of
+// every party that nominated them. Each candidacy's workplace/position string
+// is searched beside it once that file is in, so the box also answers
 // "valstiečių" or "Vilniaus universitetas" (issue #87).
-function haystack(p) {
+function searchText(p) {
   const names = [p.k, ...(p.ak || [])].map(k => k.slice(0, k.lastIndexOf("|")));
   const partyNames = [...new Set(p.e.map(e => e.p).filter(Boolean))]
     .flatMap(id => { const party = INDEX.parties[id] || {}; return [party.n, party.f]; });
-  const workplaces = p.e.map(e => e.wp);
-  return fold([...new Set([p.n, ...names, ...partyNames, ...workplaces])].filter(Boolean).join(" "));
+  return [p.n, ...names, ...partyNames];
 }
 
-async function boot() {
-  // The index changes after every corpus update; a cached stale copy makes
-  // the app quietly disagree with the data on disk. The concept map rides
-  // along: the comparison rows resolve through it, so the page carries no
-  // path list of its own.
-  //
-  // Only the version file is revalidated (no-cache: one 304 on an unchanged
-  // corpus). It names the content hash of the list and the details, and the
-  // page asks for those as `?v=<hash>`: a URL whose bytes never change,
-  // which the server marks immutable, so a repeat visit fetches neither
-  // (issue #186). The concept map and labels are no-cache as before; the
-  // server's Last-Modified carries that check, since Cloudflare drops the
-  // ETag whenever it recompresses.
-  let conceptMap;
-  let labelsRes;
-  let version;
-  try {
-    const [versionRes, mapRes, fieldRes] = await Promise.all([
-      fetch("/people-version.json", { cache: "no-cache" }),
-      fetch("/docs/concept-map.json", { cache: "no-cache" }),
-      fetch("/field-labels.json", { cache: "no-cache" }).catch(() => null),
-    ]);
-    if (!versionRes.ok) throw new Error(`people-version.json: HTTP ${versionRes.status}`);
-    if (!mapRes.ok) throw new Error(`docs/concept-map.json: HTTP ${mapRes.status}`);
-    version = await versionRes.json();
-    const listRes = await fetch(versionedUrl("people-list.json", version.list));
-    if (!listRes.ok) throw new Error(`people-list.json: HTTP ${listRes.status}`);
-    INDEX = decodeList(await listRes.json());
-    conceptMap = await mapRes.json();
-    labelsRes = fieldRes;
-  } catch (err) {
-    bootFailed(err);
-    return;
+//: `fold` over many people's texts at once: normalising one long string costs
+//: a third of normalising each apart.
+function foldTexts(people, field, textOf) {
+  const texts = people.map(p => [...new Set(textOf(p))].filter(Boolean).join(" ").replaceAll("\n", " "));
+  const folded = fold(texts.join("\n")).split("\n");
+  people.forEach((p, i) => { p[field] = folded[i]; });
+}
+
+//: The same over everybody, a slice at a time so that typing is not held up.
+async function foldInSlices(field, textOf) {
+  const SLICE = 4000;
+  for (let i = 0; i < INDEX.people.length; i += SLICE) {
+    if (i) await new Promise(resolve => setTimeout(resolve));
+    foldTexts(INDEX.people.slice(i, i + SLICE), field, textOf);
   }
-  // Behind the list, so the two do not split the bandwidth the first paint
-  // waits on.
-  detailsReady = loadDetails(version);
-  detailsReady.then(() => {
-    // The workplaces just joined the haystack.
-    if (document.getElementById("search").value.trim()) renderList();
-  }, (err) => console.error("people-details.json neįkeltas", err));
-  // Not fatal: a page without the labels de-slugs, which is what it did
-  // before the file existed. It says so once, in the console, rather than
-  // replacing the whole view with an error.
-  try {
-    if (labelsRes && labelsRes.ok) FIELD_LABELS = (await labelsRes.json()).labels || {};
-    else throw new Error(`HTTP ${labelsRes ? labelsRes.status : "no response"}`);
-  } catch (err) {
-    console.warn(`field-labels.json neįkeltas (${err.message}); laukų vardai bus be diakritikų`);
-  }
-  ELECTIONS = new Map((INDEX.elections || []).map(e => [e.id, e]));
+}
+
+//: Names and parties made ready while nothing else is happening; a search
+//: that comes sooner folds what is left itself.
+let foldedPeople = 0;
+function foldNames(limit) {
+  const people = INDEX.people.slice(foldedPeople, foldedPeople + limit);
+  if (!people.length) return;
+  foldTexts(people, "_f", searchText);
+  foldedPeople += people.length;
+}
+const whenIdle = window.requestIdleCallback
+  ? (work) => window.requestIdleCallback(work, { timeout: 2000 })
+  : (work) => setTimeout(work, 50);
+function warmUp() {
+  if (!filtersBuilt) buildFilters();
+  else if (foldedPeople < INDEX.people.length) foldNames(4000);
+  else return;
+  whenIdle(warmUp);
+}
+
+function readConceptMap(conceptMap) {
   CONCEPTS = conceptMap.concepts || {};
   for (const [id, spec] of Object.entries(CONCEPTS)) {
     if (!spec["label-lt"]) continue;
@@ -685,14 +681,16 @@ async function boot() {
   for (const [id, spec] of Object.entries(conceptMap.derived || {})) {
     if (spec["label-lt"]) CONCEPT_LABELS[id] = spec["label-lt"];
   }
+}
+
+function drawStats() {
   const s = INDEX.stats;
   // The corpus vintage rides in stats (issue #89): the newest record's
   // provenance.parsedAt and the parser commit that built the index. Without
-  // it, two coexisting people.json builds were indistinguishable on sight.
+  // it, two coexisting index builds were indistinguishable on sight.
   const vintage = s.corpusParsedAt
     ? `duomenys ${s.corpusParsedAt.slice(0, 10)}${s.parserCommit ? ` (${s.parserCommit})` : ""}`
     : "";
-  const topstats = document.getElementById("topstats");
   const statPhrases = [
     `${fmtInt(s.persons)} ${plural(s.persons, "asmuo", "asmenys", "asmenų")}`,
     `${fmtInt(s.records)} ${plural(s.records, "kandidatavimas", "kandidatavimai", "kandidatavimų")}`,
@@ -710,18 +708,22 @@ async function boot() {
       (s.generatedAt ? `; indeksas sugeneruotas ${s.generatedAt}` : "") +
       (s.parserCommit ? `; parserio versija ${s.parserCommit}` : "");
   }
-  // Names and parties now; the workplaces join when the details land.
-  for (const p of INDEX.people) if (!p._f) p._f = haystack(p);
-  buildFilters();
+}
+
+//: Everything on the page answers from the first moment: a control used
+//: before its file is in waits for that file, not for all of them.
+function boot() {
   // Typing rebuilds 300 rows -- some 2,000 elements -- per keystroke, over a
   // scan that costs 14.0 ms for "SIMONYTE" and 13.2 ms with two facets on:
   // "KAZLAUSKAS" was ten of those. A short debounce collapses a burst of
   // keystrokes into one render; the facet `change` handlers stay immediate,
   // because a select fires once (issue #147).
   let searchTimer = 0;
-  document.getElementById("search").addEventListener("input", () => {
+  document.getElementById("search").addEventListener("input", (ev) => {
     clearTimeout(searchTimer);
     searchTimer = setTimeout(renderList, SEARCH_DEBOUNCE_MS);
+    // Three quarters of a megabyte that only a search reads.
+    if (ev.target.value.trim() && !WORKPLACES.ready) WORKPLACES.get().then(renderList, renderList);
   });
   document.getElementById("search").addEventListener("keydown", (ev) => {
     if (ev.key === "ArrowDown") {
@@ -738,7 +740,10 @@ async function boot() {
     updateFilterToggle();
   };
   setFilters(false);
-  filterToggle.addEventListener("click", () => setFilters(filters.hidden));
+  filterToggle.addEventListener("click", () => {
+    setFilters(filters.hidden);
+    if (!filtersBuilt) wantList();
+  });
   document.getElementById("overviewBtn").addEventListener("click", () => {
     navigate("/");
     document.getElementById("search").focus({ preventScroll: true });
@@ -755,7 +760,9 @@ async function boot() {
     updateCompareBar();
     renderList();
   });
-  renderList();
+  // On a person's own page the list waits until someone turns to it.
+  for (const type of ["pointerenter", "focusin"]) document.getElementById("left").addEventListener(type, wantList, { once: true });
+  prefetchPeople(document.getElementById("results"));
   // One way in, for a click, a shared link and the Back button alike
   // (issue #147): the hash was read once at boot and assigned by showPerson,
   // so history moved while the pane kept the previous person and the URL no
@@ -773,22 +780,72 @@ async function boot() {
     if (location.pathname === routedPath && !(location.pathname === "/" && location.hash.length > 1)) return;
     route();
   });
+  TABLES.get().then(() => { drawStats(); renderList(); }, bootFailed);
   route();
 }
 
-//: Person lookup by any key a link may carry: the pid (the durable deep
-//: link, issue #96), a pre-pid name|birth key, or a merged-away fragment's
-//: key. Built once, on the first route.
+//: Ask for the list. The opening rows are already right, so they are redrawn
+//: only for a search or a facet that had to wait (`renderList`): replacing
+//: them would take the focus off the one a reader has tabbed to.
+let listWanted = false;
+let listAwaited = false;
+function wantList() {
+  if (listWanted) return;
+  listWanted = true;
+  LIST.get().then(
+    () => { if (listAwaited) renderList(); warmUp(); },
+    (err) => {
+      listWanted = false;
+      console.error("people-list.json neįkeltas", err);
+      if (INDEX) document.getElementById("count").textContent = "sąrašo įkelti nepavyko";
+    });
+}
+
+//: A row someone points at or tabs to is about to be opened: its person's
+//: file is some 30 KB, and having it saves the click one round trip.
+function prefetchPeople(results) {
+  let timer = 0;
+  const prefetch = (ev, delay) => {
+    const row = ev.target.closest(".row");
+    clearTimeout(timer);
+    if (row) timer = setTimeout(() => index.person(row.dataset.key).catch(() => {}), delay);
+  };
+  results.addEventListener("pointerover", (ev) => prefetch(ev, 80));
+  results.addEventListener("pointerdown", (ev) => prefetch(ev, 0));
+  results.addEventListener("focusin", (ev) => prefetch(ev, 80));
+  results.addEventListener("pointerleave", () => clearTimeout(timer));
+}
+
+//: A person of the list by any key a link may carry: the pid (the durable
+//: deep link, issue #96), a pre-pid name|birth key, or a merged-away
+//: fragment's key or the pid it had. Built once, on the first link that
+//: names nobody by pid.
 let personKeys = null;
 function personByKey(key) {
   if (!personKeys) {
     personKeys = new Map();
-    for (const p of INDEX.people) {
-      for (const k of [p.k, ...(p.ak || [])]) if (k && !personKeys.has(k)) personKeys.set(k, p);
-    }
+    const add = (k, p) => { if (k && !personKeys.has(k)) personKeys.set(k, p); };
     for (const p of INDEX.people) personKeys.set(p.pid, p);
+    for (const p of INDEX.people) for (const k of [p.k, ...(p.ak || [])]) add(k, p);
+    for (const p of INDEX.people) for (const k of p.ak || []) add(personPid(k), p);
   }
   return personKeys.get(key) || null;
+}
+
+//: The person a link names, with everything their page reads, or null.
+//: A pid leads straight to that person's file; anything else is looked up in
+//: the list first.
+async function findPerson(key) {
+  const pid = pidIn(key);
+  let person = pid ? await index.person(pid) : null;
+  if (!person) {
+    await LIST.get();
+    const listed = resolvePersonKey(key, personByKey);
+    person = listed ? await index.person(listed.pid) : null;
+  }
+  // The page will want them, and nothing else has to arrive first.
+  if (person) person.e.forEach(fetchRecord);
+  return person;
 }
 
 //: The path the screen was last routed from.
@@ -816,43 +873,70 @@ function canonicalize(path) {
 //: last view on screen under a URL that does not match it.
 function route() {
   routedPath = location.pathname;
+  setTitle();
   const { view, key } = parsePath(location.pathname);
-  const nothing = (what) => showPlaceholder(`Nuoroda „${what}“ nieko neatitinka.`);
   if (view === "front") {
     let legacy = location.hash.slice(1);
     try { legacy = decodeURIComponent(legacy); } catch { /* keep it raw */ }
-    if (!legacy) { showPlaceholder(); return; }
-    const person = personByKey(legacy);
-    if (!person) { nothing(legacy); return; }
-    canonicalize(personPath(person));
-    whenDetails(() => showPerson(person));
+    if (legacy) { openPeople([legacy], openPerson); return; }
+    showPlaceholder();
+    wantList();
     return;
   }
-  if (view === "person") {
-    const person = key ? resolvePersonKey(key, personByKey) : null;
-    if (!person) { nothing(key); return; }
-    canonicalize(personPath(person));
-    // The record files are named by `c`, which is in the details.
-    whenDetails(() => showPerson(person));
-    return;
-  }
-  if (view === "compare") {
-    const persons = [...new Map(key.map(personByKey).filter(Boolean).map(p => [p.pid, p])).values()];
-    if (persons.length < 2 || persons.length !== key.length) { nothing(key.join(",")); return; }
-    compareSet.clear();
-    for (const p of persons) compareSet.set(p.pid, p);
-    updateCompareBar();
-    renderList();
-    canonicalize(comparePath(persons.map(p => p.pid)));
-    whenDetails(showCompare);
-    return;
-  }
-  const show = { aggBtn: showAggregates, nominatorBtn: showNominator, coverageBtn: showCoverage, moversBtn: showMovers, switchesBtn: showSwitches }[view];
-  // The coverage grid and the party switches read the list alone; the
-  // statistics, the nominator view and the declaration movers sum details.
-  const needsDetails = { aggBtn: true, nominatorBtn: true, moversBtn: true }[view];
-  if (show) { canonicalize(VIEW_PATHS[view]); if (needsDetails) whenDetails(show); else show(); return; }
-  nothing(key);
+  if (view === "person") { openPeople([key], openPerson); return; }
+  if (view === "compare") { openPeople(key, openComparison); return; }
+  const [show, ...reads] = {
+    aggBtn: [showAggregates, LIST, FIGURES],
+    nominatorBtn: [showNominator, LIST, FIGURES],
+    coverageBtn: [showCoverage, TABLES, LABELS],
+    moversBtn: [showMovers, LIST, FIGURES],
+    switchesBtn: [showSwitches, LIST],
+  }[view] || [];
+  if (!show) { nobody(key); return; }
+  canonicalize(VIEW_PATHS[view]);
+  setActiveView(view);
+  setTitle(document.getElementById(view).textContent.trim());
+  wantList();
+  whenLoaded(reads, show);
+}
+
+function nobody(key) {
+  showPlaceholder(`Nuoroda „${key}“ nieko neatitinka.`);
+  wantList();
+}
+
+//: Look the people of a link up, then draw them.
+function openPeople(keys, draw) {
+  setActiveView("overviewBtn");
+  let people = [];
+  const lookup = { ready: false, get: async () => { people = await Promise.all(keys.map(findPerson)); } };
+  whenLoaded([lookup, TABLES, LABELS], () => {
+    const found = [...new Map(people.filter(Boolean).map(p => [p.pid, p])).values()];
+    if (found.length !== keys.length || !draw(found)) nobody(keys.join(","));
+  });
+}
+
+function openPerson([person]) {
+  canonicalize(personPath(person));
+  showPerson(person);
+  return true;
+}
+
+function openComparison(persons) {
+  if (persons.length < 2) return false;
+  compareSet.clear();
+  for (const p of persons) compareSet.set(p.pid, p);
+  updateCompareBar();
+  renderList();
+  canonicalize(comparePath(persons.map(p => p.pid)));
+  showCompare();
+  return true;
+}
+
+//: The tab, the history entry and a bookmark name what is on screen.
+const SITE_TITLE = document.title;
+function setTitle(name) {
+  document.title = name ? `${name} – Viešpirkiai` : SITE_TITLE;
 }
 
 //: Which render is current. `fetchRecord` memoises by file, so clicking an
@@ -865,7 +949,7 @@ let renderToken = 0;
 function showPlaceholder(message) {
   renderToken += 1;
   setActiveView("overviewBtn");
-  for (const el of document.querySelectorAll(".row")) el.classList.remove("active");
+  clearActiveRows();
   const root = document.getElementById("person");
   const div = document.createElement("div");
   if (message) {
@@ -936,9 +1020,8 @@ function resetFilters() {
     document.getElementById(id).value = "";
   }
   renderList();
-  const view = document.querySelector(".view-button.active")?.id;
-  const refresh = { aggBtn: showAggregates, nominatorBtn: showNominator, moversBtn: showMovers }[view];
-  if (refresh) refresh();
+  // These views apply the facets too.
+  if (["aggBtn", "nominatorBtn", "moversBtn"].includes(document.querySelector(".view-button.active")?.id)) route();
   announce("Paieška ir filtrai išvalyti.");
 }
 
@@ -952,7 +1035,7 @@ function announce(text) {
 
 // ---------------------------------------------------------------------------
 // The left pane: search + facets over the index (issue #87). Every filter
-// works off people.json alone — no record fetches — and they conjoin at the
+// works off the index alone — no record fetches — and they conjoin at the
 // candidacy level: a person matches when at least one of their candidacies
 // passes every active filter.
 // ---------------------------------------------------------------------------
@@ -973,7 +1056,7 @@ function addOption(select, value, label) {
 // The election dropdowns show terms, newest first: a general election is one
 // row, or a group holding itself and its seat-fills when it has any (issue
 // #122 -- 55 peers in one list hid which by-election belonged to which
-// Seimas). people.json lists elections chronologically and a parent always
+// Seimas). The index lists elections chronologically and a parent always
 // precedes its children, so one pass suffices. Prepending each child shows
 // the newest seat-fill first; a child whose parent the
 // index does not carry (a subset build) stands on its own rather than vanish.
@@ -1003,7 +1086,12 @@ function fillElectionSelect(select) {
   }
 }
 
+let filtersBuilt = false;
 function buildFilters() {
+  if (filtersBuilt) return;
+  filtersBuilt = true;
+  // The placeholder option each select was built with.
+  for (const select of document.querySelectorAll("#filters select")) select.replaceChildren();
   const fElection = document.getElementById("fElection");
   addOption(fElection, "", "— visi rinkimai —");
   fillElectionSelect(fElection);
@@ -1193,7 +1281,7 @@ function candidacyMatches(e, f) {
 }
 
 function personMatches(p, q, f) {
-  if (q && !p._f.includes(q)) return false;
+  if (q && !p._f.includes(q) && !(p._w && p._w.includes(q))) return false;
   if (f.any && !p.e.some(e => candidacyMatches(e, f))) return false;
   return true;
 }
@@ -1210,26 +1298,48 @@ function latestPartyId(p) {
   return null;
 }
 
-function renderList() {
-  updateFilterToggle();
-  const q = fold(document.getElementById("search").value.trim());
-  const f = activeFilters();
-  const out = [];
+//: The people a search and the facets leave, up to MATCH_CAP. Without either
+//: that is everybody, whose first rows the tables already carry.
+function matchingPeople(q, f) {
+  if (!q && !f.any) {
+    const people = LIST.ready ? INDEX.people : FIRST_PEOPLE;
+    return { rows: people, total: Math.min(LIST.ready ? people.length : INDEX.stats.persons, MATCH_CAP) };
+  }
+  if (q) foldNames(INDEX.people.length);
+  const rows = [];
   for (const p of INDEX.people) {
     if (!personMatches(p, q, f)) continue;
-    out.push(p);
-    if (out.length >= MATCH_CAP) break;
+    rows.push(p);
+    if (rows.length >= MATCH_CAP) break;
   }
-  const capped = out.length >= MATCH_CAP;
-  const shown = Math.min(out.length, RENDER_LIMIT);
-  document.getElementById("count").textContent =
-    shown < out.length
-      ? `rasta ${fmtInt(out.length)}${capped ? "+" : ""} · rodoma ${fmtInt(shown)}`
-      : `rasta ${fmtInt(out.length)}`;
+  return { rows, total: rows.length };
+}
+
+function renderList() {
+  updateFilterToggle();
+  if (!INDEX) return;
+  const q = fold(document.getElementById("search").value.trim());
+  const f = activeFilters();
+  const countLine = document.getElementById("count");
+  if ((q || f.any) && !LIST.ready) {
+    // The rows on screen stay until there is an answer to replace them with.
+    countLine.textContent = "kraunama…";
+    listAwaited = true;
+    wantList();
+    return;
+  }
+  listAwaited = false;
+  const { rows, total } = matchingPeople(q, f);
+  const shown = Math.min(rows.length, RENDER_LIMIT);
+  // Workplaces are their own file, asked for by the first search.
+  const searching = q && WORKPLACES.loading;
+  countLine.textContent = `rasta ${fmtInt(total)}${total >= MATCH_CAP ? "+" : ""}` +
+    (shown < total ? ` · rodoma ${fmtInt(shown)}` : "") +
+    (searching ? " · ieškoma darbovietėse…" : "");
   const frag = document.createDocumentFragment();
-  for (const p of out.slice(0, RENDER_LIMIT)) {
+  for (const p of rows.slice(0, RENDER_LIMIT)) {
     const div = document.createElement("div");
-    div.className = "row";
+    div.className = p.pid === activePid ? "row active" : "row";
     div.dataset.key = p.pid;
     const box = document.createElement("input");
     box.type = "checkbox";
@@ -1281,7 +1391,7 @@ function renderList() {
   }
   const results = document.getElementById("results");
   results.replaceChildren(frag);
-  if (!out.length) {
+  if (!rows.length && !searching) {
     const empty = document.createElement("div");
     empty.className = "empty-results";
     const title = document.createElement("strong");
@@ -1315,6 +1425,7 @@ function updateCompareBar() {
 
 function exportCSV() {
   const q = fold(document.getElementById("search").value.trim());
+  if (q) foldNames(INDEX.people.length);
   const f = activeFilters();
   const header = [
     // `rinkimai` is the slug, and `rinkimu_pavadinimas` its registry name:
@@ -1373,8 +1484,7 @@ function exportCSV() {
 // A failed record must degrade to an error note on its card — never hang the
 // whole person page (one 404 used to reject the Promise.all silently).
 //
-// no-cache for the same reason people.json uses it, and the staleness it
-// guards against is not theoretical: records are rewritten in place when a
+// no-cache because the staleness it guards against is not theoretical: records are rewritten in place when a
 // parser gains a field — the 1996-1997 declarations were backfilled into
 // existing files — and a browser holding the pre-backfill copy showed empty
 // asset rows against a corpus that had the figures, with no way to tell the
@@ -1667,7 +1777,7 @@ const CAMPAIGN_KEYS = new Set([
 const CONTACT_FIELDS = ["vardas-pavarde", "imones-pavadinimas", "imones-kodas", "telefonas-pasiteirauti", "telefonas", "el-pastas"];
 
 function campaignOwner(e) {
-  const campaign = e.ck != null ? (INDEX.campaigns || [])[e.ck] : null;
+  const { campaign } = e;
   if (!campaign) return null;
   const line = document.createElement("p"); line.className = "campaign-owner";
   if (!(campaign.n > 1)) { line.textContent = "Kandidato kampanija"; return line; }
@@ -1780,9 +1890,9 @@ function renderCampaign(value, e) {
   const decisions = listOf("sprendimai");
   const audits = isPlainObject(entry.auditorius) && Array.isArray(entry.auditorius.ataskaitos) ? entry.auditorius.ataskaitos : [];
 
-  // The sum is the index's (people.json campaigns[].d, scraper/shared/
+  // The sum is the index's (its campaigns[].d, scraper/shared/
   // kampanija.py donation_total_eur), so this page and the statistics agree.
-  const campaign = e.ck != null ? (INDEX.campaigns || [])[e.ck] : null;
+  const { campaign } = e;
   const totals = [];
   if (accepted || (campaign && campaign.d != null)) {
     totals.push(`${fmtInt(acceptedCount)} ${plural(acceptedCount, "gauta auka", "gautos aukos", "gautų aukų")}` +
@@ -1936,7 +2046,14 @@ function nominatorLine(runs) {
 let foldSeq = 0;
 
 function clearActiveRows() {
-  for (const el of document.querySelectorAll(".row")) el.classList.remove("active");
+  markActiveRow(null);
+}
+
+//: The row of the person on screen, kept through every redraw of the list.
+let activePid = null;
+function markActiveRow(pid) {
+  activePid = pid;
+  for (const el of document.querySelectorAll(".row")) el.classList.toggle("active", el.dataset.key === pid);
 }
 
 //: The person's web portrait (issue #187): one 192x256 WebP per person,
@@ -1965,7 +2082,8 @@ async function showPerson(p) {
   const token = ++renderToken;
   setActiveView("overviewBtn");
   // The URL is the router's business, not this function's.
-  for (const el of document.querySelectorAll(".row")) el.classList.toggle("active", el.dataset.key === p.pid);
+  markActiveRow(p.pid);
+  setTitle(p.n);
   const root = document.getElementById("person");
   root.innerHTML = `<div class="loading">Kraunami įrašai (${p.e.length})…</div>`;
   // Started before the records: its URL needs nothing they hold.
@@ -2135,6 +2253,7 @@ async function showCompare() {
   const token = ++renderToken;
   setActiveView("overviewBtn");
   clearActiveRows();
+  setTitle("Asmenų palyginimas");
   const root = document.getElementById("person");
   const total = persons.reduce((n, p) => n + p.e.length, 0);
   root.innerHTML = `<div class="loading">Kraunami įrašai (${total})…</div>`;
@@ -2216,7 +2335,7 @@ async function showCompare() {
 // Per-election aggregates (issue #87): party mix, education mix, money
 // medians — every figure with its denominator printed beside it, because the
 // higher-education share alone swings up to 28.9 points on that choice.
-// Everything computes from people.json; no record fetches.
+// Everything computes from the index; no record fetches.
 // ---------------------------------------------------------------------------
 
 // Which sidebar facets a header view is honouring, in words (issue #148).
@@ -3095,7 +3214,7 @@ function buildAssetPane(loaded, failedCount = 0) {
   // fit in: a 20-candidacy person got 2,740 px in an 830 px wrapper, 4.9
   // screenfuls opening on 1996 (issue #149). Columns now narrow to fit the
   // pane, down to 52 px -- which holds all three bars and a rotated year --
-  // and only past that does the wrapper scroll. Measured over people.json:
+  // and only past that does the wrapper scroll. Measured over the index:
   // 99.03 % of the 60,568 people have 8 candidacies or fewer and fit whole on
   // a 1280 px window; the 590 who do not scroll 306 px instead of 1,910.
   const colW = Math.max(52, Math.min(132, (availableWidth() - mL - mR) / cols.length));

@@ -59,13 +59,17 @@ On the server, with Docker, `gh` and `python3`:
 ```bash
 git pull --ff-only
 docker compose pull
+docker compose run --rm vrk-app python scripts/build_person_index.py
 docker compose up -d
 python3 scripts/smoke_check.py https://vrk.viespirkiai.org
 ```
 
-The last command checks the live site and prints what failed, if anything.
+The index is rebuilt because its format belongs to the code: a new page
+cannot read an old index. An unchanged one costs a minute and no visitor's
+cache. The last command checks the live site and prints what failed, if
+anything.
 
-For a new corpus, repeat steps 2 and 5 first.
+For a new corpus, repeat step 2 first.
 
 ## Rolling back
 
@@ -77,13 +81,14 @@ Every push to main builds an image tagged with its commit. In
 
 Add one cache rule (Caching → Cache Rules):
 
-- **When:** the path is `/people-list.json` or `/people-details.json`.
+- **When:** the path starts with `/people`.
 - **Then:** Eligible for cache, Edge TTL "use cache-control header", Browser
   TTL "respect origin".
 
-CSS, JS and portraits are cached without a rule. JSON is not, so these two
-files need it. Old data is never served, because the page asks for them by
-content hash (`?v=…`).
+CSS, JS and portraits are cached without a rule. JSON is not, so the index
+files need it. Old data is never served: the page asks for them by content
+hash (`?v=…`), and the one it asks for without, `people-version.json`, says
+`no-cache`, which the rule respects.
 
 To check the rule, run this twice. The second run should print
 `cf-cache-status: HIT`.

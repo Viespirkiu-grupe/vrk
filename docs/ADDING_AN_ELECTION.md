@@ -254,7 +254,7 @@ candidate did not win.
    ```
 
    The portrait build is incremental and re-stamps `ph` and the portrait
-   version in `dashboard/people-list.json`. Re-run it after anything that
+   version in the person index. Re-run it after anything that
    rewrites `photos/`. `build_distribution.py` refuses to run without a
    matching `portraits/`.
 

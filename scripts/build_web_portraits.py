@@ -39,10 +39,10 @@ The manifest's `version` is a short hash of every pid and output hash. The
 person index carries it, and the page puts it on each portrait URL, so the
 server can mark portraits immutable and a changed portrait is a new URL.
 
-Finally the person index (`dashboard/people-list.json`) is re-stamped: `ph: 1` on exactly the people
-whose `portraits/<pid>.webp` exists, and the version beside them. That is
-the same pass `scripts/build_person_index.py` runs on every build, so the
-order after a corpus change is: index, then portraits.
+Finally the person index (`dashboard/people*`) is re-stamped: `ph: 1` on
+exactly the people whose `portraits/<pid>.webp` exists, and the version
+beside them. That is the same pass `scripts/build_person_index.py` runs on
+every build, so the order after a corpus change is: index, then portraits.
 
 Run from the repo root:
 
