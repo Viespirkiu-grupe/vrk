@@ -75,6 +75,7 @@ class ServerTests(unittest.TestCase):
         (cls.root / "dashboard" / "people.json").write_text('{"people": []}', encoding="utf-8")
         (cls.root / "data" / "2016-seimo").mkdir(parents=True)
         (cls.root / "data" / "2016-seimo" / "x-2016-seimo.json").write_text("{}", encoding="utf-8")
+        (cls.root / "data" / ".unpacking.sqlite").write_bytes(b"secret")
         (cls.root / "docs").mkdir()
         (cls.root / "docs" / "concept-map.json").write_text("{}", encoding="utf-8")
         (cls.root / "docs" / "DASHBOARD.md").write_text("# not for the page\n", encoding="utf-8")
@@ -273,6 +274,10 @@ class ServerTests(unittest.TestCase):
             "/dashboard/people.json",
             "/dashboard/index.html",
             "/dashboard/",
+            # The unpack script's working copy, 2.4 GB of it.
+            "/data/.unpacking.sqlite",
+            "/data/2016-seimo/../.unpacking.sqlite",
+            "/data/%2eunpacking.sqlite",
         ):
             for method in ("GET", "HEAD"):
                 with self.subTest(path=path, method=method):

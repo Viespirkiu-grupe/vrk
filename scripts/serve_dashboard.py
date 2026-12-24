@@ -411,7 +411,10 @@ class GzipHandler(SimpleHTTPRequestHandler):
         translated = Path(super().translate_path(path))
         relative = translated.relative_to(root)
         name = relative.as_posix()
-        if relative.parts[:1] and relative.parts[0] in SERVED_ROOTS or name in SERVED_FILES:
+        # A dot file under data/ is not data: scripts/unpack_corpus.py keeps
+        # 2.4 GB in one while it runs, which one request read into memory.
+        hidden = any(part.startswith(".") for part in relative.parts)
+        if (relative.parts[:1] and relative.parts[0] in SERVED_ROOTS and not hidden) or name in SERVED_FILES:
             return str(translated)
         if name in INDEX_FILES or SHARD.fullmatch(name):
             return str(root / INDEX_DIR / name)
