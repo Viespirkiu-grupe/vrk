@@ -228,7 +228,8 @@ def run(base: str, record: Optional[str] = None) -> int:
             election = path.split("/")[2] if path.count("/") >= 3 else ""
             c.check(f"{path} is the record it names", isinstance(value, dict) and value.get("electionId") == election)
     if person is not None and person.get("ph"):
-        portraits = (parts["tables"].get("portraits") or {}).get("v", "")
+        portraits = (parts["tables"].get("portraits") or {}).get("v") or ""
+        c.check("the index has the portraits' version", bool(portraits), portraits or "without it no cache keeps them")
         path = f"/portraits/{urllib.parse.quote(person['pid'], safe='')}.webp" + (f"?v={urllib.parse.quote(portraits)}" if portraits else "")
         portrait = c.expect(path, 200, "image/webp", IMMUTABLE if portraits else NO_CACHE)
         if portrait is not None:

@@ -42,8 +42,6 @@ def make_corpus(root: Path, portraits: bool = True) -> Path:
     _write(root / "dashboard/field-labels.json", json.dumps({"turtas": "Turtas"}))
     if portraits:
         _write(root / f"portraits/{PID}.webp", WEBP)
-        manifest = {"version": PORTRAIT_VERSION, "portraits": {PID: {"out": "x", "outBytes": len(WEBP)}}}
-        _write(root / "portraits/manifest.json", json.dumps(manifest))
     return root
 
 

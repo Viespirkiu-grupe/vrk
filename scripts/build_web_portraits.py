@@ -410,12 +410,23 @@ def build(
 # --- the index flag ---------------------------------------------------------
 
 
+def portraits_version(portraits_dir: Path, pids: set[str]) -> str | None:
+    """The version of the portraits that are there.
+
+    The release's tar holds the portraits and no manifest, so on a server the
+    same hash is taken from the files. Without a version the page would ask
+    for them by a bare URL, which nothing may cache.
+    """
+    return load_manifest(portraits_dir).get("version") or manifest_version(
+        {pid: {"out": _sha256(portraits_dir / f"{pid}.webp")} for pid in pids}
+    )
+
 def apply_portrait_flags(index: dict, portraits_dir: Path = PORTRAITS_DIR) -> bool:
     """Stamp `ph: 1` on the people with a web portrait; True if anything changed.
 
     The flag follows the file, not the manifest: a deployment that has
     the index but not the portraits must request none (#185), and the
-    file is what the server would answer with. The manifest's version rides
+    file is what the server would answer with. The portraits' version rides
     beside as `portraits.v`, the query string that busts caches.
     """
     present = (
@@ -433,7 +444,7 @@ def apply_portrait_flags(index: dict, portraits_dir: Path = PORTRAITS_DIR) -> bo
             del person["ph"]
             changed = True
     shown = sum(1 for person in index["people"] if person.get("ph"))
-    summary = {"v": load_manifest(portraits_dir).get("version"), "n": shown} if shown else None
+    summary = {"v": portraits_version(portraits_dir, present), "n": shown} if shown else None
     if index.get("portraits") != summary:
         changed = True
         if summary is None:

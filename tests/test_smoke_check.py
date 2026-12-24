@@ -12,6 +12,7 @@ import contextlib
 import functools
 import importlib.util
 import io
+import json
 import os
 import sys
 import tempfile
@@ -176,6 +177,17 @@ class AgainstWrongServers(TemporaryServer):
         code, out = run_quiet(self.serve_repo(serve.GzipHandler, synthetic_repo.make_repo(self.root / "repo", portraits=False)))
         self.assertEqual(code, 1)
         self.assertIn("FAIL  the index flags portraits (ph)", out)
+
+
+    def test_portraits_that_nothing_may_cache_fail(self):
+        repo = synthetic_repo.make_repo(self.root / "repo")
+        tables = repo / "dashboard" / "people-tables.json"
+        doc = json.loads(tables.read_text(encoding="utf-8"))
+        doc["portraits"]["v"] = None
+        tables.write_text(json.dumps(doc), encoding="utf-8")
+        code, out = run_quiet(self.serve_repo(serve.GzipHandler, repo))
+        self.assertEqual(code, 1)
+        self.assertIn("FAIL  the index has the portraits' version", out)
 
 
 class SlugTests(unittest.TestCase):
