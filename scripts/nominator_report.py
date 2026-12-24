@@ -43,6 +43,12 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
+from scraper.shared.corpus_pool import (  # noqa: E402
+    add_jobs_option,
+    jobs_for,
+    pool_map,
+    record_count,
+)
 from scraper.shared.nominator import nominator_paths, resolve_nominator  # noqa: E402
 from scraper.shared.files import write_json
 from scraper.shared.parties import REGISTRY_PATH, entry, load_registry, match  # noqa: E402
@@ -87,6 +93,32 @@ def write_unmatched(unmatched: list[str]) -> None:
     write_json(REGISTRY_PATH, registry, indent=1)
 
 
+def resolve_election(election_dir: Path) -> tuple[int, Counter[str], Counter[str], Counter[str], list[str]]:
+    """One election's records: how many, their forms, the kinds those join to,
+    the forms no entry claims, and the records that resolve no nominator."""
+    records = 0
+    forms: Counter[str] = Counter()
+    kinds: Counter[str] = Counter()
+    unmatched: Counter[str] = Counter()
+    unresolved: list[str] = []
+    for record_path in sorted(election_dir.glob("*.json")):
+        record = json.loads(record_path.read_text(encoding="utf-8"))
+        records += 1
+        raw = resolve_nominator(record, election_dir.name)
+        if raw is None:
+            unresolved.append(f"{election_dir.name}/{record_path.name}")
+            kinds["neiskelta"] += 1
+            continue
+        forms[raw] += 1
+        party_id = match(raw)
+        if party_id is None:
+            unmatched[raw] += 1
+            kinds["nezinoma"] += 1
+        else:
+            kinds[entry(party_id)["type"]] += 1
+    return records, forms, kinds, unmatched, unresolved
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
@@ -107,6 +139,7 @@ def main() -> int:
         default=Path("."),
         help="Checkout holding data/ and docs/. Defaults to the cwd.",
     )
+    add_jobs_option(parser)
     args = parser.parse_args()
 
     data_root = args.repo_root / "data"
@@ -121,29 +154,18 @@ def main() -> int:
     unresolved: list[str] = []
     unmatched: Counter[str] = Counter()
 
-    for election_id in election_ids:
-        records = resolved = matched = 0
-        for record_path in sorted((data_root / election_id).glob("*.json")):
-            if record_path.name == "anomalies.jsonl":
-                continue
-            record = json.loads(record_path.read_text(encoding="utf-8"))
-            records += 1
-            raw = resolve_nominator(record, election_id)
-            if raw is None:
-                if election_id in mapped and len(unresolved) < 20:
-                    unresolved.append(f"{election_id}/{record_path.name}")
-                type_counts["neiskelta"] += 1
-                continue
-            resolved += 1
-            form_counts[raw] += 1
-            party_id = match(raw)
-            if party_id is None:
-                unmatched[raw] += 1
-                type_counts["nezinoma"] += 1
-            else:
-                matched += 1
-                type_counts[entry(party_id)["type"]] += 1
-        rows.append((election_id, records, resolved, matched))
+    jobs = jobs_for(data_root, election_ids, args.jobs)
+    election_dirs = [data_root / election_id for election_id in election_ids]
+    resolutions = pool_map(resolve_election, election_dirs, jobs, record_count)
+    for election_id, (records, forms, kinds, unclaimed, missing) in zip(election_ids, resolutions):
+        form_counts.update(forms)
+        type_counts.update(kinds)
+        unmatched.update(unclaimed)
+        if election_id in mapped:
+            unresolved.extend(missing)
+        resolved = forms.total()
+        rows.append((election_id, records, resolved, resolved - unclaimed.total()))
+    del unresolved[20:]
 
     report_path = args.repo_root / REPORT
     report_path.parent.mkdir(parents=True, exist_ok=True)

@@ -70,13 +70,19 @@ import sqlite3
 import sys
 from collections import Counter, defaultdict
 from pathlib import Path
-from typing import Any, Iterable, Iterator
+from typing import Any, Iterable
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from scraper.shared import education  # noqa: E402
 from scraper.shared.conviction_details import teistumas  # noqa: E402
+from scraper.shared.corpus_pool import (  # noqa: E402
+    add_jobs_option,
+    jobs_for,
+    pool_map,
+    record_chunks,
+)
 from scraper.shared.deklaracijos import (  # noqa: E402
     CURRENCY_LITAS,
     INCOME_EMPLOYMENT,
@@ -600,21 +606,44 @@ def prior_office(block: Any) -> str | None:
 # ---------------------------------------------------------------------------
 
 
-def election_records(data_root: Path, election_id: str) -> Iterator[dict[str, Any]]:
-    for path in sorted((data_root / election_id).glob("*.json")):
-        if path.name == "anomalies.jsonl":
-            continue
-        yield json.loads(path.read_text(encoding="utf-8"))
+def project_records(
+    task: tuple[dict[str, Any], dict[str, Any], list[Path]],
+) -> tuple[str, list[tuple], Counter, Counter]:
+    """Some records of one election, projected; a worker process may run it.
+
+    `concept_map` holds that election's concepts and paths alone. Returns the
+    election id, (row, person key, birth key, campaign) per record, and how
+    many of the records carry and how many answer each concept.
+    """
+    election, concept_map, paths = task
+    election_id = election["id"]
+    paths_by_concept = field_coverage.concept_paths(concept_map)
+    declarations = pareiskimai.declaration_concepts(concept_map)
+    projected: list[tuple] = []
+    present: Counter = Counter()
+    filled: Counter = Counter()
+    for path in paths:
+        record = json.loads(path.read_text(encoding="utf-8"))
+        for name, concept_path in paths_by_concept.items():
+            key_present, value_filled = field_coverage.resolve_any(record, concept_path[election_id])
+            present[name] += key_present
+            filled[name] += value_filled
+        birth = identity.birth_key_of(record)
+        person = identity.person_key(identity.normalize_name(record.get("candidateName")), birth)
+        key, status, label, entry = _campaign_entry(record)
+        campaign = None if key is None else (key, status, label, campaign_donation_total_eur(entry))
+        row = project_record(record, election, paths_by_concept, declarations)
+        projected.append((row, person, birth, campaign))
+    return election_id, projected, present, filled
 
 
 def build(
-    repo_root: Path, election_ids: list[str] | None = None
+    repo_root: Path, election_ids: list[str] | None = None, jobs: int = 1
 ) -> tuple[list[dict[str, Any]], dict[str, dict[str, Any]], list[dict[str, Any]], dict[str, Any]]:
     """Returns (rows, campaigns, elections-present, stats)."""
     data_root = repo_root / "data"
     concept_map = json.loads((repo_root / CONCEPT_MAP).read_text(encoding="utf-8"))
     paths_by_concept = field_coverage.concept_paths(concept_map)
-    declarations = pareiskimai.declaration_concepts(concept_map)
     registry = identity.load_registry(repo_root / "scraper" / "elections.json")
     registry_by_id = {entry["id"]: entry for entry in registry}
     overrides = identity.load_overrides(repo_root / "scraper" / "person_overrides.json")
@@ -643,26 +672,26 @@ def build(
     concept_filled: Counter = Counter()
     records_per_election: Counter = Counter()
 
+    tasks = []
     for eid in present:
-        election = registry_by_id[eid]
-        concepts_here = [(name, paths[eid]) for name, paths in paths_by_concept.items() if eid in paths]
-        for record in election_records(data_root, eid):
-            records_per_election[eid] += 1
-            for name, path in concepts_here:
-                key_present, value_filled = field_coverage.resolve_any(record, path)
-                concept_present[(name, eid)] += key_present
-                concept_filled[(name, eid)] += value_filled
-            row = project_record(record, election, paths_by_concept, declarations)
-            index = len(rows)
-            rows.append(row)
-            name = identity.normalize_name(record.get("candidateName"))
-            birth = identity.birth_key_of(record)
-            grouped[identity.person_key(name, birth)].append(
-                {"election": eid, "row": index, "birthKey": birth}
-            )
+        concepts_here = {
+            name: {**spec, "paths": {eid: spec["paths"][eid]}}
+            for name, spec in concept_map["concepts"].items()
+            if eid in spec["paths"]
+        }
+        for paths in record_chunks(data_root / eid):
+            tasks.append((registry_by_id[eid], {"concepts": concepts_here}, paths))
 
-            key, status, label, entry = _campaign_entry(record)
-            if key is not None:
+    for eid, projected, present_here, filled_here in pool_map(project_records, tasks, jobs):
+        records_per_election[eid] += len(projected)
+        for name in present_here:
+            concept_present[(name, eid)] += present_here[name]
+            concept_filled[(name, eid)] += filled_here[name]
+        for row, person, birth, participant in projected:
+            grouped[person].append({"election": eid, "row": len(rows), "birthKey": birth})
+            rows.append(row)
+            if participant is not None:
+                key, status, label, total = participant
                 campaign = campaigns.setdefault(
                     key,
                     {
@@ -675,7 +704,6 @@ def build(
                     },
                 )
                 campaign["candidacies"] += 1
-                total = campaign_donation_total_eur(entry)
                 if total is not None:
                     donation_naive[eid] += total
                     campaign["donations_total_eur"] = total
@@ -734,7 +762,7 @@ def build(
         "concepts": list(paths_by_concept),
     }
     elections_table = [
-        {**registry_by_id[eid], "records": sum(1 for r in rows if r["election_id"] == eid)}
+        {**registry_by_id[eid], "records": records_per_election[eid]}
         for eid in present
     ]
     return rows, campaigns, elections_table, stats | {"persons_rows": persons}
@@ -1274,6 +1302,7 @@ def main() -> int:
         action="store_true",
         help="With --update-baseline: rewrite even over a standing finding on a row already checked in.",
     )
+    add_jobs_option(parser)
     args = parser.parse_args()
 
     repo_root = args.repo_root
@@ -1282,7 +1311,8 @@ def main() -> int:
     if subset and args.update_baseline:
         parser.error("--update-baseline needs the full corpus, not a subset")
 
-    rows, campaigns, elections_table, stats = build(repo_root, subset)
+    jobs = jobs_for(repo_root / "data", subset, args.jobs)
+    rows, campaigns, elections_table, stats = build(repo_root, subset, jobs)
     persons = stats.pop("persons_rows")
 
     write_csv_gz(dist / "candidacies.csv.gz", COLUMNS, rows)

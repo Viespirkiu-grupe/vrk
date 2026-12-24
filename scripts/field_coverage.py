@@ -113,6 +113,15 @@ from collections import defaultdict
 from pathlib import Path
 from typing import Any, Iterator, NamedTuple
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from scraper.shared.corpus_pool import (  # noqa: E402
+    add_jobs_option,
+    jobs_for,
+    pool_map,
+    record_count,
+)
+
 CONCEPT_MAP = Path("docs/concept-map.json")
 BASELINE = Path("docs/coverage-baseline.tsv")
 REPORT = Path("data/coverage.tsv")
@@ -299,10 +308,25 @@ def election_records(data_root: Path, election_id: str) -> Iterator[dict[str, An
         yield json.loads(path.read_text(encoding="utf-8"))
 
 
+def _measure_election(task: tuple[Path, str, list[tuple[str, str | list[str]]]]) -> list[Cell]:
+    data_root, election_id, concepts = task
+    records = 0
+    present = {name: 0 for name, _ in concepts}
+    filled = {name: 0 for name, _ in concepts}
+    for record in election_records(data_root, election_id):
+        records += 1
+        for name, path in concepts:
+            key_present, value_filled = resolve_any(record, path)
+            present[name] += key_present
+            filled[name] += value_filled
+    return [Cell(name, election_id, records, present[name], filled[name]) for name, _ in concepts]
+
+
 def measure(
     data_root: Path,
     paths_by_concept: dict[str, dict[str, str | list[str]]],
     election_ids: list[str],
+    jobs: int = 1,
 ) -> list[Cell]:
     """One pass per election, resolving every concept mapped to it.
 
@@ -310,28 +334,17 @@ def measure(
     (113,073 files), and every concept mapped to an election is answered from
     the record already in hand.
     """
-    cells: list[Cell] = []
+    tasks = []
     for election_id in election_ids:
         concepts = sorted(
             (name, paths[election_id])
             for name, paths in paths_by_concept.items()
             if election_id in paths
         )
-        if not concepts:
-            continue
-        records = 0
-        present = {name: 0 for name, _ in concepts}
-        filled = {name: 0 for name, _ in concepts}
-        for record in election_records(data_root, election_id):
-            records += 1
-            for name, path in concepts:
-                key_present, value_filled = resolve_any(record, path)
-                present[name] += key_present
-                filled[name] += value_filled
-        cells.extend(
-            Cell(name, election_id, records, present[name], filled[name]) for name, _ in concepts
-        )
-    return sorted(cells, key=lambda cell: (cell.concept, cell.election))
+        if concepts:
+            tasks.append((data_root, election_id, concepts))
+    measured = pool_map(_measure_election, tasks, jobs, lambda task: record_count(data_root / task[1]))
+    return sorted((cell for cells in measured for cell in cells), key=lambda cell: (cell.concept, cell.election))
 
 
 def concept_fill_rate(cells: list[Cell], concept: str, exclude: str) -> float | None:
@@ -629,6 +642,26 @@ def path_forms(paths_by_concept: dict[str, dict[str, str | list[str]]]) -> dict[
     }
 
 
+def _unmapped_in_election(task: tuple[Path, str, list[tuple[str, str]], int | None, float]) -> list[str]:
+    data_root, election_id, candidates, sample, floor_pct = task
+    records = 0
+    filled = {key: 0 for key in candidates}
+    for record in election_records(data_root, election_id):
+        records += 1
+        for key in candidates:
+            if resolve(record, key[1])[1]:
+                filled[key] += 1
+        if sample is not None and records >= sample:
+            break
+    return [
+        f"{concept}\t{election_id}\t{form} fills {count} of {records} records"
+        f" ({100.0 * count / records:.1f}%), and the map does not give this"
+        " election the concept"
+        for (concept, form), count in filled.items()
+        if records and count and 100.0 * count / records >= floor_pct
+    ]
+
+
 def unmapped_fills(
     data_root: Path,
     paths_by_concept: dict[str, dict[str, str | list[str]]],
@@ -636,6 +669,7 @@ def unmapped_fills(
     *,
     sample: int | None = None,
     floor_pct: float = UNMAPPED_FLOOR_PCT,
+    jobs: int = 1,
 ) -> list[str]:
     """The third rule: a concept's own path form filling an election the map
     does not give the concept for. One line per finding.
@@ -645,7 +679,7 @@ def unmapped_fills(
     stray, not a mapping gap.
     """
     forms = path_forms(paths_by_concept)
-    findings: list[str] = []
+    tasks = []
     for election_id in election_ids:
         candidates = [
             (concept, form)
@@ -653,29 +687,10 @@ def unmapped_fills(
             if election_id not in paths_by_concept[concept]
             for form in concept_forms
         ]
-        if not candidates:
-            continue
-        records = 0
-        filled = {key: 0 for key in candidates}
-        for record in election_records(data_root, election_id):
-            records += 1
-            for key in candidates:
-                if resolve(record, key[1])[1]:
-                    filled[key] += 1
-            if sample is not None and records >= sample:
-                break
-        for (concept, form), count in filled.items():
-            if records and count and 100.0 * count / records >= floor_pct:
-                findings.append(
-                    f"{concept}\t{election_id}\t{form} fills {count} of {records} records"
-                    f" ({100.0 * count / records:.1f}%), and the map does not give this"
-                    " election the concept"
-                )
-    return findings
-
-
-def _record_count(data_root: Path, election_id: str) -> int:
-    return sum(1 for path in (data_root / election_id).glob("*.json") if path.name != "anomalies.jsonl")
+        if candidates:
+            tasks.append((data_root, election_id, candidates, sample, floor_pct))
+    found = pool_map(_unmapped_in_election, tasks, jobs, lambda task: record_count(data_root / task[1]))
+    return [finding for findings in found for finding in findings]
 
 
 def unmapped_elections(data_root: Path, paths_by_concept: dict[str, dict[str, Any]]) -> list[str]:
@@ -688,7 +703,7 @@ def unmapped_elections(data_root: Path, paths_by_concept: dict[str, dict[str, An
     present = {
         child.name
         for child in data_root.iterdir()
-        if child.is_dir() and child.name not in mapped and _record_count(data_root, child.name)
+        if child.is_dir() and child.name not in mapped and record_count(child)
     }
     return sorted(present)
 
@@ -709,7 +724,7 @@ def unmapped_election_findings(
         if prior is not None and prior.status == NOT_MAPPED and prior.note.strip():
             continue
         findings.append(
-            f"{EVERY_CONCEPT}\t{election_id}\t{_record_count(data_root, election_id)} records"
+            f"{EVERY_CONCEPT}\t{election_id}\t{record_count(data_root / election_id)} records"
             " under data/ and no concept maps this election, so this run cannot see"
             " it; map it in docs/concept-map.json, or record the opt-out as a"
             f" `{EVERY_CONCEPT}` row with the status {NOT_MAPPED} and a note"
@@ -984,6 +999,7 @@ def main() -> int:
         help="Where the full table is written. Defaults to <repo-root>/data/coverage.tsv.",
     )
     parser.add_argument("--top", type=int, default=40, help="Findings to list (default 40).")
+    add_jobs_option(parser)
     parser.add_argument(
         "--unmapped",
         action="store_true",
@@ -1018,7 +1034,8 @@ def main() -> int:
     if args.update_baseline and args.election_id:
         parser.error("--update-baseline rewrites the whole file, so it cannot take election ids")
 
-    cells = measure(data_root, paths_by_concept, election_ids)
+    jobs = jobs_for(data_root, election_ids, args.jobs)
+    cells = measure(data_root, paths_by_concept, election_ids, jobs)
     report_path = args.report_path or (repo_root / REPORT)
     write_report(report_path, cells, baseline, args.max_below_peers)
 
@@ -1055,7 +1072,7 @@ def main() -> int:
 
     findings.extend(election_findings)
     if args.unmapped:
-        findings.extend(unmapped_fills(data_root, paths_by_concept, election_ids))
+        findings.extend(unmapped_fills(data_root, paths_by_concept, election_ids, jobs=jobs))
     if not findings:
         print("No findings.")
         return 0

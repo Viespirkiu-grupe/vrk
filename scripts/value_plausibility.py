@@ -73,6 +73,13 @@ from typing import Any, Iterator, NamedTuple
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
+from scraper.shared.corpus_pool import (  # noqa: E402
+    add_jobs_option,
+    jobs_for,
+    pool_map,
+    record_count,
+)
+
 REGISTER = Path("docs/plausibility-register.tsv")
 REGISTER_COLUMNS = ("rule", "election", "candidate", "path", "value", "why")
 
@@ -215,22 +222,29 @@ def check_record(
     return findings
 
 
-def scan(repo_root: Path, election_ids: list[str] | None = None) -> list[Finding]:
+def _scan_election(task: tuple[Path, dict[str, Any]]) -> list[Finding]:
+    directory, election = task
+    findings: list[Finding] = []
+    for path in sorted(directory.glob("*.json")):
+        record = json.loads(path.read_text(encoding="utf-8"))
+        findings.extend(check_record(record, election, path.stem))
+    return findings
+
+
+def scan(repo_root: Path, election_ids: list[str] | None = None, jobs: int = 1) -> list[Finding]:
     registry = {
         entry["id"]: entry
         for entry in json.loads(
             (repo_root / "scraper" / "elections.json").read_text(encoding="utf-8")
         )["elections"]
     }
-    findings: list[Finding] = []
-    for eid in sorted(election_ids or registry):
-        directory = repo_root / "data" / eid
-        if not directory.is_dir() or eid not in registry:
-            continue
-        for path in sorted(directory.glob("*.json")):
-            record = json.loads(path.read_text(encoding="utf-8"))
-            findings.extend(check_record(record, registry[eid], path.stem))
-    return findings
+    tasks = [
+        (repo_root / "data" / eid, registry[eid])
+        for eid in sorted(election_ids or registry)
+        if eid in registry and (repo_root / "data" / eid).is_dir()
+    ]
+    found = pool_map(_scan_election, tasks, jobs, lambda task: record_count(task[0]))
+    return [finding for findings in found for finding in findings]
 
 
 def read_register(path: Path) -> dict[tuple[str, str, str, str], str]:
@@ -265,9 +279,11 @@ def main() -> int:
         action="store_true",
         help="Rewrite the register from this run, keeping each finding's reason.",
     )
+    add_jobs_option(parser)
     args = parser.parse_args()
 
-    findings = scan(args.repo_root, args.election_id or None)
+    jobs = jobs_for(args.repo_root / "data", args.election_id, args.jobs)
+    findings = scan(args.repo_root, args.election_id or None, jobs)
     register_path = args.repo_root / REGISTER
     register = read_register(register_path)
 

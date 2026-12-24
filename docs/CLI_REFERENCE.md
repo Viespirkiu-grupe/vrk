@@ -353,6 +353,11 @@ or the pair to `reviewedDistinct`. The pair table goes to
 `nominator_report.py`, `party_lineage_report.py`, `tracked_fixtures.py`,
 `pii_inventory.py`, `serve_dashboard.py`.
 
+`field_coverage.py`, `value_plausibility.py`, `nominator_report.py`,
+`build_person_index.py` and `build_candidacy_table.py` read the whole corpus in
+several processes: one per core up to five, or as many as `--jobs N` says. The
+output is the same with any number.
+
 **Per-election steps**, run for a new election: `backfill_url_portraits.py`,
 `refetch_campaign_subtabs.py` (campaign sub-tabs an interrupted scrape left
 behind).
