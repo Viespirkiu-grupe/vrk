@@ -650,6 +650,18 @@ class UnpackOverAnOlderTree(unittest.TestCase):
             self.assertIn(f"removed {self.into / name}\n", out)
         self.assertEqual(self.run_main()[0], 0)
 
+    def test_prune_keeps_a_portrait_a_kept_record_names(self):
+        # A record under a new file name, and a path out of photos/.
+        for name, reference in (("rasa-old", "photos/rasa-d-4.jpg"), ("odd", "photos/../rasa-d-4.json")):
+            record = make_record(name, name)
+            record["electionId"] = ELECTION
+            record["rawData"]["profile"]["photoSrc"] = reference
+            write_record(self.into / ELECTION, record)
+        code, out, _ = self.run_main("--no-photos", "--prune")
+        self.assertEqual(code, 0)
+        self.assertEqual(out.count("removed /"), 2)
+        self.assertEqual(self.files(), self.before)
+
     def test_prune_removes_an_election_the_whole_archive_lacks(self):
         self.sql(f"DELETE FROM records WHERE election_id = '{self.OTHER}'")
         self.assertEqual(self.run_main()[0], 1)
