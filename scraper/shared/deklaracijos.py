@@ -48,6 +48,7 @@ and the elections whose copy was never updated paid for it (issue #81's
 
 from __future__ import annotations
 
+import functools
 import json
 import re
 import unicodedata
@@ -170,6 +171,13 @@ def normalize_space(value: str) -> str:
 
 def source_key(label: Any) -> str:
     """A declaration row's label as a slug, the way every era module makes it."""
+    return _label_slug(str(label))
+
+
+# The forms print a few dozen labels between them, on 113,073 records, and
+# `pajamu_matas` and `mokescio_matas` each ask for a record's every row.
+@functools.lru_cache(maxsize=4096)
+def _label_slug(label: str) -> str:
     return slugify(normalize_space(label).rstrip(":"))
 
 
