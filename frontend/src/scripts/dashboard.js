@@ -412,9 +412,9 @@ function electedLabel(e) {
 // Labels. Section headings and dt keys used to render as raw slugs
 // ("turto-ir-pajamu-deklaracijos", 1,234 pairs on one person page). The
 // Lithuanian labels come from docs/concept-map.json (label-lt, built at boot
-// into CONCEPT_LABELS/SEGMENT_LABELS); the record sections, which are not
-// concepts, are the bounded 11-name set below; anything else de-slugs, which
-// cannot restore diacritics but beats the slug.
+// into CONCEPT_LABELS/SEGMENT_LABELS); the record sections and the keys that
+// name no concept are listed below; anything else de-slugs, which cannot
+// restore diacritics but beats the slug.
 // ---------------------------------------------------------------------------
 const SECTION_LABELS = {
   "profilis": "Profilis",
@@ -456,7 +456,25 @@ const SECTION_LABELS = {
   "rezultatuSaltinis": "Rezultatų šaltinis",
   "name": "Pavadinimas",
   "number": "Numeris",
+  // The keys a value is stored under, whatever the field. The concept map's
+  // paths end in them too, so without a label of their own they took one
+  // concept's: every school and every past office was headed „Teistumo
+  // detalės“, and a biography „Narystė politinėse organizacijose“.
+  "irasai": "Įrašai",
+  "aprasas": "Aprašymas",
+  "tekstas": "Tekstas",
+  "pavadinimas": "Pavadinimas",
+  "reiksme": "Reikšmė",
+  "isViso": "Iš viso",
+  "balsai": "Balsai",
 };
+//: The parts of one answer: the table the page printed, and the text beside
+//: or instead of it. `renderValue` prints them under the field's own name.
+const ANSWER_PARTS = new Set(["aprasas", "irasai", "tekstas"]);
+//: A question the concept puts the other way round: „Neapribota“ under
+//: „Rinkimų teisė apribota…“ would turn the answer over, so the question
+//: keeps its own words (dashboard/field-labels.json).
+const NEGATED_QUESTIONS = new Set(["ar-pasyvioji-rinkimu-teise-neapribota"]);
 
 let CONCEPT_LABELS = {};
 let SEGMENT_LABELS = {};
@@ -674,7 +692,8 @@ function readConceptMap(conceptMap) {
     // both spellings label the raw per-election pane.
     for (const path of Object.values(spec.paths || {})) {
       for (const p of Array.isArray(path) ? path : [path]) {
-        SEGMENT_LABELS[p.split(".").pop()] = spec["label-lt"];
+        const segment = p.split(".").pop();
+        if (!NEGATED_QUESTIONS.has(segment)) SEGMENT_LABELS[segment] = spec["label-lt"];
       }
     }
   }
@@ -1736,6 +1755,13 @@ function renderValue(v, key = null, parent = null) {
     }
     const wrap = makeScrollWrap(t);
     return wrap;
+  }
+  if (Object.keys(v).every(k => ANSWER_PARTS.has(k))) {
+    const parts = Object.values(v).filter(isFilledValue);
+    if (parts.length < 2) return renderValue(parts[0], key, parent);
+    const div = document.createElement("div");
+    div.append(...parts.map(part => renderValue(part, key, parent)));
+    return div;
   }
   const dl = document.createElement("dl");
   for (const [k, x] of Object.entries(v)) {

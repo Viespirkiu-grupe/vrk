@@ -1350,6 +1350,29 @@ test('the sidebar border meets the footer on a tall desktop window', async ({ pa
   expect(Math.abs(gap)).toBeLessThan(1);
 });
 
+// The concept map's paths end in container keys (`irasai`, `aprasas`), which
+// took the label of whichever concept came last: schools and past offices
+// stood under „Teistumo detalės“, conviction details.
+test('an answer stands under its own name, never under another question\'s', async ({ page }) => {
+  await page.route('**/data/2020-seimo/test-anna-2020-seimo.json', route => route.fulfill({
+    contentType: 'application/json',
+    body: JSON.stringify({ normalized: { anketa: {
+      issilavinimas: { aprasas: null, irasai: [{ 'mokymo-istaigos-pavadinimas': 'Bandymų universitetas' }, { 'mokymo-istaigos-pavadinimas': 'Bandymų gimnazija' }] },
+      'anksciau-isrinktas': { aprasas: 'Tarybos narė', irasai: [{ pareigos: 'Tarybos narė', nuo: '2011' }] },
+      'ar-pasyvioji-rinkimu-teise-neapribota': 'Neapribota',
+    } } }),
+  }));
+  await ready(page, ANNA);
+  const card = page.locator('details.ecard', { hasText: '2020 m.' });
+  await expect(card).toContainText('Bandymų gimnazija');
+  await expect(card).toContainText('Tarybos narė');
+  await expect(card).not.toContainText('Teistumo detalės');
+  await expect(card).not.toContainText('Narystė politinėse organizacijose');
+  // „Neapribota“ under „… apribota“ would say the opposite of the answer.
+  await expect(card).not.toContainText(/teisė.* apribota/i);
+  await expect(card).toContainText(/teisė.* neapribota/i);
+});
+
 // Issue #186: a view fetches the files it reads and waits for no others.
 test.describe('loading', () => {
   // An id shaped like a real one, which is what a shared link carries.
