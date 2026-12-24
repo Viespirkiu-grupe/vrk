@@ -114,8 +114,13 @@ The page fetches these by absolute URL. Only the view paths fall back to
 - `no-cache` keeps the copy but revalidates it; the page's fetches say the
   same. An unchanged file costs a 304.
 - The server answers `If-Modified-Since` alone with 304 (Cloudflare drops
-  the `ETag` when it recompresses), and lets `If-None-Match` decide when both
-  are sent.
+  the `ETag` when it recompresses), but only for the exact date the file has
+  now: a file rolled back to an older one is sent again. `If-None-Match`
+  decides when both are sent.
+- The HTML has an `ETag` and no `Last-Modified`: it changes with the build and
+  with the index its `Link` header names, and one date cannot show both.
+- `HEAD` gets the headers of the same `GET`. A request with a body is refused
+  (400) and its connection closed.
 - Only 200 and 304 carry `Cache-Control`; a 404 is never immutable. Every
   compressible response carries `Vary: Accept-Encoding`.
 - `build_person_index.py` writes `.br` (quality 11, needs `brotli`) and

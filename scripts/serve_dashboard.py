@@ -47,7 +47,7 @@ import re
 import sys
 import threading
 from collections import OrderedDict
-from email.utils import formatdate, parsedate_to_datetime
+from email.utils import formatdate
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
@@ -127,9 +127,10 @@ def is_route(url_path: str) -> bool:
 #: public name a proxy passes; it never removes these.
 ALLOWED_HOSTS = {"127.0.0.1", "localhost", "[::1]", "::1"}
 
-#: mtime-keyed gzip cache: path -> (mtime, gzipped body). An LRU, so a long
-#: browsing session over 113k record files evicts one small entry rather
-#: than throwing away the compressed index with everything else.
+#: mtime-keyed cache of the bodies sent: a file gzipped here under its path,
+#: one sent as it is under `<path> as is`, each with the file's mtime. An LRU,
+#: so a long browsing session over 113k record files evicts one small entry
+#: rather than throwing away the compressed index with everything else.
 #: Requests run in threads, and an entry may be evicted between finding it
 #: and marking it used, so every look at it is under the lock.
 _CACHE: OrderedDict[str, tuple[float, bytes]] = OrderedDict()
@@ -300,16 +301,19 @@ CONTENT_SECURITY_POLICY = (
 
 
 def _gzipped(path: Path) -> bytes:
-    return _cached(path, lambda: gzip.compress(path.read_bytes(), compresslevel=6))
+    return _cached(str(path), path, lambda: gzip.compress(path.read_bytes(), compresslevel=6))
 
 
 def _read(path: Path) -> bytes:
-    """A precompressed copy, held in the same LRU as what is gzipped here."""
-    return _cached(path, path.read_bytes)
+    """A file as it is, a precompressed copy included.
+
+    From the same LRU, so any number of slow downloads of one index file hold
+    one copy of it in memory.
+    """
+    return _cached(f"{path} as is", path, path.read_bytes)
 
 
-def _cached(path: Path, make) -> bytes:  # noqa: ANN001 - a zero-argument callable
-    key = str(path)
+def _cached(key: str, path: Path, make) -> bytes:  # noqa: ANN001 - a zero-argument callable
     mtime = path.stat().st_mtime
     with _CACHE_LOCK:
         hit = _CACHE.get(key)
@@ -440,29 +444,7 @@ class GzipHandler(SimpleHTTPRequestHandler):
             return False
         return True
 
-    def list_directory(self, path):  # noqa: ANN001, ANN201 - stdlib signature
-        # The stock server indexes a directory with no index.html. Nothing the
-        # page fetches is a directory, and a listing of `data/` names 55
-        # elections.
-        self._refuse(404, "No directory listing")
-        return None
-
-    def send_response(self, code: int, message: str | None = None) -> None:
-        self._status = code
-        super().send_response(code, message)
-
     def end_headers(self) -> None:
-        # Only a 200 or a 304 is cacheable. An error under `_astro/` marked
-        # immutable would pin a missing-asset 404 at the edge for a year, and
-        # the redirects are cheap enough to ask for every time.
-        if getattr(self, "_status", None) in (200, 304):
-            current = content_hash(Path(self.translate_path(self.path))) if is_versioned(self.path) else None
-            self.send_header("Cache-Control", cache_control(self.path, current))
-            # The body depends on Accept-Encoding for everything this server
-            # compresses, so a shared cache must key on it.
-            served = Path(self.translate_path(self.path))
-            if (served / "index.html" if served.is_dir() else served).suffix.lower() in COMPRESSIBLE_SUFFIXES:
-                self.send_header("Vary", "Accept-Encoding")
         self.send_header("X-Content-Type-Options", "nosniff")
         self.send_header("Content-Security-Policy", CONTENT_SECURITY_POLICY)
         self.send_header("Referrer-Policy", "no-referrer")
@@ -477,7 +459,7 @@ class GzipHandler(SimpleHTTPRequestHandler):
         the user's working directory (issue #160).
         """
         parts = self.path.split("?", 1)
-        if not translated.is_dir() or parts[0].endswith("/"):
+        if not os.path.isdir(translated) or parts[0].endswith("/"):
             return False
         self.send_response(301)
         self.send_header("Location", parts[0] + "/" + ("?" + parts[1] if len(parts) > 1 else ""))
@@ -485,80 +467,91 @@ class GzipHandler(SimpleHTTPRequestHandler):
         self.end_headers()
         return True
 
-    def do_HEAD(self) -> None:  # noqa: N802 - stdlib naming
-        if self._guard():
-            super().do_HEAD()
-
     def do_GET(self) -> None:  # noqa: N802 - stdlib naming
+        """Answer a GET, and a HEAD with the same headers and no body."""
         if not self._guard():
             return
-        translated = Path(self.translate_path(self.path))
-        if self._redirect_directory(translated):
+        path = Path(self.translate_path(self.path))
+        if self._redirect_directory(path):
             return
-        path = translated / "index.html" if translated.is_dir() else translated
-        accepted = accepted_encodings(self.headers.get("Accept-Encoding", ""))
-        compressible = path.is_file() and path.suffix.lower() in COMPRESSIBLE_SUFFIXES
-        ready = precompressed(path, accepted) if compressible else None
-        if ready:
-            coding, sibling = ready
-            body = _read(sibling)
-        elif compressible and "gzip" in accepted:
-            coding, body = "gzip", _gzipped(path)
-        else:
-            super().do_GET()
+        if os.path.isdir(path):
+            path = path / "index.html"
+        try:
+            mtime = path.stat().st_mtime
+            coding, body = self._representation(path)
+        except (OSError, ValueError):
+            # Missing or unreadable, or a name no file can have: a NUL, a
+            # segment over 255 bytes. A directory has no listing either: one
+            # of `data/` would name 55 elections.
+            self._refuse(404, "File not found")
             return
 
-        mtime = path.stat().st_mtime
-        links = ""
+        links = last_modified = ""
         if path.suffix == ".html":
-            index_dir = Path(self.directory) / INDEX_DIR
-            links = preload_header(self.path, index_dir)
-            if links:
-                # They name the current index, so a rebuilt one is a changed page.
-                mtime = max(mtime, (index_dir / VERSION_FILE).stat().st_mtime)
+            # No Last-Modified: the page changes with index.html and with the
+            # index its links name, and one date cannot show that either went
+            # back. It is 2 KB, so sending it again costs what a 304 does.
+            links = preload_header(self.path, Path(self.directory) / INDEX_DIR)
+        else:
+            last_modified = formatdate(mtime, usegmt=True)
         etag = f'W/"{hashlib.blake2s(body + links.encode(), digest_size=8).hexdigest()}"'
-        last_modified = formatdate(mtime, usegmt=True)
-        if self._not_modified(etag, mtime):
-            self.send_response(304)
-            self.send_header("ETag", etag)
-            self.send_header("Last-Modified", last_modified)
-            if links:
-                self.send_header("Link", links)
-            self.send_header("Content-Length", "0")
-            self.end_headers()
-            return
-        self.send_response(200)
-        self.send_header("Content-Type", self.guess_type(str(path)))
-        self.send_header("Content-Encoding", coding)
-        self.send_header("Content-Length", str(len(body)))
+        unchanged = self._not_modified(etag, last_modified)
+
+        self.send_response(304 if unchanged else 200)
+        if not unchanged:
+            self.send_header("Content-Type", self.guess_type(str(path)))
+            self.send_header("Content-Length", str(len(body)))
+            if coding:
+                self.send_header("Content-Encoding", coding)
         self.send_header("ETag", etag)
-        self.send_header("Last-Modified", last_modified)
+        if last_modified:
+            self.send_header("Last-Modified", last_modified)
         if links:
             self.send_header("Link", links)
+        # Here and not in end_headers: only a 200 or a 304 is cacheable. An
+        # error under `_astro/` marked immutable would pin a missing-asset 404
+        # at the edge for a year, and the redirects are cheap enough to ask
+        # for every time.
+        current = content_hash(path) if is_versioned(self.path) else None
+        self.send_header("Cache-Control", cache_control(self.path, current))
+        if path.suffix.lower() in COMPRESSIBLE_SUFFIXES:
+            # The body depends on Accept-Encoding for everything this server
+            # compresses, so a shared cache must key on it.
+            self.send_header("Vary", "Accept-Encoding")
         self.end_headers()
-        self.wfile.write(body)
+        if not unchanged and self.command != "HEAD":
+            self.wfile.write(body)
 
-    def _not_modified(self, etag: str, mtime: float) -> bool:
+    do_HEAD = do_GET
+
+    def _representation(self, path: Path) -> tuple[str, bytes]:
+        """The best body this client accepts, with its coding ("" for none)."""
+        if path.suffix.lower() in COMPRESSIBLE_SUFFIXES:
+            accepted = accepted_encodings(self.headers.get("Accept-Encoding", ""))
+            ready = precompressed(path, accepted)
+            if ready:
+                coding, sibling = ready
+                return coding, _read(sibling)
+            if "gzip" in accepted:
+                return "gzip", _gzipped(path)
+        return "", _read(path)
+
+    def _not_modified(self, etag: str, last_modified: str) -> bool:
         # RFC 9110 13.2.2: an If-None-Match decides alone. Behind Cloudflare
         # the ETag often never reaches the browser (it is dropped when the edge
-        # recompresses to brotli), so If-Modified-Since against the file's
-        # mtime is what usually carries the revalidation; the two agree, since
-        # the ETag hashes a body keyed on that same mtime.
-        # The comparison is the weak one the RFC prescribes for this header, so
-        # a proxy that strips the `W/` still matches.
+        # recompresses to brotli), so If-Modified-Since is what usually carries
+        # the revalidation. It must be the very date this server would send,
+        # not just as new: a rollback puts older files back, and "nothing newer
+        # here" kept a browser on the ones it had fetched before it.
+        # The tags compare weakly, as the RFC prescribes for this header, so a
+        # proxy that strips the `W/` still matches.
         match = self.headers.get("If-None-Match")
         if match is not None:
             if match.strip() == "*":
                 return True
             tags = {tag.strip().removeprefix("W/") for tag in match.split(",")}
             return etag.removeprefix("W/") in tags
-        since = self.headers.get("If-Modified-Since")
-        if not since:
-            return False
-        try:
-            return parsedate_to_datetime(since).timestamp() >= int(mtime)
-        except (TypeError, ValueError):
-            return False
+        return bool(last_modified) and self.headers.get("If-Modified-Since") == last_modified
 
 
 class Server(ThreadingHTTPServer):

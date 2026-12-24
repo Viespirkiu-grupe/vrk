@@ -24,6 +24,7 @@ import tempfile
 import threading
 import unittest
 import unittest.mock
+import urllib.parse
 from http.server import ThreadingHTTPServer
 from pathlib import Path
 
@@ -131,23 +132,31 @@ class ServerTests(unittest.TestCase):
         self.assertNotIn("people-list", headers["Link"])
         # Only the page has them.
         self.assertIsNone(self.get("/people-list.json", self.GZIP)[1].get("Link"))
-        # A rebuilt index names other files, so the page itself has changed:
-        # neither validator may answer 304 with the old names.
-        etag, modified = headers["ETag"], headers["Last-Modified"]
-        self.assertEqual(self.get("/asmuo/ona-p0a1d6eb067f0", {**self.GZIP, "If-None-Match": etag})[0], 304)
+
+    def test_a_page_whose_index_or_build_went_back_is_sent_again(self):
+        # A rebuilt index names other files, so the page itself has changed,
+        # and so has one from an older image. Either can be the older of the
+        # two files the page is made of, so no date can stand for both: the
+        # page has none, and a browser that kept one gets no 304 for it.
+        page = "/asmuo/ona-p0a1d6eb067f0"
         version = self.root / "dashboard" / "people-version.json"
-        stat = version.stat()
-        try:
-            version.write_text(json.dumps({**self.VERSION, "tables": "t2"}), encoding="utf-8")
-            os.utime(version, (stat.st_atime + 60, stat.st_mtime + 60))
-            for validator in ({"If-None-Match": etag}, {"If-Modified-Since": modified}):
-                with self.subTest(validator):
-                    status, again, _ = self.get("/asmuo/ona-p0a1d6eb067f0", {**self.GZIP, **validator})
-                    self.assertEqual(status, 200)
-                    self.assertIn("people-tables.json?v=t2", again["Link"])
-        finally:
-            version.write_text(json.dumps(self.VERSION), encoding="utf-8")
-            os.utime(version, ns=(stat.st_atime_ns, stat.st_mtime_ns))
+        html = self.root / "frontend" / "dist" / "index.html"
+        _, headers, _ = self.get(page, self.GZIP)
+        self.assertNotIn("Last-Modified", headers)
+        self.assertEqual(self.get(page, {**self.GZIP, "If-None-Match": headers["ETag"]})[0], 304)
+        for path, other in ((version, json.dumps({**self.VERSION, "tables": "t2"})), (html, "<html>build A</html>")):
+            text, stat = path.read_text(encoding="utf-8"), path.stat()
+            dates = {serve.formatdate(file.stat().st_mtime, usegmt=True) for file in (version, html)}
+            try:
+                path.write_text(other, encoding="utf-8")
+                os.utime(path, (stat.st_atime - 60, stat.st_mtime - 60))
+                for encoding in (self.GZIP, {}):
+                    for validator in ({"If-None-Match": headers["ETag"]}, *({"If-Modified-Since": date} for date in dates)):
+                        with self.subTest(path=path.name, encoding=encoding, validator=validator):
+                            self.assertEqual(self.get(page, {**encoding, **validator})[0], 200)
+            finally:
+                path.write_text(text, encoding="utf-8")
+                os.utime(path, ns=(stat.st_atime_ns, stat.st_mtime_ns))
 
     def test_a_page_without_an_index_is_still_served(self):
         version = self.root / "dashboard" / "people-version.json"
@@ -407,10 +416,26 @@ class ServerTests(unittest.TestCase):
                 self.assertNotEqual(status, 200)
                 self.assertNotIn(b"secret", body)
 
-    def test_head_is_guarded_too(self):
-        self.assertEqual(self.get("/conftest.py", self.GZIP, method="HEAD")[0], 404)
-        self.assertEqual(self.get("/", self.GZIP, method="HEAD")[0], 200)
-        self.assertEqual(self.get("/people-list.json", self.GZIP, method="HEAD")[0], 200)
+    def test_head_describes_what_get_sends(self):
+        # HEAD went to the stdlib, which gave the uncompressed length, no
+        # Content-Encoding and no ETag.
+        for path in (
+            "/",
+            "/asmuo/ona-p0a1d6eb067f0",
+            "/people-list.json",
+            "/data/2016-seimo/x-2016-seimo.json",
+            "/portraits/p0123456789ab.webp?v=1",
+            "/_astro",
+            "/conftest.py",
+        ):
+            for request in (self.GZIP, {}, {**self.GZIP, "If-None-Match": "*"}):
+                with self.subTest(path=path, request=request):
+                    status, headers, body = self.get(path, request)
+                    head = self.get(path, request, method="HEAD")
+                    for each in (headers, head[1]):
+                        each.pop("Date")
+                    self.assertEqual(head, (status, headers, b""))
+                    self.assertEqual(int(headers.get("Content-Length", 0)), len(body))
 
     # -- requests no page makes ---------------------------------------------
 
@@ -439,6 +464,22 @@ class ServerTests(unittest.TestCase):
                     self.assertEqual(answer.count(b"HTTP/1.1 "), 1)
         # An empty body is none.
         self.assertEqual(self.get("/", {"Content-Length": "0"})[0], 200)
+
+    def test_a_name_no_file_can_have_is_a_404(self):
+        # is_dir() raised on the long ones and open() on the NUL, and the
+        # connection closed without a status line: a 502 behind a proxy.
+        long = "a" * 300
+        for path in ("/%00", "/data/x%00.json", "/portraits/%00", f"/{long}", f"/data/{long}.json", "/data/" + "ą" * 130 + ".json", "/a" * 3000, "/%ed%a0%80"):
+            for method in ("GET", "HEAD"):
+                for encoding in (self.GZIP, {}):
+                    with self.subTest(path=path[:40], method=method, encoding=encoding):
+                        self.assertEqual(self.get(urllib.parse.quote(path, safe="/%"), encoding, method)[0], 404)
+        # The slug of a person's link is decoration, whatever its length.
+        for path in (f"/asmuo/{long}-p0a1d6eb067f0", "/asmuo/x%00"):
+            with self.subTest(path[:40]):
+                status, _, body = self.get(path)
+                self.assertEqual(status, 200)
+                self.assertIn(b"Astro dashboard", body)
 
     def test_a_small_response_leaves_in_one_piece(self):
         # Headers and body were two writes, and Nagle's algorithm held the
@@ -544,6 +585,12 @@ class ServerTests(unittest.TestCase):
             "/people-list.json", {**self.GZIP, "If-Modified-Since": modified}
         )
         self.assertEqual(status, 304)
+        # Another date does not, a later one included: it is from the build
+        # that was rolled back.
+        for date in ("Fri, 01 Jan 2100 00:00:00 GMT", "Sat, 01 Jan 2000 00:00:00 GMT", "yesterday"):
+            for encoding in (self.GZIP, {}):
+                with self.subTest(date=date, encoding=encoding):
+                    self.assertEqual(self.get("/people-list.json", {**encoding, "If-Modified-Since": date})[0], 200)
         # A different ETag still gets the body.
         status, _, again = self.get(
             "/people-list.json", {**self.GZIP, "If-None-Match": 'W/"0000000000000000"'}
@@ -578,8 +625,7 @@ class ServerTests(unittest.TestCase):
         }
         self.assertEqual(serve.IMMUTABLE_CACHE_CONTROL, "public, max-age=31536000, immutable")
         for path, expected in cases.items():
-            # Both branches: the gzip one and the stdlib one an identity
-            # client (or a HEAD) falls through to.
+            # Compressed, as it is, and without the body.
             for headers, method in ((self.GZIP, "GET"), ({}, "GET"), (self.GZIP, "HEAD")):
                 with self.subTest(path=path, headers=headers, method=method):
                     status, got, _ = self.get(path, headers, method)
@@ -598,7 +644,7 @@ class ServerTests(unittest.TestCase):
         # `.webp`, and the container sent application/octet-stream.
         with unittest.mock.patch("http.server.mimetypes.guess_type", return_value=(None, None)):
             _, headers, _ = self.get("/portraits/p0123456789ab.webp?v=1")
-        self.assertEqual(headers["Content-type"], "image/webp")
+        self.assertEqual(headers["Content-Type"], "image/webp")
         status, headers, _ = self.get("/portraits/pmissing.webp?v=1")
         self.assertEqual(status, 404)
         self.assertNotIn("Cache-Control", headers)
@@ -892,6 +938,14 @@ class CacheTests(unittest.TestCase):
         path = self._file("a.json", '{"a": 1}')
         first = serve._gzipped(path)
         self.assertIs(serve._gzipped(path), first)
+
+    def test_a_file_and_its_gzip_are_two_entries(self):
+        # The page's links are read from the version file, which a client may
+        # have asked for gzipped: one entry gave either of them the other's.
+        path = self._file("a.json", '{"a": 1}')
+        packed = serve._gzipped(path)
+        self.assertEqual(serve._read(path), b'{"a": 1}')
+        self.assertIs(serve._gzipped(path), packed)
 
     def test_a_changed_mtime_recompresses(self):
         path = self._file("a.json", '{"a": 1}')
