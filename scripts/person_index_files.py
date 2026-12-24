@@ -75,13 +75,15 @@ SHARD_NAME = re.compile(r"[0-9a-f]{2}\.json")
 #: file that carries each. `id` and `p` travel as `ei` and `pi`, indexes into
 #: `elections` and the sorted keys of `parties`; `c`, the record's file name, is in the shards
 #: only, because only a person page and a comparison open records.
-CANDIDACY_KEYS = ("id", "c", "w", "m", "lt", "ds", "p", "sv", "r", "wt", "wm", "wp", "ed", "v", "cv", "ap", "ck", "tb")
+CANDIDACY_KEYS = (
+    "id", "c", "w", "m", "lt", "ds", "me", "vg", "p", "sv", "r", "wt", "wm", "wp", "ed", "v", "cv", "ap", "ck", "tb",
+)
 LIST_COLUMNS = ("w", "sv", "r", "wt", "wm", "ap", "tb")
 WORKPLACE_COLUMNS = ("wp",)
-FIGURE_COLUMNS = ("m", "lt", "ds", "ed", "v", "cv", "ck")
+FIGURE_COLUMNS = ("m", "lt", "ds", "me", "vg", "ed", "v", "cv", "ck")
 #: Columns few candidacies fill, written as `[gaps, values]`: how far each
 #: filled candidacy is from the one before it, and its value.
-SPARSE_COLUMNS = frozenset({"r", "wt", "wm", "ap", "lt", "ds", "v", "cv", "ck"})
+SPARSE_COLUMNS = frozenset({"r", "wt", "wm", "ap", "lt", "ds", "me", "vg", "v", "cv", "ck"})
 #: The person keys in build order; `ph` is appended by the portrait pass.
 PERSON_KEYS = ("k", "pid", "ak", "n", "b", "e", "ph")
 #: A candidacy's declared amounts, `m`: always this many.

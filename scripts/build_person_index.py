@@ -115,6 +115,7 @@ from scraper.shared.apygardos import groups_of as constituency_groups  # noqa: E
 from scraper.shared.deklaracijos import (  # noqa: E402
     INCOME_EMPLOYMENT,
     LITAS_PER_EURO,
+    SCOPE_OWN,
     deklaruotos_pajamos,
 )
 from scraper.shared.education import LEVELS as EDUCATION_LEVELS  # noqa: E402
@@ -127,6 +128,7 @@ from scraper.shared.parties import display_name as party_display_name  # noqa: E
 from scraper.shared.parties import entry as party_entry  # noqa: E402
 from scraper.shared.parties import partija  # noqa: E402
 from scraper.shared.provenance import parser_commit, utc_now_iso  # noqa: E402
+from scraper.shared.source_errors import SOURCE_ERRORS  # noqa: E402
 from scraper.shared.tautybe import tautybe  # noqa: E402
 
 import field_coverage  # noqa: E402
@@ -328,6 +330,14 @@ def income_is_employment_only(record: dict) -> bool:
     return deklaruotos_pajamos(declarations)["saltinis"] == INCOME_EMPLOYMENT
 
 
+def mistyped_money(record: dict, election_id: str) -> list[int]:
+    """The indexes into MONEY_FIELDS whose figure is a reviewed typing error
+    of VRK's page (scraper/shared/source_errors.py). The amount stays as
+    printed; this is what lets the page mark it instead of ranking it."""
+    error = SOURCE_ERRORS.get((election_id, record.get("candidateId")))
+    return [i for i, field in enumerate(MONEY_FIELDS) if error and field in error.fields]
+
+
 def person_key(name: str | None, birth: str | None) -> str:
     return f"{name or '?'}|{birth or '?'}"
 
@@ -416,6 +426,7 @@ def build_index(
         concept_map["concepts"][name]["paths"] for name in WORKPLACE_CONCEPTS
     ]
     nationality_paths = (concept_map["concepts"].get("tautybe") or {}).get("paths", {})
+    scope_paths = (concept_map["concepts"].get("deklaracijos-apimtis") or {}).get("paths", {})
     # The concept x election availability matrix the coverage view draws
     # (issue #162): per election, how many records answer each concept its
     # form asks. Counted here because this pass reads every record anyway.
@@ -519,6 +530,8 @@ def build_index(
                 nationality_labels[nationality_id] = nationality["label"]
                 if nationality["id"] is None:
                     unresolved_nationalities.add(nationality["label"])
+            scope_path = scope_paths.get(election_id)
+            scope = field_coverage.concept_value(record, scope_path) if scope_path is not None else None
             grouped[key].append(
                 {
                     "election": election_id,
@@ -529,6 +542,8 @@ def build_index(
                     "money": money_of(record),
                     "litas": declared_in_litas(record),
                     "employmentIncome": income_is_employment_only(record),
+                    "mistyped": mistyped_money(record, election_id),
+                    "ownDeclaration": scope == SCOPE_OWN,
                     # The canonical nominator (issue #82): the registry id the
                     # record's raw nominator string joins to, None on the
                     # presidential elections that publish none. The raw string
@@ -637,6 +652,10 @@ def build_index(
             # "lt" marks a declaration published in litas and converted, and
             # "ds" an income figure that is the 1990s form's employment row
             # rather than a declared total (the `deklaruotos-pajamos` concept).
+            # "me" lists the "m" indexes whose figure is a reviewed typing
+            # error of VRK's page, and "vg" marks a declaration that covers
+            # the candidate alone: from 2008 on the one heading may include
+            # the family, so an amount before and one after are not a change.
             # "p" is the canonical nominator id, "sv" an index into the
             # top-level municipalities list, "r" the offices on a
             # council-and-mayor ballot -- "m" a mayoral run alone, "tm" both,
@@ -660,6 +679,8 @@ def build_index(
                     **({"m": r["money"]} if any(v is not None for v in r["money"]) else {}),
                     **({"lt": True} if r["litas"] and any(v is not None for v in r["money"]) else {}),
                     **({"ds": True} if r["employmentIncome"] else {}),
+                    **({"me": r["mistyped"]} if r["mistyped"] else {}),
+                    **({"vg": True} if r["ownDeclaration"] and any(v is not None for v in r["money"]) else {}),
                     **({"p": r["party"]} if r["party"] else {}),
                     **(
                         {"sv": municipality_index[r["municipality"]]}

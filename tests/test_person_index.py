@@ -662,6 +662,47 @@ class GroupingTests(unittest.TestCase):
         self.assertEqual(entry["m"], [None, None, 49059.02, 110564.47])
         self.assertTrue(entry.get("lt"))
 
+    def test_a_reviewed_source_error_is_flagged_and_its_amount_kept(self):
+        # Korotajeva 1997: VRK's page prints 355,397,021 Lt of year-end wealth
+        # against 3,553 at the start of the year. It led the biggest falls as
+        # a loss of 103 million euro.
+        record = _record("Nina KOROTAJEVA", "1950-01-01")
+        record["normalized"]["turto-ir-pajamu-deklaracijos"] = {
+            "gautos-pajamos": 0.0,
+            "turtas-ir-pinigines-lesos-metu-pabaigoje": 355397021.0,
+            "valiuta": "Lt",
+        }
+        eid = "1997-kovo-23-savivaldybiu-tarybu"
+        index = self._build([(eid, "korotajeva-nina", record), (eid, "somebody-else", dict(record, candidateName="X Y"))])
+        flagged, other = (p["e"][0] for p in index["people"])
+        self.assertEqual(flagged["me"], [3])
+        self.assertEqual(flagged["m"], [None, None, 0.0, 102930091.81])
+        self.assertNotIn("me", other)
+
+    def test_every_source_error_names_a_figure_the_index_carries(self):
+        for candidacy, error in build_person_index.SOURCE_ERRORS.items():
+            with self.subTest(candidacy):
+                self.assertTrue(error.fields)
+                self.assertLessEqual(set(error.fields), set(build_person_index.MONEY_FIELDS))
+
+    def test_a_declaration_of_the_candidate_alone_is_flagged(self):
+        def declared(scope, **amounts):
+            record = _record("A B", "1970-01-01")
+            record["normalized"]["turto-ir-pajamu-deklaracijos"] = {"deklaracijos-apimtis": scope, **amounts}
+            return record
+
+        for scope, amounts, want in (
+            ("gyventojo", {"pinigines-lesos": 5}, True),
+            ("gyventojo", {"pinigines-lesos": 0}, True),
+            ("gyventojo", {}, None),  # nothing declared to qualify
+            ("seimos", {"pinigines-lesos": 5}, None),
+            ("gyventojo-seimos", {"pinigines-lesos": 5}, None),
+            (None, {"pinigines-lesos": 5}, None),
+        ):
+            with self.subTest(scope=scope, amounts=amounts):
+                index = self._build([("2007-vasario-25-savivaldybiu", "a-b", declared(scope, **amounts))])
+                self.assertIs(index["people"][0]["e"][0].get("vg"), want)
+
     def test_undeclared_litas_record_carries_no_flag(self):
         record = _record("A B", "1970-01-01")
         record["normalized"]["turto-ir-pajamu-deklaracijos"] = {"valiuta": "Lt"}

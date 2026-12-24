@@ -21,9 +21,9 @@ Reads `data/`, `docs/concept-map.json` and the registries; writes to `dist/`
 | `vrk.sqlite` | the same two as tables, plus `elections`, `persons`, `parties`, `party_predecessors`, `municipalities`, with indexes |
 
 The projector only reads: every value is derivable again from the record
-files. `SOURCE_ERRORS` in the script lists three declarations whose figures
-match VRK's page while the page is arithmetically impossible; they carry
-`quality_flags: saltinio-klaida` and are not filtered.
+files. `scraper/shared/source_errors.py` lists three declarations whose
+figures match VRK's page while the page is arithmetically impossible; they
+carry `quality_flags: saltinio-klaida` and are not filtered.
 
 ```bash
 sqlite3 dist/vrk.sqlite "SELECT election_id, AVG(education_higher)

@@ -141,7 +141,7 @@ Written to `dashboard/` by `scripts/person_index_files.py` (sizes from the
 | `people-tables.json` | every top-level table but `campaigns`, and `first`, the list's 300 opening rows | 106 KB | 22 KB |
 | `people-list.json` | per person `n`, `b`, `ph`, `ak`; per candidacy election, nominator, outcome, place, office, nationality | 3.9 MB | 0.7 MB |
 | `people-workplaces.json` | per candidacy `wp` | 4.6 MB | 0.7 MB |
-| `people-figures.json` | `campaigns`; per candidacy `m`, `lt`, `ds`, `ed`, `v`, `cv`, `ck` | 4.4 MB | 1.0 MB |
+| `people-figures.json` | `campaigns`; per candidacy `m`, `lt`, `ds`, `me`, `vg`, `ed`, `v`, `cv`, `ck` | 4.4 MB | 1.0 MB |
 | `people/<xx>.json` | everything about the people whose pid starts `p<xx>`, and their campaigns | 256 × 100 KB | 256 × 27 KB |
 
 What a view fetches, besides the version and the tables:
@@ -288,6 +288,8 @@ names and the address are left out on purpose.
 | `m` | money series, in `MONEY_FIELDS` order |
 | `lt` | the declaration was in litas and has been converted |
 | `ds` | the income figure is the employment row, not a declared total |
+| `me` | the indexes into `m` whose figure is a typing error of VRK's page (3 candidacies, reviewed in `scraper/shared/source_errors.py`); the amount stays as printed |
+| `vg` | the declaration covers the candidate alone (`deklaracijos-apimtis` is `gyventojo`). Absent where it is the family's, where the page does not say (1996–2000), and from 2008 on, when one heading serves both; absent too where no amount in `m` is declared |
 | `ck` | index into `campaigns` (`{k, d, n}`: campaignKey, donations in euro, candidacies sharing it) |
 | `tb` | index into `nationalities` (45 groups; an unclaimed spelling fails the build) |
 | `c` | record ids |

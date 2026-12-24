@@ -15,6 +15,8 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
+from scraper.shared.source_errors import SourceError
+
 REPO_ROOT = Path(__file__).resolve().parents[1]
 
 _spec = importlib.util.spec_from_file_location(
@@ -272,7 +274,7 @@ class TypedAbsence(unittest.TestCase):
             "candidateName": "F",
             "normalized": {"turto-ir-pajamu-deklaracijos": {"gautos-pajamos": 9e9}},
         }
-        with mock.patch.dict(table.SOURCE_ERRORS, {("2016-seimo", "flagged-one"): "note"}):
+        with mock.patch.dict(table.SOURCE_ERRORS, {("2016-seimo", "flagged-one"): SourceError(("gautos-pajamos",), "note")}):
             row = table.project_record(record, _election("2016-seimo", "2016-10-09", "seimo"), PATHS)
         self.assertEqual(row["quality_flags"], "saltinio-klaida")
         self.assertEqual(row["income_eur"], 9e9)  # flagged, never dropped

@@ -3,9 +3,9 @@
 import { personPid } from "./pid.js";
 
 // Sent as 0/1 because the columns of them compress better.
-const FLAG_COLUMNS = new Set(["w", "wt", "wm", "lt", "ds"]);
+const FLAG_COLUMNS = new Set(["w", "wt", "wm", "lt", "ds", "vg"]);
 // Sent as [gaps, values]: few candidacies have them.
-const SPARSE_COLUMNS = new Set(["r", "wt", "wm", "ap", "lt", "ds", "v", "cv", "ck"]);
+const SPARSE_COLUMNS = new Set(["r", "wt", "wm", "ap", "lt", "ds", "me", "vg", "v", "cv", "ck"]);
 
 //: A person of the list. The id and the natural key are computed when asked
 //: for: a visit needs them for the rows on screen, not for all 60,568.
@@ -28,7 +28,8 @@ class ListPerson {
 function candidacy(id, p) {
   return {
     id, p, w: undefined, sv: undefined, r: undefined, wt: undefined, wm: undefined, ap: undefined, tb: undefined,
-    wp: undefined, m: undefined, lt: undefined, ds: undefined, ed: undefined, v: undefined, cv: undefined, ck: undefined,
+    wp: undefined, m: undefined, lt: undefined, ds: undefined, me: undefined, vg: undefined, ed: undefined,
+    v: undefined, cv: undefined, ck: undefined,
   };
 }
 
@@ -83,7 +84,7 @@ function addWorkplaces(candidacies, doc) {
 }
 
 function addFigures(candidacies, doc) {
-  for (const name of ["lt", "ds", "ed", "v", "cv", "ck"]) fillColumn(candidacies, name, doc[name]);
+  for (const name of ["lt", "ds", "me", "vg", "ed", "v", "cv", "ck"]) fillColumn(candidacies, name, doc[name]);
   candidacies.forEach((e, i) => {
     const amounts = doc.m.map(column => column[i]);
     if (amounts.some(amount => amount != null)) e.m = amounts;

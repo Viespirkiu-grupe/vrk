@@ -126,8 +126,8 @@ Object.assign(records['/data/2024-seimo/test-jonas-2024-seimo.json'].normalized.
 // holds the page's decoder to the real splitter, this only has to feed it.
 // Tests write one whole index and `routeIndex` serves it. Every id here is
 // readable, so none is its key's hash and all of them travel in `pid`.
-const FLAGS = new Set(['w', 'wt', 'wm', 'lt', 'ds']);
-const SPARSE = new Set(['r', 'wt', 'wm', 'ap', 'lt', 'ds', 'v', 'cv', 'ck']);
+const FLAGS = new Set(['w', 'wt', 'wm', 'lt', 'ds', 'vg']);
+const SPARSE = new Set(['r', 'wt', 'wm', 'ap', 'lt', 'ds', 'me', 'vg', 'v', 'cv', 'ck']);
 
 export function splitIndex(whole) {
   const build = 'b' + JSON.stringify(whole).length;
@@ -176,7 +176,7 @@ export function splitIndex(whole) {
     figures: {
       build, campaigns,
       m: [0, 1, 2, 3].map(i => candidacies.map(e => (e.m ? e.m[i] : null))),
-      ...columns(['lt', 'ds', 'ed', 'v', 'cv', 'ck']),
+      ...columns(['lt', 'ds', 'me', 'vg', 'ed', 'v', 'cv', 'ck']),
     },
     shards,
   };

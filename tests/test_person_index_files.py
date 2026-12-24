@@ -70,7 +70,7 @@ def hand_made() -> dict:
                 "e": [
                     {
                         "id": "2016-seimo", "c": "jonas-1", "w": True, "m": [1000, None, 25000.5, 1000],
-                        "lt": True, "ds": True, "p": "ts-lkd", "sv": 0, "r": "tm", "wt": True, "wm": False,
+                        "lt": True, "ds": True, "me": [2], "vg": True, "p": "ts-lkd", "sv": 0, "r": "tm", "wt": True, "wm": False,
                         "wp": "Vilniaus universitetas", "ed": 9, "v": 1234, "cv": 4321, "ap": 0, "ck": 0, "tb": 0,
                     },
                     {"id": "2019-prezidento", "c": "jonas-2", "w": False},
@@ -118,6 +118,8 @@ class SplitTests(unittest.TestCase):
         self.assertEqual(documents["workplaces"]["wp"], ["Vilniaus universitetas", None, None, None])
         self.assertEqual(figures["m"], [[1000, None, None, None], [None] * 4, [25000.5, None, None, None], [1000, None, None, None]])
         self.assertEqual(figures["ck"], [[0], [0]])
+        self.assertEqual(figures["me"], [[0], [[2]]])
+        self.assertEqual(figures["vg"], [[0], [1]])
         # The record's file name is in the people files alone.
         self.assertNotIn("jonas-1", json.dumps(documents))
 

@@ -94,6 +94,7 @@ from scraper.shared.kampanija import donation_total_eur as campaign_donation_tot
 from scraper.shared.kandidatura import kandidatura  # noqa: E402
 from scraper.shared.municipalities import entries as municipality_entries  # noqa: E402
 from scraper.shared.parties import partija  # noqa: E402
+from scraper.shared.source_errors import SOURCE_ERRORS  # noqa: E402
 from scraper.shared.tautybe import tautybe  # noqa: E402
 
 import build_person_index as identity  # noqa: E402
@@ -105,28 +106,6 @@ BASELINE = Path("docs/candidacy-baseline.tsv")
 #: The one election whose declarations exist only as archived page scans,
 #: never as parseable text — a typed absence, not a gap (issue #97).
 SCANNED_DECLARATIONS = frozenset({"2002-prezidento"})
-
-#: VRK's own verified data-entry errors: the stored value is byte-faithful to
-#: the page, and the page itself is wrong — each entry here was re-traced to
-#: the retained HTML in `samples-full/` and fails an internal consistency
-#: check of its own declaration. They would dominate any ranking, so the row
-#: is flagged (`quality_flags: saltinio-klaida`), never filtered (issue #97).
-#: An outlier that is merely large (Karbauskis's 16.4M, Romanov's 52M) is
-#: not here: big and consistent is data.
-SOURCE_ERRORS: dict[tuple[str, str], str] = {
-    ("2000-kovo-19-savivaldybiu-tarybu", "budrys-kazimieras-algirdas-89555"): (
-        "the page prints income 334,017,647.47 Lt against 11,283.19 Lt employment"
-        " income and 66,034.57 Lt year-end wealth on the same form"
-    ),
-    ("2000-kovo-19-savivaldybiu-tarybu", "pilipaviciene-stefa-93146"): (
-        "the page prints income 172,087,745.59 Lt against 13,896.77 Lt employment"
-        " income and 19,900 Lt wealth at both ends of the year"
-    ),
-    ("1997-kovo-23-savivaldybiu-tarybu", "korotajeva-nina"): (
-        "the page prints year-end wealth 355,397,021 Lt against 3,553 Lt at the"
-        " start of the year and zero declared income"
-    ),
-}
 
 COLUMNS = (
     "person_id",
@@ -572,8 +551,7 @@ def project_record(
     row["declaration_scope"] = concept("deklaracijos-apimtis")
 
     flags = []
-    error = SOURCE_ERRORS.get((election_id, record.get("candidateId")))
-    if error is not None:
+    if (election_id, record.get("candidateId")) in SOURCE_ERRORS:
         flags.append("saltinio-klaida")
     row["quality_flags"] = ";".join(flags) or None
 

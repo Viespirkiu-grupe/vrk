@@ -56,8 +56,8 @@ were 0.01 Lt and whose year-end were 196,272, which is a house, not a
 defect. A ratio there flags 60 records to catch one, and that one
 (`korotajeva-nina`, 355,397,021 Lt against a year-start of 3,553 and no
 declared income, occupation *bedarbė*) is already in
-`build_candidacy_table.SOURCE_ERRORS`, which is where a reviewed money
-outlier belongs.
+`scraper/shared/source_errors.py`, which is where a reviewed money outlier
+belongs.
 """
 
 from __future__ import annotations
