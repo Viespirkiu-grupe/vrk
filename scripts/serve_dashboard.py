@@ -383,11 +383,11 @@ class GzipHandler(SimpleHTTPRequestHandler):
     #: The Host names answered; `make_server` widens it per server.
     allowed_hosts = _host_names(ALLOWED_HOSTS)
 
-    #: Python's own table has no `.webp` before 3.13, so on a host without a
-    #: mime.types that lists it (python:3.11-slim, for one) every portrait
-    #: went out as application/octet-stream. Caught by the smoke check
-    #: against the container.
-    extensions_map = {**SimpleHTTPRequestHandler.extensions_map, ".webp": "image/webp"}
+    #: Python 3.11's own table has neither, so on a host without a mime.types
+    #: that lists them (python:3.11-slim, for one) every portrait and font
+    #: went out as application/octet-stream. scripts/smoke_check.py asks for
+    #: both types, against the container in CI.
+    extensions_map = {**SimpleHTTPRequestHandler.extensions_map, ".webp": "image/webp", ".woff2": "font/woff2"}
 
     def translate_path(self, path: str) -> str:
         """Map a public URL to the file it names (issue #184).

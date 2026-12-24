@@ -11,7 +11,8 @@ What it asks, each a pass or a failure:
 
 - `/` is 200 HTML with the security headers, and the `/_astro/` files it
   links are 200 and `immutable` -- the page without its bundle is #183's
-  failure, which a status check on `/` alone does not see.
+  failure, which a status check on `/` alone does not see. Its fonts are
+  `font/woff2`, a type the server has to know by itself in a slim container.
 - `/people-version.json` is 200 `no-cache` JSON naming the index's build and
   the hash of every other file; each `/people-<part>.json?v=<hash>` is 200,
   compressed when asked, `immutable` (the server checks `v` against the file
@@ -196,7 +197,7 @@ def run(base: str, record: Optional[str] = None) -> int:
         assets = sorted(set(re.findall(r'(?:src|href)="(/_astro/[^"]+)"', page.text())))
         c.check("/ links its /_astro/ bundle", bool(assets), "" if assets else "no /_astro/ script or stylesheet in the HTML")
         for asset in assets:
-            c.expect(asset, 200, cache=IMMUTABLE)
+            c.expect(asset, 200, "font/woff2" if asset.endswith(".woff2") else "", IMMUTABLE)
 
     version = c.json("/people-version.json", c.expect("/people-version.json", 200, "application/json", NO_CACHE, gzip_ok=True))
     parts: Dict[str, dict] = {}

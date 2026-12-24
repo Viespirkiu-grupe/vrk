@@ -76,6 +76,7 @@ class AgainstServeDashboard(unittest.TestCase):
         for line in (
             "ok    GET / -> 200 text/html",
             "ok    GET /_astro/index.abc.js -> 200",
+            "ok    GET /_astro/ubuntu.abc.woff2 -> 200 font/woff2",
             "ok    GET /people-version.json -> 200 application/json",
             "ok    the index lists people",
             "ok    the index files align",
@@ -129,6 +130,11 @@ class AgainstWrongServers(unittest.TestCase):
         self.addCleanup(server.shutdown)
         return f"http://127.0.0.1:{server.server_address[1]}"
 
+    def serve_repo(self, handler, repo: Path) -> str:
+        self.addCleanup(os.chdir, os.getcwd())
+        os.chdir(repo)
+        return self.serve(handler)
+
     def test_a_server_that_exposes_the_repository_fails(self):
         # The stock `python -m http.server` over a checkout: everything is a
         # file, nothing routes, and /scripts/ is a listing.
@@ -142,12 +148,15 @@ class AgainstWrongServers(unittest.TestCase):
         self.assertIn("FAIL  GET / -> 200 text/html  (Cache-Control ''", out)
         self.assertIn("FAIL  security headers on /", out)
 
+    def test_a_font_without_its_type_fails(self):
+        # What python:3.11-slim sent, whose mime table has no `.woff2`.
+        handler = type("Slim", (serve.GzipHandler,), {"extensions_map": {".woff2": "application/octet-stream"}})
+        code, out = run_quiet(self.serve_repo(handler, synthetic_repo.make_repo(self.root / "repo")))
+        self.assertEqual(code, 1)
+        self.assertIn("FAIL  GET /_astro/ubuntu.abc.woff2 -> 200 font/woff2", out)
+
     def test_an_index_without_portraits_fails(self):
-        repo = synthetic_repo.make_repo(self.root / "repo", portraits=False)
-        cwd = os.getcwd()
-        os.chdir(repo)
-        self.addCleanup(os.chdir, cwd)
-        code, out = run_quiet(self.serve(serve.GzipHandler))
+        code, out = run_quiet(self.serve_repo(serve.GzipHandler, synthetic_repo.make_repo(self.root / "repo", portraits=False)))
         self.assertEqual(code, 1)
         self.assertIn("FAIL  the index flags portraits (ph)", out)
 

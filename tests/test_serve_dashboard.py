@@ -52,6 +52,7 @@ class ServerTests(unittest.TestCase):
             encoding="utf-8",
         )
         (build / "_astro" / "app.js").write_text('console.log("Astro bundle");', encoding="utf-8")
+        (build / "_astro" / "ubuntu.woff2").write_bytes(b"wOF2")
         (build / "_astro" / "app.css").write_text('body { color: #1b313f; }', encoding="utf-8")
         # A forgotten MVP file must never shadow the maintained build.
         (cls.root / "dashboard" / "index.html").write_text("retired MVP", encoding="utf-8")
@@ -641,9 +642,10 @@ class ServerTests(unittest.TestCase):
         self.assertNotIn("content-encoding", headers)
         self.assertTrue(body.startswith(b"RIFF"))
         # Not from the host's mime table: python:3.11-slim has none that knows
-        # `.webp`, and the container sent application/octet-stream.
+        # `.webp` or `.woff2`, and the container sent application/octet-stream.
         with unittest.mock.patch("http.server.mimetypes.guess_type", return_value=(None, None)):
             _, headers, _ = self.get("/portraits/p0123456789ab.webp?v=1")
+            self.assertEqual(self.get("/_astro/ubuntu.woff2")[1]["Content-Type"], "font/woff2")
         self.assertEqual(headers["Content-Type"], "image/webp")
         status, headers, _ = self.get("/portraits/pmissing.webp?v=1")
         self.assertEqual(status, 404)

@@ -71,11 +71,13 @@ def make_repo(root: Path, portraits: bool = True) -> Path:
         write("portraits/manifest.json", json.dumps({"version": PORTRAIT_VERSION, "portraits": {PID: {"out": "x", "outBytes": len(WEBP)}}}))
     write(
         "frontend/dist/index.html",
-        '<!doctype html><html><head><link rel="stylesheet" href="/_astro/index.abc.css">'
+        '<!doctype html><html><head><link rel="preload" href="/_astro/ubuntu.abc.woff2" as="font" crossorigin>'
+        '<link rel="stylesheet" href="/_astro/index.abc.css">'
         '<script type="module" src="/_astro/index.abc.js"></script></head><body>'
         + "<p>Kandidatai</p>" * 40 + "</body></html>",
     )
     write("frontend/dist/_astro/index.abc.js", "console.log('page');\n" * 40)
     write("frontend/dist/_astro/index.abc.css", "body { color: #1b313f; }\n" * 40)
+    write("frontend/dist/_astro/ubuntu.abc.woff2", b"wOF2")
     write("frontend/dist/branding/icon.svg", "<svg xmlns='http://www.w3.org/2000/svg'/>")
     return root
