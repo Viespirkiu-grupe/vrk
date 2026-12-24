@@ -837,6 +837,25 @@ class VersionedIndexTests(unittest.TestCase):
         for suffix in (".gz", ".br"):
             os.utime(self.list.with_name(self.list.name + suffix), (mtime - seconds, mtime - seconds))
 
+    def test_the_page_and_the_version_file_do_not_share_a_cached_body(self):
+        # The page reads the version file to name its preloads. Kept under the
+        # same key as the gzipped body, it went out as `gzip` uncompressed,
+        # and no page loaded until the server restarted.
+        version = self.root / "dashboard" / "people-version.json"
+        version.write_text(json.dumps({"build": "b1", "tables": "t1", "list": self.version, "people": {}}), encoding="utf-8")
+        page = self.root / "frontend" / "dist" / "index.html"
+        page.parent.mkdir(parents=True)
+        page.write_text("<!doctype html><title>x</title>", encoding="utf-8")
+        gzip_only = {"Accept-Encoding": "gzip"}
+        for order in (("/", "/people-version.json"), ("/people-version.json", "/")):
+            serve._CACHE.clear()
+            with self.subTest(first=order[0]):
+                answers = {path: self.get(path, gzip_only) for path in order}
+                status, headers, body = answers["/people-version.json"]
+                self.assertEqual((status, headers["content-encoding"]), (200, "gzip"))
+                self.assertEqual(json.loads(__import__("gzip").decompress(body))["build"], "b1")
+                self.assertIn("rel=preload", answers["/"][1].get("link", ""))
+
     def get(self, path, headers=None):
         connection = http.client.HTTPConnection("127.0.0.1", self.server.server_address[1], timeout=10)
         try:
