@@ -71,6 +71,8 @@ jobs:
         uses: docker/metadata-action@v5
         with:
           images: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}
+          # By default a `v*` tag moves `latest` too, on however old a commit.
+          flavor: latest=false
           tags: |
             type=sha,format=long
             type=sha
