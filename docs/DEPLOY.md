@@ -18,7 +18,7 @@ On the server, with Docker, `gh` and `python3`:
 
    ```bash
    gh release download corpus-YYYY-MM-DD --pattern 'vrk-corpus.sqlite.gz' --pattern 'vrk-web-portraits.tar'
-   python3 scripts/unpack_corpus.py vrk-corpus.sqlite.gz --no-photos
+   python3 scripts/unpack_corpus.py vrk-corpus.sqlite.gz --no-photos --compact
    tar -xf vrk-web-portraits.tar
    ```
 

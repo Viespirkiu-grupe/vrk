@@ -17,6 +17,7 @@ beside it hold the portraits (issue #130), so:
     python scripts/unpack_corpus.py vrk-corpus.sqlite.gz 2016-seimo # one election
     python scripts/unpack_corpus.py vrk-corpus.sqlite.gz --no-photos
     python scripts/unpack_corpus.py vrk-corpus.sqlite.gz --photos ~/Downloads
+    python scripts/unpack_corpus.py vrk-corpus.sqlite.gz --compact  # a server's
 
 writes `data/<election-id>/<record-file>.json`, the election's
 `anomalies.jsonl`, and every portrait sidecar the records name, in the same
@@ -33,9 +34,11 @@ key order, same bytes. Verified on a real election — a `full` build of
 `data/2019-prezidento` reports nothing, records, portraits and the anomaly
 file alike. (The database stores the JSON compact and `write_json` writes it
 back at the scraper's own two-space indent, which is what makes the files
-identical rather than merely equivalent.) An *empty* `anomalies.jsonl` —
-"scraped, nothing to report" — comes back too: the elections that had one are
-named in the database's `meta` table, because no anomaly row can carry that.
+identical rather than merely equivalent. `--compact` leaves the indent out:
+a third less disk and the same JSON, for a server that only reads it.) An
+*empty* `anomalies.jsonl` — "scraped, nothing to report" — comes back too:
+the elections that had one are named in the database's `meta` table, because
+no anomaly row can carry that.
 
 Under the `public` profile the redacted paths are *absent*, not nulled, which
 is what `MANIFEST.json`'s `redaction` block lists; the tree is then a real
@@ -186,12 +189,15 @@ def unpack(
     *,
     photos_dir: Path | None = None,
     with_photos: bool = True,
+    compact: bool = False,
 ) -> tuple[Counter[str], list[str]]:
     """Write the database's records under `into`. Returns (counts, problems).
 
     Portraits are read from the parts in `photos_dir`, by default the
     database's own directory; `with_photos=False` writes the records alone.
+    `compact` writes them without the scraper's indent.
     """
+    layout = {"indent": None, "separators": (",", ":")} if compact else {}
     counts: Counter[str] = Counter()
     problems: list[str] = []
     connection = sqlite3.connect(database)
@@ -237,7 +243,7 @@ def unpack(
                 "SELECT * FROM records WHERE election_id = ? ORDER BY candidate_id", (election_id,)
             ):
                 record = reconstruct_record(row)
-                write_json(election_dir / row["record_file"], record)
+                write_json(election_dir / row["record_file"], record, **layout)
                 counts["records"] += 1
 
                 if not with_photos:
@@ -321,6 +327,13 @@ def main() -> int:
         action="store_true",
         help="Unpack the records and anomaly logs only; write no portrait sidecars.",
     )
+    parser.add_argument(
+        "--compact",
+        action="store_true",
+        help="Write the records without indentation, about 1.3 GB less for the whole corpus."
+        " Every script here parses the JSON, so all of them read such a tree; it is only"
+        " no longer byte-identical to a scraped one.",
+    )
     args = parser.parse_args()
 
     if not args.database.is_file():
@@ -363,6 +376,7 @@ def run(args: argparse.Namespace, database: Path) -> int:
         args.election_id or None,
         photos_dir=args.photos or args.database.parent,
         with_photos=not args.no_photos,
+        compact=args.compact,
     )
     print(
         f"wrote {counts['records']} record(s) across {counts['elections']} election(s)"

@@ -482,6 +482,21 @@ class CorpusRoundTrip(unittest.TestCase):
                 # The whole tree, so the decompressed copy must be gone too.
                 self.assertEqual(self.tree(into), self.tree(self.into))
 
+    def test_compact_changes_the_layout_and_nothing_else(self):
+        into = self.root / "compact"
+        self.assertEqual(self.run_main(self.dist / "vrk-corpus.sqlite", "--into", into, "--compact"), 0)
+        compact, pretty = self.tree(into), self.tree(self.into)
+        self.assertEqual(set(compact), set(pretty))
+        for path, raw in compact.items():
+            with self.subTest(str(path)):
+                if path.suffix != ".json":
+                    self.assertEqual(raw, pretty[path])
+                    continue
+                self.assertEqual(raw.count(b"\n"), 1)
+                self.assertLess(len(raw), len(pretty[path]))
+                # As text, so that the key order counts.
+                self.assertEqual(json.dumps(json.loads(raw)), json.dumps(json.loads(pretty[path])))
+
     def test_a_cut_off_download_is_refused_and_leaves_nothing(self):
         for suffix in (".gz", ".xz"):
             with self.subTest(suffix):

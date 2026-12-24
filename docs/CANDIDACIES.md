@@ -265,11 +265,13 @@ python scripts/unpack_corpus.py vrk-corpus.sqlite.gz --no-photos # records only
 - It takes the `.gz`, the `.xz` or a plain `.sqlite`. A compressed database
   is unpacked to a temporary file in the output directory (2.4 GB) and
   removed at the end.
+- `--compact` leaves out the indentation, for a server: about 2.1 GB of JSON
+  instead of 3.4. Every script in this repository reads such a tree.
 - An election whose photo part is missing is refused; `--photos DIR` points
   at the parts.
-- Under `--profile full` the round trip is exact (records, key order,
-  portrait bytes). Under the public profile the redacted keys are absent,
-  not nulled.
+- Under `--profile full` and without `--compact` the round trip is exact
+  (records, key order, portrait bytes). Under the public profile the
+  redacted keys are absent, not nulled.
 - Then run `build_person_index.py` and `build_candidacy_table.py` on the
   tree.
 
