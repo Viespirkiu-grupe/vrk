@@ -289,13 +289,16 @@ def clear_stale_portraits(directory: Path, listed: set[str], prune: bool, counts
     and would serve the old one until it restarts.
     """
     on_disk = {path.name for path in directory.glob("*.webp")}
+    root = directory.parent
     left: list[str] = []
     for name in sorted(on_disk - listed):
-        if prune and remove(directory / name, directory):
-            counts["web_portraits_removed"] += 1
-        else:
+        if not prune:
             counts["stale"] += 1
             left.append(f"{directory / name}: not in the release's tar")
+        elif remove(directory / name, root):
+            counts["web_portraits_removed"] += 1
+        else:
+            left.append(f"{directory / name}: not in the release's tar, and not removed: a symlink leads out of {root}")
     if listed - on_disk:
         left.append(f"{directory}/ lacks {len(listed - on_disk)} portrait(s) of the tar: unpack it there first")
     return left

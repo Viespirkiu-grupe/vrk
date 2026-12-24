@@ -736,6 +736,17 @@ class UnpackOverAnOlderTree(unittest.TestCase):
         self.assertEqual({path.name for path in portraits.iterdir()}, {"pona.webp", "prasa.webp", "readme.txt"})
         self.assertEqual(portraits.stat().st_ino, inode, "the container has this directory mounted")
 
+    def test_prune_leaves_the_web_portraits_of_another_checkout(self):
+        tar_path, portraits = self.portraits_tar("pona.webp")
+        outside = Path(tempfile.mkdtemp(prefix="vrk-other-checkout-"))
+        self.addCleanup(shutil.rmtree, outside, ignore_errors=True)
+        shutil.move(portraits, outside / "portraits")
+        portraits.symlink_to(outside / "portraits", target_is_directory=True)
+        code, _, err = self.run_main("--web-portraits", str(tar_path), "--prune")
+        self.assertEqual(code, 1)
+        self.assertIn("pgone.webp: not in the release's tar, and not removed: a symlink leads out of", err)
+        self.assertTrue((outside / "portraits" / "pgone.webp").is_file())
+
     def test_a_tar_not_yet_unpacked_is_reported(self):
         tar_path, portraits = self.portraits_tar("pona.webp")
         (portraits / "pona.webp").unlink()
