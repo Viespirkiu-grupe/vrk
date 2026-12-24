@@ -842,7 +842,9 @@ def write_tsv(path: Path, columns: tuple[str, ...], rows: list[dict[str, Any]]) 
 def _sqlite_type(column: str) -> str:
     if column.endswith(("_eur", "_rate", "_pct")):
         return "REAL"
-    if column.endswith(("_rank", "_position", "_year", "_votes", "_round", "_place", "_number", "_movement")) or column in {
+    if column.endswith(("_rank", "_position", "_year", "_votes", "_round", "_number", "_movement")) or column in {
+        # By name: a `_place` suffix would also take birth_place, which is text.
+        "constituency_place",
         "elected",
         "elected_council",
         "elected_mayor",

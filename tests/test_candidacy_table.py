@@ -552,6 +552,9 @@ class WriterTests(unittest.TestCase):
             "person_id": "p1",
             "election_id": "2020-seimo",
             "candidate_id": "a",
+            # What a candidate typed in the box: a year, which an INTEGER
+            # column turns into a number.
+            "birth_place": "1956",
             "party_id": "ts-lkd",
             "campaign_key": "dalyvis-1",
             "income_eur": 1234.5,
@@ -559,6 +562,7 @@ class WriterTests(unittest.TestCase):
             "elected": True,
             "elected_council": None,
             "list_position": 7,
+            "constituency_place": 2,
             "education_higher": False,
             "education_entries": [{"level": "aukstasis"}],
             "declared_currency": "EUR",
@@ -567,6 +571,7 @@ class WriterTests(unittest.TestCase):
             "person_id": "p2",
             "election_id": "2020-seimo",
             "candidate_id": "b",
+            "birth_place": "Vilnius",
             "party_id": None,
             "campaign_key": None,
             "income_eur": None,
@@ -641,12 +646,14 @@ class WriterTests(unittest.TestCase):
             ("list_position", "INTEGER"),
             ("declaration_year", "INTEGER"),
             ("preference_votes", "INTEGER"),
+            ("constituency_place", "INTEGER"),
             ("elected", "INTEGER"),
             ("education_higher", "INTEGER"),
             ("person_id", "TEXT"),
             ("party_id", "TEXT"),
             ("campaign_key", "TEXT"),
             ("election_id", "TEXT"),
+            ("birth_place", "TEXT"),
             ("education_entries", "TEXT"),
         ):
             with self.subTest(column):
@@ -684,6 +691,31 @@ class WriterTests(unittest.TestCase):
                 "idx_campaigns_campaign_key",
             },
         )
+
+    def test_every_value_is_stored_as_its_column_declares(self):
+        # SQLite takes any value in any column, so a wrong affinity shows only
+        # here: birth_place was INTEGER, 86,441 of its values were text, and
+        # twelve typed years and dates came out as numbers.
+        import sqlite3
+        import tempfile
+
+        with tempfile.TemporaryDirectory() as tmp:
+            _, sqlite_path = self._write(Path(tmp))
+            connection = sqlite3.connect(sqlite_path)
+            try:
+                tables = [
+                    row[0] for row in connection.execute("SELECT name FROM sqlite_master WHERE type = 'table'")
+                ]
+                for name in tables:
+                    for column in connection.execute(f'PRAGMA table_info("{name}")').fetchall():
+                        stored = {
+                            row[0]
+                            for row in connection.execute(f'SELECT DISTINCT typeof("{column[1]}") FROM "{name}"')
+                        }
+                        with self.subTest(table=name, column=column[1]):
+                            self.assertLessEqual(stored, {"null", column[2].lower()})
+            finally:
+                connection.close()
 
     def test_a_value_sqlite_cannot_hold_is_json(self):
         self.assertEqual(table._sqlite_value(True), 1)
