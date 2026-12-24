@@ -1,26 +1,50 @@
 """A tiny synthetic repository for the smoke-check tests: a built frontend,
 an index, portraits and two records, laid out as scripts/serve_dashboard.py
-serves them.
+serves them. tests/check_image.py mounts its corpus half in the site image.
 """
 
 from __future__ import annotations
 
+import json
 from pathlib import Path
 
-PID = "p0123456789ab"
+NAME = "Vardenis PAVARDENIS"
+BORN = "1970-01-01"
+KEY = f"{NAME.upper()}|{BORN}"
+#: What scripts/person_index_files.person_pid makes of that key.
+PID = "pdbb18ea3c3e2"
 PORTRAIT_VERSION = "abcd1234"
 #: The smallest file that passes for a WebP: RIFF, size, WEBP.
 WEBP = b"RIFF\x0c\x00\x00\x00WEBPVP8 \x00\x00\x00\x00"
 
 
-def record(election: str, candidate: str, name: str) -> dict:
+def record(election: str) -> dict:
     return {
         "electionId": election,
-        "candidateId": candidate,
-        "candidateName": name,
-        "source": {"url": f"https://www.vrk.lt/{candidate}"},
-        "normalized": {"vardas": name},
+        "candidateId": "vardenis-pavardenis",
+        "candidateName": NAME,
+        "source": {"url": "https://www.vrk.lt/vardenis-pavardenis"},
+        "normalized": {"vardas": NAME, "anketa": {"gimimo-data": BORN}},
     }
+
+
+def _write(path: Path, content: str | bytes) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    (path.write_bytes if isinstance(content, bytes) else path.write_text)(content)
+
+
+def make_corpus(root: Path, portraits: bool = True) -> Path:
+    """What a server mounts, before it has built the index: one person's two
+    records, their portrait and the field labels.
+    """
+    for election in ("2019-prezidento", "2020-seimo"):
+        _write(root / f"data/{election}/vardenis-pavardenis-{election}.json", json.dumps(record(election), indent=2))
+    _write(root / "dashboard/field-labels.json", json.dumps({"turtas": "Turtas"}))
+    if portraits:
+        _write(root / f"portraits/{PID}.webp", WEBP)
+        manifest = {"version": PORTRAIT_VERSION, "portraits": {PID: {"out": "x", "outBytes": len(WEBP)}}}
+        _write(root / "portraits/manifest.json", json.dumps(manifest))
+    return root
 
 
 def make_repo(root: Path, portraits: bool = True) -> Path:
@@ -29,29 +53,21 @@ def make_repo(root: Path, portraits: bool = True) -> Path:
     `portraits=False` leaves the person unflagged and the set unbuilt.
     """
     import importlib.util
-    import json
 
     spec = importlib.util.spec_from_file_location("person_index_files", Path(__file__).resolve().parents[1] / "scripts" / "person_index_files.py")
     index_files = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(index_files)
 
-    def write(relative: str, content: str | bytes) -> Path:
-        path = root / relative
-        path.parent.mkdir(parents=True, exist_ok=True)
-        (path.write_bytes if isinstance(content, bytes) else path.write_text)(content)
-        return path
+    def write(relative: str, content: str | bytes) -> None:
+        _write(root / relative, content)
 
-    for relative, body in {
-        "data/2019-prezidento/vardenis-pavardenis-2019-prezidento.json": json.dumps(record("2019-prezidento", "vardenis-pavardenis-2019-prezidento", "Vardenis PAVARDENIS"), indent=2),
-        "data/2020-seimo/vardenis-pavardenis-2020-seimo.json": json.dumps(record("2020-seimo", "vardenis-pavardenis-2020-seimo", "Vardenis PAVARDENIS"), indent=2),
-        "docs/concept-map.json": '{"concepts": []}',
-    }.items():
-        write(relative, body)
+    make_corpus(root, portraits)
+    write("docs/concept-map.json", '{"concepts": []}')
     person = {
-        "k": "VARDENIS PAVARDENIS|1970-01-01",
+        "k": KEY,
         "pid": PID,
-        "n": "Vardenis PAVARDENIS",
-        "b": "1970-01-01",
+        "n": NAME,
+        "b": BORN,
         "e": [
             {"id": "2019-prezidento", "c": "vardenis-pavardenis"},
             {"id": "2020-seimo", "c": "vardenis-pavardenis"},
@@ -65,10 +81,6 @@ def make_repo(root: Path, portraits: bool = True) -> Path:
         **({"portraits": {"v": PORTRAIT_VERSION, "n": 1}} if portraits else {}),
     }
     index_files.write_index(index, root / "dashboard")
-    write("dashboard/field-labels.json", json.dumps({"turtas": "Turtas"}))
-    if portraits:
-        write(f"portraits/{PID}.webp", WEBP)
-        write("portraits/manifest.json", json.dumps({"version": PORTRAIT_VERSION, "portraits": {PID: {"out": "x", "outBytes": len(WEBP)}}}))
     write(
         "frontend/dist/index.html",
         '<!doctype html><html><head><link rel="preload" href="/_astro/ubuntu.abc.woff2" as="font" crossorigin>'

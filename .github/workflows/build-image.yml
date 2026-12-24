@@ -1,8 +1,12 @@
-# The site image (Dockerfile) for production, pushed to the GitHub Container
-# Registry as ghcr.io/viespirkiu-grupe/vrk. Tagged with the commit SHA (long
-# and short) and the branch or tag; on main also `latest`, which
-# compose.sample.yml pulls. Rolling back is pinning an older SHA tag
-# (docs/DEPLOY.md). The suite is tests.yml; this only builds.
+# The suite and then the site image (Dockerfile) for production, pushed to the
+# GitHub Container Registry as ghcr.io/viespirkiu-grupe/vrk. Tagged with the
+# commit SHA (long and short) and the branch or tag; on main also `latest`,
+# which compose.sample.yml pulls. Rolling back is pinning an older SHA tag
+# (docs/DEPLOY.md).
+#
+# Nothing is pushed unless tests.yml passed and the built image, started over
+# a tiny corpus, answers like the site (tests/check_image.py, which runs the
+# same on a laptop).
 
 name: build-image
 
@@ -22,13 +26,33 @@ env:
   IMAGE_NAME: ${{ github.repository }}
 
 jobs:
+  tests:
+    permissions:
+      contents: read
+    uses: ./.github/workflows/tests.yml
+
   build:
+    needs: tests
     runs-on: ubuntu-latest
     permissions:
       contents: read
       packages: write
     steps:
       - uses: actions/checkout@v4
+
+      - uses: docker/setup-buildx-action@v3
+
+      - name: Build the image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          load: true
+          tags: vrk:candidate
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Check that it answers like the site
+        run: python3 tests/check_image.py vrk:candidate
 
       - uses: docker/login-action@v3
         with:
@@ -47,13 +71,12 @@ jobs:
             type=ref,event=tag
             type=raw,value=latest,enable={{is_default_branch}}
 
-      - uses: docker/setup-buildx-action@v3
-
-      - uses: docker/build-push-action@v6
+      # The same layers, from this job's own builder: only the tags and the
+      # labels are new.
+      - name: Push it
+        uses: docker/build-push-action@v6
         with:
           context: .
           push: true
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
-          cache-from: type=gha
-          cache-to: type=gha,mode=max

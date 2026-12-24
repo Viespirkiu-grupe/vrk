@@ -117,7 +117,7 @@ class AgainstServeDashboard(unittest.TestCase):
         self.assertIn("FAIL", out)
 
 
-class AgainstWrongServers(unittest.TestCase):
+class TemporaryServer(unittest.TestCase):
     def setUp(self) -> None:
         self._tmp = tempfile.TemporaryDirectory()
         self.addCleanup(self._tmp.cleanup)
@@ -135,6 +135,23 @@ class AgainstWrongServers(unittest.TestCase):
         os.chdir(repo)
         return self.serve(handler)
 
+
+class AgainstABuiltIndex(TemporaryServer):
+    def test_the_index_the_builder_makes_of_the_corpus_passes(self):
+        # tests/check_image.py does this in the image's container, after a
+        # merge; a corpus or a builder that moved on shows here before it.
+        build = _load("build_person_index")
+        repo = synthetic_repo.make_repo(self.root / "repo")
+        index = build.build_index(repo / "data", overrides={"decisions": []})
+        self.assertEqual(build.index_problems(index), [])
+        build.apply_portrait_flags(index, repo / "portraits")
+        build.write_index(index, repo / "dashboard")
+        code, out = run_quiet(self.serve_repo(serve.GzipHandler, repo))
+        self.assertEqual(code, 0, out)
+        self.assertIn(f"holds {synthetic_repo.PID}", out)
+
+
+class AgainstWrongServers(TemporaryServer):
     def test_a_server_that_exposes_the_repository_fails(self):
         # The stock `python -m http.server` over a checkout: everything is a
         # file, nothing routes, and /scripts/ is a listing.

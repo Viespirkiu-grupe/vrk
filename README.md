@@ -1,6 +1,6 @@
 # VRK election corpus
 
-[![tests](https://github.com/Viespirkiu-grupe/vrk/actions/workflows/tests.yml/badge.svg)](https://github.com/Viespirkiu-grupe/vrk/actions/workflows/tests.yml)
+[![tests and image](https://github.com/Viespirkiu-grupe/vrk/actions/workflows/build-image.yml/badge.svg)](https://github.com/Viespirkiu-grupe/vrk/actions/workflows/build-image.yml)
 
 A scraper for the candidate pages of the Lithuanian Central Electoral
 Commission (VRK), and the corpus it produces: **113,073 candidate records

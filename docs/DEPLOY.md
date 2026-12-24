@@ -76,8 +76,8 @@ lines of `compose.sample.yml`; copy them over.
 
 ## Rolling back
 
-Every push to main builds an image tagged with its commit. In
-`compose.yml`, set `image:` to an older one, e.g.
+Every push to main whose tests pass builds an image tagged with its commit.
+In `compose.yml`, set `image:` to an older one, e.g.
 `ghcr.io/viespirkiu-grupe/vrk:sha-1a2b3c4`, then let that image build the
 index it can read, and start it:
 
