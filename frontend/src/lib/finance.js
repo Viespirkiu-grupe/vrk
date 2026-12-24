@@ -10,7 +10,7 @@ import { resolvePath } from "./records.js";
 // different measure, not a fallback, so it gets its own series rather than
 // being folded into the first.
 // ORDER MATTERS: it is the order of MONEY_FIELDS in
-// scripts/build_person_index.py, which people.json's "m" array follows and
+// scripts/build_person_index.py, which the index's "m" array follows and
 // the Biggest movers picker indexes into.
 const MONEY_SERIES = [
   ["Privalomas registruoti turtas", "turto-ir-pajamu-deklaracijos.privalomas-registruoti-turtas", "#2456a4"],
@@ -36,7 +36,7 @@ function parseMoney(v) {
 
 // The 2012-2015 pages declare in litas (`valiuta: "Lt"`); converted at the
 // irrevocable 2015 changeover rate so a person's series stays comparable.
-// Mirrors scripts/build_person_index.py, which does the same for people.json.
+// Mirrors scripts/build_person_index.py, which does the same for the index.
 const LITAS_PER_EURO = 3.4528;
 
 function declaredInLitas(record) {

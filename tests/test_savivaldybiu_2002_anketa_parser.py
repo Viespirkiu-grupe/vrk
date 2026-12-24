@@ -301,6 +301,8 @@ class Savivaldybiu2002DeklaracijaTests(unittest.TestCase):
         self.assertIsNone(declaration["bendros-pinigines-lesos-banke-laikotarpio-pabaigoje"])
         self.assertEqual(declaration["darboviete"], 'Uždaroji akcinė bendrovė "Akmenės vandenys"')
         self.assertEqual(declaration["valiuta"], "Lt")
+        # Headed "Lietuvos Respublikos gyventojo turto ir pajamų deklaracija".
+        self.assertEqual(declaration["deklaracijos-apimtis"], "gyventojo")
 
     def test_twelve_item_variant(self) -> None:
         # The variant that inserts the joint bank-accounts item as 9 and
@@ -314,6 +316,22 @@ class Savivaldybiu2002DeklaracijaTests(unittest.TestCase):
         self.assertEqual(declaration["gautos-paskolos"], 0)
         self.assertEqual(declaration["grazintos-paskolos"], 0)
         self.assertEqual(declaration["pasiskolintos-ir-dovanotos-lesos"], 0)
+        # Headed "Lietuvos Respublikos šeimos turto ir pajamų deklaracija",
+        # and the figures are the couple's: of 80 couples who both stood with
+        # this form, all 80 print the same income. Its other items say
+        # "Deklaruotojo" like the individual form's.
+        self.assertEqual(declaration["deklaracijos-apimtis"], "seimos")
+
+    def test_the_scope_is_the_one_the_heading_names(self) -> None:
+        scopes = {"gyventojo": 0, "seimos": 0}
+        for page in sorted(SAMPLES_ROOT.glob("*/turto-ir-pajamu-deklaracijos.html")):
+            with self.subTest(page.parent.name):
+                html = page.read_text(encoding="utf-8")
+                headed = "seimos" if "Respublikos šeimos turto" in html else "gyventojo"
+                scope = normalize_deklaracija(parse_deklaracija_html(html))[0]["deklaracijos-apimtis"]
+                self.assertEqual(scope, headed)
+                scopes[scope] += 1
+        self.assertTrue(all(scopes.values()), scopes)
 
     def test_empty_workplace(self) -> None:
         raw = parse_deklaracija_html(

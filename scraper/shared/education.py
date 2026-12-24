@@ -30,6 +30,7 @@ and the raw surface form is always still in the record.
 
 from __future__ import annotations
 
+import functools
 import re
 import unicodedata
 from typing import Any
@@ -66,9 +67,16 @@ RANK = {level: index + 1 for index, level in enumerate(LEVELS)}
 AUKSTASIS_RANK = RANK["aukstasis-nedetalizuotas"]
 
 
-def _fold(text: str) -> str:
+def _fold(text: Any) -> str:
     """Lower-cased, diacritics stripped, whitespace collapsed."""
-    decomposed = unicodedata.normalize("NFD", str(text).casefold())
+    return _fold_text(str(text))
+
+
+# `_declined_on_page` folds every questionnaire prompt of a record that states
+# no level, and there are only so many prompts.
+@functools.lru_cache(maxsize=4096)
+def _fold_text(text: str) -> str:
+    decomposed = unicodedata.normalize("NFD", text.casefold())
     stripped = "".join(ch for ch in decomposed if unicodedata.category(ch) != "Mn")
     return " ".join(stripped.split())
 

@@ -1,9 +1,10 @@
 """Find person entries that may be the same human under a different key.
 
 The person index keys identity by name + birth key, so it splits a person
-two ways: one who changed surname between elections (typically marriage),
-and one whose pages do not all publish the same birth date. This review
-finds the plausible splits without merging anything, in four passes.
+two ways: one whose name changed or is spelled two ways (marriage, or a
+Polish or Russian name beside its Lithuanian form), and one whose pages do
+not all publish the same birth date. This review finds the plausible splits
+without merging anything, in seven passes.
 
 **Same birth key, different name.** Within each birth key, persons sharing a
 first name but differing in surname are paired and scored, and persons whose
@@ -35,6 +36,28 @@ birthday (siblings, mostly) and the pass marks them so.
 byte-wise, so JOLANTA BARTKUNIENĖ and JOLANTA BARTKŪNIENĖ on one birth date
 scored `weak`. A name identical after NFD folding is the same name.
 
+**Same birth date, one name spelled two ways.** A name respelled in both
+parts shares no token with itself: VALDEMAR TOMAŠEVSKI and WALDEMAR
+TOMASZEWSKI, 1965-03-03, never met in a bucket, and one respelled in the
+surname alone scored `weak`. The names are compared after `respell` has
+folded Polish and Russian spellings into Lithuanian ones, and a pair is
+formed within two letters over the whole name.
+
+**Same birth date and given name, one surname in two endings.** The maiden
+rule above knew only -YTĖ/-AITĖ/-UTĖ to -IENĖ. The same stem under any two
+women's endings is one surname, the modern -Ė and the Russian -A and -AJA
+included: JANINA BUCEVIČIŪTĖ and BUCEVIČĖ, VYTAUTĖ SENKOVA and SENKOVIENĖ,
+BEATA MALIUŠICKAJA and MALIUŠICKA-STANKEVIČ.
+
+**Same name, two close birth dates.** One digit apart, two neighbouring
+digits swapped, or one day apart: JULIUS SABATAUSKAS was born on 1 March 1958
+by his 1996 biography and on 1 April by every page after it. One day apart
+is how VRK's pages up to 2015 print 1 April of 1981-1984: summer time began
+that midnight, so the day has no 00:00 in Lithuania and they say 31 March.
+Two digits apart is mostly chance: of the 68 such pairs of one name 23 stood
+on one ballot, a third, which is the share among any two candidates born the
+same day.
+
   strong       the two are one person on the evidence in the index alone:
                a *surname* token links them — the shared token closes one of
                the names or carries a female-surname suffix (the
@@ -49,11 +72,30 @@ scored `weak`. A name identical after NFD folding is the same name.
                so it is somebody's second given name, not a kept surname;
                review these with actual evidence, they are the scorer's
                known weak spot
-  weak         only the first name and birth key match
+  married-form one birth date, one given name, one surname stem under two
+               women's endings
+  respelled    one birth date, and one name once spelling is folded away, or
+               within two letters of it
+  near-date    one name, two birth dates that differ by one slip
+  weak         only the first name and birth key match, or one of the last
+               two with no fact to back it
   same-ballot  the pair stands in one election, so it is two people whatever
                the names and dates say: nobody is on a ballot twice. The
                discriminator that separates VIKTOR/VIKTORAS USPASKICH from
                the 21 same-birthday namesakes
+
+Beside each pair stands what the two halves say of themselves: birthplace,
+education, spouse, children, workplace, municipality, party, elections and
+wins. `agrees` names the facts they have in common. A name a letter or two
+off, or a date one digit off, is not evidence enough on its own, so such a
+pair is listed only when a fact other than the party agrees. The measure is
+the 288 pairs with one birth date and one given name that share a ballot,
+and so are two people for certain: the party agrees on 48 of them, two facts
+on 6, three on none.
+
+That makes `agrees` worth reading on the weak pairs too. They come out most
+agreements first, and the run counts those with three or more: mostly women
+whose surname changed whole at marriage, which no rule about names can see.
 
 A pair whose one surname is literally the other plus hyphenated or appended
 tokens is additionally marked `extension` — those needed no judgement in the
@@ -72,8 +114,8 @@ Run from the repo root after building the index:
     python scripts/find_identity_merge_candidates.py
 
 Writes dashboard/merge-review.csv (gitignored — it is derived output; the
-record of decisions is the override file) and prints the counts plus any
-undecided strong pairs.
+record of decisions is the override file) and prints the counts, then every
+undecided pair above `weak` with its evidence. The run takes a few seconds.
 """
 
 from __future__ import annotations
@@ -83,16 +125,24 @@ import json
 import re
 import sys
 import unicodedata
-from collections import defaultdict
+from collections import Counter, defaultdict
+from collections.abc import Callable, Iterator
 from datetime import date
+from itertools import combinations
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
+from scraper.shared.parties import ancestors, entry as party_entry  # noqa: E402
+
+from field_coverage import concept_value  # noqa: E402
 from person_index_files import index_exists, load_index  # noqa: E402
 
+DATA_ROOT = Path("data")
 INDEX_PATH = Path("dashboard")
 REGISTRY_PATH = Path("scraper/elections.json")
+CONCEPT_MAP_PATH = Path("docs/concept-map.json")
 OUTPUT_PATH = Path("dashboard/merge-review.csv")
 OVERRIDES_PATH = Path("scraper/person_overrides.json")
 
@@ -102,6 +152,35 @@ MAIDEN_SUFFIXES = ("YTĖ", "AITĖ", "UTĖ", "ŪTĖ", "IŪTĖ")
 #: one of these (MARIJA, ALGIRDAS, LILIA) is a second given name, and pairs
 #: linked only by one are the review's known false-positive shape.
 SURNAME_SUFFIXES = MAIDEN_SUFFIXES + ("IENĖ",)
+#: Every ending one woman's surname takes, folded and longest first: married,
+#: maiden, the modern -Ė and the Russian -AJA and -A.
+FEMALE_ENDINGS = ("IENE", "IUTE", "AITE", "YTE", "UTE", "AJA", "E", "A")
+
+#: Polish letters beside the Lithuanian ones for the same sounds, after
+#: `fold`. SZCZ before SZ and CZ, which it holds.
+RESPELLINGS = (("SZCZ", "SC"), ("SZ", "S"), ("CZ", "C"), ("RZ", "Z"), ("W", "V"), ("X", "KS"), ("Y", "I"))
+#: -SKI, -SKIJ, -SKIS, -SKAS, and a woman's -SKA and -SKAJA: one ending.
+SKI_ENDING = re.compile(r"SK(?:IJ|IS|AS|AJA|A|I)$")
+#: What Lithuanian adds to a foreign name: VIKTOR-AS, STANKEVIČ-IUS.
+LITHUANIAN_ENDING = re.compile(r"(?<=...)(?:IUS|AS|IS|US)$")
+#: How many letters two spellings of one name may differ by once respelled.
+MAX_RESPELLED_EDITS = 2
+
+#: What a record says of a person that the index does not carry, by the
+#: concept in docs/concept-map.json that finds it.
+RECORD_FACTS = {
+    "birthplace": "gimimo-vieta",
+    "education": "issilavinimas",
+    "spouse": "sutuoktinio-vardas-pavarde",
+    "children": "vaiku-vardai-pavardes",
+}
+FACTS = (*RECORD_FACTS, "workplace", "municipality", "party")
+#: A word this many workplaces share names no employer.
+RARE_WORKPLACE_WORD = 40
+#: Weak pairs with this many facts in common are counted apart.
+MANY_FACTS = 3
+#: How many undecided pairs are printed; the CSV has them all.
+PRINT_LIMIT = 150
 
 
 #: A person keyed by name alone, or by birth year alone: the 1996-1999 Seimas
@@ -324,6 +403,272 @@ def fragment_pairs(people: list[dict], pair_row, held_on: dict[str, str]) -> lis
     return rows
 
 
+def respell(name: str) -> str:
+    """The name with Polish and Russian spellings folded into Lithuanian.
+
+    WALDEMAR TOMASZEWSKI and VALDEMAR TOMAŠEVSKI both give VALDEMAR
+    TOMASEVSK, ALINA KOWALEWSKA and KOVALEVSKAJA both ALINA KOVALEVSK. Only
+    for comparing two names on one birth date: it throws away too much to
+    say anything about two people born on different days.
+    """
+    folded = fold(name).replace("Ł", "L")
+    for foreign, lithuanian in RESPELLINGS:
+        folded = folded.replace(foreign, lithuanian)
+    words = (re.sub(r"(.)\1", r"\1", word) for word in tokens_of(folded))
+    return " ".join(LITHUANIAN_ENDING.sub("", SKI_ENDING.sub("SK", word)) for word in words)
+
+
+def surname_stems(name: str) -> set[str]:
+    """The stem of each surname that carries a woman's ending."""
+    stems = set()
+    for word in tokens_of(split_name(fold(name))[1]):
+        ending = next((e for e in FEMALE_ENDINGS if word.endswith(e)), None)
+        if ending and len(word) - len(ending) >= 3:
+            stems.add(word[: -len(ending)])
+    return stems
+
+
+def date_slip(a: str, b: str) -> str | None:
+    """How two birth dates come to be one, or None if they are two."""
+    differing = [i for i in range(len(a)) if a[i] != b[i]]
+    if len(differing) == 1:
+        return "one digit"
+    if len(differing) == 2:
+        i, j = differing
+        if j == i + 1 and (a[i], a[j]) == (b[j], b[i]):
+            return "two digits swapped"
+    try:
+        days = abs((date.fromisoformat(a) - date.fromisoformat(b)).days)
+    except ValueError:
+        return None
+    return "a day apart" if days == 1 else None
+
+
+#: A pass yields two persons, whether name and date settle it without another
+#: fact, and what to say of the pair.
+Pairs = Iterator[tuple[dict, dict, bool, str]]
+
+
+def same_birth_date(people: list[dict]) -> Iterator[tuple[dict, dict]]:
+    by_birth: dict[str, list[dict]] = defaultdict(list)
+    for person in people:
+        if not is_fragment(person):
+            by_birth[person["b"]].append(person)
+    for group in by_birth.values():
+        yield from combinations(group, 2)
+
+
+def married_form_pairs(people: list[dict]) -> Pairs:
+    """One birth date, one given name, one surname stem in two endings."""
+    for a, b in same_birth_date(people):
+        if fold(split_name(a["n"])[0]) == fold(split_name(b["n"])[0]) and surname_stems(a["n"]) & surname_stems(b["n"]):
+            yield a, b, True, ""
+
+
+def respelled_pairs(people: list[dict]) -> Pairs:
+    """One birth date, and one name in two spellings."""
+    respelled = {person["k"]: respell(person["n"]) for person in people}
+    for a, b in same_birth_date(people):
+        edits = edit_distance(respelled[a["k"]], respelled[b["k"]], MAX_RESPELLED_EDITS + 1)
+        if edits <= MAX_RESPELLED_EDITS:
+            yield a, b, edits == 0, ""
+
+
+def near_date_pairs(people: list[dict]) -> Pairs:
+    """One name, and two birth dates that differ by one slip."""
+    by_name: dict[str, list[dict]] = defaultdict(list)
+    for person in people:
+        if not is_fragment(person):
+            by_name[fold(person["n"])].append(person)
+    for group in by_name.values():
+        for a, b in combinations(sorted(group, key=lambda person: person["b"]), 2):
+            slip = date_slip(a["b"], b["b"])
+            if slip:
+                yield a, b, False, slip
+
+
+#: In order: a pair two passes form keeps the first label.
+LATER_PASSES = (
+    ("married-form", married_form_pairs),
+    ("respelled", respelled_pairs),
+    ("near-date", near_date_pairs),
+)
+
+
+def later_pairs(
+    people: list[dict],
+    pair_row: Callable[[dict, dict, str], dict],
+    held_on: dict[str, str],
+    agrees: Callable[[dict, dict], list[str]],
+) -> list[dict]:
+    """The pairs of the three passes above, each scored once.
+
+    The two hard facts come first, as everywhere: one ballot, or a minor at
+    an election the other half stood in, is two people. After them a pair
+    that is only close needs a fact in common to be worth a look, and the
+    party is not one: it agrees too often between two people (see above).
+    """
+    rows = {}
+    for label, pairs in LATER_PASSES:
+        for a, b, sure, note in pairs(people):
+            keys = frozenset((a["k"], b["k"]))
+            if keys in rows:
+                continue
+            elections = elections_of(a) | elections_of(b)
+            minor_at = too_young(a["b"], elections, held_on) or too_young(b["b"], elections, held_on)
+            if elections_of(a) & elections_of(b):
+                score = "same-ballot"
+            elif minor_at:
+                score, note = "impossible", f"under {CANDIDACY_MIN_AGE_YEARS} at {minor_at}"
+            elif sure or set(agrees(a, b)) - {"party"}:
+                score = label
+            else:
+                score = "weak"
+            rows[keys] = {**pair_row(a, b, score), "note": note}
+    return list(rows.values())
+
+
+def words_of(text: str) -> list[str]:
+    """The words of a published answer, respelled and without punctuation."""
+    return respell(" ".join(re.findall(r"\w+", text))).split()
+
+
+#: What says nothing about which place or school is meant, and what stands
+#: beside or instead of the name of a spouse or a child. By the first four
+#: letters, taken after `words_of` as the answers' are: a hand-written MOKY
+#: never met a mokykla, whose Y is respelled, so any two schools finished in
+#: one year were one education.
+PLACE_WORDS, FAMILY_WORDS = (
+    frozenset(word[:4] for word in words_of(words))
+    for words in (
+        "Lietuva Respublika LTSR TSRS apskritis rajonas savivaldybė seniūnija miestas mstl. kaimas"
+        " universitetas institutas akademija kolegija gimnazija technikumas mokykla m-kla"
+        " aukštoji vidurinė vid. profesinė valstybinis fakultetas ir",
+        "vaikas sūnus sūnūs sūnų dukra duktė žmona vyras nėra neturiu turiu dvi",
+    )
+)
+
+
+def stems_of(text: str, letters: int) -> set[str]:
+    """What tells one place or school from another, in any case ending:
+    Vilnius, Vilniaus and Vilniuje are VILN."""
+    return {word[:4] for word in words_of(text) if len(word) >= letters} - PLACE_WORDS
+
+
+class Evidence:
+    """What two people say of themselves, side by side.
+
+    Workplace, municipality, party and outcome come from the index; the rest
+    from the records in data/. Without data/ those facts are blank and the
+    review runs on the index alone.
+    """
+
+    def __init__(self, index: dict, concepts: dict, data_root: Path = DATA_ROOT):
+        self.municipalities = index["municipalities"]
+        self.paths = {fact: concepts[concept]["paths"] for fact, concept in RECORD_FACTS.items()}
+        self.data_root = data_root
+        self.workplace_words = Counter(
+            word
+            for person in index["people"]
+            for candidacy in person["e"]
+            for word in self.long_words(candidacy.get("wp"))
+        )
+        self.known: dict[str, tuple[dict[str, list[str]], dict[str, set]]] = {}
+
+    @staticmethod
+    def long_words(text: str | None) -> set[str]:
+        return set(re.findall(r"\w{4,}", fold(text or "")))
+
+    def facts(self, person: dict) -> dict[str, list[str]]:
+        """Each fact's distinct values, oldest candidacy first."""
+        return self._read(person)[0]
+
+    def agrees(self, a: dict, b: dict) -> list[str]:
+        """The facts on which the two halves say the same."""
+        marks_a, marks_b = self._read(a)[1], self._read(b)[1]
+        agreed = []
+        for fact in FACTS:
+            shared = marks_a[fact] & marks_b[fact]
+            if fact == "children":
+                # The family's surname is not a child's name, and one common
+                # name among several children is a coincidence.
+                own = {word for person in (a, b) for word in respell(person["n"]).split()}
+                children_a, children_b = marks_a[fact] - own, marks_b[fact] - own
+                shared = children_a & children_b
+                if len(shared) < min(2, len(children_a), len(children_b)):
+                    shared = set()
+            if shared:
+                agreed.append(fact)
+        return agreed
+
+    def _read(self, person: dict) -> tuple[dict[str, list[str]], dict[str, set]]:
+        if person["k"] not in self.known:
+            values: dict[str, dict[str, None]] = {fact: {} for fact in FACTS}
+            marks: dict[str, set] = {fact: set() for fact in FACTS}
+            for candidacy in person["e"]:
+                for fact, value, mark in self._candidacy(candidacy):
+                    values[fact][value] = None
+                    marks[fact] |= mark
+            self.known[person["k"]] = ({fact: list(seen) for fact, seen in values.items()}, marks)
+        return self.known[person["k"]]
+
+    def _candidacy(self, candidacy: dict) -> Iterator[tuple[str, str, set]]:
+        """(fact, what the page prints, what of it is compared)."""
+        election = candidacy["id"]
+        path = self.data_root / election / f"{candidacy['c']}-{election}.json"
+        record = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
+        for fact, paths in self.paths.items():
+            value = concept_value(record, paths[election]) if record and election in paths else None
+            if not value:
+                continue
+            if fact == "education":
+                yield from self._schools(value)
+            elif fact == "birthplace":
+                yield fact, str(value), stems_of(str(value), 4)
+            else:
+                names = [word for word in words_of(str(value)) if word[:4] not in FAMILY_WORDS]
+                if fact == "spouse":
+                    # The surname that follows is often the candidate's own.
+                    names = names[:1]
+                yield fact, str(value), {name for name in names if len(name) > 2}
+        if candidacy.get("wp"):
+            rare = {w for w in self.long_words(candidacy["wp"]) if self.workplace_words[w] <= RARE_WORKPLACE_WORD}
+            yield "workplace", candidacy["wp"], rare
+        if "sv" in candidacy:
+            yield "municipality", self.municipalities[candidacy["sv"]], {candidacy["sv"]}
+        if "p" in candidacy:
+            entry = party_entry(candidacy["p"])
+            same = set() if entry["type"] == "issikelimas" else {candidacy["p"], *ancestors(candidacy["p"])}
+            yield "party", entry.get("shortName") or entry["name"], same
+
+    @staticmethod
+    def _schools(value: object) -> Iterator[tuple[str, str, set]]:
+        if isinstance(value, dict):
+            value = value.get("irasai") or value.get("aprasas")
+        if isinstance(value, str):
+            yield "education", value, set()
+            return
+        for school in value or []:
+            # 2004-ep spells the key its own way (docs/concept-map.json).
+            name = school.get("mokymo-istaigos-pavadinimas") or school.get("mokyklos-istaigos-pavadinimas")
+            year = school.get("baigimo-metai")
+            if name:
+                yield "education", f"{name} {year or ''}".strip(), {(year, stem) for stem in stems_of(name, 2) if year}
+            elif school.get("issilavinimas"):
+                yield "education", school["issilavinimas"], set()
+
+
+def candidacies_line(person: dict) -> str:
+    years = sorted(entry["id"][:4] for entry in person["e"])
+    span = years[0] if years[0] == years[-1] else f"{years[0]}-{years[-1]}"
+    won = sum(1 for entry in person["e"] if entry.get("w"))
+    return f"{len(years)} {'candidacy' if len(years) == 1 else 'candidacies'} {span}, {won} won"
+
+
+def on_one_ballot(row: dict) -> bool:
+    return bool(set(row["elections_a"].split(";")) & set(row["elections_b"].split(";")))
+
+
 def load_decisions(path: Path = OVERRIDES_PATH) -> dict[frozenset[str], str]:
     if not path.exists():
         return {}
@@ -339,7 +684,9 @@ def main() -> int:
         print(f"No person index in {INDEX_PATH}/ — build it first.", file=sys.stderr)
         return 1
     index = load_index(INDEX_PATH)
-    decisions = load_decisions()
+    decisions = load_decisions(OVERRIDES_PATH)
+    concepts = json.loads(CONCEPT_MAP_PATH.read_text(encoding="utf-8"))["concepts"]
+    evidence = Evidence(index, concepts)
 
     by_birth: dict[str, list[dict]] = defaultdict(list)
     for person in index["people"]:
@@ -361,6 +708,14 @@ def main() -> int:
             "key_b": b["k"],
             "elections_a": ";".join(e["id"] for e in a["e"]),
             "elections_b": ";".join(e["id"] for e in b["e"]),
+            "won_a": ";".join(e["id"] for e in a["e"] if e.get("w")),
+            "won_b": ";".join(e["id"] for e in b["e"] if e.get("w")),
+            "agrees": ";".join(evidence.agrees(a, b)),
+            **{
+                f"{fact}_{side}": " / ".join(evidence.facts(person)[fact])
+                for fact in FACTS
+                for side, person in (("a", a), ("b", b))
+            },
         }
 
     pairs = []
@@ -422,8 +777,33 @@ def main() -> int:
     }
     pairs.extend(fragment_pairs(index["people"], pair_row, held_on))
 
-    rank = {"strong": 0, "given-name": 1, "same-ballot": 2, "impossible": 3, "weak": 4}
-    pairs.sort(key=lambda p: (rank[p["score"]], p["birth"], p["name_a"]))
+    # The surname and word-order passes look at the names alone.
+    for p in pairs:
+        if p["score"] in ("strong", "given-name") and on_one_ballot(p):
+            p["score"] = "same-ballot"
+
+    # The later passes look again at what the ones above left weak, and leave
+    # every other score alone.
+    by_keys = {frozenset((p["key_a"], p["key_b"])): p for p in pairs}
+    for p in later_pairs(index["people"], pair_row, held_on, evidence.agrees):
+        keys = frozenset((p["key_a"], p["key_b"]))
+        if keys not in by_keys or by_keys[keys]["score"] == "weak":
+            by_keys[keys] = p
+    pairs = list(by_keys.values())
+
+    rank = {
+        name: i
+        for i, name in enumerate(
+            ("strong", "given-name", "married-form", "respelled", "near-date", "same-ballot", "impossible", "weak")
+        )
+    }
+
+    def facts_agreeing(p: dict) -> int:
+        return len(p["agrees"].split(";")) if p["agrees"] else 0
+
+    pairs.sort(
+        key=lambda p: (rank[p["score"]], -facts_agreeing(p) if p["score"] == "weak" else 0, p["birth"], p["name_a"])
+    )
     with OUTPUT_PATH.open("w", encoding="utf-8", newline="") as handle:
         writer = csv.DictWriter(handle, fieldnames=list(pairs[0]) if pairs else ["score"])
         writer.writeheader()
@@ -433,7 +813,16 @@ def main() -> int:
     given = [p for p in pairs if p["score"] == "given-name"]
     same_ballot = [p for p in pairs if p["score"] == "same-ballot"]
     impossible = [p for p in pairs if p["score"] == "impossible"]
+    weak = [p for p in pairs if p["score"] == "weak"]
+    likely = [
+        p
+        for p in weak
+        if facts_agreeing(p) >= MANY_FACTS
+        and not p["decision"]
+        and not on_one_ballot(p)
+    ]
     undecided = [p for p in strong + given if not p["decision"]]
+    later = {label: [p for p in pairs if p["score"] == label] for label, _ in LATER_PASSES}
 
     # What the passes could *not* look at. Printed because "0 undecided" read
     # as "the corpus is reviewed" while 147 pairs the passes cannot form sat
@@ -446,17 +835,36 @@ def main() -> int:
     print(f"pairs formed: {len(pairs)}")
     print(f"  strong (one person on the index's own evidence): {len(strong)}")
     print(f"  given-name only (review with evidence):          {len(given)}")
+    print(f"  married-form (one surname stem, two endings):    {len(later['married-form'])}")
+    print(f"  respelled (one name in two spellings):           {len(later['respelled'])}")
+    print(f"  near-date (one name, dates a slip apart):        {len(later['near-date'])}")
     print(f"  same-ballot (two people; nobody stands twice):   {len(same_ballot)}")
     print(f"  impossible (a minor at an election it stood in): {len(impossible)}")
     for p in impossible:
         print(f"      {p['name_a']} <-> {p['name_b']}: {p['note']}")
-    print(f"  weak:                                            {len(pairs) - len(strong) - len(given) - len(same_ballot) - len(impossible)}")
+    print(f"  weak:                                            {len(weak)}")
+    print(
+        f"      of which {len(likely)} undecided agree on {MANY_FACTS} facts or more, mostly women under two"
+        " surnames; the CSV has them first among the weak"
+    )
     print(f"decided in {OVERRIDES_PATH}: {sum(1 for p in pairs if p['decision'])}")
     print(f"undecided strong/given-name: {len(undecided)}")
-    for p in undecided[:60]:
-        print(f"  [{p['score']}] {p['birth'] or '?':11} {p['name_a']}  <->  {p['name_b']}")
-    if len(undecided) > 60:
-        print(f"  ... and {len(undecided) - 60} more, in {OUTPUT_PATH}")
+    for label, rows in later.items():
+        rows = [p for p in rows if not p["decision"]]
+        print(f"undecided {label}: {len(rows)}")
+        undecided += rows
+    people_by_key = {person["k"]: person for person in index["people"]}
+    for p in undecided[:PRINT_LIMIT]:
+        births = " / ".join(dict.fromkeys(b or "?" for b in (p["birth"], p["birth_b"])))
+        print(f"  [{p['score']}] {births:11} {p['name_a']}  <->  {p['name_b']}")
+        print(f"      agrees: {p['agrees'].replace(';', ', ') or 'nothing'}")
+        for key in (p["key_a"], p["key_b"]):
+            person = people_by_key[key]
+            # The latest word on each fact; the CSV has all of them.
+            said = [f"{fact}: {values[-1][:80]}" for fact, values in evidence.facts(person).items() if values]
+            print(f"      {person['pid']}  {candidacies_line(person)}; {'; '.join(said)}")
+    if len(undecided) > PRINT_LIMIT:
+        print(f"  ... and {len(undecided) - PRINT_LIMIT} more, in {OUTPUT_PATH}")
     print(
         f"fragment keys (NAME|? or NAME|~YYYY): {len(fragments)},"
         f" of which {len(unpaired)} have no same-named full-date person for this"

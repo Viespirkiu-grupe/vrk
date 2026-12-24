@@ -15,6 +15,8 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
+from scraper.shared.source_errors import SourceError
+
 REPO_ROOT = Path(__file__).resolve().parents[1]
 
 _spec = importlib.util.spec_from_file_location(
@@ -272,7 +274,7 @@ class TypedAbsence(unittest.TestCase):
             "candidateName": "F",
             "normalized": {"turto-ir-pajamu-deklaracijos": {"gautos-pajamos": 9e9}},
         }
-        with mock.patch.dict(table.SOURCE_ERRORS, {("2016-seimo", "flagged-one"): "note"}):
+        with mock.patch.dict(table.SOURCE_ERRORS, {("2016-seimo", "flagged-one"): SourceError(("gautos-pajamos",), "note")}):
             row = table.project_record(record, _election("2016-seimo", "2016-10-09", "seimo"), PATHS)
         self.assertEqual(row["quality_flags"], "saltinio-klaida")
         self.assertEqual(row["income_eur"], 9e9)  # flagged, never dropped
@@ -533,6 +535,31 @@ class KnownLows(unittest.TestCase):
                 self.assertIn(concept, concepts)
 
 
+class ColumnsAreDocumented(unittest.TestCase):
+    """docs/CANDIDACIES.md names every column. `election_parent` was missing
+    there while the `elections` table's `parent`, which is NULL where this one
+    is not, was described: filtering on NULL returned no general election."""
+
+    def test_every_column_is_in_the_doc_in_backticks(self):
+        text = (REPO_ROOT / "docs" / "CANDIDACIES.md").read_text(encoding="utf-8")
+        for column in table.COLUMNS + table.CAMPAIGN_COLUMNS:
+            with self.subTest(column):
+                self.assertIn(f"`{column}`", text)
+
+    def test_a_general_election_is_its_own_parent(self):
+        for election, parent in (
+            ({"id": "2016-seimo", "date": "2016-10-09", "kind": "seimo", "name": "2016 m."}, "2016-seimo"),
+            (
+                {"id": "2019-rugsejo-8-seimo", "date": "2019-09-08", "kind": "seimo", "name": "2019 m.",
+                 "parent": "2016-seimo"},
+                "2016-seimo",
+            ),
+        ):
+            with self.subTest(election["id"]):
+                row = table.project_record({"candidateId": "a"}, election, {}, {})
+                self.assertEqual((row["election_parent"], row["election_name"]), (parent, election["name"]))
+
+
 class WriterTests(unittest.TestCase):
     """The two writers, which no test named (issue #163).
 
@@ -550,6 +577,9 @@ class WriterTests(unittest.TestCase):
             "person_id": "p1",
             "election_id": "2020-seimo",
             "candidate_id": "a",
+            # What a candidate typed in the box: a year, which an INTEGER
+            # column turns into a number.
+            "birth_place": "1956",
             "party_id": "ts-lkd",
             "campaign_key": "dalyvis-1",
             "income_eur": 1234.5,
@@ -557,6 +587,7 @@ class WriterTests(unittest.TestCase):
             "elected": True,
             "elected_council": None,
             "list_position": 7,
+            "constituency_place": 2,
             "education_higher": False,
             "education_entries": [{"level": "aukstasis"}],
             "declared_currency": "EUR",
@@ -565,6 +596,7 @@ class WriterTests(unittest.TestCase):
             "person_id": "p2",
             "election_id": "2020-seimo",
             "candidate_id": "b",
+            "birth_place": "Vilnius",
             "party_id": None,
             "campaign_key": None,
             "income_eur": None,
@@ -639,12 +671,14 @@ class WriterTests(unittest.TestCase):
             ("list_position", "INTEGER"),
             ("declaration_year", "INTEGER"),
             ("preference_votes", "INTEGER"),
+            ("constituency_place", "INTEGER"),
             ("elected", "INTEGER"),
             ("education_higher", "INTEGER"),
             ("person_id", "TEXT"),
             ("party_id", "TEXT"),
             ("campaign_key", "TEXT"),
             ("election_id", "TEXT"),
+            ("birth_place", "TEXT"),
             ("education_entries", "TEXT"),
         ):
             with self.subTest(column):
@@ -682,6 +716,31 @@ class WriterTests(unittest.TestCase):
                 "idx_campaigns_campaign_key",
             },
         )
+
+    def test_every_value_is_stored_as_its_column_declares(self):
+        # SQLite takes any value in any column, so a wrong affinity shows only
+        # here: birth_place was INTEGER, 86,441 of its values were text, and
+        # twelve typed years and dates came out as numbers.
+        import sqlite3
+        import tempfile
+
+        with tempfile.TemporaryDirectory() as tmp:
+            _, sqlite_path = self._write(Path(tmp))
+            connection = sqlite3.connect(sqlite_path)
+            try:
+                tables = [
+                    row[0] for row in connection.execute("SELECT name FROM sqlite_master WHERE type = 'table'")
+                ]
+                for name in tables:
+                    for column in connection.execute(f'PRAGMA table_info("{name}")').fetchall():
+                        stored = {
+                            row[0]
+                            for row in connection.execute(f'SELECT DISTINCT typeof("{column[1]}") FROM "{name}"')
+                        }
+                        with self.subTest(table=name, column=column[1]):
+                            self.assertLessEqual(stored, {"null", column[2].lower()})
+            finally:
+                connection.close()
 
     def test_a_value_sqlite_cannot_hold_is_json(self):
         self.assertEqual(table._sqlite_value(True), 1)

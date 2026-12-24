@@ -88,22 +88,23 @@ Run from the repo root:
 
     python scripts/build_person_index.py
 
-Reads data/<election-id>/*.json and scraper/elections.json, writes
-dashboard/people-list.json, people-details.json and people-version.json
-(scripts/person_index_files.py has the split, issue #186) with their `.br` /
-`.gz` copies, and prints the audit counts so a run is its own sanity check.
+Reads data/<election-id>/*.json, in several processes (`--jobs`), and
+scraper/elections.json, writes the index to dashboard/ as people-version.json,
+the files it names and people/<xx>.json (scripts/person_index_files.py has the
+split, issue #186) with their `.br` / `.gz` copies, and prints the audit
+counts so a run is its own sanity check.
 """
 
 from __future__ import annotations
 
 import argparse
-import hashlib
 import json
 import re
 import sys
 import unicodedata
-from collections import defaultdict
+from collections import Counter, defaultdict
 from pathlib import Path
+from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -113,10 +114,19 @@ from scraper.shared.apygardos import entry_of as constituency_entry  # noqa: E40
 from scraper.shared.apygardos import group_order as constituency_group_order  # noqa: E402
 from scraper.shared.apygardos import load_counties as constituency_registry  # noqa: E402
 from scraper.shared.apygardos import groups_of as constituency_groups  # noqa: E402
+from scraper.shared.corpus_pool import (  # noqa: E402
+    add_jobs_option,
+    jobs_for,
+    pool_map,
+    record_chunks,
+)
 from scraper.shared.deklaracijos import (  # noqa: E402
     INCOME_EMPLOYMENT,
     LITAS_PER_EURO,
+    SCOPE_FAMILY,
+    SCOPE_OWN,
     deklaruotos_pajamos,
+    prints_family_item_2002,
 )
 from scraper.shared.education import LEVELS as EDUCATION_LEVELS  # noqa: E402
 from scraper.shared.education import issilavinimas  # noqa: E402
@@ -128,11 +138,14 @@ from scraper.shared.parties import display_name as party_display_name  # noqa: E
 from scraper.shared.parties import entry as party_entry  # noqa: E402
 from scraper.shared.parties import partija  # noqa: E402
 from scraper.shared.provenance import parser_commit, utc_now_iso  # noqa: E402
+from scraper.shared.source_errors import SOURCE_ERRORS  # noqa: E402
 from scraper.shared.tautybe import tautybe  # noqa: E402
 
 import field_coverage  # noqa: E402
 from build_web_portraits import PORTRAITS_DIR, apply_portrait_flags  # noqa: E402
-from person_index_files import INDEX_DIR, LIST_NAME, write_index  # noqa: E402
+from person_index_files import INDEX_DIR, LIST_NAME, person_order, person_pid, write_index  # noqa: E402
+
+MUNICIPAL_2002 = "2002-gruodzio-22-savivaldybiu-tarybu"
 
 DATA_ROOT = Path("data")
 OUTPUT_PATH = INDEX_DIR / LIST_NAME
@@ -329,19 +342,21 @@ def income_is_employment_only(record: dict) -> bool:
     return deklaruotos_pajamos(declarations)["saltinis"] == INCOME_EMPLOYMENT
 
 
+def contradicted_money(election_id: str, candidate_id: str | None, employment_income: bool) -> list[int]:
+    """The indexes into MONEY_FIELDS whose figure another figure of the same
+    form contradicts (scraper/shared/source_errors.py). The amount stays as
+    printed; this is what lets the page mark it instead of ranking it."""
+    error = SOURCE_ERRORS.get((election_id, candidate_id))
+    if error is None:
+        return []
+    figures = list(MONEY_FIELDS)
+    if employment_income:
+        figures[INCOME_FIELD_INDEX] = "gautos-pajamos-darbo-santykiu"
+    return [i for i, field in enumerate(figures) if field in error.fields]
+
+
 def person_key(name: str | None, birth: str | None) -> str:
     return f"{name or '?'}|{birth or '?'}"
-
-
-def person_pid(key: str) -> str:
-    """The persistent person id: `p` + 12 hex digits over the natural key.
-
-    Deterministic — a rebuild, a new election, or a fresh checkout all yield
-    the same id for the same person — and short enough for a URL hash. 48
-    bits over ~61k persons puts an accidental collision around 1e-6; the
-    builder still checks rather than trusts.
-    """
-    return "p" + hashlib.blake2s(key.encode("utf-8"), digest_size=6).hexdigest()
 
 
 def load_overrides(path: Path = OVERRIDES_PATH) -> dict:
@@ -415,162 +430,212 @@ def _role_code(offices: list[str]) -> str | None:
     return None if code in ("", "t") else code
 
 
+def scan_records(task: tuple[str, str | None, dict[str, Any], list[Path]]) -> dict[str, Any]:
+    """What the index takes from some records of one election.
+
+    `questions` is the election's column of the concept map, name -> path.
+    This may run in a worker process, so the result is plain data and nothing
+    here looks past the records it was given: `build_index` puts the results
+    together in corpus order.
+    """
+    election_id, kind, questions, paths = task
+    workplace_paths = [questions[name] for name in WORKPLACE_CONCEPTS if name in questions]
+    fragments: list[tuple[str, dict]] = []
+    filled: Counter[str] = Counter()
+    campaigns: dict[str, dict] = {}
+    nationality_labels: dict[str, str] = {}
+    unresolved_nationalities: set[str] = set()
+    unresolved_municipalities: set[str] = set()
+    newest_parse = ""
+
+    for path in paths:
+        record = json.loads(path.read_text(encoding="utf-8"))
+        # The corpus's own vintage: the newest record `provenance.parsedAt`
+        # (issue #89). ISO-8601 UTC strings compare as timestamps.
+        provenance = record.get("provenance")
+        if isinstance(provenance, dict):
+            parsed_at = provenance.get("parsedAt")
+            if isinstance(parsed_at, str) and parsed_at > newest_parse:
+                newest_parse = parsed_at
+        name = normalize_name(record.get("candidateName"))
+        birth = birth_key_of(record)
+        # The candidacy itself — office, municipality, elected — resolves
+        # through scraper/shared/kandidatura.py, the one resolver over the
+        # corpus's five kandidatavimas shapes (issue #93).
+        candidacy = kandidatura(record, kind)
+        if candidacy["savivaldybe"] and candidacy["savivaldybe-id"] is None:
+            # A wording scraper/municipalities.json does not claim
+            # (issue #137): it still gets a facet row of its own, so
+            # nothing is hidden, and the run reports it so the
+            # registry gets the alias rather than the facet a twin.
+            unresolved_municipalities.add(candidacy["savivaldybe-raw"])
+        workplace = None
+        for workplace_path in workplace_paths:
+            value = field_coverage.concept_value(record, workplace_path)
+            if isinstance(value, str) and value.strip():
+                workplace = value.strip()
+                break
+        for concept_name, concept_path in questions.items():
+            if field_coverage.resolve_any(record, concept_path)[1]:
+                filled[concept_name] += 1
+        # The candidacy's campaign (issue #162): the participant key and
+        # its declared donations, shared by every candidacy of a party's
+        # list -- so the index carries the campaign once, with its
+        # candidacy count, and each candidacy points at it.
+        campaign_key, _, _, campaign = campaign_entry(record)
+        if campaign_key is not None:
+            _add_campaign(campaigns, campaign_key, 1, donation_total_eur(campaign))
+        nationality = (
+            tautybe(field_coverage.concept_value(record, questions["tautybe"]))
+            if "tautybe" in questions
+            else None
+        )
+        nationality_id = None
+        if nationality is not None:
+            # A spelling no group claims keeps a facet row of its own,
+            # keyed by the folded spelling, and fails the build below --
+            # like a municipality wording scraper/municipalities.json
+            # does not know.
+            nationality_id = nationality["id"] or f"?{nationality['label']}"
+            nationality_labels[nationality_id] = nationality["label"]
+            if nationality["id"] is None:
+                unresolved_nationalities.add(nationality["label"])
+        scope = (
+            field_coverage.concept_value(record, questions["deklaracijos-apimtis"])
+            if "deklaracijos-apimtis" in questions
+            else None
+        )
+        # A corpus parsed before the two forms of 2002 were told apart, as
+        # every release up to corpus-2026-10-24 is, calls them all the
+        # resident's own.
+        if election_id == MUNICIPAL_2002 and prints_family_item_2002((record.get("rawData") or {}).get("deklaracija")):
+            scope = SCOPE_FAMILY
+        fragment = {
+            "election": election_id,
+            "candidateId": record.get("candidateId"),
+            "displayName": record.get("candidateName"),
+            "birthKey": birth,
+            "elected": candidacy["isrinktas"],
+            "money": money_of(record),
+            "litas": declared_in_litas(record),
+            "employmentIncome": income_is_employment_only(record),
+            "ownDeclaration": scope == SCOPE_OWN,
+            # The canonical nominator (issue #82): the registry id the
+            # record's raw nominator string joins to, None on the
+            # presidential elections that publish none. The raw string
+            # stays in the record file; the id is what groups one
+            # party's candidacies across its dash glyphs and renames.
+            "party": partija(record, election_id)["partija-id"],
+            "municipality": candidacy["savivaldybe"],
+            # The kind decides the office for every other election, so
+            # the offices are only carried where the ballot had two:
+            # "m" a mayoral run alone, "tm" council and mayor, with the
+            # per-office outcomes beside them (issue #140).
+            "roles": _role_code(candidacy["vaidmenys"]) if kind == "savivaldybiu" else None,
+            "electedCouncil": candidacy["isrinktas-tarybos-nariu"],
+            "electedMayor": candidacy["isrinktas-meru"],
+            "workplace": workplace,
+            "educationRank": issilavinimas(record, election_id)["rangas"],
+            # The electoral result (issue #133): the preference votes
+            # on the list, the last-round votes of a single-winner
+            # race, and the constituency's one name across the label
+            # eras (scraper/shared/apygardos.py), interned like the
+            # municipality.
+            "preferenceVotes": candidacy["pirmumo-balsai"],
+            "constituencyVotes": candidacy["apygardos-balsai"],
+            # The facet entry, not the bare name (issue #219): a name reused
+            # for a different place is one entry per era, by the map this
+            # election ran on -- "Dainavos (iki 2016)" / "(nuo 2020)".
+            "constituency": constituency_entry(candidacy["apygarda"], election_id),
+            "campaign": campaign_key,
+            "nationality": nationality_id,
+        }
+        fragments.append((person_key(name, birth), fragment))
+    return {
+        "election": election_id,
+        "fragments": fragments,
+        "filled": filled,
+        "campaigns": campaigns,
+        "nationalityLabels": nationality_labels,
+        "unresolvedNationalities": unresolved_nationalities,
+        "unresolvedMunicipalities": unresolved_municipalities,
+        "newestParse": newest_parse,
+    }
+
+
+def _add_campaign(campaigns: dict[str, dict], key: str, candidacies: int, donations: float | None) -> None:
+    """Count more candidacies of a campaign. Every record of it states the
+    donations again, and the last one to state them is believed."""
+    shared = campaigns.setdefault(key, {"donations": None, "candidacies": 0})
+    shared["candidacies"] += candidacies
+    if donations is not None:
+        shared["donations"] = donations
+
+
 def build_index(
     data_root: Path,
     registry: list[dict] | None = None,
     overrides: dict | None = None,
     concept_map: dict | None = None,
+    jobs: int = 1,
 ) -> dict:
     registry = load_registry() if registry is None else registry
     overrides = load_overrides() if overrides is None else overrides
     concept_map = load_concept_map() if concept_map is None else concept_map
-    workplace_paths = [
-        concept_map["concepts"][name]["paths"] for name in WORKPLACE_CONCEPTS
-    ]
-    nationality_paths = (concept_map["concepts"].get("tautybe") or {}).get("paths", {})
+    # An election that lacks one of these did not ask. A map that lacks one has
+    # renamed it, and the field would go missing from everybody.
+    read_here = {*WORKPLACE_CONCEPTS, "tautybe", "deklaracijos-apimtis"}
+    if renamed := read_here - set(concept_map["concepts"]):
+        raise ValueError(f"no such concept in the map: {sorted(renamed)}")
     # The concept x election availability matrix the coverage view draws
     # (issue #162): per election, how many records answer each concept its
     # form asks. Counted here because this pass reads every record anyway.
     concept_names = list(concept_map["concepts"])
-    concept_filled: dict[tuple[str, str], int] = defaultdict(int)
-    records_per_election: dict[str, int] = defaultdict(int)
+    concept_filled: Counter[tuple[str, str]] = Counter()
+    records_per_election: Counter[str] = Counter()
     campaigns: dict[str, dict] = {}
     nationality_labels: dict[str, str] = {}
     unresolved_nationalities: set[str] = set()
+    unresolved_municipalities: set[str] = set()
     kind_of = {e["id"]: e.get("kind") for e in registry}
     people: dict[str, dict] = {}
     grouped: dict[str, list[dict]] = defaultdict(list)
-    total = missing_birth = year_only = 0
     newest_parse = ""
-    seen_elections: set[str] = set()
-    municipalities: set[str] = set()
-    unresolved_municipalities: set[str] = set()
-    constituencies: set[str] = set()
-    with_votes = 0
 
-    for election_dir in sorted(p for p in data_root.iterdir() if p.is_dir()):
-        election_id = election_dir.name
-        seen_elections.add(election_id)
-        for path in sorted(election_dir.glob("*.json")):
-            if path.name == "anomalies.jsonl":
-                continue
-            record = json.loads(path.read_text(encoding="utf-8"))
-            total += 1
-            # The corpus's own vintage: the newest record `provenance.parsedAt`
-            # (issue #89). ISO-8601 UTC strings compare as timestamps.
-            provenance = record.get("provenance")
-            if isinstance(provenance, dict):
-                parsed_at = provenance.get("parsedAt")
-                if isinstance(parsed_at, str) and parsed_at > newest_parse:
-                    newest_parse = parsed_at
-            name = normalize_name(record.get("candidateName"))
-            birth = birth_key_of(record)
-            if birth is None:
-                missing_birth += 1
-            elif birth.startswith("~"):
-                year_only += 1
-            key = person_key(name, birth)
-            # The candidacy itself — office, municipality, elected — resolves
-            # through scraper/shared/kandidatura.py, the one resolver over the
-            # corpus's five kandidatavimas shapes (issue #93).
-            candidacy = kandidatura(record, kind_of.get(election_id))
-            if candidacy["savivaldybe"]:
-                municipalities.add(candidacy["savivaldybe"])
-                if candidacy["savivaldybe-id"] is None:
-                    # A wording scraper/municipalities.json does not claim
-                    # (issue #137): it still gets a facet row of its own, so
-                    # nothing is hidden, and the run reports it so the
-                    # registry gets the alias rather than the facet a twin.
-                    unresolved_municipalities.add(candidacy["savivaldybe-raw"])
-            # The facet entry, not the bare name (issue #219): a name reused
-            # for a different place is one entry per era, by the map this
-            # election ran on -- "Dainavos (iki 2016)" / "(nuo 2020)".
-            constituency = constituency_entry(candidacy["apygarda"], election_id)
-            if constituency:
-                constituencies.add(constituency)
-            if candidacy["pirmumo-balsai"] is not None or candidacy["apygardos-balsai"] is not None:
-                with_votes += 1
-            workplace = None
-            for paths in workplace_paths:
-                mapped = paths.get(election_id)
-                if mapped is None:
-                    continue
-                value = field_coverage.concept_value(record, mapped)
-                if isinstance(value, str) and value.strip():
-                    workplace = value.strip()
-                    break
-            records_per_election[election_id] += 1
-            for concept_name, spec in concept_map["concepts"].items():
-                concept_path = spec["paths"].get(election_id)
-                if concept_path is not None and field_coverage.resolve_any(record, concept_path)[1]:
-                    concept_filled[(concept_name, election_id)] += 1
-            # The candidacy's campaign (issue #162): the participant key and
-            # its declared donations, shared by every candidacy of a party's
-            # list -- so the index carries the campaign once, with its
-            # candidacy count, and each candidacy points at it.
-            campaign_key, _, _, campaign = campaign_entry(record)
-            if campaign_key is not None:
-                shared = campaigns.setdefault(campaign_key, {"donations": None, "candidacies": 0})
-                shared["candidacies"] += 1
-                donations = donation_total_eur(campaign)
-                if donations is not None:
-                    shared["donations"] = donations
-            nationality_path = nationality_paths.get(election_id)
-            nationality = (
-                tautybe(field_coverage.concept_value(record, nationality_path))
-                if nationality_path is not None
-                else None
-            )
-            nationality_id = None
-            if nationality is not None:
-                # A spelling no group claims keeps a facet row of its own,
-                # keyed by the folded spelling, and fails the build below --
-                # like a municipality wording scraper/municipalities.json
-                # does not know.
-                nationality_id = nationality["id"] or f"?{nationality['label']}"
-                nationality_labels[nationality_id] = nationality["label"]
-                if nationality["id"] is None:
-                    unresolved_nationalities.add(nationality["label"])
-            grouped[key].append(
-                {
-                    "election": election_id,
-                    "candidateId": record.get("candidateId"),
-                    "displayName": record.get("candidateName"),
-                    "birthKey": birth,
-                    "elected": candidacy["isrinktas"],
-                    "money": money_of(record),
-                    "litas": declared_in_litas(record),
-                    "employmentIncome": income_is_employment_only(record),
-                    # The canonical nominator (issue #82): the registry id the
-                    # record's raw nominator string joins to, None on the
-                    # presidential elections that publish none. The raw string
-                    # stays in the record file; the id is what groups one
-                    # party's candidacies across its dash glyphs and renames.
-                    "party": partija(record, election_id)["partija-id"],
-                    "municipality": candidacy["savivaldybe"],
-                    # The kind decides the office for every other election, so
-                    # the offices are only carried where the ballot had two:
-                    # "m" a mayoral run alone, "tm" council and mayor, with the
-                    # per-office outcomes beside them (issue #140).
-                    "roles": _role_code(candidacy["vaidmenys"])
-                    if kind_of.get(election_id) == "savivaldybiu"
-                    else None,
-                    "electedCouncil": candidacy["isrinktas-tarybos-nariu"],
-                    "electedMayor": candidacy["isrinktas-meru"],
-                    "workplace": workplace,
-                    "educationRank": issilavinimas(record, election_id)["rangas"],
-                    # The electoral result (issue #133): the preference votes
-                    # on the list, the last-round votes of a single-winner
-                    # race, and the constituency's one name across the label
-                    # eras (scraper/shared/apygardos.py), interned like the
-                    # municipality.
-                    "preferenceVotes": candidacy["pirmumo-balsai"],
-                    "constituencyVotes": candidacy["apygardos-balsai"],
-                    "constituency": constituency,
-                    "campaign": campaign_key,
-                    "nationality": nationality_id,
-                }
-            )
+    seen_elections = {p.name for p in data_root.iterdir() if p.is_dir()}
+    tasks = []
+    for election_id in sorted(seen_elections):
+        questions = {
+            name: spec["paths"][election_id]
+            for name, spec in concept_map["concepts"].items()
+            if election_id in spec["paths"]
+        }
+        for paths in record_chunks(data_root / election_id):
+            tasks.append((election_id, kind_of.get(election_id), questions, paths))
+
+    for scan in pool_map(scan_records, tasks, jobs):
+        election_id = scan["election"]
+        records_per_election[election_id] += len(scan["fragments"])
+        for key, fragment in scan["fragments"]:
+            grouped[key].append(fragment)
+        for name, count in scan["filled"].items():
+            concept_filled[(name, election_id)] += count
+        for key, campaign in scan["campaigns"].items():
+            _add_campaign(campaigns, key, campaign["candidacies"], campaign["donations"])
+        nationality_labels.update(scan["nationalityLabels"])
+        unresolved_nationalities |= scan["unresolvedNationalities"]
+        unresolved_municipalities |= scan["unresolvedMunicipalities"]
+        newest_parse = max(newest_parse, scan["newestParse"])
+
+    candidacies = [fragment for fragments in grouped.values() for fragment in fragments]
+    total = len(candidacies)
+    missing_birth = sum(1 for f in candidacies if f["birthKey"] is None)
+    year_only = sum(1 for f in candidacies if f["birthKey"] and f["birthKey"].startswith("~"))
+    with_votes = sum(
+        1 for f in candidacies if f["preferenceVotes"] is not None or f["constituencyVotes"] is not None
+    )
+    municipalities = {f["municipality"] for f in candidacies if f["municipality"]}
+    constituencies = {f["constituency"] for f in candidacies if f["constituency"]}
 
     order = {e["id"]: i for i, e in enumerate(registry)}
     former, unmatched_override_keys = apply_merges(grouped, overrides, order)
@@ -649,6 +714,10 @@ def build_index(
             # "lt" marks a declaration published in litas and converted, and
             # "ds" an income figure that is the 1990s form's employment row
             # rather than a declared total (the `deklaruotos-pajamos` concept).
+            # "me" lists the "m" indexes whose figure is a reviewed typing
+            # error of VRK's page, and "vg" marks an asset declaration without
+            # the spouse's: from 2008 on the one heading may include them, so
+            # an amount before and one after are not a change.
             # "p" is the canonical nominator id, "sv" an index into the
             # top-level municipalities list, "r" the offices on a
             # council-and-mayor ballot -- "m" a mayoral run alone, "tm" both,
@@ -672,6 +741,12 @@ def build_index(
                     **({"m": r["money"]} if any(v is not None for v in r["money"]) else {}),
                     **({"lt": True} if r["litas"] and any(v is not None for v in r["money"]) else {}),
                     **({"ds": True} if r["employmentIncome"] else {}),
+                    **(
+                        {"me": contradicted}
+                        if (contradicted := contradicted_money(r["election"], r["candidateId"], r["employmentIncome"]))
+                        else {}
+                    ),
+                    **({"vg": True} if r["ownDeclaration"] and any(v is not None for v in r["money"]) else {}),
                     **({"p": r["party"]} if r["party"] else {}),
                     **(
                         {"sv": municipality_index[r["municipality"]]}
@@ -698,7 +773,7 @@ def build_index(
             ],
         }
 
-    entries = sorted(people.values(), key=lambda p: (-len(p["e"]), p["n"] or ""))
+    entries = sorted(people.values(), key=person_order)
     multi = sum(1 for p in entries if len({e["id"] for e in p["e"]}) > 1)
     # Only the elections actually present are carried into the index; the
     # dashboard reads its labels, chronology and term grouping (`parent`)
@@ -835,17 +910,16 @@ def build_index(
 
 
 def main() -> int:
-    # An argparse even though there are no options, so `--help` prints the
-    # docstring instead of walking 113,073 records and overwriting the 29 MB
-    # artifact (issue #159).
-    argparse.ArgumentParser(
+    parser = argparse.ArgumentParser(
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
-    ).parse_args()
+    )
+    add_jobs_option(parser)
+    args = parser.parse_args()
 
     if not DATA_ROOT.is_dir():
         print(f"No {DATA_ROOT}/ here — run from the repo root.", file=sys.stderr)
         return 1
-    index = build_index(DATA_ROOT)
+    index = build_index(DATA_ROOT, jobs=jobs_for(DATA_ROOT, None, args.jobs))
 
     # The checks come before the write, not after it. With an unregistered
     # election present this printed "wrote dashboard/people.json (28600 KB)"
@@ -867,9 +941,8 @@ def main() -> int:
     # change, scripts/build_web_portraits.py runs next and re-stamps it.
     apply_portrait_flags(index, PORTRAITS_DIR)
 
-    # Split into the list the page needs first and the details it fetches
-    # behind it (issue #186), each through the atomic writer (issue #153);
-    # the version file, which names both, lands last.
+    # Split by what each view of the page reads (issue #186), staged whole and
+    # renamed in one go; the version file, which names the rest, lands last.
     written = write_index(index, INDEX_DIR)
     stats = index["stats"]
     print(f"vintage:                  corpus parsed ≤ {stats['corpusParsedAt']}, index built by {stats['parserCommit']}")
@@ -900,12 +973,11 @@ def main() -> int:
         f"elections:                {len(index['elections'])} of {len(load_registry())} registered "
         f"({generals} general, {len(index['elections']) - generals} grouped under a parent)"
     )
-    for part in ("list", "details"):
-        sizes = written["sizes"][part]
+    for part, sizes in written["sizes"].items():
         print(
-            f"wrote {part + ':':<9}           {sizes['raw'] // 1024} KB, "
+            f"wrote {part + ':':<19} {sizes['raw'] // 1024} KB, "
             + ", ".join(f"{k} {sizes[k] // 1024} KB" for k in ("br", "gz") if k in sizes)
-            + f" (v={written[part]})"
+            + (f" ({len(written['people'])} shards)" if part == "people" else f" (v={written[part]})")
         )
     return 0
 

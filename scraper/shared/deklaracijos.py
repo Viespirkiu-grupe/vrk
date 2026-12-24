@@ -48,6 +48,7 @@ and the elections whose copy was never updated paid for it (issue #81's
 
 from __future__ import annotations
 
+import functools
 import json
 import re
 import unicodedata
@@ -156,6 +157,23 @@ SCOPE_OWN_OR_FAMILY = "gyventojo-seimos"
 #: spouse's declaration is never one of them.
 SCOPE_PREFERENCE = (SCOPE_OWN, SCOPE_OWN_OR_FAMILY, SCOPE_FAMILY)
 
+#: What tells the two forms of the 2002 municipal election apart below the
+#: heading, which rawData does not keep: the family one's extra item 9,
+#: "Deklaruotojo, jo sutuoktinio ir/arba vaikų bendros piniginės lėšos ...".
+#: On the 10,126 retained pages with a declaration it is on all 6,378 headed
+#: "šeimos" and on none of the 3,748 headed "gyventojo". Only there: the
+#: individual form of 2003 prints it too.
+FAMILY_ITEM_2002 = "sutuoktinio ir/arba vaikų"
+
+
+def prints_family_item_2002(raw_declaration: Any) -> bool:
+    items = raw_declaration.get("items") if isinstance(raw_declaration, dict) else None
+    return any(
+        FAMILY_ITEM_2002 in normalize_space(str(item.get("prompt", ""))).lower()
+        for item in items or []
+        if isinstance(item, dict)
+    )
+
 _YEAR_IN_TITLE = re.compile(r"\((\d{4})\s*m\.\)")
 #: "GPM311", and the FR0462 family the 2004 and 2007 pages list one line per.
 _FORM_NAME = re.compile(r"\b(GPM\d{3}[A-Z]?|FR\d{4}[A-Z0-9]*)\b")
@@ -170,6 +188,13 @@ def normalize_space(value: str) -> str:
 
 def source_key(label: Any) -> str:
     """A declaration row's label as a slug, the way every era module makes it."""
+    return _label_slug(str(label))
+
+
+# The forms print a few dozen labels between them, on 113,073 records, and
+# `pajamu_matas` and `mokescio_matas` each ask for a record's every row.
+@functools.lru_cache(maxsize=4096)
+def _label_slug(label: str) -> str:
     return slugify(normalize_space(label).rstrip(":"))
 
 

@@ -52,7 +52,13 @@
     "one, and the test file pins that the two agree. The dashboard's election",
     "filter and its Rinkimų suvestinė picker list the generals and fold each",
     "one's children under it, so choosing `2016 Seimas` includes the",
-    "2017-2019 seat-fills of that same Seimas."
+    "2017-2019 seat-fills of that same Seimas.",
+    "",
+    "`note` is optional: one Lithuanian sentence for the public page, for an",
+    "election whose figures mislead without it. Only the 1996 Seimas has one:",
+    "its candidate list was built from the constituency pages, so the members",
+    "who stood on a party list alone have no record",
+    "(scraper/elections/seimo_1996/results.py)."
   ],
   "elections": [
     {
@@ -60,7 +66,8 @@
       "date": "1996-10-20",
       "kind": "seimo",
       "name": "1996 m. spalio 20 d. Lietuvos Respublikos Seimo rinkimai",
-      "shortName": "1996 Seimas"
+      "shortName": "1996 Seimas",
+      "note": "Šioje svetainėje yra tik šių rinkimų vienmandačių apygardų kandidatai: 17 Seimo narių, kandidatavusių tik partijų sąrašuose, įrašų nėra."
     },
     {
       "id": "1997-kovo-23-savivaldybiu-tarybu",

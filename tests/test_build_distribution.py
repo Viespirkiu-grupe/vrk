@@ -11,13 +11,19 @@ fails the build instead of shipping.
 
 from __future__ import annotations
 
+import contextlib
 import csv
 import gzip
 import hashlib
 import importlib.util
+import io
 import json
+import lzma
 import shutil
 import sqlite3
+import subprocess
+import sys
+import tarfile
 import tempfile
 import unittest
 import unittest.mock
@@ -223,6 +229,7 @@ class DistributionBuild(unittest.TestCase):
             "vrk.sqlite.gz",
             "vrk-corpus.sqlite",
             "vrk-corpus.sqlite.gz",
+            "vrk-corpus.sqlite.xz",
             "vrk-photos-1.sqlite",
             "MANIFEST.json",
         ):
@@ -362,11 +369,14 @@ class DistributionBuild(unittest.TestCase):
             self.assertEqual(meta["bytes"], path.stat().st_size, name)
             self.assertEqual(meta["sha256"], dist_mod.sha256_file(path), name)
 
-    def test_gzips_decompress_to_their_sources(self):
-        with gzip.open(self.dist / "vrk-corpus.sqlite.gz", "rb") as handle:
-            self.assertEqual(
-                handle.read(), (self.dist / "vrk-corpus.sqlite").read_bytes()
-            )
+    def test_the_compressed_files_decompress_to_their_sources(self):
+        for name, opener in (
+            ("vrk-corpus.sqlite.gz", gzip.open),
+            ("vrk-corpus.sqlite.xz", lzma.open),
+            ("vrk.sqlite.gz", gzip.open),
+        ):
+            with self.subTest(name), opener(self.dist / name, "rb") as handle:
+                self.assertEqual(handle.read(), (self.dist / name).with_suffix("").read_bytes())
         with gzip.open(self.dist / "candidacies.csv.gz", "rt", encoding="utf-8") as handle:
             rows = list(csv.reader(handle))
         self.assertEqual(len(rows), len(self.records) + 1)  # header + one row each
@@ -459,6 +469,64 @@ class CorpusRoundTrip(unittest.TestCase):
         unpacked = sorted(p.name for p in (self.into / ELECTION).rglob("*") if p.is_file())
         self.assertEqual(original, unpacked)
 
+    def run_main(self, *arguments) -> int:
+        with unittest.mock.patch.object(sys, "argv", ["unpack_corpus.py", *map(str, arguments)]):
+            return self.unpack.main()
+
+    @staticmethod
+    def tree(root: Path) -> dict[Path, bytes]:
+        return {path.relative_to(root): path.read_bytes() for path in root.rglob("*") if path.is_file()}
+
+    def test_it_reads_the_release_as_downloaded(self):
+        for suffix in (".gz", ".xz"):
+            with self.subTest(suffix):
+                into = self.root / f"from{suffix}"
+                self.assertEqual(self.run_main(self.dist / f"vrk-corpus.sqlite{suffix}", "--into", into), 0)
+                # The whole tree, so the decompressed copy must be gone too.
+                self.assertEqual(self.tree(into), self.tree(self.into))
+
+    def test_the_copy_a_killed_run_left_is_replaced(self):
+        # As a dropped ssh session does: Python cleans up after neither.
+        into = self.root / "killed"
+        into.mkdir()
+        kill = (
+            "import os, signal, sys; sys.path.insert(0, 'scripts'); import unpack_corpus as unpack\n"
+            "unpack.run = lambda *arguments: os.kill(os.getpid(), signal.SIGKILL)\n"
+            "unpack.main()"
+        )
+        database = self.dist / "vrk-corpus.sqlite.gz"
+        subprocess.run([sys.executable, "-c", kill, str(database), "--into", str(into)], cwd=REPO_ROOT)
+        self.assertEqual(len(list(into.iterdir())), 1)
+        self.assertEqual(self.run_main(database, "--into", into), 0)
+        self.assertEqual(self.tree(into), self.tree(self.into))
+
+    def test_compact_changes_the_layout_and_nothing_else(self):
+        into = self.root / "compact"
+        self.assertEqual(self.run_main(self.dist / "vrk-corpus.sqlite", "--into", into, "--compact"), 0)
+        compact, pretty = self.tree(into), self.tree(self.into)
+        self.assertEqual(set(compact), set(pretty))
+        for path, raw in compact.items():
+            with self.subTest(str(path)):
+                if path.suffix != ".json":
+                    self.assertEqual(raw, pretty[path])
+                    continue
+                self.assertEqual(raw.count(b"\n"), 1)
+                self.assertLess(len(raw), len(pretty[path]))
+                # As text, so that the key order counts.
+                self.assertEqual(json.dumps(json.loads(raw)), json.dumps(json.loads(pretty[path])))
+
+    def test_a_damaged_download_is_refused_and_leaves_nothing(self):
+        for suffix, header in ((".gz", gzip.compress(b"")[:10]), (".xz", lzma.compress(b"")[:12])):
+            whole = (self.dist / f"vrk-corpus.sqlite{suffix}").read_bytes()
+            for damaged in (whole[: len(whole) // 2], header + b"\xff" * 64):
+                with self.subTest(suffix, bytes=len(damaged)):
+                    download = self.root / f"damaged.sqlite{suffix}"
+                    download.write_bytes(damaged)
+                    into = self.root / f"from-damaged{suffix}"
+                    with self.assertRaisesRegex(SystemExit, "Download it again"):
+                        self.run_main(download, "--into", into)
+                    self.assertEqual(list(into.iterdir()), [])
+
     def test_it_refuses_a_database_with_no_records_table(self):
         with self.assertRaises(SystemExit):
             self.unpack.unpack(self.dist / "vrk.sqlite", self.root / "nope")
@@ -499,6 +567,256 @@ class CorpusRoundTrip(unittest.TestCase):
         )
         self.assertEqual(meta["profile"], "full")
         self.assertEqual(meta["attribution"], dist_mod.ATTRIBUTION)
+
+
+class UnpackOverAnOlderTree(unittest.TestCase):
+    """A release drops the record of a person who asked for it. Unpacked over
+    the previous release's tree it used to write its own records, exit 0 and
+    leave that one in place for the index builder to show again."""
+
+    OTHER = "2020-seimo"
+
+    @classmethod
+    def setUpClass(cls):
+        cls.source = make_repo_root()
+        cls.addClassCleanup(shutil.rmtree, cls.source, ignore_errors=True)
+        for index, (election, candidate_id) in enumerate(
+            ((ELECTION, "ona-a-1"), (ELECTION, "rasa-d-4"), (cls.OTHER, "kazys-x-9"))
+        ):
+            photos = cls.source / "data" / election / "photos"
+            photos.mkdir(parents=True, exist_ok=True)
+            image = jpeg(index)
+            (photos / f"{candidate_id}.jpg").write_bytes(image)
+            record = make_record(candidate_id, candidate_id)
+            record["electionId"] = election
+            record["rawData"]["profile"]["photoSrc"] = f"photos/{candidate_id}.jpg"
+            write_record(photos.parent, record)
+            (photos.parent / "anomalies.jsonl").touch()
+        cls.dist = cls.source / "dist"
+        assert dist_mod.build_distribution(cls.source, cls.dist, [ELECTION, cls.OTHER], profile="full") == 0
+        cls.unpack = load_unpack()
+
+    def setUp(self):
+        self.root = Path(tempfile.mkdtemp(prefix="vrk-unpack-test-"))
+        self.addCleanup(shutil.rmtree, self.root, ignore_errors=True)
+        self.into = self.root / "data"
+        self.database = self.root / "vrk-corpus.sqlite"
+        shutil.copyfile(self.dist / "vrk-corpus.sqlite", self.database)
+        # The build above named its elections; a release does not.
+        self.sql("DELETE FROM meta WHERE key = 'subset'")
+        # An election leaves the registry before a full build can lack it.
+        self.registry = [{"id": ELECTION}]
+        patch = unittest.mock.patch.object(self.unpack, "load_registry", lambda path: self.registry)
+        patch.start()
+        self.addCleanup(patch.stop)
+        self.assertEqual(self.run_main()[0], 0)
+        self.before = self.files()
+
+    def sql(self, statement: str) -> None:
+        connection = sqlite3.connect(self.database)
+        try:
+            connection.execute(statement)
+            connection.commit()
+        finally:
+            connection.close()
+
+    def files(self) -> set[str]:
+        return {path.relative_to(self.into).as_posix() for path in self.into.rglob("*") if path.is_file()}
+
+    def run_main(self, *arguments: str) -> tuple[int, str, str]:
+        argv = ["unpack_corpus.py", str(self.database), *arguments, "--into", str(self.into), "--photos", str(self.dist)]
+        out, err = io.StringIO(), io.StringIO()
+        with unittest.mock.patch.object(sys, "argv", argv):
+            with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+                code = self.unpack.main()
+        return code, out.getvalue(), err.getvalue()
+
+    def test_a_dropped_record_is_reported_and_kept(self):
+        self.sql("DELETE FROM records WHERE candidate_id = 'ona-a-1'")
+        code, _, err = self.run_main()
+        self.assertEqual(code, 1)
+        self.assertIn(f"{ELECTION}/ona-a-1.json: not in the database", err)
+        self.assertIn("--prune", err)
+        self.assertEqual(self.files(), self.before)
+
+    def test_prune_removes_the_record_and_its_portrait_and_names_them(self):
+        self.sql("DELETE FROM records WHERE candidate_id = 'ona-a-1'")
+        # Records only, as a server unpacks: the portrait goes all the same.
+        code, out, _ = self.run_main("--no-photos", "--prune")
+        gone = {f"{ELECTION}/ona-a-1.json", f"{ELECTION}/photos/ona-a-1.jpg"}
+        self.assertEqual(code, 0)
+        self.assertEqual(self.files(), self.before - gone)
+        for name in gone:
+            self.assertIn(f"removed {self.into / name}\n", out)
+        self.assertEqual(self.run_main()[0], 0)
+
+    def test_prune_keeps_a_portrait_a_kept_record_names(self):
+        # A record under a new file name, and a path out of photos/.
+        for name, reference in (("rasa-old", "photos/rasa-d-4.jpg"), ("odd", "photos/../rasa-d-4.json")):
+            record = make_record(name, name)
+            record["electionId"] = ELECTION
+            record["rawData"]["profile"]["photoSrc"] = reference
+            write_record(self.into / ELECTION, record)
+        code, out, _ = self.run_main("--no-photos", "--prune")
+        self.assertEqual(code, 0)
+        self.assertEqual(out.count("removed /"), 2)
+        self.assertEqual(self.files(), self.before)
+
+    def test_prune_removes_an_election_the_whole_archive_lacks(self):
+        self.sql(f"DELETE FROM records WHERE election_id = '{self.OTHER}'")
+        self.assertEqual(self.run_main()[0], 1)
+        self.assertEqual(self.files(), self.before)
+        self.assertEqual(self.run_main("--prune")[0], 0)
+        # The directory too: the index builder takes an empty one for an election.
+        self.assertEqual([path.name for path in self.into.iterdir()], [ELECTION])
+
+    def test_prune_leaves_an_election_the_registry_still_has(self):
+        # A full build holds every registered election, so this one was not
+        # removed. It is a scrape newer than the release, or the database is
+        # a subset built before `meta` said so: one of those used to take
+        # every other election in data/ with it.
+        self.sql(f"DELETE FROM records WHERE election_id = '{self.OTHER}'")
+        self.registry.append({"id": self.OTHER})
+        code, out, err = self.run_main("--prune")
+        self.assertEqual(code, 1)
+        self.assertIn(f"{self.OTHER}/: left alone", err)
+        self.assertNotIn("removed", out)
+        self.assertEqual(self.files(), self.before)
+
+    def test_named_elections_and_a_subset_database_say_nothing_of_the_others(self):
+        self.sql(f"DELETE FROM records WHERE election_id = '{self.OTHER}'")
+        self.assertEqual(self.run_main(ELECTION, "--prune")[0], 0)
+        self.assertEqual(self.files(), self.before)
+        self.sql("INSERT INTO meta VALUES ('subset', '1')")
+        self.assertEqual(self.run_main("--prune")[0], 0)
+        self.assertEqual(self.files(), self.before)
+
+    def test_a_subset_build_says_that_it_is_one(self):
+        connection = sqlite3.connect(self.dist / "vrk-corpus.sqlite")
+        self.addCleanup(connection.close)
+        self.assertEqual(connection.execute("SELECT value FROM meta WHERE key = 'subset'").fetchall(), [("1",)])
+
+    def test_only_records_are_ever_removed(self):
+        (self.into / "notes").mkdir()
+        for name in ("notes/plan.json", f"{ELECTION}/copy-of-another.json"):
+            (self.into / name).write_text(json.dumps({"electionId": self.OTHER}), encoding="utf-8")
+        (self.into / "notes" / "broken.json").write_text("{", encoding="utf-8")
+        expected = self.files()
+        self.assertEqual(self.run_main("--prune")[0], 0)
+        self.assertEqual(self.files(), expected)
+
+    def test_prune_never_follows_a_symlink_out_of_the_output(self):
+        # What a worktree's data/ is: links into the main checkout's.
+        outside = self.root / "elsewhere"
+        shutil.move(self.into / self.OTHER, outside)
+        (self.into / self.OTHER).symlink_to(outside, target_is_directory=True)
+        photos = self.root / "photos-elsewhere"
+        shutil.move(self.into / ELECTION / "photos", photos)
+        (self.into / ELECTION / "photos").symlink_to(photos, target_is_directory=True)
+        self.sql("DELETE FROM records WHERE candidate_id IN ('ona-a-1', 'kazys-x-9')")
+        code, _, err = self.run_main("--prune")
+        self.assertEqual(code, 1)
+        self.assertEqual(err.count("a symlink leads out of"), 3)
+        self.assertTrue((outside / "kazys-x-9.json").is_file())
+        self.assertTrue((outside / "photos" / "kazys-x-9.jpg").is_file())
+        self.assertTrue((photos / "ona-a-1.jpg").is_file())
+        self.assertFalse((self.into / ELECTION / "ona-a-1.json").exists())
+
+    def portraits_tar(self, *names: str) -> tuple[Path, Path]:
+        """A release's tar of `names`, and the portraits/ of an older one."""
+        portraits = self.root / "portraits"
+        portraits.mkdir()
+        for name in (*names, "pgone.webp"):
+            (portraits / name).write_bytes(b"RIFF" + name.encode() * 200)
+        (portraits / "readme.txt").write_text("not a portrait", encoding="utf-8")
+        tar_path = self.root / "vrk-web-portraits.tar"
+        with tarfile.open(tar_path, "w") as tar:
+            for name in names:
+                tar.add(portraits / name, arcname=f"portraits/{name}")
+        return tar_path, portraits
+
+    def test_prune_removes_the_web_portraits_the_tar_does_not_list(self):
+        tar_path, portraits = self.portraits_tar("pona.webp", "prasa.webp")
+        code, _, err = self.run_main("--web-portraits", str(tar_path))
+        self.assertEqual(code, 1)
+        self.assertIn("pgone.webp: not in the release's tar", err)
+        self.assertTrue((portraits / "pgone.webp").is_file())
+        inode = portraits.stat().st_ino
+        code, out, _ = self.run_main("--web-portraits", str(tar_path), "--prune")
+        self.assertEqual(code, 0)
+        self.assertIn(f"removed {portraits / 'pgone.webp'}\n", out)
+        self.assertEqual({path.name for path in portraits.iterdir()}, {"pona.webp", "prasa.webp", "readme.txt"})
+        self.assertEqual(portraits.stat().st_ino, inode, "the container has this directory mounted")
+
+    def test_prune_leaves_the_web_portraits_of_another_checkout(self):
+        tar_path, portraits = self.portraits_tar("pona.webp")
+        outside = Path(tempfile.mkdtemp(prefix="vrk-other-checkout-"))
+        self.addCleanup(shutil.rmtree, outside, ignore_errors=True)
+        shutil.move(portraits, outside / "portraits")
+        portraits.symlink_to(outside / "portraits", target_is_directory=True)
+        code, _, err = self.run_main("--web-portraits", str(tar_path), "--prune")
+        self.assertEqual(code, 1)
+        self.assertIn("pgone.webp: not in the release's tar, and not removed: a symlink leads out of", err)
+        self.assertTrue((outside / "portraits" / "pgone.webp").is_file())
+
+    def test_a_tar_not_yet_unpacked_is_reported(self):
+        tar_path, portraits = self.portraits_tar("pona.webp")
+        (portraits / "pona.webp").unlink()
+        code, _, err = self.run_main("--web-portraits", str(tar_path), "--prune")
+        self.assertEqual(code, 1)
+        self.assertIn("lacks 1 portrait(s) of the tar", err)
+
+    def test_a_cut_off_tar_removes_nothing(self):
+        tar_path, portraits = self.portraits_tar("pona.webp", "prasa.webp")
+        with tarfile.open(tar_path) as tar:
+            second = tar.getmembers()[1]
+        # Where tarfile notices nothing: inside the second member's header.
+        tar_path.write_bytes(tar_path.read_bytes()[: second.offset + 100])
+        with tarfile.open(tar_path) as tar:
+            self.assertEqual(tar.getnames(), ["portraits/pona.webp"])
+        with self.assertRaisesRegex(SystemExit, "cut off"):
+            self.run_main("--web-portraits", str(tar_path), "--prune")
+        self.assertTrue((portraits / "prasa.webp").is_file())
+
+    def test_an_empty_database_removes_nothing(self):
+        self.sql("DELETE FROM records")
+        with self.assertRaisesRegex(SystemExit, "nothing to unpack"):
+            self.run_main("--prune")
+        self.assertEqual(self.files(), self.before)
+
+
+class StockPython(unittest.TestCase):
+    """README.md and docs/DEPLOY.md print the unpack command with no install
+    step before it, so it has to run on a bare `python3`."""
+
+    def test_unpacking_needs_only_the_standard_library(self):
+        # -S leaves site-packages off the path.
+        result = subprocess.run(
+            [sys.executable, "-S", "scripts/unpack_corpus.py", "--help"],
+            cwd=REPO_ROOT, capture_output=True, text=True,
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+
+    def test_no_module_it_loads_evaluates_its_annotations(self):
+        # One `int | None` evaluated at import stops the script on the
+        # Python 3.9 macOS ships as /usr/bin/python3, before --help.
+        listing = subprocess.run(
+            [
+                sys.executable, "-S", "-c",
+                f"import sys; sys.path.insert(0, {str(REPO_ROOT / 'scripts')!r}); import unpack_corpus;"
+                " print('\\n'.join(filter(None, (getattr(m, '__file__', None) for m in sys.modules.values()))))",
+            ],
+            cwd=REPO_ROOT, capture_output=True, text=True, check=True,
+        ).stdout
+        loaded = [path for path in map(Path, listing.splitlines()) if path.is_relative_to(REPO_ROOT)]
+        self.assertLessEqual(
+            {REPO_ROOT / "scripts" / "unpack_corpus.py", REPO_ROOT / "scraper" / "shared" / "files.py"}, set(loaded)
+        )
+        for path in loaded:
+            source = path.read_text(encoding="utf-8")
+            if "def " in source:
+                with self.subTest(str(path.relative_to(REPO_ROOT))):
+                    self.assertIn("from __future__ import annotations", source)
 
 
 class RealElectionRoundTrip(unittest.TestCase):

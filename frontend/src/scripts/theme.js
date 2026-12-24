@@ -21,7 +21,9 @@ toggle?.addEventListener('click', () => {
 });
 
 // A keyboard skip is local focus movement, not a person hash route.
-document.querySelector('.skip-link')?.addEventListener('click', event => {
-  event.preventDefault();
-  document.getElementById('workspace')?.focus();
-});
+for (const link of document.querySelectorAll('.skip-link')) {
+  link.addEventListener('click', event => {
+    event.preventDefault();
+    document.querySelector(link.getAttribute('href'))?.focus();
+  });
+}

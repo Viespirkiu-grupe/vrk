@@ -271,6 +271,22 @@ class PortraitFlagTests(unittest.TestCase):
         self.assertEqual(index["portraits"], {"v": corpus.manifest()["version"], "n": 1})
         self.assertFalse(portraits.apply_portrait_flags(index, corpus.out))
 
+    def test_the_version_is_the_same_without_the_manifest(self):
+        # The release's tar has the portraits alone. The index a server built
+        # had no version, and its portraits were never cached.
+        corpus = Corpus(self)
+        for name in ("ona", "jonas"):
+            corpus.photo("2016-seimo", f"{name}-1", image_bytes("JPEG"))
+        corpus.build([person(f"p{name}", ("2016-seimo", f"{name}-1")) for name in ("ona", "jonas")])
+        version = corpus.manifest()["version"]
+        (corpus.out / "manifest.json").unlink()
+        index = self.index()
+        portraits.apply_portrait_flags(index, corpus.out)
+        self.assertEqual(index["portraits"], {"v": version, "n": 2})
+        (corpus.out / "pona.webp").write_bytes(b"another")
+        portraits.apply_portrait_flags(index, corpus.out)
+        self.assertNotEqual(index["portraits"]["v"], version)
+
     def test_no_portraits_directory_means_no_flags(self):
         index = self.index()
         index["portraits"] = {"v": "old", "n": 1}

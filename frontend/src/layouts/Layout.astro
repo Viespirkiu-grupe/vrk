@@ -2,6 +2,8 @@
 import SiteHeader from '../components/SiteHeader.astro';
 import SiteFooter from '../components/SiteFooter.astro';
 import '../styles/global.css';
+import ubuntuLatin from '../assets/fonts/ubuntu-latin.woff2?url';
+import ubuntuLatinExt from '../assets/fonts/ubuntu-latin-ext.woff2?url';
 
 interface Props { title?: string; description?: string; }
 const {
@@ -23,11 +25,16 @@ const base = import.meta.env.BASE_URL;
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:locale" content="lt_LT" />
+    <!-- Every page has Lithuanian text, so both files are always read; asked for
+         here, they arrive before the first rows and no line wraps twice. -->
+    <link rel="preload" href={ubuntuLatin} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={ubuntuLatinExt} as="font" type="font/woff2" crossorigin />
     <link rel="icon" type="image/svg+xml" href={`${base}branding/icon.svg`} />
     <title>{title}</title>
   </head>
   <body>
     <a class="skip-link" href="#workspace">Pereiti prie duomenų</a>
+    <a class="skip-link" href="#person">Praleisti paiešką ir sąrašą</a>
     <SiteHeader />
     <slot />
     <SiteFooter />

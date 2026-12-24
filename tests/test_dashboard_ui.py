@@ -329,22 +329,22 @@ class FreshnessTests(unittest.TestCase):
     figures — and an empty row is indistinguishable from "never declared".
     `no-cache` keeps the copy but asks the server first (a 304 when unchanged,
     issue #186); anything laxer would let a stale copy through. The index's
-    two halves are the exception by construction: their URL carries the
-    content hash the no-cache version file names (step 2 of #186), so a cached
-    copy *is* those bytes.
+    files are the exception by construction: their URL carries the content
+    hash the no-cache version file names, so a cached copy *is* those bytes.
     """
 
     def test_the_version_file_is_fetched_no_cache(self):
-        self.assertRegex(SOURCE, r'fetch\("/people-version\.json",\s*\{\s*cache:\s*"no-cache"')
+        self.assertIn('fetchJson(VERSION_URL, { cache: "no-cache" })', SOURCE)
+        self.assertNotIn("fetchJson(VERSION_URL)", SOURCE)
 
-    def test_the_halves_are_fetched_by_their_hash(self):
-        self.assertIn('fetch(versionedUrl("people-list.json", version.list))', SOURCE)
-        self.assertIn('fetch(versionedUrl("people-details.json", version.details)', SOURCE)
-        self.assertIn("return `/${name}?v=${encodeURIComponent(hash || \"\")}`;", SOURCE)
+    def test_the_index_files_are_fetched_by_their_hash(self):
+        self.assertIn("return `/${file}?v=${encodeURIComponent(hash || \"\")}`;", SOURCE)
+        for named in ("PART_FILES.tables, names.tables", "PART_FILES[name], names[name]", "`people/${name}.json`, hash"):
+            self.assertIn(f"fetchJson(versionedUrl({named})", SOURCE)
         self.assertNotIn('"/people.json"', SOURCE)
 
     def test_no_fetch_uses_the_cache_unrevalidated(self):
-        # `reload` bypasses the cache outright: the details refetch after a
+        # `reload` bypasses the cache outright: an index file fetched again after a
         # build mismatch, when the copy at hand is the wrong one.
         modes = set(re.findall(r'cache:\s*"([a-z-]+)"', SOURCE))
         self.assertEqual(modes, {"no-cache", "reload"})
@@ -371,11 +371,24 @@ class DeepLinkTests(unittest.TestCase):
         self.assertNotIn("location.hash = encodeURIComponent(p.k)", SOURCE)
         self.assertNotIn('"#" + p.pid', SOURCE)
 
+    @unittest.skipUnless(NODE, "node not installed")
     def test_a_legacy_or_merged_away_hash_still_resolves(self):
         # Every key a person was ever linked by, with the pid winning a clash.
-        self.assertIn("for (const k of [p.k, ...(p.ak || [])]) if (k && !personKeys.has(k)) personKeys.set(k, p);", SOURCE)
-        self.assertIn("for (const p of INDEX.people) personKeys.set(p.pid, p);", SOURCE)
-        self.assertIn("const person = personByKey(legacy);", SOURCE)
+        by_key = re.search(r"^function personByKey\(key\) \{.*?^\}", SOURCE, re.S | re.M).group(0)
+        script = f"""
+        const INDEX = {{ people: [
+          {{ pid: "p1", k: "ONA|1980", ak: ["ONA SENOJI|1980"] }},
+          {{ pid: "p2", k: "p1", ak: undefined }},
+        ] }};
+        const personPid = (key) => `hash of ${{key}}`;
+        let personKeys = null;
+        {by_key}
+        const keys = ["p1", "ONA|1980", "ONA SENOJI|1980", "hash of ONA SENOJI|1980", "p2", "ONA"];
+        console.log(JSON.stringify(keys.map(key => (personByKey(key) || {{}}).pid ?? null)));
+        """
+        out = subprocess.run([NODE, "-"], input=script, capture_output=True, text=True, timeout=30)
+        self.assertEqual(out.returncode, 0, out.stderr)
+        self.assertEqual(json.loads(out.stdout), ["p1", "p1", "p1", "p1", "p2", None])
 
     def test_every_name_a_person_ran_under_is_searchable(self):
         # A merged person's other names live in the canonical key and "ak" —
@@ -938,14 +951,15 @@ class BootFailureTests(unittest.TestCase):
     people.json froze the app on "kraunamas indeksas…" with no message."""
 
     def test_every_fetch_is_ok_checked(self):
-        self.assertIn("if (!versionRes.ok) throw new Error", SOURCE)
-        self.assertIn("if (!listRes.ok) throw new Error", SOURCE)
-        self.assertIn("if (!mapRes.ok) throw new Error", SOURCE)
-        self.assertIn("if (!res.ok) throw new Error(`people-details.json", SOURCE)
+        # Two places fetch: `fetchJson`, which every index file, the concept
+        # map and the labels go through, and `fetchRecord`.
+        self.assertEqual(len(re.findall(r"(?<![\w.])fetch\(", SOURCE)), 2)
+        self.assertIn("if (!res.ok) throw new Error(", SOURCE)
+        self.assertIn("if (!r.ok) throw new Error(", SOURCE)
 
     def test_a_failed_boot_reports_instead_of_freezing(self):
         self.assertIn("function bootFailed(", SOURCE)
-        self.assertIn("catch (err)", SOURCE)
+        self.assertIn("TABLES.get().catch(bootFailed);", SOURCE)
         self.assertIn("indekso įkelti nepavyko", SOURCE)
 
 
@@ -1332,8 +1346,8 @@ class ThreeFalsehoods(unittest.TestCase):
         # "Nė vienuose šio asmens rinkimuose turto ar pajamų nedeklaruota" is
         # a claim about the data; with every record failing to load it is a
         # claim about nothing.
-        self.assertIn("function buildAssetPane(loaded, failedCount = 0) {", SOURCE)
-        self.assertIn("buildAssetPane(loaded, failed.length)", SOURCE)
+        self.assertIn("function buildAssetPane(loaded, failedCount, width) {", SOURCE)
+        self.assertIn("buildAssetPane(loaded, failed.length, width)", SOURCE)
         self.assertIn("Nėra ką rodyti:", UNCOMMENTED)
 
     def test_the_header_views_honour_the_sidebar_facets(self):
@@ -1469,7 +1483,7 @@ class AssetChartTests(unittest.TestCase):
         # whole and 20 scrolls 321 px instead of 1,910.
         self.assertIn("function availableWidth() {", SOURCE)
         self.assertIn(
-            "const colW = Math.max(52, Math.min(132, (availableWidth() - mL - mR) / cols.length));",
+            "const colW = Math.max(52, Math.min(132, (width - mL - mR) / cols.length));",
             SOURCE,
         )
         self.assertNotIn("cols.length * 132 + 100", UNCOMMENTED)
@@ -1579,7 +1593,7 @@ class RoutingTests(unittest.TestCase):
         # Leaving the last person on screen under a stale link is the defect;
         # the placeholder names the key that resolved to nothing.
         self.assertIn("function showPlaceholder(message) {", SOURCE)
-        self.assertIn("Nuoroda „${what}“ nieko neatitinka.", SOURCE)
+        self.assertIn("Nuoroda „${key}“ nieko neatitinka.", SOURCE)
 
     def test_every_view_has_its_own_path(self):
         # Issue #184: the five views used to clear the hash and had no URL at
@@ -1611,17 +1625,17 @@ class RoutingTests(unittest.TestCase):
         # announcement.
         self.assertIn("let renderToken = 0;", SOURCE)
         self.assertEqual(SOURCE.count("const token = ++renderToken;"), 3)
-        # Two views await their records, and `whenDetails` awaits the index's
-        # details file (issue #186). The portrait (issues #185, #187) checks
-        # the token once, before it inserts.
-        self.assertEqual(SOURCE.count("if (token !== renderToken) return;"), 3)
+        # Two views await their records, and `whenLoaded` the index files a
+        # view reads (issue #186). The portrait (issues #185, #187) checks the
+        # token once, before it inserts.
+        self.assertEqual(SOURCE.count("if (token !== renderToken) return;"), 2)
         self.assertIn("() => { if (token === renderToken) draw(); }", SOURCE)
         self.assertIn("if (img && token === renderToken) head.prepend(img);", SOURCE)
         # And the synchronous views end whatever is in flight: the
         # placeholder, the election summary, the movers, and the nominator
         # summary and coverage grid of issue #162, and the party switches of
-        # issue #199.
-        self.assertEqual(SOURCE.count("renderToken += 1;"), 6)
+        # issue #199; so does the notice that the index did not load.
+        self.assertEqual(SOURCE.count("renderToken += 1;"), 7)
 
 
 class ScreenReaderTests(unittest.TestCase):
@@ -1684,7 +1698,8 @@ class FacetUsabilityTests(unittest.TestCase):
         self.assertIn("searchTimer = setTimeout(renderList, SEARCH_DEBOUNCE_MS);", SOURCE)
         self.assertNotIn('addEventListener("input", renderList)', SOURCE)
         # A select fires once, so the facets stay immediate.
-        self.assertIn('document.getElementById(id).addEventListener("change", renderList);', SOURCE)
+        self.assertIn('document.getElementById(id).addEventListener("change", () => facetChanged(id));', SOURCE)
+        self.assertRegex(SOURCE, r"function facetChanged\(selectId\) \{\n  renderList\(\);")
 
 
 @unittest.skipIf(NODE is None, "node not installed — behavioural checks skipped")
@@ -1796,67 +1811,40 @@ class FilterCompositionTests(unittest.TestCase):
         )
 
 
-class DetailsGateTests(unittest.TestCase):
-    """Everything that reads the details file waits for it (issue #186): the
-    record pages (`c`), the sums, the CSV. The list views do not."""
+class LoadingTests(unittest.TestCase):
+    """Each view waits for the files it reads and for no others (issue #186);
+    frontend/tests/dashboard.spec.js drives it in a browser."""
 
-    def test_the_views_that_read_details_wait(self):
-        self.assertIn("whenDetails(() => showPerson(person));", SOURCE)
-        self.assertIn("whenDetails(showCompare);", SOURCE)
-        self.assertIn("const needsDetails = { aggBtn: true, nominatorBtn: true, moversBtn: true }[view];", SOURCE)
-        self.assertIn('addEventListener("click", exportCSVWhenReady)', SOURCE)
-        self.assertIn('"kraunama…"', SOURCE)
-
-    def test_the_workplaces_join_the_search_when_they_land(self):
-        body = re.search(r"^async function loadDetails\(version\) \{.*?^\}", SOURCE, re.S | re.M).group(0)
-        self.assertIn("p._f = haystack(p);", body)
-        self.assertIn("details.build === INDEX.build", body)
-
-
-@unittest.skipIf(NODE is None, "node not installed — behavioural checks skipped")
-class DecodeListTests(unittest.TestCase):
-    """The page's `decodeList` plus the details merge, run under node over
-    scripts/person_index_files.py's split, give back the index the split
-    came from: the Python and JavaScript halves of the format agree."""
-
-    def test_the_page_rebuilds_the_index(self):
+    def test_the_router_and_the_server_agree_on_what_a_view_reads(self):
+        # The server names these files in the page's `Link` header, and a
+        # name the page then does not ask for is a wasted download.
         import importlib.util
 
-        spec = importlib.util.spec_from_file_location("person_index_files", REPO_ROOT / "scripts" / "person_index_files.py")
-        files = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(files)
-        index = {
-            "elections": [{"id": "2016-seimo"}, {"id": "2020-seimo"}],
-            "parties": {"lsdp": {"n": "LSDP"}, "ts-lkd": {"n": "TS-LKD"}},
-            "campaigns": [{"k": "x", "n": 2}],
-            "people": [
-                {"k": "ŽYDRŪNĖ ĄŽUOLAITĖ|1970-01-02", "pid": "p1", "n": "Žydrūnė ĄŽUOLAITĖ", "b": "1970-01-02",
-                 "e": [{"id": "2020-seimo", "c": "z-1", "w": True, "m": [1, None, 2], "p": "ts-lkd", "sv": 0, "wp": "UAB", "ck": 0},
-                       {"id": "2016-seimo", "c": "z-2"}], "ph": 1},
-                {"k": "JONAS JONAITIS|~1950", "pid": "p2", "n": "Jonas JONAITIS", "b": "1950-03-04",
-                 "e": [{"id": "2016-seimo", "c": "j-1", "p": "lsdp"}]},
-                {"k": "ONA ONAITĖ|?", "pid": "p3", "n": "Ona ONAITĖ", "b": None, "e": [{"id": "2020-seimo", "c": "o-1"}]},
-            ],
+        spec = importlib.util.spec_from_file_location("serve_dashboard", REPO_ROOT / "scripts" / "serve_dashboard.py")
+        serve = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(serve)
+        paths = dict(re.findall(r'^\s+(\w+Btn): "(/[a-z-]+)",$', SOURCE, flags=re.M))
+        route = re.search(r"^function route\(\) \{.*?^\}", SOURCE, re.S | re.M).group(0)
+        reads = {
+            paths[button]: tuple(name.lower() for name in re.findall(r"\b(LIST|FIGURES|WORKPLACES)\b", rest))
+            for button, rest in re.findall(r"^\s+(\w+Btn): \[(.*?)\],$", route, flags=re.M)
         }
-        listing, details = files.split_index(index)
-        decode = re.search(r"^function decodeList\(list\) \{.*?^\}", SOURCE, re.S | re.M).group(0)
-        script = f"""
-        {decode}
-        const INDEX = decodeList({json.dumps(listing, ensure_ascii=False)});
-        const details = {json.dumps(details, ensure_ascii=False)};
-        INDEX.people.forEach((p, i) => p.e.forEach((e, j) => Object.assign(e, details.people[i][j])));
-        console.log(JSON.stringify(INDEX.people.map(p => ({{
-          k: p.k, e: p.e.map(e => Object.fromEntries(Object.entries(e).filter(([k]) => k !== "ei" && k !== "pi"))),
-        }}))));
-        """
-        out = subprocess.run([NODE, "-"], input=script, capture_output=True, text=True, timeout=30)
-        if out.returncode != 0:
-            raise AssertionError(out.stderr.strip())
-        got = json.loads(out.stdout)
-        for person, decoded in zip(index["people"], got):
-            with self.subTest(person["pid"]):
-                self.assertEqual(decoded["k"], person["k"])
-                self.assertEqual([dict(sorted(e.items())) for e in decoded["e"]], [dict(sorted(e.items())) for e in person["e"]])
+        self.assertEqual(reads, serve.ROUTE_READS)
+        parts = re.search(r"^const PART_FILES = \{(.*?)^\};", SOURCE, re.S | re.M).group(1)
+        self.assertEqual(dict(re.findall(r'(\w+): "([^"]+)"', parts)), serve.VERSIONED_FILES)
+
+    def test_a_person_does_not_wait_for_the_list(self):
+        find = re.search(r"^async function findPerson\(key\) \{.*?^\}", SOURCE, re.S | re.M).group(0)
+        self.assertLess(find.index("index.person(pid)"), find.index("LIST.get()"))
+        self.assertIn("whenLoaded([lookup, TABLES, LABELS]", SOURCE)
+
+    def test_the_page_never_reloads_without_remembering_it(self):
+        # A build mismatch reloads the page once. Where sessionStorage throws
+        # there is no memory of having done so, and it reloaded forever.
+        reload = re.search(r"^const index = openIndex\(.*?^\}\);", SOURCE, re.S | re.M).group(0)
+        self.assertRegex(reload, r"catch \{ return false; \}\s+location\.reload\(\);")
+        # And two buttons: after a failure, and when newer data is offered.
+        self.assertEqual(SOURCE.count("location.reload()"), 3)
 
 
 @unittest.skipIf(NODE is None, "node not installed — behavioural checks skipped")
@@ -1883,7 +1871,8 @@ class CsvRowTests(unittest.TestCase):
             {"pid": "p1", "n": "Vardenė PAVARDENĖ", "b": "1970-01-02", "_f": "",
              "e": [{"id": "2020-seimo", "w": True, "sv": 0, "ap": 0, "p": "ts-lkd",
                     "v": 1234, "cv": 5678, "ed": 1, "wp": "=UAB \"Rizika\"",
-                    "m": [1234.5, 0, 98765.43, None], "lt": True, "ds": False}]},
+                    "m": [1234.5, 0, 98765.43, None], "lt": True, "ds": False,
+                    "vg": True, "me": [2]}]},
         ],
     }
 
@@ -1902,7 +1891,10 @@ class CsvRowTests(unittest.TestCase):
                 r"^function roleLabel\(e\) \{.*?^\}",
                 r"^function electedLabel\(e\) \{.*?^\}",
                 r"^function candidacyMatches\(e, f\) \{.*?^\}",
-                r"^function personMatches\(p, q, f\) \{.*?^\}",
+                r"^const saysOf = .*?;$",
+                r"^function personMatches\(p, words, f\) \{.*?^\}",
+                r"^function searchWords\(\) \{.*?^\}",
+                r"^const incomeIsNet = .*?;$",
                 r"^function csvField\(value\) \{.*?^\}",
                 r"^function csvMoney\(value\) \{.*?^\}",
                 r"^function exportCSV\(\) \{.*?^\}",
@@ -1964,6 +1956,9 @@ class CsvRowTests(unittest.TestCase):
         self.assertEqual(cells["balsai_apygardoje"], "5678")
         self.assertEqual(cells["deklaruota_litais"], "taip")
         self.assertEqual(cells["tik_darbo_santykiu_pajamos"], "")
+        self.assertEqual(cells["deklaracija_be_sutuoktinio"], "taip")
+        self.assertEqual(cells["priestaringa_suma"], "pajamos_eur")
+        self.assertEqual(cells["pajamos_atskaicius_mokescius"], "")
 
     def test_money_is_comma_decimal_and_a_formula_is_neutralised(self):
         cells = self._cells()

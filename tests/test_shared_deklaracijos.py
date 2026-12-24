@@ -16,6 +16,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
+from scraper.shared import deklaracijos
 from scraper.shared.deklaracijos import (
     ASSET_VALUE_KEYS,
     DECLARATION_VALUE_KEYS,
@@ -27,6 +28,7 @@ from scraper.shared.deklaracijos import (
     section_kind,
     section_scope,
     section_year,
+    source_key,
     value_key,
 )
 
@@ -117,6 +119,16 @@ class LabelTableTests(unittest.TestCase):
 
     def test_a_trailing_colon_and_odd_spacing_do_not_matter(self) -> None:
         self.assertEqual(value_key("  III.   Piniginės  lėšos:  "), "pinigines-lesos")
+
+    def test_a_label_is_slugged_once_whatever_its_type(self) -> None:
+        # The labels repeat on every record, and a parser may hand over any
+        # cell: a list has no hash, and `1 == True` must not share an answer.
+        deklaracijos._label_slug.cache_clear()
+        for _ in range(3):
+            self.assertEqual(source_key("Gautų pajamų suma:"), "gautu-pajamu-suma")
+        self.assertEqual(deklaracijos._label_slug.cache_info()[:2], (2, 1))
+        self.assertEqual(source_key(["Gautų pajamų"]), "gautu-pajamu")
+        self.assertEqual([source_key(1), source_key(True)], ["1", "true"])
 
 
 class HeadingTests(unittest.TestCase):

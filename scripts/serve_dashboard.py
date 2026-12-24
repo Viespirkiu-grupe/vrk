@@ -2,10 +2,9 @@
 
 Build first with `cd frontend && npm ci && npm run build`, then run this script
 from any directory. The site root `/` is frontend/dist (issue #184); the index
-(`/people-version.json`, `/people-list.json`, `/people-details.json`) and
+(`/people-version.json`, the four files it names and `/people/<xx>.json`) and
 `/field-labels.json` are served beside the page from where the builders write
-them, `dashboard/`. Besides
-those, only data/, portraits/ and docs/concept-map.json are reachable. The
+them, `dashboard/`. Besides those, only data/, portraits/ and docs/concept-map.json are reachable. The
 page's own routes (`/asmuo/<pid>`, `/suvestine`, …; see `ROUTE_PATHS`) answer
 with the built index.html, which routes on the client. Every other URL
 resolves inside the build, so no source directory, repository file or listing
@@ -25,12 +24,16 @@ stay allowed beside it, for a health check from inside the container.
 
 Caching (issue #186): Astro's content-hashed `/_astro/*` files are
 `immutable` for a year, and so is a web portrait asked for with its set's
-version (`/portraits/<pid>.webp?v=…`, issue #187), and so is the index's list
-or details file asked for with `?v=` equal to the hash of what is on disk now
-(step 2 of #186); everything else (HTML, the version file, records, the
-concept map, and an index file asked for with any other `v`) is `no-cache`,
-kept but revalidated on every load. docs/DASHBOARD.md has the rules, and
-docs/DEPLOY.md the Cloudflare cache rules production needs beside them.
+version (`/portraits/<pid>.webp?v=…`, issue #187), and so is an index file
+asked for with `?v=` equal to the hash of what is on disk now; everything else
+(HTML, the version file, records, the concept map, and an index file asked for
+with any other `v`) is `no-cache`, kept but revalidated on every load.
+docs/DASHBOARD.md has the rules, and docs/DEPLOY.md the Cloudflare cache rules
+production needs beside them.
+
+The page is sent with a `Link: …; rel=preload` header naming the index files
+its URL will read, so the browser asks for them together with the script
+rather than after running it (`preloads`).
 """
 
 from __future__ import annotations
@@ -38,10 +41,13 @@ from __future__ import annotations
 import argparse
 import gzip
 import hashlib
+import json
 import os
+import re
 import sys
+import threading
 from collections import OrderedDict
-from email.utils import formatdate, parsedate_to_datetime
+from email.utils import formatdate
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
@@ -64,14 +70,26 @@ SERVED_FILES = ("docs/concept-map.json",)
 #: there on disk and are served at the root, beside the page that fetches them
 #: (issue #184).
 INDEX_DIR = "dashboard"
-INDEX_FILES = ("people-version.json", "people-list.json", "people-details.json", "field-labels.json")
+VERSION_FILE = "people-version.json"
 
-#: The two index files the page asks for with `?v=<content hash>`, the hash
-#: people-version.json names (scripts/person_index_files.py). Such a URL is
-#: immutable only while `v` is the hash of the file on disk: a request that
-#: lands mid-deploy, with the old version file's hash and the new file's
-#: bytes, must not be pinned at the edge for a year under the old name.
-VERSIONED_FILES = ("people-list.json", "people-details.json")
+#: The index files the page asks for with `?v=<content hash>`, the hash
+#: people-version.json names (scripts/person_index_files.py), by the name it
+#: gives them. Such a URL is immutable only while `v` is the hash of the file
+#: on disk: a request that lands mid-deploy, with the old version file's hash
+#: and the new file's bytes, must not be pinned at the edge for a year under
+#: the old name.
+VERSIONED_FILES = {
+    "tables": "people-tables.json",
+    "list": "people-list.json",
+    "workplaces": "people-workplaces.json",
+    "figures": "people-figures.json",
+}
+INDEX_FILES = (VERSION_FILE, *VERSIONED_FILES.values(), "field-labels.json")
+
+#: One of the 256 files of whole people, versioned the same way, except that
+#: the version file names only the first digits of each hash.
+SHARD = re.compile(r"people/[0-9a-f]{2}\.json")
+SHARD_VERSION_DIGITS = 8
 
 #: Copies a builder wrote beside a file, most preferred first, by the
 #: Accept-Encoding token that admits them.
@@ -109,10 +127,16 @@ def is_route(url_path: str) -> bool:
 #: public name a proxy passes; it never removes these.
 ALLOWED_HOSTS = {"127.0.0.1", "localhost", "[::1]", "::1"}
 
-#: mtime-keyed gzip cache: path -> (mtime, gzipped body). An LRU, so a long
-#: browsing session over 113k record files evicts one small entry rather
-#: than throwing away the compressed index with everything else.
+#: mtime-keyed cache of compressed bodies: a file gzipped here under its path,
+#: a builder's copy under `<path> as is`, each with the file's mtime. An LRU,
+#: so a long browsing session over 113k record files evicts one small entry
+#: rather than throwing away the compressed index with everything else.
+#: Uncompressed ones stay out: the records' photos run to 7 MB each, and 512
+#: of those are 400 MB of the container's 1 GB.
+#: Requests run in threads, and an entry may be evicted between finding it
+#: and marking it used, so every look at it is under the lock.
 _CACHE: OrderedDict[str, tuple[float, bytes]] = OrderedDict()
+_CACHE_LOCK = threading.Lock()
 _CACHE_MAX_ENTRIES = 512
 
 #: Astro bundles scripts and styles locally. The dynamic record renderers
@@ -142,22 +166,23 @@ def _query_version(query: str) -> str:
 
 def is_versioned(url_path: str) -> bool:
     """Is this one of the index files whose `?v=` can make it immutable?"""
-    path = url_path.split("#", 1)[0].split("?", 1)[0]
-    return path.lstrip("/") in VERSIONED_FILES
+    name = url_path.split("#", 1)[0].split("?", 1)[0].lstrip("/")
+    return name in VERSIONED_FILES.values() or bool(SHARD.fullmatch(name))
 
 
 def cache_control(url_path: str, current: str | None = None) -> str:
     """The Cache-Control a successful response to this URL carries.
 
     `current` is the content hash of the file a versioned index URL names;
-    without it, or with a `v` that is not it, the answer is `no-cache`.
+    without it, or with a `v` that is not it or its first digits, the answer
+    is `no-cache`.
     """
     path, _, query = url_path.split("#", 1)[0].partition("?")
     if path.startswith(IMMUTABLE_PREFIX):
         return IMMUTABLE_CACHE_CONTROL
     if path.startswith(PORTRAITS_PREFIX) and _query_version(query):
         return IMMUTABLE_CACHE_CONTROL
-    if is_versioned(path) and current and _query_version(query) == current:
+    if is_versioned(path) and current and _query_version(query) in (current, current[:SHARD_VERSION_DIGITS]):
         return IMMUTABLE_CACHE_CONTROL
     return REVALIDATE_CACHE_CONTROL
 
@@ -181,6 +206,55 @@ def content_hash(path: Path) -> str | None:
     return digest
 
 
+#: What each view waits for besides the tables, by VERSIONED_FILES name; the
+#: same as `route` in frontend/src/scripts/dashboard.js. The front page fetches
+#: the list too, but opens without it, and naming 0.7 MB here would have it
+#: compete with the script and the fonts the first rows do need.
+ROUTE_READS = {
+    "/suvestine": ("list", "figures"),
+    "/iskelejai": ("list", "figures"),
+    "/pokyciai": ("list", "figures"),
+    "/partiju-keitimai": ("list",),
+    "/apreptis": (),
+}
+#: What a page that draws a person's answers, or names their fields, reads.
+LABEL_URLS = ("/docs/concept-map.json", "/field-labels.json")
+ROUTE_PID = re.compile(r"(?:^|[-/,])p([0-9a-f]{2})[0-9a-f]{10}(?=,|/?$)")
+
+
+def preloads(url_path: str, version: dict) -> list[str]:
+    """The URLs the page at `url_path` fetches first, spelled as it spells them.
+
+    A person's link needs their own file and none of the list, so this is
+    where a shared link is told apart from the front page before any script
+    has run. Their records are not worth naming: measured, they only took
+    bandwidth from the script. `version` is people-version.json. A route this
+    does not know gets the two files every page reads.
+    """
+    path = url_path.split("#", 1)[0].split("?", 1)[0]
+    route = path.rstrip("/") or "/"
+    reads = ["tables", *ROUTE_READS.get(route, ())]
+    urls = [f"/{VERSION_FILE}"]
+    urls += [f"/{VERSIONED_FILES[name]}?v={version[name]}" for name in reads if name in version]
+    if path.startswith(ROUTE_PREFIXES):
+        shards = version.get("people") or {}
+        names = dict.fromkeys(ROUTE_PID.findall(path))
+        urls += [f"/people/{name}.json?v={shards[name]}" for name in names if name in shards]
+    if path.startswith(ROUTE_PREFIXES) or route == "/apreptis":
+        urls += LABEL_URLS
+    return urls
+
+
+def preload_header(url_path: str, index_dir: Path) -> str:
+    """The `Link` value for the page at this URL, empty without an index."""
+    try:
+        urls = preloads(url_path, json.loads(_read(index_dir / VERSION_FILE)))
+    except (OSError, ValueError):
+        return ""
+    # `crossorigin` is what makes the browser hand the response to `fetch`.
+    return ", ".join(f"<{url}>; rel=preload; as=fetch; crossorigin" for url in urls)
+
+
 def accepted_encodings(header: str) -> set[str]:
     """The content codings an Accept-Encoding admits (`q=0` refuses one)."""
     accepted = set()
@@ -202,8 +276,9 @@ def precompressed(path: Path, accepted: set[str]) -> tuple[str, Path] | None:
     """The builder's copy to send for `path`, or None to compress here.
 
     Only a copy whose mtime is not older than the file's: the index build
-    gives each the original's mtime, so an older one is from a previous
-    build of a file that has since been rewritten.
+    gives each the original's mtime and the frontend build writes it after
+    the original, so an older one is from a previous build of a file that has
+    since been rewritten.
     """
     try:
         mtime = path.stat().st_mtime
@@ -229,26 +304,31 @@ CONTENT_SECURITY_POLICY = (
 
 
 def _gzipped(path: Path) -> bytes:
-    return _cached(path, lambda: gzip.compress(path.read_bytes(), compresslevel=6))
+    return _cached(str(path), path, lambda: gzip.compress(path.read_bytes(), compresslevel=6))
 
 
 def _read(path: Path) -> bytes:
-    """A precompressed copy, held in the same LRU as what is gzipped here."""
-    return _cached(path, path.read_bytes)
+    """A precompressed copy, or the version file every page's links need.
+
+    From the same LRU, so any number of slow downloads of one index file hold
+    one copy of it in memory.
+    """
+    return _cached(f"{path} as is", path, path.read_bytes)
 
 
-def _cached(path: Path, make) -> bytes:  # noqa: ANN001 - a zero-argument callable
-    key = str(path)
+def _cached(key: str, path: Path, make) -> bytes:  # noqa: ANN001 - a zero-argument callable
     mtime = path.stat().st_mtime
-    hit = _CACHE.get(key)
-    if hit and hit[0] == mtime:
-        _CACHE.move_to_end(key)
-        return hit[1]
+    with _CACHE_LOCK:
+        hit = _CACHE.get(key)
+        if hit and hit[0] == mtime:
+            _CACHE.move_to_end(key)
+            return hit[1]
     body = make()
-    _CACHE[key] = (mtime, body)
-    _CACHE.move_to_end(key)
-    while len(_CACHE) > _CACHE_MAX_ENTRIES:
-        _CACHE.popitem(last=False)
+    with _CACHE_LOCK:
+        _CACHE[key] = (mtime, body)
+        _CACHE.move_to_end(key)
+        while len(_CACHE) > _CACHE_MAX_ENTRIES:
+            _CACHE.popitem(last=False)
     return body
 
 
@@ -284,7 +364,10 @@ def _is_served(translated: Path, root: Path) -> bool:
         return True
     files = {os.path.normpath(name) for name in SERVED_FILES}
     files |= {os.path.join(INDEX_DIR, name) for name in INDEX_FILES}
-    return relative in files
+    if relative in files:
+        return True
+    folder, _, name = relative.replace(os.sep, "/").partition("/")
+    return folder == INDEX_DIR and bool(SHARD.fullmatch(name))
 
 
 def _host_names(hosts) -> frozenset[str]:  # noqa: ANN001 - any iterable of str
@@ -294,14 +377,20 @@ def _host_names(hosts) -> frozenset[str]:  # noqa: ANN001 - any iterable of str
 class GzipHandler(SimpleHTTPRequestHandler):
     protocol_version = "HTTP/1.1"
 
+    #: The headers and the body are two writes. Unbuffered and with Nagle on,
+    #: as the stdlib has it, the second waited for the client's delayed ACK:
+    #: 43 ms on every small response of a kept-alive connection.
+    wbufsize = -1
+    disable_nagle_algorithm = True
+
     #: The Host names answered; `make_server` widens it per server.
     allowed_hosts = _host_names(ALLOWED_HOSTS)
 
-    #: Python's own table has no `.webp` before 3.13, so on a host without a
-    #: mime.types that lists it (python:3.11-slim, for one) every portrait
-    #: went out as application/octet-stream. Caught by the smoke check
-    #: against the container.
-    extensions_map = {**SimpleHTTPRequestHandler.extensions_map, ".webp": "image/webp"}
+    #: Python 3.11's own table has neither, so on a host without a mime.types
+    #: that lists them (python:3.11-slim, for one) every portrait and font
+    #: went out as application/octet-stream. scripts/smoke_check.py asks for
+    #: both types, against the container in CI.
+    extensions_map = {**SimpleHTTPRequestHandler.extensions_map, ".webp": "image/webp", ".woff2": "font/woff2"}
 
     def translate_path(self, path: str) -> str:
         """Map a public URL to the file it names (issue #184).
@@ -322,9 +411,12 @@ class GzipHandler(SimpleHTTPRequestHandler):
         translated = Path(super().translate_path(path))
         relative = translated.relative_to(root)
         name = relative.as_posix()
-        if relative.parts[:1] and relative.parts[0] in SERVED_ROOTS or name in SERVED_FILES:
+        # A dot file under data/ is not data: scripts/unpack_corpus.py keeps
+        # 2.4 GB in one while it runs, which one request read into memory.
+        hidden = any(part.startswith(".") for part in relative.parts)
+        if (relative.parts[:1] and relative.parts[0] in SERVED_ROOTS and not hidden) or name in SERVED_FILES:
             return str(translated)
-        if name in INDEX_FILES:
+        if name in INDEX_FILES or SHARD.fullmatch(name):
             return str(root / INDEX_DIR / name)
         return str(root / BUILD_DIR / relative)
 
@@ -337,6 +429,16 @@ class GzipHandler(SimpleHTTPRequestHandler):
 
     def _guard(self) -> bool:
         """True when the request may be served; otherwise it is answered."""
+        # Nothing here reads a body, so its bytes would be taken for the next
+        # request on this connection, which behind a proxy is another
+        # visitor's: they got the answer to whatever the body asked for. Every
+        # error closes the connection, and the leftover bytes go with it. The
+        # stdlib stops reading the headers at a line that is not one and takes
+        # the rest for the payload, where a Content-Length would go unseen.
+        lengths = self.headers.get_all("Content-Length", [])
+        if "Transfer-Encoding" in self.headers or any(length.strip() != "0" for length in lengths) or self.headers.get_payload():
+            self._refuse(400, "A request here has no body")
+            return False
         host = (self.headers.get("Host") or "").rsplit(":", 1)[0].strip("[]").lower()
         if host and host not in self.allowed_hosts:
             self._refuse(403, "This server does not answer for that host")
@@ -350,29 +452,7 @@ class GzipHandler(SimpleHTTPRequestHandler):
             return False
         return True
 
-    def list_directory(self, path):  # noqa: ANN001, ANN201 - stdlib signature
-        # The stock server indexes a directory with no index.html. Nothing the
-        # page fetches is a directory, and a listing of `data/` names 55
-        # elections.
-        self._refuse(404, "No directory listing")
-        return None
-
-    def send_response(self, code: int, message: str | None = None) -> None:
-        self._status = code
-        super().send_response(code, message)
-
     def end_headers(self) -> None:
-        # Only a 200 or a 304 is cacheable. An error under `_astro/` marked
-        # immutable would pin a missing-asset 404 at the edge for a year, and
-        # the redirects are cheap enough to ask for every time.
-        if getattr(self, "_status", None) in (200, 304):
-            current = content_hash(Path(self.translate_path(self.path))) if is_versioned(self.path) else None
-            self.send_header("Cache-Control", cache_control(self.path, current))
-            # The body depends on Accept-Encoding for everything this server
-            # compresses, so a shared cache must key on it.
-            served = Path(self.translate_path(self.path))
-            if (served / "index.html" if served.is_dir() else served).suffix.lower() in COMPRESSIBLE_SUFFIXES:
-                self.send_header("Vary", "Accept-Encoding")
         self.send_header("X-Content-Type-Options", "nosniff")
         self.send_header("Content-Security-Policy", CONTENT_SECURITY_POLICY)
         self.send_header("Referrer-Policy", "no-referrer")
@@ -387,7 +467,7 @@ class GzipHandler(SimpleHTTPRequestHandler):
         the user's working directory (issue #160).
         """
         parts = self.path.split("?", 1)
-        if not translated.is_dir() or parts[0].endswith("/"):
+        if not os.path.isdir(translated) or parts[0].endswith("/"):
             return False
         self.send_response(301)
         self.send_header("Location", parts[0] + "/" + ("?" + parts[1] if len(parts) > 1 else ""))
@@ -395,69 +475,111 @@ class GzipHandler(SimpleHTTPRequestHandler):
         self.end_headers()
         return True
 
-    def do_HEAD(self) -> None:  # noqa: N802 - stdlib naming
-        if self._guard():
-            super().do_HEAD()
-
     def do_GET(self) -> None:  # noqa: N802 - stdlib naming
+        """Answer a GET, and a HEAD with the same headers and no body."""
         if not self._guard():
             return
-        translated = Path(self.translate_path(self.path))
-        if self._redirect_directory(translated):
+        path = Path(self.translate_path(self.path))
+        if self._redirect_directory(path):
             return
-        path = translated / "index.html" if translated.is_dir() else translated
-        accepted = accepted_encodings(self.headers.get("Accept-Encoding", ""))
-        compressible = path.is_file() and path.suffix.lower() in COMPRESSIBLE_SUFFIXES
-        ready = precompressed(path, accepted) if compressible else None
-        if ready:
-            coding, sibling = ready
-            body = _read(sibling)
-        elif compressible and "gzip" in accepted:
-            coding, body = "gzip", _gzipped(path)
+        if os.path.isdir(path):
+            path = path / "index.html"
+        try:
+            mtime = path.stat().st_mtime
+            # Before the body is read and again after it: only between two
+            # equal answers are the bytes the ones the hash is of. A rollback
+            # brings back a version whose address open tabs still have.
+            version = content_hash(path) if is_versioned(self.path) else None
+            coding, body = self._representation(path)
+        except (OSError, ValueError):
+            # Missing or unreadable, or a name no file can have: a NUL, a
+            # segment over 255 bytes. A directory has no listing either: one
+            # of `data/` would name 55 elections.
+            self._refuse(404, "File not found")
+            return
+
+        links = last_modified = ""
+        if path.suffix == ".html":
+            # No Last-Modified: the page changes with index.html and with the
+            # index its links name, and one date cannot show that either went
+            # back. It is 2 KB, so sending it again costs what a 304 does.
+            links = preload_header(self.path, Path(self.directory) / INDEX_DIR)
         else:
-            super().do_GET()
-            return
+            last_modified = formatdate(mtime, usegmt=True)
+        etag = f'W/"{hashlib.blake2s(body + links.encode(), digest_size=8).hexdigest()}"'
+        unchanged = self._not_modified(etag, last_modified)
 
-        mtime = path.stat().st_mtime
-        etag = f'W/"{hashlib.blake2s(body, digest_size=8).hexdigest()}"'
-        last_modified = formatdate(mtime, usegmt=True)
-        if self._not_modified(etag, mtime):
-            self.send_response(304)
-            self.send_header("ETag", etag)
-            self.send_header("Last-Modified", last_modified)
-            self.send_header("Content-Length", "0")
-            self.end_headers()
-            return
-        self.send_response(200)
-        self.send_header("Content-Type", self.guess_type(str(path)))
-        self.send_header("Content-Encoding", coding)
-        self.send_header("Content-Length", str(len(body)))
+        self.send_response(304 if unchanged else 200)
+        if not unchanged:
+            self.send_header("Content-Type", self.guess_type(str(path)))
+            self.send_header("Content-Length", str(len(body)))
+            if coding:
+                self.send_header("Content-Encoding", coding)
         self.send_header("ETag", etag)
-        self.send_header("Last-Modified", last_modified)
+        if last_modified:
+            self.send_header("Last-Modified", last_modified)
+        if links:
+            self.send_header("Link", links)
+        # Here and not in end_headers: only a 200 or a 304 is cacheable. An
+        # error under `_astro/` marked immutable would pin a missing-asset 404
+        # at the edge for a year, and the redirects are cheap enough to ask
+        # for every time.
+        current = version if version and content_hash(path) == version else None
+        self.send_header("Cache-Control", cache_control(self.path, current))
+        if path.suffix.lower() in COMPRESSIBLE_SUFFIXES:
+            # The body depends on Accept-Encoding for everything this server
+            # compresses, so a shared cache must key on it.
+            self.send_header("Vary", "Accept-Encoding")
         self.end_headers()
-        self.wfile.write(body)
+        if not unchanged and self.command != "HEAD":
+            self.wfile.write(body)
 
-    def _not_modified(self, etag: str, mtime: float) -> bool:
+    do_HEAD = do_GET
+
+    def _representation(self, path: Path) -> tuple[str, bytes]:
+        """The best body this client accepts, with its coding ("" for none)."""
+        if path.suffix.lower() in COMPRESSIBLE_SUFFIXES:
+            accepted = accepted_encodings(self.headers.get("Accept-Encoding", ""))
+            ready = precompressed(path, accepted)
+            if ready:
+                coding, sibling = ready
+                return coding, _read(sibling)
+            if "gzip" in accepted:
+                return "gzip", _gzipped(path)
+        return "", path.read_bytes()
+
+    def _not_modified(self, etag: str, last_modified: str) -> bool:
         # RFC 9110 13.2.2: an If-None-Match decides alone. Behind Cloudflare
         # the ETag often never reaches the browser (it is dropped when the edge
-        # recompresses to brotli), so If-Modified-Since against the file's
-        # mtime is what usually carries the revalidation; the two agree, since
-        # the ETag hashes a body keyed on that same mtime.
-        # The comparison is the weak one the RFC prescribes for this header, so
-        # a proxy that strips the `W/` still matches.
+        # recompresses to brotli), so If-Modified-Since is what usually carries
+        # the revalidation. It must be the very date this server would send,
+        # not just as new: a rollback puts older files back, and "nothing newer
+        # here" kept a browser on the ones it had fetched before it.
+        # The tags compare weakly, as the RFC prescribes for this header, so a
+        # proxy that strips the `W/` still matches.
         match = self.headers.get("If-None-Match")
         if match is not None:
             if match.strip() == "*":
                 return True
             tags = {tag.strip().removeprefix("W/") for tag in match.split(",")}
             return etag.removeprefix("W/") in tags
-        since = self.headers.get("If-Modified-Since")
-        if not since:
-            return False
-        try:
-            return parsedate_to_datetime(since).timestamp() >= int(mtime)
-        except (TypeError, ValueError):
-            return False
+        return bool(last_modified) and self.headers.get("If-Modified-Since") == last_modified
+
+
+class Server(ThreadingHTTPServer):
+    #: The stdlib's 5 let about ten connections at once through; the kernel
+    #: dropped the rest and the clients tried again after 1 s, then 2 and 4.
+    #: A proxy opens that many for one person page. The kernel caps this at
+    #: its own limit (somaxconn, 4096 on Linux).
+    request_queue_size = 512
+
+    def handle_error(self, request, client_address) -> None:  # noqa: ANN001 - stdlib signature
+        # A visitor who closed the tab mid-download is not a fault of ours.
+        error = sys.exc_info()[1]
+        if isinstance(error, ConnectionError):
+            sys.stderr.write(f"{client_address[0]} disconnected: {error}\n")
+        else:
+            super().handle_error(request, client_address)
 
 
 def parse_args(argv: list[str] | None = None, environ=os.environ) -> argparse.Namespace:  # noqa: ANN001 - a mapping
@@ -478,9 +600,9 @@ def parse_args(argv: list[str] | None = None, environ=os.environ) -> argparse.Na
     return args
 
 
-def make_server(bind: str = DEFAULT_BIND, port: int = DEFAULT_PORT, allow_hosts=()) -> ThreadingHTTPServer:  # noqa: ANN001
+def make_server(bind: str = DEFAULT_BIND, port: int = DEFAULT_PORT, allow_hosts=()) -> Server:  # noqa: ANN001
     handler = type("Handler", (GzipHandler,), {"allowed_hosts": GzipHandler.allowed_hosts | _host_names(allow_hosts)})
-    return ThreadingHTTPServer((bind, port), handler)
+    return Server((bind, port), handler)
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -490,7 +612,7 @@ def main(argv: list[str] | None = None) -> int:
     os.chdir(Path(__file__).resolve().parents[1])
     if not Path("frontend/dist/index.html").is_file():
         print("Astro build not found. Run: cd frontend && npm ci && npm run build", file=sys.stderr)
-    if not Path("dashboard/people-list.json").is_file():
+    if not Path(INDEX_DIR, VERSION_FILE).is_file():
         print("Person index not found. After obtaining the corpus, run: python3 scripts/build_person_index.py", file=sys.stderr)
     server = make_server(args.bind, args.port, args.allow_hosts)
     also = f", also as {', '.join(args.allow_hosts)}" if args.allow_hosts else ""

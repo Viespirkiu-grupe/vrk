@@ -20,6 +20,7 @@ GitHub release ships:
                             `photos` table (one row per unique portrait,
                             naming the part that holds it), and the
                             per-election anomaly log
+    vrk-corpus.sqlite.xz    the same database, a third of the .gz's size
     vrk-photos-N.sqlite     the portraits themselves, deduplicated by
                             content hash, in as many parts as keep every
                             asset under GitHub's 2 GiB cap (issue #130)
@@ -97,6 +98,7 @@ import argparse
 import gzip
 import hashlib
 import json
+import lzma
 import os
 import shlex
 import shutil
@@ -105,6 +107,7 @@ import subprocess
 import sys
 import tarfile
 from collections import Counter
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -117,6 +120,7 @@ import build_person_index as identity  # noqa: E402
 import build_web_portraits as web_portraits  # noqa: E402
 from pii_inventory import PUBLIC_PROFILE_CONDITIONAL, PUBLIC_PROFILE_DROPS  # noqa: E402
 from scraper.shared import provenance  # noqa: E402
+from scraper.shared.corpus_pool import add_jobs_option, jobs_for  # noqa: E402
 from scraper.shared.files import PORTRAIT_KEYS, write_json  # noqa: E402
 from scraper.shared.image_metadata import strip_metadata  # noqa: E402
 
@@ -164,11 +168,18 @@ RELEASE_ARTIFACTS = (
     "coverage.tsv",
     "vrk.sqlite.gz",
     "vrk-corpus.sqlite.gz",
+    "vrk-corpus.sqlite.xz",
 )
 
 #: Level 6 for the ~1 GB corpus database — minutes faster than 9 for a few
 #: per-cent of size; the small artifacts can afford 9.
 CORPUS_GZIP_LEVEL = 6
+
+#: The same database as .xz. A party's campaign block repeats on every record
+#: of its list, further apart than gzip's 32 KB window reaches: the whole file
+#: is 282 MB as .gz and 91 MB as .xz. Preset 3 takes 42 s over it, beside
+#: gzip's 23. The .gz stays because scripts out there may name it.
+CORPUS_XZ_PRESET = 3
 
 #: GitHub refuses a release asset larger than this.
 RELEASE_ASSET_LIMIT = 2 * 1024**3
@@ -188,7 +199,7 @@ PHOTO_PART_BUDGET = 1_900_000_000
 #: The web portraits as one plain tar (issue #187): `portraits/<pid>.webp`,
 #: unpacked where the server's root is. The builder's own manifest stays
 #: behind -- 7 MB of source paths and build-machine mtimes a server has no
-#: use for; the version the page needs is in people-list.json, and MANIFEST.json
+#: use for; the version the page needs is in people-tables.json, and MANIFEST.json
 #: checksums the tar.
 #: Uncompressed for the same reason as the parts -- WebP leaves gzip nothing.
 #: Built from the repository's `portraits/`, which spans every person, so a
@@ -502,12 +513,15 @@ def write_corpus_sqlite(
     election_ids: list[str],
     profile: str = DEFAULT_PROFILE,
     part_budget: int | None = None,
+    subset: bool = False,
 ) -> dict[str, Any]:
     """Copy the analysis database and extend it into the full corpus.
 
     The portraits' bytes go into `vrk-photos-N.sqlite` parts beside
     `corpus_path` (issue #130); the corpus database's `photos` table keeps
     one row per image -- its hashes, type and size -- and the part holding it.
+    `subset` marks the database as a part of the archive, like the manifest's
+    key: `unpack_corpus.py --prune` must not take the rest for removed.
 
     Returns counts: records, per_election, photos (unique), photo_records,
     photo_bytes (as stored), anomalies, redacted_values, photos_stripped,
@@ -695,6 +709,7 @@ def write_corpus_sqlite(
             # what unpack_corpus.py looks for beside this file.
             "photoParts": ",".join(part["name"] for part in parts.parts),
             "anomalyFiles": ",".join(anomaly_files),
+            **({"subset": "1"} if subset else {}),
         })
         connection.commit()
         part_meta = terms
@@ -758,6 +773,12 @@ def gzip_file(source: Path, target: Path, level: int) -> None:
     with open(source, "rb") as raw, open(target, "wb") as out:
         with gzip.GzipFile(fileobj=out, mode="wb", mtime=0, compresslevel=level) as handle:
             shutil.copyfileobj(raw, handle, length=1024 * 1024)
+
+
+def xz_file(source: Path, target: Path, preset: int) -> None:
+    """Compress a file to .xz, streaming."""
+    with open(source, "rb") as raw, lzma.open(target, "wb", preset=preset) as handle:
+        shutil.copyfileobj(raw, handle, length=1024 * 1024)
 
 
 def sha256_file(path: Path) -> str:
@@ -847,7 +868,7 @@ def write_manifest(
         # consumer after one era's pictures downloads one part, not all.
         "photoParts": corpus_counts["photo_parts"],
         # The version is the query string the page puts on each portrait URL
-        # (people-list.json's `portraits.v`); the settings are what built them.
+        # (people-tables.json's `portraits.v`); the settings are what built them.
         **(
             {"webPortraits": {k: corpus_counts["web_portraits"][k] for k in ("count", "bytes", "version", "settings")}}
             if corpus_counts.get("web_portraits")
@@ -908,13 +929,14 @@ def build_distribution(
     subset: list[str] | None,
     max_drop: float = 5.0,
     profile: str = DEFAULT_PROFILE,
+    jobs: int = 1,
 ) -> int:
     built = datetime.now(timezone.utc)
     version = "corpus-" + built.strftime("%Y-%m-%d")
     registry = identity.load_registry(repo_root / "scraper" / "elections.json")
     registry_by_id = {entry["id"]: entry for entry in registry}
 
-    rows, campaigns, elections_table, stats = table.build(repo_root, subset)
+    rows, campaigns, elections_table, stats = table.build(repo_root, subset, jobs)
     persons = stats.pop("persons_rows")
 
     if subset is None:
@@ -1010,6 +1032,7 @@ def build_distribution(
             repo_root / "data",
             stats["elections_present"],
             profile,
+            subset=subset is not None,
         )
         if corpus_counts["records"] != stats["records"]:
             raise SystemExit(
@@ -1022,8 +1045,17 @@ def build_distribution(
             if subset is None
             else None
         )
-        gzip_file(staging / "vrk.sqlite", staging / "vrk.sqlite.gz", 9)
-        gzip_file(staging / "vrk-corpus.sqlite", staging / "vrk-corpus.sqlite.gz", CORPUS_GZIP_LEVEL)
+        corpus = staging / "vrk-corpus.sqlite"
+        # Side by side, so the .xz adds only what it takes beyond the .gz.
+        # Threads are enough: zlib and lzma release the GIL to compress.
+        with ThreadPoolExecutor() as pool:
+            jobs = [
+                pool.submit(gzip_file, staging / "vrk.sqlite", staging / "vrk.sqlite.gz", 9),
+                pool.submit(gzip_file, corpus, staging / "vrk-corpus.sqlite.gz", CORPUS_GZIP_LEVEL),
+                pool.submit(xz_file, corpus, staging / "vrk-corpus.sqlite.xz", CORPUS_XZ_PRESET),
+            ]
+            for job in jobs:
+                job.result()
         check_asset_sizes(staging, release_assets(corpus_counts))
         manifest = write_manifest(
             staging, stats, corpus_counts, subset, profile, registered=len(registry_by_id), built=built
@@ -1104,13 +1136,16 @@ def main() -> int:
         default=DEFAULT_PROFILE,
         help="public (default): drop third-party contacts, strip portrait metadata; full: the archive verbatim.",
     )
+    add_jobs_option(parser)
     args = parser.parse_args()
+    subset = args.election_id or None
     return build_distribution(
         args.repo_root,
         args.dist or (args.repo_root / "dist"),
-        args.election_id or None,
+        subset,
         args.max_drop,
         args.profile,
+        jobs_for(args.repo_root / "data", subset, args.jobs),
     )
 
 

@@ -12,6 +12,7 @@ import contextlib
 import functools
 import importlib.util
 import io
+import json
 import os
 import sys
 import tempfile
@@ -76,9 +77,11 @@ class AgainstServeDashboard(unittest.TestCase):
         for line in (
             "ok    GET / -> 200 text/html",
             "ok    GET /_astro/index.abc.js -> 200",
+            "ok    GET /_astro/ubuntu.abc.woff2 -> 200 font/woff2",
             "ok    GET /people-version.json -> 200 application/json",
             "ok    the index lists people",
-            "ok    list and details align",
+            "ok    the index files align",
+            f"holds {synthetic_repo.PID}",
             "ok    GET /data/2020-seimo/vardenis-pavardenis-2020-seimo.json -> 200 application/json",
             f"ok    GET /portraits/{synthetic_repo.PID}.webp?v={synthetic_repo.PORTRAIT_VERSION} -> 200 image/webp",
             f"ok    GET /asmuo/vardenis-pavardenis-{synthetic_repo.PID} -> 200 text/html",
@@ -95,7 +98,7 @@ class AgainstServeDashboard(unittest.TestCase):
         self.assertIn(f"ok    GET {record} -> 200", out)
         code, out = run_quiet(self.base, record="/data/2019-prezidento/nobody-2019-prezidento.json")
         self.assertEqual(code, 1)
-        self.assertIn("is a candidacy in the index", out)
+        self.assertIn("FAIL  GET /data/2019-prezidento/nobody-2019-prezidento.json -> 200", out)
 
     def test_a_page_without_its_bundle_fails(self):
         # #183's failure, one level down: the HTML is there, the bundle is not.
@@ -115,7 +118,7 @@ class AgainstServeDashboard(unittest.TestCase):
         self.assertIn("FAIL", out)
 
 
-class AgainstWrongServers(unittest.TestCase):
+class TemporaryServer(unittest.TestCase):
     def setUp(self) -> None:
         self._tmp = tempfile.TemporaryDirectory()
         self.addCleanup(self._tmp.cleanup)
@@ -128,6 +131,28 @@ class AgainstWrongServers(unittest.TestCase):
         self.addCleanup(server.shutdown)
         return f"http://127.0.0.1:{server.server_address[1]}"
 
+    def serve_repo(self, handler, repo: Path) -> str:
+        self.addCleanup(os.chdir, os.getcwd())
+        os.chdir(repo)
+        return self.serve(handler)
+
+
+class AgainstABuiltIndex(TemporaryServer):
+    def test_the_index_the_builder_makes_of_the_corpus_passes(self):
+        # tests/check_image.py does this in the image's container, after a
+        # merge; a corpus or a builder that moved on shows here before it.
+        build = _load("build_person_index")
+        repo = synthetic_repo.make_repo(self.root / "repo")
+        index = build.build_index(repo / "data", overrides={"decisions": []})
+        self.assertEqual(build.index_problems(index), [])
+        build.apply_portrait_flags(index, repo / "portraits")
+        build.write_index(index, repo / "dashboard")
+        code, out = run_quiet(self.serve_repo(serve.GzipHandler, repo))
+        self.assertEqual(code, 0, out)
+        self.assertIn(f"holds {synthetic_repo.PID}", out)
+
+
+class AgainstWrongServers(TemporaryServer):
     def test_a_server_that_exposes_the_repository_fails(self):
         # The stock `python -m http.server` over a checkout: everything is a
         # file, nothing routes, and /scripts/ is a listing.
@@ -141,14 +166,28 @@ class AgainstWrongServers(unittest.TestCase):
         self.assertIn("FAIL  GET / -> 200 text/html  (Cache-Control ''", out)
         self.assertIn("FAIL  security headers on /", out)
 
+    def test_a_font_without_its_type_fails(self):
+        # What python:3.11-slim sent, whose mime table has no `.woff2`.
+        handler = type("Slim", (serve.GzipHandler,), {"extensions_map": {".woff2": "application/octet-stream"}})
+        code, out = run_quiet(self.serve_repo(handler, synthetic_repo.make_repo(self.root / "repo")))
+        self.assertEqual(code, 1)
+        self.assertIn("FAIL  GET /_astro/ubuntu.abc.woff2 -> 200 font/woff2", out)
+
     def test_an_index_without_portraits_fails(self):
-        repo = synthetic_repo.make_repo(self.root / "repo", portraits=False)
-        cwd = os.getcwd()
-        os.chdir(repo)
-        self.addCleanup(os.chdir, cwd)
-        code, out = run_quiet(self.serve(serve.GzipHandler))
+        code, out = run_quiet(self.serve_repo(serve.GzipHandler, synthetic_repo.make_repo(self.root / "repo", portraits=False)))
         self.assertEqual(code, 1)
         self.assertIn("FAIL  the index flags portraits (ph)", out)
+
+
+    def test_portraits_that_nothing_may_cache_fail(self):
+        repo = synthetic_repo.make_repo(self.root / "repo")
+        tables = repo / "dashboard" / "people-tables.json"
+        doc = json.loads(tables.read_text(encoding="utf-8"))
+        doc["portraits"]["v"] = None
+        tables.write_text(json.dumps(doc), encoding="utf-8")
+        code, out = run_quiet(self.serve_repo(serve.GzipHandler, repo))
+        self.assertEqual(code, 1)
+        self.assertIn("FAIL  the index has the portraits' version", out)
 
 
 class SlugTests(unittest.TestCase):

@@ -43,7 +43,8 @@ file, and `scripts/fixture_record_hashes.py` has always said so, so until
 issue #169 the two gates disagreed about the same parser change. The `provenance` block is not
 diffed -- its run-stamps (`parsedAt`, `parserCommit`) differ between any two
 honest runs -- but its `sourceSha256` is read, so a drifted record is
-attributed to "the page changed" or "the parser changed" (issue #89).
+attributed to "the page changed" or "the parser changed" (issue #89). Two
+files that are the same bytes up to that block are equal without parsing them.
 
 `--apply` copies the freshly parsed records over `data/<election-id>/`, along
 with any `photos/` sidecars the parse externalized -- the base64 era's, and
@@ -75,7 +76,9 @@ that is what `--full` is for.
 from __future__ import annotations
 
 import argparse
+import functools
 import json
+import re
 import shutil
 import sys
 import traceback
@@ -131,6 +134,14 @@ def candidate_dirs(samples_root: Path) -> list[str]:
     )
 
 
+@functools.lru_cache(maxsize=1)
+def worker_pool(jobs: int) -> ProcessPoolExecutor:
+    """The run's one pool. A worker spends its first half second importing
+    every parser, and the fixtures of most elections take less than that to
+    parse, so a pool per election cost more than it shared out."""
+    return ProcessPoolExecutor(max_workers=jobs)
+
+
 def _parse_chunk(args: tuple[str, list[str] | None, str, str]) -> tuple[int, list[dict[str, Any]], str | None]:
     election_id, candidate_ids, samples_root, output_root = args
     try:
@@ -169,12 +180,11 @@ def _reparse_source(
     parsed = 0
     anomalies: list[dict[str, Any]] = []
     errors: list[str] = []
-    with ProcessPoolExecutor(max_workers=jobs) as pool:
-        for chunk_parsed, chunk_anomalies, error in pool.map(_parse_chunk, chunks):
-            parsed += chunk_parsed
-            anomalies.extend(chunk_anomalies)
-            if error:
-                errors.append(error)
+    for chunk_parsed, chunk_anomalies, error in worker_pool(jobs).map(_parse_chunk, chunks):
+        parsed += chunk_parsed
+        anomalies.extend(chunk_anomalies)
+        if error:
+            errors.append(error)
     if not errors and parsed != len(ids):
         errors.append(
             f"enumeration mismatch: {len(ids)} candidate directories, {parsed} parsed."
@@ -253,6 +263,26 @@ def diff_paths(stored: Any, fresh: Any, prefix: str = "") -> list[tuple[str, str
     return [(prefix or ".", "changed")]
 
 
+#: The provenance block as `write_json` leaves it, the last key of the record:
+#: its own lines, its brace, the record's brace and nothing after them.
+_PROVENANCE_KEY = b'\n  "provenance": {\n'
+_PROVENANCE_REST = re.compile(rb"(?:    [^\n]*\n)*  \}\n\}\n")
+
+
+def same_but_for_provenance(stored: bytes, fresh: bytes) -> bool:
+    """Whether two record files are equal up to the provenance block that ends
+    them, which nearly all are, and which costs far less to see than parsing
+    both. False says only that the files have to be read to know."""
+    stored_record, _, stored_rest = stored.rpartition(_PROVENANCE_KEY)
+    fresh_record, _, fresh_rest = fresh.rpartition(_PROVENANCE_KEY)
+    return bool(
+        stored_record
+        and stored_record == fresh_record
+        and _PROVENANCE_REST.fullmatch(stored_rest)
+        and _PROVENANCE_REST.fullmatch(fresh_rest)
+    )
+
+
 def compare(
     fresh_root: Path,
     stored_root: Path,
@@ -277,8 +307,11 @@ def compare(
             missing += 1
             continue
         compared += 1
-        stored = json.loads(stored_path.read_text(encoding="utf-8"))
-        fresh = json.loads(fresh_path.read_text(encoding="utf-8"))
+        stored_bytes, fresh_bytes = stored_path.read_bytes(), fresh_path.read_bytes()
+        if same_but_for_provenance(stored_bytes, fresh_bytes):
+            continue
+        stored = json.loads(stored_bytes)
+        fresh = json.loads(fresh_bytes)
         stored_provenance = stored.pop("provenance", None) if isinstance(stored, dict) else None
         fresh_provenance = fresh.pop("provenance", None) if isinstance(fresh, dict) else None
         differences = diff_paths(stored, fresh)

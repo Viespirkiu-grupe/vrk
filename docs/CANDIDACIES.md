@@ -21,8 +21,8 @@ Reads `data/`, `docs/concept-map.json` and the registries; writes to `dist/`
 | `vrk.sqlite` | the same two as tables, plus `elections`, `persons`, `parties`, `party_predecessors`, `municipalities`, with indexes |
 
 The projector only reads: every value is derivable again from the record
-files. `SOURCE_ERRORS` in the script lists three declarations whose figures
-match VRK's page while the page is arithmetically impossible; they carry
+files. `scraper/shared/source_errors.py` lists 33 declarations with a figure
+that matches VRK's page while the page contradicts itself; they carry
 `quality_flags: saltinio-klaida` and are not filtered.
 
 ```bash
@@ -36,8 +36,13 @@ sqlite3 dist/vrk.sqlite "SELECT election_id, AVG(education_higher)
 
 - `person_id` — the pid ([DASHBOARD.md](DASHBOARD.md)): blake2s over the
   name+birth key, with `scraper/person_overrides.json` merges applied.
-- `election_id`, `election_date`, `election_kind` (`seimo` | `savivaldybiu`
-  | `prezidento` | `ep` | `mero`), from `scraper/elections.json`.
+- `election_id`, `election_name`, `election_date`, `election_kind` (`seimo` |
+  `savivaldybiu` | `prezidento` | `ep` | `mero`), from
+  `scraper/elections.json`.
+- `election_parent` — the general election whose term this one fills. Never
+  empty: a general election is its own parent, so group by this column to get
+  terms, and read the generals off `election_parent = election_id`. This is
+  not the `elections` table's `parent`, which is NULL on a general.
 - `candidate_id`, `candidate_name`, `source_url`, `birth_date`,
   `birth_place`.
 - `nationality` — declared nationality folded from 117 spellings into 45
@@ -141,6 +146,10 @@ columns**:
   tax re-grossed, empty where a net figure's tax row is unpublished.
 - `income_floor_only` — the archive records whose figure is the employment
   row alone (a floor, not a total); `income_tax_eur` is that row's tax.
+- `quality_flags` — `saltinio-klaida` on the 33 declarations listed in
+  `scraper/shared/source_errors.py`, whose page contradicts itself in a figure
+  this table carries. Empty is not a guarantee: only the cases a reviewer
+  could prove are listed.
 
 **Campaign finance.**
 
@@ -188,8 +197,8 @@ of every gated column. A plain build fails when:
 `--update-baseline` classifies only zeros the builder can explain
 structurally and refuses the rest. `tests/test_candidacy_table.py` checks
 every structural rule against the checked-in rates, without a corpus.
-`conviction_details`, `declarations_flagged` and `prior_office` are not
-gated.
+`conviction_details`, `declarations_flagged`, `prior_office` and
+`quality_flags` are not gated.
 
 ## What this table is not
 
@@ -215,6 +224,7 @@ python scripts/build_distribution.py --profile full     # the archive verbatim
 | `coverage.tsv` | every concept of `docs/concept-map.json` and every column of this table against every election (`mapped` 0 where the form never asks) |
 | `vrk.sqlite.gz` | the analysis database, with `coverage.tsv` as its `coverage` table |
 | `vrk-corpus.sqlite.gz` | **everything but the image bytes**: the analysis tables plus `records`, `photos`, `anomalies` |
+| `vrk-corpus.sqlite.xz` | the same database in about a third of the size (91 MB against 282); in releases after `corpus-2026-10-24` |
 | `vrk-photos-N.sqlite` | the portraits, one row per unique image, split to keep each asset under GitHub's 2 GiB cap; not gzipped |
 | `vrk-web-portraits.tar` | `portraits/<pid>.webp`, the web portraits the browser shows; production unpacks this instead of the photo parts. Full builds only, refused if `portraits/` disagrees with its manifest |
 | `MANIFEST.json` | `schemaVersion`, per-election counts, build date, `buildCommit` (dirty-aware), `corpusParserCommits`, `photoParts`, `webPortraits` (count, bytes, the version the index's `portraits.v` must match, encoder settings), sha256 + bytes per asset, and the terms (`license`, `dataLicense`, `attribution`, `terms`, `source` — [DATA_TERMS.md](../DATA_TERMS.md)) |
@@ -249,17 +259,26 @@ parts:
 
 ```bash
 gh release download --pattern 'vrk-corpus.sqlite.gz' --pattern 'vrk-photos-*.sqlite'
-gunzip vrk-corpus.sqlite.gz
-python scripts/unpack_corpus.py vrk-corpus.sqlite            # -> ./data
-python scripts/unpack_corpus.py vrk-corpus.sqlite --into /tmp/corpus
-python scripts/unpack_corpus.py vrk-corpus.sqlite --no-photos # records only
+python scripts/unpack_corpus.py vrk-corpus.sqlite.gz            # -> ./data
+python scripts/unpack_corpus.py vrk-corpus.sqlite.gz --into /tmp/corpus
+python scripts/unpack_corpus.py vrk-corpus.sqlite.gz --no-photos # records only
 ```
 
+- It takes the `.gz`, the `.xz` or a plain `.sqlite`. A compressed database
+  is unpacked to a temporary file in the output directory (2.4 GB) and
+  removed at the end.
+- `--compact` leaves out the indentation, for a server: about 2.1 GB of JSON
+  instead of 3.4. Every script in this repository reads such a tree.
+- Over an older tree, it reports every record the database does not hold and
+  exits non-zero. `--prune` deletes those records and their portraits, and
+  prints each. Name elections and it looks at those alone. An election the
+  database lacks altogether is deleted only if `scraper/elections.json` has
+  no entry for it either.
 - An election whose photo part is missing is refused; `--photos DIR` points
   at the parts.
-- Under `--profile full` the round trip is exact (records, key order,
-  portrait bytes). Under the public profile the redacted keys are absent,
-  not nulled.
+- Under `--profile full` and without `--compact` the round trip is exact
+  (records, key order, portrait bytes). Under the public profile the
+  redacted keys are absent, not nulled.
 - Then run `build_person_index.py` and `build_candidacy_table.py` on the
   tree.
 

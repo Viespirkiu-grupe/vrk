@@ -63,14 +63,16 @@ class BirthDateTests(unittest.TestCase):
 
 
 class RegistryCarriageTests(unittest.TestCase):
-    """people.json copies the registry entries whole, `parent` included: the
-    dashboard's term grouping (issue #122) reads that field and nothing else,
-    and a parent that names no registered election must fail the build
-    rather than leave its by-election ungrouped."""
+    """The index copies the registry entries whole, `parent` and `note`
+    included: the dashboard's term grouping (issue #122) and the remark it
+    prints under an election read those fields and nothing else, and a parent
+    that names no registered election must fail the build rather than leave
+    its by-election ungrouped."""
 
     REGISTRY = [
         {"id": "2016-seimo", "date": "2016-10-09", "kind": "seimo",
-         "name": "2016 m. spalio 9 d. Lietuvos Respublikos Seimo rinkimai", "shortName": "2016 Seimas"},
+         "name": "2016 m. spalio 9 d. Lietuvos Respublikos Seimo rinkimai", "shortName": "2016 Seimas",
+         "note": "Pastaba puslapiui."},
         {"id": "2017-balandzio-23-seimo-anyksciai-panevezys", "date": "2017-04-23", "kind": "seimo",
          "parent": "2016-seimo", "name": "2017 m. balandžio 23 d. nauji Lietuvos Respublikos Seimo rinkimai",
          "shortName": "2017-04 Seimas"},
@@ -78,7 +80,7 @@ class RegistryCarriageTests(unittest.TestCase):
          "name": "2020 m. spalio 11 d. Lietuvos Respublikos Seimo rinkimai", "shortName": "2020 Seimas"},
     ]
 
-    def test_present_elections_ride_whole_into_the_index_parent_included(self):
+    def test_present_elections_ride_whole_into_the_index_parent_and_note_included(self):
         import tempfile
 
         with tempfile.TemporaryDirectory() as tmp:
@@ -469,6 +471,15 @@ class GroupingTests(unittest.TestCase):
         self.assertEqual(entry["wp"], "AB Žeimena, inspektorė")
         self.assertEqual(entry["ed"], 10)
 
+    def test_a_concept_the_map_renamed_fails_the_build(self):
+        # Workers only see the paths of their election, where a missing name
+        # reads as a question not asked: every workplace would be gone, quietly.
+        for name in (*build_person_index.WORKPLACE_CONCEPTS, "tautybe", "deklaracijos-apimtis"):
+            concept_map = build_person_index.load_concept_map()
+            concept_map["concepts"][f"{name}-2"] = concept_map["concepts"].pop(name)
+            with self.subTest(name), self.assertRaisesRegex(ValueError, name):
+                build_person_index.build_index(Path("not-read"), concept_map=concept_map)
+
     def test_the_votes_and_the_constituency_ride_into_the_index(self):
         # Issue #133: 29.5 million preference votes on 59,275 candidacies
         # reached no consumer; the constituency was dropped on the way to
@@ -661,6 +672,96 @@ class GroupingTests(unittest.TestCase):
         entry = index["people"][0]["e"][0]
         self.assertEqual(entry["m"], [None, None, 49059.02, 110564.47])
         self.assertTrue(entry.get("lt"))
+
+    def test_a_contradicted_figure_is_flagged_and_its_amount_kept(self):
+        # Korotajeva 1997: VRK's page prints 355,397,021 Lt of year-end wealth
+        # against 3,553 at the start of the year. It led the biggest falls as
+        # a loss of 103 million euro.
+        record = _record("Nina KOROTAJEVA", "1950-01-01")
+        record["normalized"]["turto-ir-pajamu-deklaracijos"] = {
+            "gautos-pajamos": 0.0,
+            "turtas-ir-pinigines-lesos-metu-pabaigoje": 355397021.0,
+            "valiuta": "Lt",
+        }
+        eid = "1997-kovo-23-savivaldybiu-tarybu"
+        index = self._build([(eid, "korotajeva-nina", record), (eid, "somebody-else", dict(record, candidateName="X Y"))])
+        flagged, other = (p["e"][0] for p in index["people"])
+        self.assertEqual(flagged["me"], [3])
+        self.assertEqual(flagged["m"], [None, None, 0.0, 102930091.81])
+        self.assertNotIn("me", other)
+
+    def test_every_source_error_names_a_figure_the_index_carries(self):
+        for candidacy, error in build_person_index.SOURCE_ERRORS.items():
+            with self.subTest(candidacy):
+                employment = "gautos-pajamos-darbo-santykiu" in error.fields
+                self.assertEqual(
+                    len(build_person_index.contradicted_money(*candidacy, employment)), len(error.fields)
+                )
+
+    def test_contradicted_wages_are_flagged_where_they_are_the_income(self):
+        # Paliakas 2000: wages of 8,112,436 Lt inside a total of 96,295.36.
+        # The parser refuses the total, so the wages are the charted income.
+        eid, candidate = "2000-kovo-19-savivaldybiu-tarybu", "paliakas-juozapas-91090"
+        record = _record("Juozapas PALIAKAS", "1950-01-01")
+        record["normalized"]["turto-ir-pajamu-deklaracijos"] = {
+            "gautos-pajamos": None,
+            "gautos-pajamos-darbo-santykiu": 8112436.0,
+            "valiuta": "Lt",
+        }
+        entry = self._build([(eid, candidate, record)])["people"][0]["e"][0]
+        self.assertEqual((entry["me"], entry["ds"]), ([2], True))
+        # A total the parser did accept is another figure, and not flagged.
+        record["normalized"]["turto-ir-pajamu-deklaracijos"]["gautos-pajamos"] = 96295.36
+        self.assertNotIn("me", self._build([(eid, candidate, record)])["people"][0]["e"][0])
+
+    def test_a_source_error_quotes_the_figures_of_its_record(self):
+        # The flag rests on what the page prints, so the reason must quote it:
+        # a corrected record, or a slug that names somebody else, shows here.
+        for (election_id, candidate), error in build_person_index.SOURCE_ERRORS.items():
+            path = REPO_ROOT / "data" / election_id / f"{candidate}-{election_id}.json"
+            if not path.is_file():
+                self.skipTest("the corpus is not in this checkout")
+            declared = json.loads(path.read_text(encoding="utf-8"))["normalized"]["turto-ir-pajamu-deklaracijos"]
+            for field in error.fields:
+                with self.subTest(candidate, field=field):
+                    figure = f"{declared[field]:,.2f}".removesuffix(".00")
+                    self.assertIn(f"{figure} Lt", error.why)
+
+    def test_a_declaration_without_the_spouse_is_flagged(self):
+        def declared(scope, **amounts):
+            record = _record("A B", "1970-01-01")
+            record["normalized"]["turto-ir-pajamu-deklaracijos"] = {"deklaracijos-apimtis": scope, **amounts}
+            return record
+
+        for scope, amounts, want in (
+            ("gyventojo", {"pinigines-lesos": 5}, True),
+            ("gyventojo", {"pinigines-lesos": 0}, True),
+            ("gyventojo", {}, None),  # nothing declared to qualify
+            ("seimos", {"pinigines-lesos": 5}, None),
+            ("gyventojo-seimos", {"pinigines-lesos": 5}, None),
+            (None, {"pinigines-lesos": 5}, None),
+        ):
+            with self.subTest(scope=scope, amounts=amounts):
+                index = self._build([("2007-vasario-25-savivaldybiu", "a-b", declared(scope, **amounts))])
+                self.assertIs(index["people"][0]["e"][0].get("vg"), want)
+
+    def test_a_family_form_of_2002_is_not_the_residents_own(self):
+        # Releases up to corpus-2026-10-24 store `gyventojo` on both forms.
+        family_item = "9. Deklaruotojo, jo sutuoktinio ir/arba vaikų bendros piniginės lėšos"
+        for election_id, prompt, want in (
+            ("2002-gruodzio-22-savivaldybiu-tarybu", family_item, None),
+            ("2002-gruodzio-22-savivaldybiu-tarybu", "9. Deklaruotojo gautų paskolų suma", True),
+            # The individual form of 2003 prints the item as well.
+            ("2003-birzelio-15-seimo-nauji", family_item, True),
+        ):
+            with self.subTest(election_id, prompt=prompt):
+                record = _record("A B", "1970-01-01")
+                record["rawData"] = {**record.get("rawData", {}), "deklaracija": {"items": [{"prompt": prompt}]}}
+                record["normalized"]["turto-ir-pajamu-deklaracijos"] = {
+                    "deklaracijos-apimtis": "gyventojo", "pinigines-lesos": 5, "valiuta": "Lt",
+                }
+                index = self._build([(election_id, "a-b", record)])
+                self.assertIs(index["people"][0]["e"][0].get("vg"), want)
 
     def test_undeclared_litas_record_carries_no_flag(self):
         record = _record("A B", "1970-01-01")

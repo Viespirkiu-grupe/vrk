@@ -9,9 +9,15 @@ the tier boundaries on the real shapes from the review.
 
 from __future__ import annotations
 
+import contextlib
+import csv
 import importlib.util
+import io
+import json
+import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 
@@ -221,6 +227,374 @@ class ExtensionTests(unittest.TestCase):
                 "Edita PUPKEVIČIŪTĖ-BAČĖNĖ", "Edita PUPKEVIČIŪTĖ-KIGUOLĖ"
             )
         )
+
+
+def person(name, birth, elections, **candidacy):
+    """One synthetic person: `elections` are ids, the rest goes on each."""
+    return {
+        "k": f"{name.upper()}|{birth or '?'}",
+        "n": name,
+        "b": birth,
+        "e": [{"id": e, "c": f"{name}-{birth}", **candidacy} for e in elections],
+    }
+
+
+class RespellTests(unittest.TestCase):
+    """Polish and Russian spellings beside the Lithuanian ones."""
+
+    def test_two_spellings_of_one_name_fold_to_one(self):
+        for a, b in (
+            ("Valdemar GRONOVSKI", "Waldemar GRONOWSKI"),
+            ("Tadeuš ANDŽEJEVSKI", "Tadeusz ANDRZEJEWSKI"),
+            ("Alina MALOVSKAJA", "Alina MAŁOWSKA"),
+            ("Viktor OREŠIN", "Viktoras OREŠINAS"),
+            ("Valerij BANKEVIČ", "Valerijus Bankevičius"),
+        ):
+            with self.subTest(f"{a}/{b}"):
+                self.assertEqual(review.respell(a), review.respell(b))
+
+    def test_different_names_stay_apart(self):
+        for a, b in (
+            ("Jonas PETRAITIS", "Jonas PETRAUSKAS"),
+            ("Darius RINKEVIČIUS", "Marius MONKEVIČIUS"),
+            ("Birutė DAPKIENĖ", "Birutė KAIRIENĖ"),
+        ):
+            with self.subTest(f"{a}/{b}"):
+                self.assertGreater(review.edit_distance(review.respell(a), review.respell(b)), 2)
+
+    def test_a_short_name_keeps_its_ending(self):
+        # -AS is not an ending when nothing would be left of the name.
+        self.assertEqual(review.respell("Al AS"), "AL AS")
+
+
+class LaterPassTests(unittest.TestCase):
+    """The passes that respelt names and mistyped dates needed.
+
+    53 pairs of one birth date and one name in two spellings, 25 of one name
+    and two dates a digit apart, and the -Ė surnames were either never formed
+    or scored `weak`, which prints nothing.
+    """
+
+    HELD = {"1996": "1996-10-20", "2007": "2007-02-25", "2019": "2019-03-03", "2023": "2023-03-05"}
+
+    def rows(self, *people, agrees=("birthplace",)):
+        def pair_row(a, b, score):
+            return {"score": score, "key_a": a["k"], "key_b": b["k"]}
+
+        return review.later_pairs(list(people), pair_row, self.HELD, lambda a, b: list(agrees))
+
+    def scores(self, *people, **kwargs):
+        return [row["score"] for row in self.rows(*people, **kwargs)]
+
+    # -- one name in two spellings
+
+    def test_a_name_respelt_in_both_parts_is_found(self):
+        a = person("Valdemar GRONOVSKI", "1965-03-04", ["2007", "2019"])
+        b = person("Waldemar GRONOWSKI", "1965-03-04", ["2023"])
+        self.assertEqual(self.scores(a, b), ["respelled"])
+        # Equal once respelt, on one birth date: that needs no second fact.
+        self.assertEqual(self.scores(a, b, agrees=()), ["respelled"])
+
+    def test_a_letter_or_two_needs_a_fact_in_common(self):
+        a = person("Vytas PRANEVIČIUS", "1940-01-02", ["2007"])
+        b = person("Vytas PRANAVIČIUS", "1940-01-02", ["2019"])
+        self.assertEqual(self.scores(a, b), ["respelled"])
+        self.assertEqual(self.scores(a, b, agrees=()), ["weak"])
+        self.assertEqual(self.scores(a, b, agrees=("party",)), ["weak"], "a party is not evidence")
+
+    def test_a_respelt_name_on_another_date_forms_no_pair(self):
+        a = person("Valdemar GRONOVSKI", "1965-03-04", ["2007"])
+        b = person("Waldemar GRONOWSKI", "1965-03-05", ["2023"])
+        self.assertEqual(self.rows(a, b), [])
+
+    def test_one_ballot_makes_two_people_of_any_spelling(self):
+        a = person("Tadas GRONOVSKI", "1982-07-17", ["2019"])
+        b = person("Tomas GRONOVSKI", "1982-07-17", ["2019"])
+        self.assertEqual(self.scores(a, b), ["same-ballot"])
+
+    # -- one name, two dates
+
+    def test_dates_a_slip_apart(self):
+        for a, b, slip in (
+            ("1958-03-01", "1958-04-01", "one digit"),
+            ("1940-01-08", "1941-01-08", "one digit"),
+            ("1961-01-12", "1961-01-21", "two digits swapped"),
+            ("1983-03-31", "1983-04-01", "a day apart"),
+            ("1969-09-30", "1969-10-01", "a day apart"),
+        ):
+            with self.subTest(f"{a}/{b}"):
+                self.assertEqual(review.date_slip(a, b), slip)
+                self.assertEqual(review.date_slip(b, a), slip)
+
+    def test_dates_that_are_simply_different(self):
+        for a, b in (
+            ("1957-05-21", "1957-07-29"),  # two digits, not swapped
+            ("1961-02-13", "1961-03-12"),  # swapped, but not neighbours
+            ("1971-11-02", "1994-11-02"),  # a father and a son
+            ("1958-03-01", "1958-03-01"),
+            ("1958-02-30", "1958-03-01"),  # no such day, and two digits off
+        ):
+            with self.subTest(f"{a}/{b}"):
+                self.assertIsNone(review.date_slip(a, b))
+
+    def test_one_name_on_two_close_dates_needs_a_fact_in_common(self):
+        a = person("Julius GRĖBLYS", "1958-03-01", ["1996"])
+        b = person("Julius GREBLYS", "1958-04-01", ["2007", "2019"])
+        rows = self.rows(a, b)
+        self.assertEqual([(r["score"], r["note"]) for r in rows], [("near-date", "one digit")])
+        self.assertEqual(self.scores(a, b, agrees=()), ["weak"])
+        self.assertEqual(self.scores(a, b, agrees=("party",)), ["weak"])
+
+    def test_two_close_dates_on_one_ballot_are_namesakes(self):
+        a = person("Petras GRĖBLYS", "1953-10-10", ["2007"])
+        b = person("Petras GRĖBLYS", "1953-10-30", ["2007", "2019"])
+        self.assertEqual(self.scores(a, b), ["same-ballot"])
+
+    def test_a_minor_at_the_other_halfs_election_is_somebody_else(self):
+        a = person("Gintaras GRĖBLYS", "1971-11-02", ["1996"])
+        b = person("Gintaras GRĖBLYS", "1981-11-02", ["2019"])
+        rows = self.rows(a, b)
+        self.assertEqual([(r["score"], r["note"]) for r in rows], [("impossible", "under 18 at 1996")])
+
+    def test_a_key_without_a_full_date_is_left_to_the_fragment_pass(self):
+        a = person("Gintaras GRĖBLYS", "~1971", ["1996"])
+        b = person("Gintaras GRĖBLYS", "~1972", ["2019"])
+        c = person("Gintaras GRĖBLYS", None, ["2007"])
+        d = person("Gintaras GRĖBLIS", "~1971", ["2023"])
+        self.assertEqual(self.rows(a, b, c, d), [])
+
+    # -- one surname in two endings
+
+    def test_one_stem_in_two_womens_endings(self):
+        for a, b in (
+            ("Janina BALNIČIŪTĖ", "Janina BALNIČĖ"),
+            ("Jelena BALNIONIENĖ", "Jelena BALNIONĖ"),
+            ("Regina BALNONAITĖ", "Regina BALNONĖ"),
+            ("Vytautė BALNKOVA", "Vytautė BALNKOVIENĖ"),
+            ("Ingrida KISELYTĖ-BALNĖ", "Ingrida BALNIENĖ"),
+            ("Beata BALNICKAJA", "Beata BALNICKA-KISEL"),
+        ):
+            with self.subTest(f"{a}/{b}"):
+                pair = person(a, "1962-12-27", ["2007"]), person(b, "1962-12-27", ["2019"])
+                self.assertEqual(self.scores(*pair, agrees=()), ["married-form"])
+
+    def test_another_stem_another_given_name_or_a_man_is_not(self):
+        for a, b in (
+            ("Janina BALNIENĖ", "Janina KAIRIENĖ"),
+            ("Janina BALNIENĖ", "Regina BALNĖ"),
+            ("Jonas BALNYS", "Jonas BALNIENIUS"),
+            ("Ona RIENĖ", "Ona RAITĖ"),  # one letter left is no stem
+        ):
+            with self.subTest(f"{a}/{b}"):
+                pair = person(a, "1962-12-27", ["2007"]), person(b, "1962-12-27", ["2019"])
+                self.assertNotIn("married-form", self.scores(*pair))
+
+
+class EvidenceTests(unittest.TestCase):
+    """What the two halves say of themselves, from their records."""
+
+    CONCEPTS = {
+        "gimimo-vieta": {"paths": {"2007": "anketa.vieta", "2019": "biografija.vieta"}},
+        "issilavinimas": {"paths": {"2007": "anketa.mokslas", "2019": "anketa.mokslas"}},
+        "sutuoktinio-vardas-pavarde": {"paths": {"2007": "anketa.sutuoktinis", "2019": "anketa.sutuoktinis"}},
+        "vaiku-vardai-pavardes": {"paths": {"2007": "anketa.vaikai", "2019": "anketa.vaikai"}},
+    }
+
+    def setUp(self):
+        holder = tempfile.TemporaryDirectory()
+        self.addCleanup(holder.cleanup)
+        self.data = Path(holder.name)
+
+    def record(self, someone, election, **normalized):
+        folder = self.data / election
+        folder.mkdir(exist_ok=True)
+        path = folder / f"{someone['e'][0]['c']}-{election}.json"
+        path.write_text(json.dumps({"normalized": normalized}, ensure_ascii=False), encoding="utf-8")
+
+    def evidence(self, *people):
+        index = {"municipalities": ["Vilniaus miesto", "Trakų rajono"], "people": list(people)}
+        return review.Evidence(index, self.CONCEPTS, self.data)
+
+    @staticmethod
+    def school(name, year):
+        return {"irasai": [{"mokymo-istaigos-pavadinimas": name, "baigimo-metai": year}]}
+
+    def test_the_same_answers_in_other_words_agree(self):
+        a = person("Ona KALNĖ", "1970-01-01", ["2007"], sv=1, wp="AB „Senovė“, vadovė", p="lsdp")
+        b = person("Ona KALNIENĖ", "1970-01-01", ["2019"], sv=1, wp="Senovė, direktorė", p="lsdp")
+        self.record(
+            a, "2007",
+            anketa={"vieta": "Trakai", "mokslas": self.school("Vilniaus universitetas", "1992"),
+                    "sutuoktinis": "Jonas Kalnas", "vaikai": "Eglė, Lukas"},
+        )
+        self.record(
+            b, "2019",
+            biografija={"vieta": "Trakų r., Lentvaris"},
+            anketa={"mokslas": self.school("Vilniaus valst. universitetas", "1992"),
+                    "sutuoktinis": "Jonas", "vaikai": "Lukas ir Eglė Kalnai"},
+        )
+        evidence = self.evidence(a, b)
+        self.assertEqual(evidence.agrees(a, b), list(review.FACTS))
+        self.assertEqual(evidence.facts(a)["birthplace"], ["Trakai"])
+        self.assertEqual(evidence.facts(a)["education"], ["Vilniaus universitetas 1992"])
+        self.assertEqual(evidence.facts(b)["municipality"], ["Trakų rajono"])
+
+    def test_what_everybody_shares_is_not_an_agreement(self):
+        a = person("Ona KALNĖ", "1970-01-01", ["2007"], sv=0, p="issikele-pats")
+        b = person("Ona KALNIENĖ", "1970-01-01", ["2019"], sv=1, p="issikele-pats")
+        self.record(
+            a, "2007",
+            anketa={"vieta": "Lietuva", "mokslas": self.school("Vilniaus universitetas", "1992"),
+                    "vaikai": "Ona Kalnė, Tomas, Rūta"},
+        )
+        self.record(
+            b, "2019",
+            biografija={"vieta": "Lietuva"},
+            # One year and the word "universitetas"; one common child's name
+            # among several; and the family's own surname.
+            anketa={"mokslas": self.school("Šiaulių universitetas", "1992"), "vaikai": "Tomas Kalnas, Ugnė Kalnaitė"},
+        )
+        self.assertEqual(self.evidence(a, b).agrees(a, b), [])
+
+    def test_the_familys_surname_is_not_a_child(self):
+        a = person("Petras KALNAS", "1970-01-01", ["2007"])
+        b = person("Petras KALNAS", "1970-01-02", ["2019"])
+        for mine, theirs, agreed in (
+            ("Tomas Kalnas, Ona", "Tomas Kalnas, Rūta", []),
+            ("Tomas Kalnas", "Tomas", ["children"]),
+        ):
+            with self.subTest(f"{mine} / {theirs}"):
+                self.record(a, "2007", anketa={"vaikai": mine})
+                self.record(b, "2019", anketa={"vaikai": theirs})
+                self.assertEqual(self.evidence(a, b).agrees(a, b), agreed)
+
+    def test_two_schools_or_towns_of_one_kind_are_two(self):
+        a = person("Juozas KALNAS", "1966-01-01", ["2007"])
+        b = person("Juozas KAIRYS", "1966-01-01", ["2019"])
+        for mine, theirs in (
+            ("A. Kirsnos vid. mokykla", "Alytaus Dzūkijos vidurinė mokykla"),
+            ("Varnių profesinė m-kla", "Šiaulių 2-oji profesinė mokykla"),
+            ("Kauno technikumas", "Telšių valstybinis technikumas"),
+        ):
+            with self.subTest(f"{mine} / {theirs}"):
+                self.record(a, "2007", anketa={"vieta": "Joniškio mstl.", "mokslas": self.school(mine, "1984")})
+                self.record(
+                    b, "2019",
+                    biografija={"vieta": "Veisiejų mstl., Lazdijų raj. savivaldybė"},
+                    anketa={"mokslas": self.school(theirs, "1984")},
+                )
+                self.assertEqual(self.evidence(a, b).agrees(a, b), [])
+
+    def test_words_beside_or_instead_of_a_name_are_not_the_name(self):
+        a = person("Petras KALNAS", "1966-01-01", ["2007"])
+        b = person("Petras KAIRYS", "1966-01-01", ["2019"])
+        for mine, theirs, agreed in (
+            (("Nėra", "Neturiu"), ("Nėra", "Neturiu"), []),
+            (("Žmona Rasa", "Sūnus Tomas, sūnus Rokas"), ("Žmona Asta", "Sūnus Tomas, sūnus Jonas"), []),
+            (("Žmona Rasa", "Sūnus Vidas"), ("Rasa Kairienė", "Vidas"), ["spouse", "children"]),
+            (("R. Kalnienė", "Tomas"), ("J. Kalnienė", "Rokas"), []),
+        ):
+            with self.subTest(f"{mine} / {theirs}"):
+                self.record(a, "2007", anketa={"sutuoktinis": mine[0], "vaikai": mine[1]})
+                self.record(b, "2019", anketa={"sutuoktinis": theirs[0], "vaikai": theirs[1]})
+                self.assertEqual(self.evidence(a, b).agrees(a, b), agreed)
+
+    def test_a_common_word_names_no_workplace(self):
+        crowd = [
+            person(f"Žmogus {i}", "1950-01-01", ["2007"], wp="Savivaldybė")
+            for i in range(review.RARE_WORKPLACE_WORD + 1)
+        ]
+        a = person("Ona KALNĖ", "1970-01-01", ["2007"], wp="Savivaldybė")
+        b = person("Ona KALNIENĖ", "1970-01-01", ["2019"], wp="Savivaldybė, vedėja")
+        self.assertEqual(self.evidence(a, b, *crowd).agrees(a, b), [])
+        self.assertEqual(self.evidence(a, b).agrees(a, b), ["workplace"])
+
+    def test_without_the_records_the_index_still_answers(self):
+        a = person("Ona KALNĖ", "1970-01-01", ["2007"], sv=1)
+        b = person("Ona KALNIENĖ", "1970-01-01", ["2019"], sv=1)
+        evidence = self.evidence(a, b)
+        self.assertEqual(evidence.agrees(a, b), ["municipality"])
+        self.assertEqual(evidence.facts(a)["birthplace"], [])
+
+
+class ReviewRunTests(unittest.TestCase):
+    """The whole run on a synthetic index: what is printed and what is not."""
+
+    ELECTIONS = [{"id": "2007", "date": "2007-02-25"}, {"id": "2019", "date": "2019-03-03"}]
+
+    def run_review(self, people, decisions=()):
+        holder = tempfile.TemporaryDirectory()
+        self.addCleanup(holder.cleanup)
+        root = Path(holder.name)
+        paths = {
+            "INDEX_PATH": root,
+            "REGISTRY_PATH": root / "elections.json",
+            "OVERRIDES_PATH": root / "overrides.json",
+            "OUTPUT_PATH": root / "merge-review.csv",
+        }
+        paths["REGISTRY_PATH"].write_text(json.dumps({"elections": self.ELECTIONS}), encoding="utf-8")
+        paths["OVERRIDES_PATH"].write_text(json.dumps({"decisions": list(decisions)}), encoding="utf-8")
+        for i, someone in enumerate(people):
+            someone["pid"] = f"p{i:012x}"
+        index = {"municipalities": ["Vilniaus miesto", "Trakų rajono"], "people": people}
+        with (
+            mock.patch.multiple(review, **paths),
+            mock.patch.object(review, "index_exists", return_value=True),
+            mock.patch.object(review, "load_index", return_value=index),
+            contextlib.redirect_stdout(io.StringIO()) as printed,
+        ):
+            self.assertEqual(review.main(), 0)
+        with paths["OUTPUT_PATH"].open(encoding="utf-8", newline="") as handle:
+            return list(csv.DictReader(handle)), printed.getvalue()
+
+    def test_a_pair_the_first_pass_left_weak_is_listed_with_its_evidence(self):
+        # One given name, so the first pass forms the pair too, as `weak`.
+        a = person("Alina MALOVSKAJA", "1981-09-23", ["2007"], sv=1, w=True)
+        b = person("Alina MAŁOWSKA", "1981-09-23", ["2019"], sv=1, w=False)
+        rows, printed = self.run_review([a, b])
+        self.assertEqual([(r["score"], r["agrees"], r["won_a"], r["won_b"]) for r in rows], [("respelled", "municipality", "2007", "")])
+        self.assertEqual(rows[0]["municipality_b"], "Trakų rajono")
+        self.assertIn("undecided respelled: 1", printed)
+        self.assertIn("p000000000000  1 candidacy 2007, 1 won; municipality: Trakų rajono", printed)
+        self.assertIn("undecided strong/given-name: 0", printed)
+
+    def test_a_decided_pair_is_not_listed_again(self):
+        a = person("Alina MALOVSKAJA", "1981-09-23", ["2007"], sv=1)
+        b = person("Alina MAŁOWSKA", "1981-09-23", ["2019"], sv=1)
+        rows, printed = self.run_review([a, b], [{"keys": [b["k"], a["k"]], "decision": "distinct"}])
+        self.assertEqual([r["decision"] for r in rows], ["distinct"])
+        self.assertIn("undecided respelled: 0", printed)
+        self.assertNotIn("<->", printed)
+
+    def test_the_older_scores_are_left_alone(self):
+        # Both the #141 pass and the respelling one form this pair.
+        a = person("Gžegož KALNYS", "1975-12-19", ["2007"], sv=1)
+        b = person("Grzegorz KALNYS", "1975-12-19", ["2019"], sv=1)
+        rows, printed = self.run_review([a, b])
+        self.assertEqual([r["score"] for r in rows], ["given-name"])
+        self.assertIn("undecided strong/given-name: 1", printed)
+
+    def test_one_ballot_settles_a_pair_the_names_alone_call_strong(self):
+        for name_a, name_b in (("Rasa BALNYTĖ", "Rasa BALNYTĖ-KAIRIENĖ"), ("Rasa BALNYTĖ", "BALNYTĖ Rasa")):
+            for election, score in (("2007", "strong"), ("2019", "same-ballot")):
+                with self.subTest(f"{name_a} / {name_b}, {election}"):
+                    a = person(name_a, "1984-10-05", [election], sv=1)
+                    b = person(name_b, "1984-10-05", ["2019"], sv=1)
+                    rows, printed = self.run_review([a, b])
+                    self.assertEqual([r["score"] for r in rows], [score])
+                    self.assertIn(f"undecided strong/given-name: {int(score == 'strong')}", printed)
+
+    def test_weak_pairs_come_out_by_how_much_agrees(self):
+        # A surname changed whole: no name rule sees it, the facts do.
+        shared = {"sv": 1, "p": "lsdp", "wp": "UAB „Senovė“"}
+        a = person("Rasa BALNYTĖ", "1984-10-05", ["2007"], **shared)
+        b = person("Rasa KAIRIENĖ", "1984-10-05", ["2019"], **shared)
+        c = person("Asta MIKYTĖ", "1961-01-01", ["2007"], sv=0)
+        d = person("Asta ZUBRIENĖ", "1961-01-01", ["2019"], sv=1)
+        rows, printed = self.run_review([c, d, a, b])
+        self.assertEqual([(r["score"], r["agrees"]) for r in rows], [("weak", "workplace;municipality;party"), ("weak", "")])
+        self.assertIn("of which 1 undecided agree on 3 facts or more", printed)
+        self.assertNotIn("<->", printed)
 
 
 if __name__ == "__main__":

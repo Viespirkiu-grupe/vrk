@@ -47,4 +47,5 @@ portraits/
 # Dashboard-generated index
 dashboard/people.json
 dashboard/people-*.json*
+dashboard/people/
 dashboard/merge-review.csv

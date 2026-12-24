@@ -1713,8 +1713,11 @@ keys: `turtas-ir-vertybiniai-popieriai-laikotarpio-pradzioje`/`-pabaigoje`,
 `bendros-pinigines-lesos-banke-laikotarpio-pradzioje`/`-pabaigoje` (12-item
 variant only), `grazintos-paskolos`, `pasiskolintos-ir-dovanotos-lesos`.
 
-`deklaracijos-apimtis` is `gyventojo` on 10,135 of 10,138 records (read
-from the items' "Deklaruotojo" wording) and null on three empty tables. No
+`deklaracijos-apimtis` is `seimos` on 6,382 records, `gyventojo` on 3,753 and
+null on three empty tables. The page's heading names the form and is not in
+`rawData`, so the scope is read from the item only the 12-item family form
+prints; releases up to `corpus-2026-10-24` say `gyventojo` on both. A family
+form's income is the couple's too. No
 `deklaracijos-forma` or `deklaracijos-metai`.
 
 ## Appendix: 2007–2014 national elections (`2007-spalio-7-seimo-dzukija`, `2008-seimo`, `2009-prezidento`, `2009-ep`, `2009-lapkricio-15-seimo-silale-silute-vilnius-salcininkai`, `2011-vasario-13-seimo-marijampole`, `2012-seimo`, `2013-kovo-3-seimo-birzai-zarasai-ukmerge`, `2014-prezidento`, `2014-ep`)

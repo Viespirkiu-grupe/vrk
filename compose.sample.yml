@@ -9,6 +9,11 @@ services:
     build: .
     container_name: vrk-app
     restart: unless-stopped
+    # Python as PID 1 ignores the stop signal, so every restart waited for
+    # Docker to kill it.
+    init: true
+    # The health check alone logs 2,880 lines a day, and Docker keeps them all.
+    logging: {driver: json-file, options: {max-size: "10m", max-file: "3"}}
     env_file:
       - .env
     expose:
@@ -31,7 +36,7 @@ services:
     deploy:
       resources:
         limits:
-          # Serving needs little; the index build peaks at about 460 MB
+          # Serving needs little; the index build peaks at about 540 MB
           # over the full corpus.
           memory: 1G
     # Or, as on the viespirkiai host, share the host's network: drop

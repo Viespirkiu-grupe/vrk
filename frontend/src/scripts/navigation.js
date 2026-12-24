@@ -17,7 +17,7 @@ function setOpen(next, restoreFocus = false) {
 
 toggle.addEventListener('click', () => {
   setOpen(!open);
-  if (open) menu.querySelector('.view-button').focus();
+  if (open) menu.querySelector('.view-button').focus({ preventScroll: true });
 });
 
 // Release the content before a view's own handler moves focus into it.

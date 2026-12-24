@@ -123,12 +123,11 @@ class FileTests(unittest.TestCase):
         self.assertEqual(sorted(section_keys & set(LABELS)), [])
 
     def test_the_page_reads_the_file_and_survives_without_it(self):
-        self.assertIn('fetch("/field-labels.json", { cache: "no-cache" })', SOURCE)
+        self.assertIn('fetchJson("/field-labels.json", { cache: "no-cache" }).catch(', SOURCE)
         self.assertIn("(FIELD_LABELS[key] || {}).lt || deslug(key)", SOURCE)
         # Not fatal: the labels are an improvement on deslug, not a
-        # precondition for the page.
-        self.assertIn(".catch(() => null)", SOURCE)
-        self.assertNotIn("field-labels.json: HTTP", SOURCE)
+        # precondition for the page. The browser suite drives it.
+        self.assertIn("FIELD_LABELS = labels.labels || {};", SOURCE)
 
     def test_the_labels_resolve_after_the_concept_map_and_before_deslug(self):
         resolution = re.search(r"function labelFor\(key\) \{(.*?)\n\}", SOURCE, re.S).group(1)
@@ -294,6 +293,52 @@ def _corpus_keys(data_root: Path) -> set[str]:
                 keys.add(section)
                 walk(value)
     return keys
+
+
+class ConceptLabelTests(unittest.TestCase):
+    """A key's label must not come from a concept that merely ends its path in it.
+
+    The page labels each concept's last path segment with that concept, last
+    one winning. `irasai` ends the paths of education, party membership and
+    convictions alike, so every school a candidate named stood under
+    "Teistumo detalės".
+    """
+
+    CONCEPTS = json.loads((REPO_ROOT / "docs" / "concept-map.json").read_text(encoding="utf-8"))["concepts"]
+
+    def segments(self) -> dict[str, set[str]]:
+        claimed: dict[str, set[str]] = {}
+        for spec in self.CONCEPTS.values():
+            if not spec.get("label-lt"):
+                continue
+            for paths in spec.get("paths", {}).values():
+                for path in paths if isinstance(paths, list) else [paths]:
+                    claimed.setdefault(path.split(".")[-1], set()).add(spec["label-lt"])
+        return claimed
+
+    def test_a_key_several_concepts_end_in_has_its_own_label(self):
+        own = re.search(r"const SECTION_LABELS = \{(.*?)\n\};", SOURCE, re.S).group(1)
+        own = set(re.findall(r'^  "([^"]+)":', own, re.M))
+        shared = {key for key, labels in self.segments().items() if len(labels) > 1}
+        self.assertIn("irasai", shared)
+        self.assertLessEqual(shared, own)
+        # And the containers and bare values, whoever claims them.
+        self.assertLessEqual({"irasai", "aprasas", "tekstas", "reiksme", "pavadinimas"}, own)
+
+    def test_a_question_put_the_other_way_round_keeps_its_own_words(self):
+        negated = re.search(r"const NEGATED_QUESTIONS = new Set\(\[(.*?)\]\);", SOURCE, re.S).group(1)
+        negated = set(re.findall(r'"([^"]+)"', negated))
+        for key, labels in self.segments().items():
+            if any(word.startswith("ne") and word[2:] in slug_words(label)
+                   for word in key.split("-") for label in labels):
+                self.assertIn(key, negated)
+                self.assertIn(key, LABELS)
+
+
+def slug_words(label: str) -> list[str]:
+    from scraper.shared.files import slugify
+
+    return slugify(label).split("-")
 
 
 if __name__ == "__main__":

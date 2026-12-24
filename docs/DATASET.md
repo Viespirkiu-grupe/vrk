@@ -10,7 +10,8 @@ Each `corpus-YYYY-MM-DD` GitHub release ships it ready-made:
 
 - `candidacies.csv.gz`: the flat comparison table
 - `vrk-corpus.sqlite.gz`: every record's raw and normalized JSON and the
-  anomaly logs
+  anomaly logs; releases after `corpus-2026-10-24` also have it as `.xz`, a
+  third of the size
 - `vrk-photos-N.sqlite`: the portraits, deduplicated by content hash and
   split to stay under GitHub's 2 GiB per-asset cap
 - `vrk-web-portraits.tar`: one small WebP per person, for the browser
@@ -162,6 +163,11 @@ How to read the columns:
   126 elected candidacies (three double-nominated winners).
 - The 48 annulled March 2015 council winners in Šilutė and Trakai are not
   counted; the June repeat elections carry those seats.
+- `1996-spalio-20-seimo` holds only the candidates who stood in a
+  constituency. 17 of the 137 members seated on election night stood on a
+  party list alone and have no record, so its 120 is not the whole Seimas.
+  The election's `note` in `scraper/elections.json` says so in Lithuanian,
+  for the page.
 - `2004-ep` counts 14 for 13 seats: Prunskienė, whose mandate ended at her
   request eight days after the vote, and Didžiokas, who replaced her.
 - **declared a conviction** is 0 by absence for `2004-prezidento` (no

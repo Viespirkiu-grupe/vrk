@@ -443,7 +443,11 @@ def render_document(rows: list[Row], total_records: int, measured_on: str) -> st
         "Deliberately *not* surfaced: the spouse's and children's names are measured\n"
         "by the fill gate and read by no column, row or index field, and the home\n"
         "address is mapped nowhere -- VRK prints them for the voter reading one page,\n"
-        "not for a register.\n"
+        "not for a register. One local tool compares the family's names:\n"
+        "`scripts/find_identity_merge_candidates.py`, because the same spouse and\n"
+        "children are the best sign that two entries are one person. Its report,\n"
+        "`dashboard/merge-review.csv`, prints them side by side; it is gitignored, in\n"
+        "no release, and refused by the server. Do not pass it on.\n"
     )
     out.append("## Portraits\n")
     out.append(

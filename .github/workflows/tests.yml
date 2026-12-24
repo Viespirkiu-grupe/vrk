@@ -1,4 +1,6 @@
-# The suite, on every push and pull request.
+# The suite, on every pull request and push to a codex/ branch. For a push to
+# main build-image.yml calls it, and publishes the image only once it has
+# passed; `main` under `push` here would run it twice.
 #
 # It runs on a clone and nothing else: `samples/` and `sitemaps/` carry the
 # tracked fixture subset (`scripts/tracked_fixtures.py`), and the tests that
@@ -19,8 +21,9 @@ name: tests
 
 on:
   push:
-    branches: [main, 'codex/**']
+    branches: ['codex/**']
   pull_request:
+  workflow_call:
 
 permissions:
   contents: read

@@ -18,7 +18,7 @@ root `dist/`, which holds data releases.
 From the repository root:
 
 ```bash
-python scripts/build_person_index.py   # requires data/; writes dashboard/people-{list,details,version}.json
+python scripts/build_person_index.py   # requires data/; writes dashboard/people-*.json and people/
 python scripts/build_web_portraits.py  # requires data/ + the index; writes portraits/, flags the index
 cd frontend
 npm ci
@@ -92,7 +92,7 @@ response carries `nosniff`, a narrow CSP and `no-referrer`.
 | URL | File |
 |---|---|
 | `/`, `/_astro/*`, `/branding/*`, `/fonts/*` | `frontend/dist/` |
-| `/people-version.json`, `/people-list.json`, `/people-details.json`, `/field-labels.json` | `dashboard/` |
+| `/people-{version,tables,list,workplaces,figures}.json`, `/people/<xx>.json`, `/field-labels.json` | `dashboard/` |
 | `/data/<election>/<file>.json` | `data/` |
 | `/portraits/<pid>.webp?v=<version>` | `portraits/` |
 | `/docs/concept-map.json` | `docs/concept-map.json` |
@@ -108,50 +108,80 @@ The page fetches these by absolute URL. Only the view paths fall back to
 |---|---|
 | `/_astro/*` | `public, max-age=31536000, immutable` (content-hashed names) |
 | `/portraits/<pid>.webp?v=<version>` | `public, max-age=31536000, immutable` (`v` is the portrait set's hash) |
-| `/people-list.json?v=<hash>`, `/people-details.json?v=<hash>` | immutable **only while `<hash>` is the content hash of the file on disk**, else `no-cache` |
+| `/people-<part>.json?v=<hash>`, `/people/<xx>.json?v=<hash>` | immutable **only while `<hash>` is the content hash of the file on disk** (or its first 8 digits), else `no-cache` |
 | everything else | `no-cache` |
 
 - `no-cache` keeps the copy but revalidates it; the page's fetches say the
   same. An unchanged file costs a 304.
 - The server answers `If-Modified-Since` alone with 304 (Cloudflare drops
-  the `ETag` when it recompresses), and lets `If-None-Match` decide when both
-  are sent.
+  the `ETag` when it recompresses), but only for the exact date the file has
+  now: a file rolled back to an older one is sent again. `If-None-Match`
+  decides when both are sent.
+- The HTML has an `ETag` and no `Last-Modified`: it changes with the build and
+  with the index its `Link` header names, and one date cannot show both.
+- `HEAD` gets the headers of the same `GET`. A request with a body is refused
+  (400) and its connection closed.
 - Only 200 and 304 carry `Cache-Control`; a 404 is never immutable. Every
   compressible response carries `Vary: Accept-Encoding`.
 - `build_person_index.py` writes `.br` (quality 11, needs `brotli`) and
-  `.gz` (level 9) beside the list and details files. The server sends the
-  best one the client accepts, if it is not older than the file; anything
-  else is gzipped on the fly into an mtime-keyed LRU.
+  `.gz` (level 9) beside every index file, and `npm run build` writes `.br`
+  beside the page, its scripts, styles and icons. The server sends the best
+  one the client accepts, if it is not older than the file; anything else is
+  gzipped on the fly into an mtime-keyed LRU.
+- The HTML of a view names the index files that view reads in a
+  `Link: …; rel=preload` header (`ROUTE_READS`, held to the page's `route()`
+  by `tests/test_dashboard_ui.py`), so the browser fetches them alongside the
+  script instead of after it.
 
 `tests/test_serve_dashboard.py` holds all of this. The Cloudflare rule is in
 [DEPLOY.md](DEPLOY.md).
 
 ## The index files
 
-Three files in `dashboard/`, written by `scripts/person_index_files.py`
-(sizes from the 2026-10-24 index):
+Written to `dashboard/` by `scripts/person_index_files.py` (sizes from the
+2026-10-24 index):
 
 | File | Holds | Raw | brotli |
 |---|---|---|---|
-| `people-version.json` | `build`, and `list` / `details`, the content hash of each (blake2s, 16 hex digits) | 79 B | |
-| `people-list.json` | every top-level table but `campaigns`, plus `partyIds`; per person `pid`, `n`, `b`, `ph`, `ak`, `kn`; per candidacy `ei`, `pi`, `w`, `sv`, `ap`, `tb`, `wm`, `wt`, `r` | 9.4 MB | 1.3 MB |
-| `people-details.json` | `campaigns`; per person, per candidacy `{wp, m, c, lt, ed, v, cv, ck, ds}` | 14.8 MB | 2.8 MB |
+| `people-version.json` | `build`, and the content hash of every other file (blake2s; 16 hex digits, 8 for a shard) | 4 KB | 1 KB |
+| `people-tables.json` | every top-level table but `campaigns`, and `first`, the list's 300 opening rows | 106 KB | 22 KB |
+| `people-list.json` | per person `n`, `b`, `ph`, `ak`; per candidacy election, nominator, outcome, place, office, nationality | 3.9 MB | 0.7 MB |
+| `people-workplaces.json` | per candidacy `wp` | 4.6 MB | 0.7 MB |
+| `people-figures.json` | `campaigns`; per candidacy `m`, `lt`, `ds`, `me`, `vg`, `ed`, `v`, `cv`, `ck` | 4.4 MB | 1.0 MB |
+| `people/<xx>.json` | everything about the people whose pid starts `p<xx>`, and their campaigns | 256 × 126 KB | 256 × 27 KB |
 
-- `ei` indexes `elections`; `pi` indexes `partyIds`, the sorted keys of
-  `parties`.
+What a view fetches, besides the version and the tables:
+
+| View | Files |
+|---|---|
+| front page | the list, after the opening rows are drawn |
+| a person, a comparison | one shard per person; the list once the reader turns to it |
+| search | the list, then the workplaces |
+| `/suvestine`, `/iskelejai`, `/pokyciai` | the list and the figures |
+| `/partiju-keitimai` | the list |
+| `/apreptis` | nothing more until the reader turns to the list |
+| ⬇ CSV | the list, the workplaces and the figures |
+
+A person, a comparison and `/apreptis` also read `docs/concept-map.json` and
+`dashboard/field-labels.json`.
+
+- The list, workplaces and figures are columnar: one array per field, over
+  every candidacy in list order, `len` saying how many each person has.
+  Fields few candidacies fill are `[gaps, values]`. The decoder is
+  `frontend/src/lib/people.js`.
+- `ei` indexes `elections`; `pi` indexes the sorted keys of `parties`.
 - The natural key `k` is not sent: the page rebuilds it as
   `n.toUpperCase() + "|" + (b || "")`, and `kn` carries it where that would
-  be wrong.
-- `people-details.json`'s `people[i][j]` belongs to the list's
-  `people[i].e[j]`; the page merges them.
-- Both files carry the same `build`. A page holding files from two builds
-  re-reads the version file and reloads once.
+  be wrong. Nor is the pid, which the page hashes from `k`
+  (`frontend/src/lib/pid.js`).
+- Every hashed file but the shards carries the same `build`. A page holding
+  files from two builds re-reads the version file and reloads once. With a
+  search, a filter or people ticked it offers the reload instead, and what
+  needed the file says so.
 
-The page draws the list, facets and name/party search from the list file;
-views that need the details (person, comparison, statistics, nominators,
-movers, CSV) show „kraunama…“ until it lands. Python reads the joined index
-with `person_index_files.load_index()`; `join_index(split_index(x)) == x`
-byte for byte.
+What waits for a file says „kraunama…“ until it lands. Python reads the
+joined index with `person_index_files.load_index()`; `join_index` over the
+tables and shards of `split_index(x)` is `x`, byte for byte.
 
 ## Identity: how candidacies become persons
 
@@ -171,18 +201,35 @@ a merged person from the fragment with the earliest candidacy. It survives
 rebuilds. Old `name|birth` links and merged-away keys (in `ak`) still resolve.
 
 **Splits are healed by hand.** `scripts/find_identity_merge_candidates.py`
-lists plausible splits: a changed surname, a key shorter than a birth date
-(`NAME|?`, `NAME|~YYYY`), and two spellings of a given name. Two facts rule a
-pair out: both halves in one election (nobody is on a ballot twice), or one
-half a minor at an election the other contested. Decisions go in
-`scraper/person_overrides.json`, one entry per pair with its evidence:
-`merge` folds the fragments (old keys land in `ak`), `distinct` records two
-people. The builder fails if any override key stops matching.
+lists plausible splits, each under its own label:
+
+- `strong`, `given-name`: a surname kept beside a new one, a key shorter than
+  a birth date (`NAME|?`, `NAME|~YYYY`), two spellings of a given name.
+- `married-form`: one birth date, one given name, one surname stem under two
+  women's endings (-ienė, -ė, -ytė, the Russian -a and -aja).
+- `respelled`: one birth date and one name in two spellings (Tomaševski,
+  Tomaszewski), or within two letters of it.
+- `near-date`: one name and two birth dates a slip apart: one digit, two
+  digits swapped, or one day (31 March for 1 April).
+
+Two facts rule a pair out: both halves in one election (nobody is on a ballot
+twice), or one half a minor at an election the other contested. A pair a
+letter or a digit off is listed only when a fact other than the party agrees.
+
+Under each pair the script prints both halves' birthplace, education, spouse,
+children, workplace, municipality, party, elections and wins, and which of
+them agree. Everything else is `weak` and only in the CSV, most agreements
+first: 385 weak pairs agree on three facts or more, mostly women whose
+surname changed whole at marriage. Nobody has reviewed those yet.
+
+Decisions go in `scraper/person_overrides.json`, one entry per pair with its
+evidence: `merge` folds the fragments (old keys land in `ak`), `distinct`
+records two people. The builder fails if any override key stops matching.
 
 ## What the page offers
 
-- **Search and facets**, answered from the list file: free text over names,
-  party names and workplace; selects for election, nominator, municipality,
+- **Search and facets**, answered from the list file and, for workplaces, the
+  workplaces file: free text over names, party names and workplace; selects for election, nominator, municipality,
   constituency, office, outcome and declared nationality. A person matches
   when one candidacy passes every active filter.
 - **Election picker:** terms, newest first. Picking a general election
@@ -204,7 +251,10 @@ people. The builder fails if any override key stops matching.
   its denominator. **🏛 Iškėlėjai** is the same per nominator. **▦ Aprėptis**
   is the concept × election grid. **📈 Didžiausi pokyčiai** ranks
   first-to-last declared money changes.
-- Every view applies every active facet and names them above its figures.
+- *Rinkimų suvestinė* and *Didžiausi pokyčiai* apply every active facet and
+  name them above their figures; *Iškėlėjai* applies all but the election and
+  has a nominator picker of its own; *Partijų keitimai* and *Anketų aprėptis*
+  cover everybody and say so.
 - Lists and cards show the newest elections first; charts stay chronological.
 
 Display rules:
@@ -217,8 +267,9 @@ Display rules:
 - Under 900 px the document scrolls and the filters fold behind **Filtrai**.
 - Bare URLs render as links (`rel="noopener noreferrer"`).
 - Result rows are a link plus a checkbox; Space ticks the box, Enter opens
-  the person. The person pane takes focus on render and a `role="status"`
-  region announces it. Search is debounced 120 ms.
+  the person. After a move inside the page the pane takes the focus and a
+  `role="status"` region announces the view; at the address the page was
+  opened at it does not, and a skip link leads to it. Search is debounced 120 ms.
 - Each render carries a `renderToken`, so a slow load cannot draw over a
   later view.
 
@@ -269,6 +320,8 @@ names and the address are left out on purpose.
 | `m` | money series, in `MONEY_FIELDS` order |
 | `lt` | the declaration was in litas and has been converted |
 | `ds` | the income figure is the employment row, not a declared total |
+| `me` | the indexes into `m` whose figure another one of the same form contradicts (33 candidacies, reviewed in `scraper/shared/source_errors.py`); the amount stays as printed |
+| `vg` | a resident's own asset declaration, without the spouse's assets (`deklaracijos-apimtis` is `gyventojo`; in 2002–2003 it includes minor children's). Absent where it is the family's, where the page does not say (1996–2000, whose forms cover the declarant and minor children, and a few later records), and from 2008 on, when one heading serves both; absent too where no amount in `m` is declared |
 | `ck` | index into `campaigns` (`{k, d, n}`: campaignKey, donations in euro, candidacies sharing it) |
 | `tb` | index into `nationalities` (45 groups; an unclaimed spelling fails the build) |
 | `c` | record ids |
@@ -291,6 +344,16 @@ Top-level tables: `elections`, `parties` (`{n, t, f, pr, nr}`), `campaigns`,
   covers its whole list. Every figure carries its count
   (`… — visa kampanija, bendra 105 kandidatavimams`), and the CSV adds
   `kampanijos_aukos_eur` beside `kampanijos_kandidatavimu`.
+- **Amounts** are printed as declared, in euro. What makes two of them
+  incomparable is said beside them: income is after tax in the forms before
+  2004 and before tax later; the assets of a `vg` declaration leave the
+  spouse's out; a `me` figure contradicts another one of the same form, so it is
+  marked and kept out of the ranking and the chart's scale. The CSV says the same in
+  `pajamos_atskaicius_mokescius`, `deklaracija_be_sutuoktinio` and
+  `priestaringa_suma`.
+- **Search** wants every word, in any order, among a person's names (former
+  ones too), birth date, nominators and workplaces. People with the words
+  side by side come first.
 - **Votes** show inside the opened election card, not its header. An
   election without votes says so in the summary.
 
@@ -374,6 +437,8 @@ order.
   whose term it fills: the latest earlier general of the same family, `mero`
   folding into `savivaldybiu`. Absent on a general. `vrk.sqlite` carries it,
   so `COALESCE(parent, id)` is the term key.
+- **`note`** — optional: one Lithuanian sentence for an election whose figures
+  mislead without it. Only the 1996 Seimas has one.
 
 Ids are frozen. New ones follow
 [ADDING_AN_ELECTION.md](ADDING_AN_ELECTION.md); the registry test pins every
@@ -390,8 +455,9 @@ rule.
   copies (gitignored), applies overrides, assigns pids, prints audit counts.
 - `scripts/build_web_portraits.py` — builds `portraits/` and stamps `ph`.
 - `scripts/serve_dashboard.py` — the server.
-- `scripts/find_identity_merge_candidates.py` — lists undecided splits;
-  writes `dashboard/merge-review.csv` (gitignored).
+- `scripts/find_identity_merge_candidates.py` — lists undecided splits with
+  their evidence; writes `dashboard/merge-review.csv` (gitignored; it holds
+  spouses' and children's names, and the server does not serve it).
 - `frontend/src/pages/`, `layouts/`, `components/` — the Astro page and shell.
 - `frontend/src/styles/` — tokens and responsive styles.
 - `frontend/src/scripts/`, `lib/` — interactions and domain helpers.

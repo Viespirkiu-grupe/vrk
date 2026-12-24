@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import unittest
 
+from scraper.shared import education
 from scraper.shared.education import (
     AUKSTASIS_RANK,
     DEGREES,
@@ -299,6 +300,18 @@ class Resolver(unittest.TestCase):
             }},
         }
         self.assertEqual(issilavinimas(record)["laipsnis"], "magistras")
+
+    def test_a_prompt_every_record_repeats_is_folded_once(self):
+        record = {
+            "electionId": "2019-kovo-3-savivaldybiu-tarybu",
+            "rawData": {"anketa": {"rows": [{"prompt": "Išsilavinimas", "answer": "Nenurodė"}]}},
+        }
+        education._fold_text.cache_clear()
+        for _ in range(5):
+            self.assertEqual(issilavinimas(record)["busena"], "nenurode")
+        self.assertEqual(education._fold_text.cache_info().misses, 2)
+        # A prompt that is not a string, which has no hash, still folds.
+        self.assertEqual(education._fold(["Išsilavinimas"]), "['issilavinimas']")
 
 
 if __name__ == "__main__":

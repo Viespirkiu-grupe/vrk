@@ -1,8 +1,12 @@
-# The site image (Dockerfile) for production, pushed to the GitHub Container
-# Registry as ghcr.io/viespirkiu-grupe/vrk. Tagged with the commit SHA (long
-# and short) and the branch or tag; on main also `latest`, which
-# compose.sample.yml pulls. Rolling back is pinning an older SHA tag
-# (docs/DEPLOY.md). The suite is tests.yml; this only builds.
+# The suite and then the site image (Dockerfile) for production, pushed to the
+# GitHub Container Registry as ghcr.io/viespirkiu-grupe/vrk. Tagged with the
+# commit SHA (long and short) and the branch or tag; on main also `latest`,
+# which compose.sample.yml pulls. Rolling back is pinning an older SHA tag
+# (docs/DEPLOY.md).
+#
+# Nothing is pushed unless tests.yml passed and the built image, started over
+# a tiny corpus, answers like the site (tests/check_image.py, which runs the
+# same on a laptop).
 
 name: build-image
 
@@ -12,17 +16,19 @@ on:
     tags: ['v*']
   workflow_dispatch:
 
-concurrency:
-  group: build-image-${{ github.ref }}
-  cancel-in-progress: true
-
 env:
   REGISTRY: ghcr.io
   # metadata-action lowercases it, as registry names must be.
   IMAGE_NAME: ${{ github.repository }}
 
 jobs:
+  tests:
+    permissions:
+      contents: read
+    uses: ./.github/workflows/tests.yml
+
   build:
+    needs: tests
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -30,30 +36,56 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - uses: docker/setup-buildx-action@v3
+
+      - name: Build the image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          load: true
+          tags: vrk:candidate
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Check that it answers like the site
+        run: python3 tests/check_image.py vrk:candidate
+
       - uses: docker/login-action@v3
         with:
           registry: ${{ env.REGISTRY }}
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
+      # Merges come minutes apart and each builds its own image, to roll back
+      # to. `latest` and `main` are the newest commit's, whichever run is last.
+      # Not knowing which that is fails the run: without pipefail it passed for
+      # "not this one", and `latest` stayed on the previous image unnoticed.
+      - id: head
+        run: |
+          set -o pipefail
+          newest=$(git ls-remote origin "$GITHUB_REF" | cut -f1)
+          [ "$newest" = "$GITHUB_SHA" ] && newest=true || newest=false
+          echo "newest=$newest" >> "$GITHUB_OUTPUT"
+
       - id: meta
         uses: docker/metadata-action@v5
         with:
           images: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}
+          # By default a `v*` tag moves `latest` too, on however old a commit.
+          flavor: latest=false
           tags: |
             type=sha,format=long
             type=sha
-            type=ref,event=branch
+            type=ref,event=branch,enable=${{ steps.head.outputs.newest }}
             type=ref,event=tag
-            type=raw,value=latest,enable={{is_default_branch}}
+            type=raw,value=latest,enable=${{ github.ref == 'refs/heads/main' && steps.head.outputs.newest == 'true' }}
 
-      - uses: docker/setup-buildx-action@v3
-
-      - uses: docker/build-push-action@v6
+      # The same layers, from this job's own builder: only the tags and the
+      # labels are new.
+      - name: Push it
+        uses: docker/build-push-action@v6
         with:
           context: .
           push: true
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
-          cache-from: type=gha
-          cache-to: type=gha,mode=max

@@ -163,4 +163,17 @@ pytest tests/test_tracked_fixtures.py         # git and the 1 MiB rule agree
 python scripts/fixture_record_hashes.py       # the fixtures still parse to the recorded records
 ```
 
-`.github/workflows/tests.yml` runs the suite on every push and pull request.
+With `data/` in the checkout the whole suite takes minutes on one core: seven
+of its files each read all of the corpus or most of it. Locally, share the
+files out between four processes:
+
+```bash
+ls tests/test_*.py | xargs -n 4 -P 4 pytest -q
+```
+
+Every file runs once, and no two of them share a port or a path. The batches
+print as they finish, each with its own summary, and the command exits non-zero
+if any test failed.
+
+`.github/workflows/tests.yml` runs the suite on every pull request, and on
+every push to main, where `build-image.yml` calls it before it publishes.

@@ -42,7 +42,8 @@ input[type='checkbox'] { accent-color: var(--ink); width: 16px; height: 16px; fl
 .navbar-hamburger[aria-expanded='true'] span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
 .navbar-hamburger[aria-expanded='true'] span:nth-child(2) { opacity: 0; }
 .navbar-hamburger[aria-expanded='true'] span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
-html.nav-open, html.nav-open body { overflow: hidden; }
+/* Not `body` too: it would become the scroller, and start at the top. */
+html.nav-open { overflow: hidden; }
 .page-description { max-width: 660px; color: var(--muted); font-size: 15px; margin: 0; }
 .stats { color: var(--muted); font-size: 13px; }
 #topstats { margin: 16px 0 20px; font-variant-numeric: tabular-nums; }
@@ -78,17 +79,28 @@ html.nav-open, html.nav-open body { overflow: hidden; }
 #filterrow { display: flex; align-items: center; gap: 10px; margin: 20px 0 0; padding: 12px 0; border-top: var(--border); border-bottom: var(--border); font-size: 12px; }
 #count { flex: 1; min-width: 0; color: var(--muted); font-variant-numeric: tabular-nums; }
 #csvBtn { flex: 0 0 auto; font-size: 12px; padding: 5px 9px; }
-#results { max-height: 62vh; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
-.row { display: flex; align-items: flex-start; gap: 10px; padding: 14px 6px; border-bottom: var(--border); cursor: pointer; transition: background var(--transition); }
+/* Isolated: what a row lifts above its link stays under the compare bar. */
+#results { isolation: isolate; max-height: 62vh; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+/* The room the rows will take, so nothing below jumps when they arrive. */
+#results:empty { height: 62vh; }
+.row { position: relative; display: flex; align-items: flex-start; gap: 10px; padding: 14px 6px; border-bottom: var(--border); cursor: pointer; transition: background var(--transition); }
 .row:hover { background: var(--shade); }
 .row.active { background: var(--accent-soft); box-shadow: inset 3px 0 0 var(--accent); }
 .row .rowmain { display: block; flex: 1; min-width: 0; overflow: hidden; color: inherit; text-decoration: none; }
 .row .rowmain:focus-visible { outline-offset: -2px; }
+/* The link covers its whole row, which looks clickable all over. What has a
+   use of its own sits above it: the party's tooltip, and the checkbox, whose
+   label gives a finger 40 px to hit. */
+.row .rowmain::after { content: ''; position: absolute; inset: 0; }
+.row :is(.cmpmark, .pt) { position: relative; z-index: 1; }
+.row .cmpmark { flex: 0 0 auto; margin: -14px -12px -10px -6px; padding: 14px 12px 10px 6px; cursor: pointer; }
 .row .nm { font-size: 14px; font-weight: 700; }
 .row .bd { color: var(--muted); font-size: 12px; white-space: nowrap; }
 .row .pt { display: block; color: var(--muted); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 3px; }
 .row .cnt { color: var(--muted); font-size: 11px; white-space: nowrap; padding-top: 3px; font-variant-numeric: tabular-nums; }
-.row .cmpbox { margin: 3px 0 0; }
+.row .cmpbox { display: block; margin: 3px 0 0; }
+#newerData { margin: 12px 0; padding: 10px 12px; border: var(--border); border-radius: var(--radius-md); background: var(--accent-soft); font-size: 13px; }
+#newerData button { margin-top: 6px; padding: 5px 10px; font-size: 12px; }
 .comparison-hint { margin: 14px 0 0; color: var(--muted); font-size: 11px; }
 #cmpbar { position: sticky; bottom: 0; display: flex; align-items: center; flex-wrap: wrap; gap: 8px; padding: 12px 8px; background: var(--shade); border-top: var(--border); font-size: 12px; }
 #cmpbar[hidden] { display: none; }
@@ -97,7 +109,7 @@ html.nav-open, html.nav-open body { overflow: hidden; }
 #cmpGo { background: var(--ink); color: var(--panel); border-color: var(--ink); }
 #person { min-width: 0; padding: 28px 36px 44px; overflow-wrap: anywhere; }
 #person:focus:not(:focus-visible), #workspace:focus:not(:focus-visible) { outline: none; }
-#person > h2 { padding-bottom: 16px; border-bottom: var(--border); }
+#person > h1 { padding-bottom: 16px; border-bottom: var(--border); }
 #person > div > select { max-width: 100%; width: auto; font-size: 13px; }
 #person .placeholder { color: var(--muted); max-width: 600px; margin: 64px auto; text-align: center; padding: 32px 20px; }
 #person .placeholder h2 { color: var(--ink); font-size: 28px; margin-bottom: 14px; }
@@ -117,7 +129,7 @@ html.nav-open, html.nav-open body { overflow: hidden; }
 .phead { display: flex; align-items: flex-start; gap: 24px; padding-bottom: 24px; margin-bottom: 24px; border-bottom: var(--border); }
 .phead img { flex: 0 0 auto; width: 96px; height: 128px; object-fit: cover; object-position: center top; border: var(--border); border-radius: var(--radius-md); background: var(--panel); }
 .phead > div { flex: 1; min-width: 0; }
-.phead h2 { margin: 0 0 10px; font-size: 28px; }
+.phead h1 { margin: 0 0 10px; font-size: 28px; }
 .phead .meta { font-size: 13px; line-height: 1.7; color: var(--muted); margin-top: 5px; }
 .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 24px; }
 .tabs button { padding: 8px 14px; font-size: 13px; }
@@ -132,9 +144,9 @@ html.nav-open, html.nav-open body { overflow: hidden; }
 /* A coalition's type word (issue #189): same size, quieter than the name, so
    a nominator line still scans by name. The header chain's names step up to
    the text colour for the same reason. */
-.ptype { opacity: .6; }
+.ptype { color: var(--muted); }
 :is(.phead, .switches) .parties .pitem { color: var(--ink); }
-:is(.phead, .switches) .parties .ptype { color: var(--muted); opacity: 1; }
+:is(.phead, .switches) .parties .ptype { color: var(--muted); }
 /* A run's years (issue #195) are secondary in the same way. */
 :is(.phead, .switches) .parties .pyears { color: var(--muted); }
 /* A long line's fold (issue #198): the toggles are muted like the years and
@@ -152,25 +164,34 @@ html.nav-open, html.nav-open body { overflow: hidden; }
 .ecard .body { padding: 8px 20px 20px; border-top: var(--border); }
 .sec { margin: 20px 0; }
 .sec:last-child { margin-bottom: 0; }
-.sec h4 { margin: 0 0 12px; font-size: 11px; line-height: 1.5; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
+.sec h2 { margin: 0 0 12px; font-size: 11px; line-height: 1.5; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
 dl { display: grid; grid-template-columns: minmax(150px, 28%) minmax(0, 1fr); margin: 0; gap: 8px 20px; font-size: 13px; }
 dt { color: var(--muted); overflow-wrap: anywhere; }
 dd { margin: 0; overflow-wrap: anywhere; white-space: pre-wrap; }
 dd a { font-size: 12px; }
-.tablewrap { min-width: 0; max-width: 100%; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: thin; --fade: 32px; --l: 0px; --r: 0px; --sticky: 0px; --bar: 0px; }
+.tablewrap { min-width: 0; max-width: 100%; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: thin; --fade: 32px; --l: 0px; --r: 0px; --sticky: 0px; --bar: 0px; --vbar: 0px; }
 /* A side with more to scroll fades its content out (issue #190). A mask, not
    painted shadows: opaque sticky cells covered those, and no one cover colour
    matches both panels and the page. The fade starts after a sticky first
-   column (--sticky, set by makeScrollWrap) and stops above a classic
-   scrollbar (--bar), so both stay fully opaque. */
+   column (--sticky, set by makeScrollWrap) and stops short of the classic
+   scrollbars (--bar, --vbar), so all three stay fully opaque. */
 .tablewrap:is([data-more-left], [data-more-right]) {
   --edge: linear-gradient(to right, #000 var(--sticky), transparent var(--sticky), #000 calc(var(--sticky) + var(--l)), #000 calc(100% - var(--r)), transparent);
-  -webkit-mask: var(--edge) top / 100% calc(100% - var(--bar)) no-repeat, linear-gradient(#000 0 0) bottom / 100% var(--bar) no-repeat;
-  mask: var(--edge) top / 100% calc(100% - var(--bar)) no-repeat, linear-gradient(#000 0 0) bottom / 100% var(--bar) no-repeat;
+  --strips: linear-gradient(#000 0 0) bottom / 100% var(--bar) no-repeat, linear-gradient(#000 0 0) right / var(--vbar) 100% no-repeat;
+  -webkit-mask: var(--edge) top left / calc(100% - var(--vbar)) calc(100% - var(--bar)) no-repeat, var(--strips);
+  mask: var(--edge) top left / calc(100% - var(--vbar)) calc(100% - var(--bar)) no-repeat, var(--strips);
 }
 .tablewrap[data-more-left] { --l: var(--fade); }
 .tablewrap[data-more-right] { --r: var(--fade); }
-.tablewrap > svg { display: block; max-width: none; font-family: var(--font-sans); }
+.chart { width: max-content; }
+.chart > svg { display: block; max-width: none; font-family: var(--font-sans); }
+/* Laid over the chart's own left margin, whose columns pass under it. */
+.chart-axis { position: sticky; left: 0; background: var(--panel); color: var(--muted); font-size: 11px; line-height: 1; }
+/* Its own fade, down to the axis: the wrapper's would run through the names
+   of the elections below, which start under the amounts. */
+.chartwrap[data-more-left] { --l: 0px; }
+.chartwrap[data-more-left] .chart-axis::after { content: ''; position: absolute; top: 0; bottom: 0; left: 100%; width: var(--fade); background: linear-gradient(to right, var(--panel), transparent); }
+.chart-axis > span { position: absolute; right: 8px; transform: translateY(-50%); white-space: nowrap; }
 /* Preserve words when sizing columns; only long URLs need arbitrary breaks. */
 table { font-variant-numeric: tabular-nums; overflow-wrap: break-word; word-break: normal; }
 .record-url { overflow-wrap: anywhere; word-break: normal; }
@@ -211,12 +232,23 @@ table.cmp.ranking :is(th, td):first-child { width: 1%; min-width: 3.5em; max-wid
 .switch-method { margin: 0 0 10px; padding-left: 20px; }
 .aggnote { color: var(--muted); font-size: 13px; line-height: 1.65; margin: 10px 0 20px; max-width: 880px; }
 .aggnote button { font-size: 12px; padding: 4px 9px; }
-table.covgrid { border-collapse: collapse; font-size: 11px; background: var(--panel); }
-table.covgrid th, table.covgrid td { border: var(--border); padding: 5px 7px; text-align: center; font-variant-numeric: tabular-nums; }
+table.covgrid { border-collapse: separate; border-spacing: 0; font-size: 11px; background: var(--panel); }
+table.covgrid th, table.covgrid td { border: 0; border-right: var(--border); border-bottom: var(--border); padding: 5px 7px; text-align: center; font-variant-numeric: tabular-nums; }
 table.covgrid td { min-width: 3.25em; white-space: nowrap; overflow-wrap: normal; }
-table.covgrid thead th.vert { writing-mode: vertical-rl; transform: rotate(180deg); white-space: nowrap; font-weight: 400; padding: 8px 4px; height: 156px; vertical-align: bottom; }
+table.covgrid tr > :first-child { border-left: var(--border); }
+table.covgrid thead th { border-top: var(--border); }
+table.covgrid thead th.vert { font-weight: 400; padding: 8px 4px; height: 156px; vertical-align: bottom; }
+table.covgrid thead th.vert > span { display: inline-block; writing-mode: vertical-rl; transform: rotate(180deg); white-space: nowrap; }
 table.covgrid th.concept { position: sticky; left: 0; background: var(--panel); text-align: left; white-space: nowrap; font-weight: 400; z-index: 1; }
 table.covgrid td.never { color: var(--muted); background: repeating-linear-gradient(45deg,var(--shade),var(--shade) 3px,var(--panel) 3px,var(--panel) 6px); }
+/* The column heads stay in sight on a wide window: a sticky row holds on to
+   what scrolls, which for a table wider than the pane is its wrapper. Not on
+   a phone, held either way: a scroller inside the page traps the finger. */
+@media screen and (min-width: 901px) and (min-height: 600px) {
+  .tablewrap:has(> :is(table.cmp:not(.ranking), table.covgrid)) { max-height: calc(100dvh - 90px); overflow-y: auto; scroll-padding-top: 60px; }
+  table.covgrid thead th { position: sticky; top: 0; z-index: 2; background: var(--panel); }
+  table.covgrid thead th.concept { z-index: 3; }
+}
 .noscript-note { margin: 24px; padding: 20px; border: var(--border); border-radius: var(--radius-md); }
 
 /* Footer and source context are part of the page, reachable without traps. */
@@ -271,6 +303,9 @@ table.covgrid td.never { color: var(--muted); background: repeating-linear-gradi
   #resetFiltersBtn { min-height: 44px; font-size: 13px; }
   #filterrow { margin-top: 8px; }
   #results { max-height: 40vh; }
+  #results:empty { height: 40vh; }
+  /* A view still loading keeps the footer out of sight, where it ends up. */
+  #person:has(> .loading:only-child), #person:has(> #intro:only-child) { min-height: 100vh; }
   .row { padding-block: 16px; }
   #cmpcount { flex-basis: auto; }
   #person { overflow-y: visible; padding: 28px 24px 36px; }
@@ -291,7 +326,7 @@ table.covgrid td.never { color: var(--muted); background: repeating-linear-gradi
   #person { padding: 24px 20px 32px; }
   .phead { gap: 16px; }
   .phead img { width: 72px; height: 96px; }
-  .phead h2 { font-size: 23px; }
+  .phead h1 { font-size: 23px; }
   .phead .meta { font-size: 12px; }
   .tabs { gap: 6px; }
   .tabs button { flex: 1 1 auto; padding: 10px; font-size: 12px; }
@@ -311,7 +346,7 @@ table.covgrid td.never { color: var(--muted); background: repeating-linear-gradi
   *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; }
 }
 @media print {
-  .site-header-shell, .view-navigation, #left, .site-footer-shell, .tabs { display: none; }
+  .skip-link, .site-header-shell, .view-navigation, #left, .site-footer-shell, .tabs { display: none; }
   .dashboard-workspace { display: block; }
   #person { padding: 0; }
   .tablewrap, table.rec { overflow: visible; }
@@ -347,5 +382,5 @@ table.covgrid td.never { color: var(--muted); background: repeating-linear-gradi
 .campaign-list > summary:hover { background: var(--shade); }
 .campaign-list > :not(summary) { margin: 0 14px 14px; }
 .campaign-subsection + .campaign-subsection { margin-top: 18px; }
-.campaign-subsection h5 { margin: 4px 0 8px; font-size: 13px; }
+.campaign-subsection h3 { margin: 4px 0 8px; font-size: 13px; }
 .campaign-totals { margin-top: 10px; }
