@@ -429,9 +429,11 @@ class GzipHandler(SimpleHTTPRequestHandler):
         # Nothing here reads a body, so its bytes would be taken for the next
         # request on this connection, which behind a proxy is another
         # visitor's: they got the answer to whatever the body asked for. Every
-        # error closes the connection, and the leftover bytes go with it.
+        # error closes the connection, and the leftover bytes go with it. The
+        # stdlib stops reading the headers at a line that is not one and takes
+        # the rest for the payload, where a Content-Length would go unseen.
         lengths = self.headers.get_all("Content-Length", [])
-        if "Transfer-Encoding" in self.headers or any(length.strip() != "0" for length in lengths):
+        if "Transfer-Encoding" in self.headers or any(length.strip() != "0" for length in lengths) or self.headers.get_payload():
             self._refuse(400, "A request here has no body")
             return False
         host = (self.headers.get("Host") or "").rsplit(":", 1)[0].strip("[]").lower()

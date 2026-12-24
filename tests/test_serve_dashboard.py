@@ -459,7 +459,15 @@ class ServerTests(unittest.TestCase):
         following = b"GET /people-list.json HTTP/1.1\r\nHost: localhost\r\n\r\n"
         length = b"Content-Length: %d\r\n" % len(smuggled)
         for method in (b"GET", b"HEAD"):
-            for headers in (length, b"Content-Length: 0\r\n" + length, b"Transfer-Encoding: chunked\r\n"):
+            for headers in (
+                length,
+                b"Content-Length: 0\r\n" + length,
+                b"Transfer-Encoding: chunked\r\n",
+                # Lines the stdlib's parser gives up at, with what follows them.
+                length.replace(b":", b" :"),
+                b"not a header\r\n" + length,
+                b"X: a\rb\r\n" + length,
+            ):
                 with self.subTest(method=method, headers=headers):
                     answer = self.raw(
                         method + b" /people-version.json HTTP/1.1\r\nHost: localhost\r\n" + headers + b"\r\n" + smuggled + following
