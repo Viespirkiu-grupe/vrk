@@ -60,7 +60,8 @@ the corpus from the release (see the README), then build the index.
 
 - the Astro build at `/`, and `frontend/dist/index.html` for each view path;
 - the index and `field-labels.json` from `dashboard/`;
-- `data/`, `portraits/` and, of `docs/`, only `concept-map.json`.
+- `data/`, `portraits/` and, of `docs/`, only `concept-map.json`;
+- AI assistants at `/mcp` ([MCP.md](MCP.md)).
 
 Everything else resolves inside the build, so no repository path is
 reachable and there are no directory listings. It listens on 127.0.0.1:8791

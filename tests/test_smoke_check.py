@@ -85,6 +85,7 @@ class AgainstServeDashboard(unittest.TestCase):
             "ok    GET /data/2020-seimo/vardenis-pavardenis-2020-seimo.json -> 200 application/json",
             f"ok    GET /portraits/{synthetic_repo.PID}.webp?v={synthetic_repo.PORTRAIT_VERSION} -> 200 image/webp",
             f"ok    GET /asmuo/vardenis-pavardenis-{synthetic_repo.PID} -> 200 text/html",
+            f"ok    POST /mcp finds {synthetic_repo.PID}",
             "ok    GET /dashboard/ -> 404",
             "ok    GET /scripts/ -> 404",
             "ok    GET /.git/ -> 404",
