@@ -13,13 +13,16 @@ what is asserted is what a browser gets.
 
 from __future__ import annotations
 
+import base64
 import contextlib
 import http.client
 import importlib.util
 import io
 import json
 import os
+import shutil
 import socket
+import subprocess
 import tempfile
 import threading
 import unittest
@@ -29,6 +32,7 @@ from http.server import ThreadingHTTPServer
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
+NODE = shutil.which("node")
 
 _spec = importlib.util.spec_from_file_location(
     "serve_dashboard", REPO_ROOT / "scripts" / "serve_dashboard.py"
@@ -918,6 +922,53 @@ class VersionedIndexTests(unittest.TestCase):
         ):
             with self.subTest(header):
                 self.assertEqual(serve.accepted_encodings(header), expected)
+
+
+@unittest.skipUnless(NODE, "node not installed")
+class BuildCopiesTests(unittest.TestCase):
+    """`npm run build` ends with frontend/scripts/compress.mjs, which leaves a
+    brotli copy beside the page, its scripts, styles and icons."""
+
+    FILES = {
+        "index.html": "<html>Kandidatai</html>",
+        "_astro/app.js": 'console.log("ąčęė");' * 50,
+        "_astro/app.css": "body { color: #1b313f; }" * 50,
+        "branding/icon.svg": "<svg/>",
+        "fonts/UFL.txt": "licence",
+    }
+
+    def setUp(self) -> None:
+        self._tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self._tmp.cleanup)
+        self.dist = Path(self._tmp.name) / "frontend" / "dist"
+        for name, text in self.FILES.items():
+            (self.dist / name).parent.mkdir(parents=True, exist_ok=True)
+            (self.dist / name).write_text(text, encoding="utf-8")
+        subprocess.run([NODE, REPO_ROOT / "frontend/scripts/compress.mjs", self.dist], check=True, capture_output=True)
+
+    def test_the_build_runs_it_last(self):
+        package = json.loads((REPO_ROOT / "frontend/package.json").read_text(encoding="utf-8"))
+        self.assertTrue(package["scripts"]["build"].endswith("&& node scripts/compress.mjs"))
+
+    def test_the_server_sends_the_copies(self):
+        for name, text in self.FILES.items():
+            with self.subTest(name):
+                ready = serve.precompressed(self.dist / name, {"br", "gzip"})
+                if name.endswith(".txt"):
+                    self.assertIsNone(ready)
+                    continue
+                self.assertEqual(ready, ("br", self.dist / f"{name}.br"))
+                script = "process.stdout.write(require('zlib').brotliDecompressSync(Buffer.from('%s', 'base64')))"
+                encoded = base64.b64encode(ready[1].read_bytes()).decode()
+                run = subprocess.run([NODE, "-"], input=script % encoded, capture_output=True, encoding="utf-8", check=True)
+                self.assertEqual(run.stdout, text)
+
+    def test_a_file_written_since_is_not_sent_as_its_old_copy(self):
+        script = self.dist / "_astro" / "app.js"
+        script.write_text("console.log('new')", encoding="utf-8")
+        copied = script.with_name("app.js.br").stat().st_mtime
+        os.utime(script, (copied + 1, copied + 1))
+        self.assertIsNone(serve.precompressed(script, {"br", "gzip"}))
 
 
 class CacheTests(unittest.TestCase):

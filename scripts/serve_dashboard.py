@@ -274,8 +274,9 @@ def precompressed(path: Path, accepted: set[str]) -> tuple[str, Path] | None:
     """The builder's copy to send for `path`, or None to compress here.
 
     Only a copy whose mtime is not older than the file's: the index build
-    gives each the original's mtime, so an older one is from a previous
-    build of a file that has since been rewritten.
+    gives each the original's mtime and the frontend build writes it after
+    the original, so an older one is from a previous build of a file that has
+    since been rewritten.
     """
     try:
         mtime = path.stat().st_mtime

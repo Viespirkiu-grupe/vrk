@@ -124,9 +124,10 @@ The page fetches these by absolute URL. Only the view paths fall back to
 - Only 200 and 304 carry `Cache-Control`; a 404 is never immutable. Every
   compressible response carries `Vary: Accept-Encoding`.
 - `build_person_index.py` writes `.br` (quality 11, needs `brotli`) and
-  `.gz` (level 9) beside every index file. The server sends the best one the
-  client accepts, if it is not older than the file; anything else is gzipped
-  on the fly into an mtime-keyed LRU.
+  `.gz` (level 9) beside every index file, and `npm run build` writes `.br`
+  beside the page, its scripts, styles and icons. The server sends the best
+  one the client accepts, if it is not older than the file; anything else is
+  gzipped on the fly into an mtime-keyed LRU.
 - The HTML of a view names the index files that view reads in a
   `Link: …; rel=preload` header (`ROUTE_READS`, held to the page's `route()`
   by `tests/test_dashboard_ui.py`), so the browser fetches them alongside the
