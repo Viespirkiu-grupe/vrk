@@ -212,7 +212,7 @@ lists plausible splits, each under its own label:
 
 Two facts rule a pair out: both halves in one election (nobody is on a ballot
 twice), or one half a minor at an election the other contested. A pair a
-letter or a digit off is listed only when another fact than the party agrees.
+letter or a digit off is listed only when a fact other than the party agrees.
 
 Under each pair the script prints both halves' birthplace, education, spouse,
 children, workplace, municipality, party, elections and wins, and which of
@@ -220,10 +220,9 @@ them agree. Everything else is `weak` and only in the CSV, most agreements
 first: 386 weak pairs agree on three facts or more, mostly women whose
 surname changed whole at marriage. Nobody has reviewed those yet.
 
-Decisions go in
-`scraper/person_overrides.json`, one entry per pair with its evidence:
-`merge` folds the fragments (old keys land in `ak`), `distinct` records two
-people. The builder fails if any override key stops matching.
+Decisions go in `scraper/person_overrides.json`, one entry per pair with its
+evidence: `merge` folds the fragments (old keys land in `ak`), `distinct`
+records two people. The builder fails if any override key stops matching.
 
 ## What the page offers
 

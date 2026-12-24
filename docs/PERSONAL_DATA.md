@@ -222,7 +222,11 @@ dashboard row that lists only the answers departing from the usual one.
 Deliberately *not* surfaced: the spouse's and children's names are measured
 by the fill gate and read by no column, row or index field, and the home
 address is mapped nowhere -- VRK prints them for the voter reading one page,
-not for a register.
+not for a register. One local tool compares the family's names:
+`scripts/find_identity_merge_candidates.py`, because the same spouse and
+children are the best sign that two entries are one person. Its report,
+`dashboard/merge-review.csv`, prints them side by side; it is gitignored, in
+no release, and refused by the server. Do not pass it on.
 
 ## Portraits
 
