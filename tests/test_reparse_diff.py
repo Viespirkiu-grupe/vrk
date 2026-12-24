@@ -159,6 +159,47 @@ class GatesAgreeTests(unittest.TestCase):
                 )
 
 
+class ByteCheckTests(unittest.TestCase):
+    """Files equal up to the provenance block are not parsed; whatever that
+    look cannot vouch for still is."""
+
+    RECORD = {"candidateId": "a", "normalized": {"anketa": {"pareigos": "Seimo narė"}}}
+
+    @staticmethod
+    def _bytes(record: dict) -> bytes:
+        return (json.dumps(record, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
+
+    def _stamped(self, parsed_at: str, **after: object) -> bytes:
+        return self._bytes({**self.RECORD, "provenance": {"parsedAt": parsed_at, "schemaVersion": 1}, **after})
+
+    def _compare(self, stored: bytes, fresh: bytes):
+        with tempfile.TemporaryDirectory() as tmp:
+            roots = [Path(tmp) / name for name in ("stored", "fresh")]
+            for root, content in zip(roots, (stored, fresh)):
+                root.mkdir()
+                (root / "a.json").write_bytes(content)
+            compared, differing, _, histogram, _, _ = script.compare(roots[1], roots[0])
+        self.assertEqual(compared, 1)
+        return differing, histogram
+
+    def test_a_record_that_only_ran_again_is_not_parsed(self) -> None:
+        with mock.patch.object(script.json, "loads", side_effect=AssertionError("parsed")):
+            self.assertEqual(self._compare(self._stamped("2026-09-10"), self._stamped("2026-09-11")), (0, {}))
+
+    def test_what_follows_the_block_is_compared_too(self) -> None:
+        differing, histogram = self._compare(self._stamped("2026-09-10", extra=1), self._stamped("2026-09-11"))
+        self.assertEqual((differing, histogram), (1, {("extra", "removed"): 1}))
+        with_extra = [self._stamped("2026-09-10", extra={"a": n}) for n in (1, 2)]
+        self.assertEqual(self._compare(*with_extra), (1, {("extra.a", "changed"): 1}))
+
+    def test_a_file_laid_out_another_way_is_read_not_failed(self) -> None:
+        compact = json.dumps({**self.RECORD, "provenance": {"parsedAt": "x"}}).encode("utf-8")
+        unstamped = self._bytes(self.RECORD)
+        for stored in (compact, unstamped):
+            for fresh in (compact, unstamped, self._stamped("y")):
+                self.assertEqual(self._compare(stored, fresh), (0, {}))
+
+
 class ChunkSizeTests(unittest.TestCase):
     def test_a_small_election_still_fills_every_worker(self) -> None:
         # 301 candidates in chunks of 200 leaves six of eight processes idle.
@@ -212,6 +253,14 @@ class RoundTripTests(unittest.TestCase):
         self.assertTrue(ok)
         self.assertEqual(differing, 0)
         self.assertEqual(histogram, {})
+
+    def test_one_pool_serves_every_election(self) -> None:
+        self.addCleanup(script.worker_pool.cache_clear)
+        with mock.patch.object(script, "ProcessPoolExecutor") as executor:
+            executor.return_value.map = map
+            for _ in range(2):
+                self.assertEqual(self._run(jobs=2), (True, 0, {}, 0))
+        executor.assert_called_once_with(max_workers=2)
 
     def test_a_stale_record_is_found_and_named(self) -> None:
         target = self._records()[0]
