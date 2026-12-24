@@ -746,13 +746,15 @@ class StockPython(unittest.TestCase):
         listing = subprocess.run(
             [
                 sys.executable, "-S", "-c",
-                "import sys; sys.path.insert(0, 'scripts'); import unpack_corpus;"
+                f"import sys; sys.path.insert(0, {str(REPO_ROOT / 'scripts')!r}); import unpack_corpus;"
                 " print('\\n'.join(filter(None, (getattr(m, '__file__', None) for m in sys.modules.values()))))",
             ],
             cwd=REPO_ROOT, capture_output=True, text=True, check=True,
         ).stdout
         loaded = [path for path in map(Path, listing.splitlines()) if path.is_relative_to(REPO_ROOT)]
-        self.assertIn(REPO_ROOT / "scraper" / "shared" / "files.py", loaded)
+        self.assertLessEqual(
+            {REPO_ROOT / "scripts" / "unpack_corpus.py", REPO_ROOT / "scraper" / "shared" / "files.py"}, set(loaded)
+        )
         for path in loaded:
             source = path.read_text(encoding="utf-8")
             if "def " in source:
