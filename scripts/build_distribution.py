@@ -512,12 +512,15 @@ def write_corpus_sqlite(
     election_ids: list[str],
     profile: str = DEFAULT_PROFILE,
     part_budget: int | None = None,
+    subset: bool = False,
 ) -> dict[str, Any]:
     """Copy the analysis database and extend it into the full corpus.
 
     The portraits' bytes go into `vrk-photos-N.sqlite` parts beside
     `corpus_path` (issue #130); the corpus database's `photos` table keeps
     one row per image -- its hashes, type and size -- and the part holding it.
+    `subset` marks the database as a part of the archive, like the manifest's
+    key: `unpack_corpus.py --prune` must not take the rest for removed.
 
     Returns counts: records, per_election, photos (unique), photo_records,
     photo_bytes (as stored), anomalies, redacted_values, photos_stripped,
@@ -705,6 +708,7 @@ def write_corpus_sqlite(
             # what unpack_corpus.py looks for beside this file.
             "photoParts": ",".join(part["name"] for part in parts.parts),
             "anomalyFiles": ",".join(anomaly_files),
+            **({"subset": "1"} if subset else {}),
         })
         connection.commit()
         part_meta = terms
@@ -1026,6 +1030,7 @@ def build_distribution(
             repo_root / "data",
             stats["elections_present"],
             profile,
+            subset=subset is not None,
         )
         if corpus_counts["records"] != stats["records"]:
             raise SystemExit(

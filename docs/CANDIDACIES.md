@@ -267,6 +267,10 @@ python scripts/unpack_corpus.py vrk-corpus.sqlite.gz --no-photos # records only
   removed at the end.
 - `--compact` leaves out the indentation, for a server: about 2.1 GB of JSON
   instead of 3.4. Every script in this repository reads such a tree.
+- Over an older tree, it reports every record the database does not hold and
+  exits non-zero. `--prune` deletes those records and their portraits, and
+  prints each. Name elections and it looks at those alone; a subset build's
+  database never speaks for the elections it lacks.
 - An election whose photo part is missing is refused; `--photos DIR` points
   at the parts.
 - Under `--profile full` and without `--compact` the round trip is exact

@@ -11,10 +11,12 @@ fails the build instead of shipping.
 
 from __future__ import annotations
 
+import contextlib
 import csv
 import gzip
 import hashlib
 import importlib.util
+import io
 import json
 import lzma
 import shutil
@@ -548,6 +550,136 @@ class CorpusRoundTrip(unittest.TestCase):
         )
         self.assertEqual(meta["profile"], "full")
         self.assertEqual(meta["attribution"], dist_mod.ATTRIBUTION)
+
+
+class UnpackOverAnOlderTree(unittest.TestCase):
+    """A release drops the record of a person who asked for it. Unpacked over
+    the previous release's tree it used to write its own records, exit 0 and
+    leave that one in place for the index builder to show again."""
+
+    OTHER = "2020-seimo"
+
+    @classmethod
+    def setUpClass(cls):
+        cls.source = make_repo_root()
+        cls.addClassCleanup(shutil.rmtree, cls.source, ignore_errors=True)
+        for index, (election, candidate_id) in enumerate(
+            ((ELECTION, "ona-a-1"), (ELECTION, "rasa-d-4"), (cls.OTHER, "kazys-x-9"))
+        ):
+            photos = cls.source / "data" / election / "photos"
+            photos.mkdir(parents=True, exist_ok=True)
+            image = jpeg(index)
+            (photos / f"{candidate_id}.jpg").write_bytes(image)
+            record = make_record(candidate_id, candidate_id)
+            record["electionId"] = election
+            record["rawData"]["profile"]["photoSrc"] = f"photos/{candidate_id}.jpg"
+            write_record(photos.parent, record)
+            (photos.parent / "anomalies.jsonl").touch()
+        cls.dist = cls.source / "dist"
+        assert dist_mod.build_distribution(cls.source, cls.dist, [ELECTION, cls.OTHER], profile="full") == 0
+        cls.unpack = load_unpack()
+
+    def setUp(self):
+        self.root = Path(tempfile.mkdtemp(prefix="vrk-unpack-test-"))
+        self.addCleanup(shutil.rmtree, self.root, ignore_errors=True)
+        self.into = self.root / "data"
+        self.database = self.root / "vrk-corpus.sqlite"
+        shutil.copyfile(self.dist / "vrk-corpus.sqlite", self.database)
+        # The build above named its elections; a release does not.
+        self.sql("DELETE FROM meta WHERE key = 'subset'")
+        self.assertEqual(self.run_main()[0], 0)
+        self.before = self.files()
+
+    def sql(self, statement: str) -> None:
+        connection = sqlite3.connect(self.database)
+        try:
+            connection.execute(statement)
+            connection.commit()
+        finally:
+            connection.close()
+
+    def files(self) -> set[str]:
+        return {path.relative_to(self.into).as_posix() for path in self.into.rglob("*") if path.is_file()}
+
+    def run_main(self, *arguments: str) -> tuple[int, str, str]:
+        argv = ["unpack_corpus.py", str(self.database), *arguments, "--into", str(self.into), "--photos", str(self.dist)]
+        out, err = io.StringIO(), io.StringIO()
+        with unittest.mock.patch.object(sys, "argv", argv):
+            with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+                code = self.unpack.main()
+        return code, out.getvalue(), err.getvalue()
+
+    def test_a_dropped_record_is_reported_and_kept(self):
+        self.sql("DELETE FROM records WHERE candidate_id = 'ona-a-1'")
+        code, _, err = self.run_main()
+        self.assertEqual(code, 1)
+        self.assertIn(f"{ELECTION}/ona-a-1.json: not in the database", err)
+        self.assertIn("--prune", err)
+        self.assertEqual(self.files(), self.before)
+
+    def test_prune_removes_the_record_and_its_portrait_and_names_them(self):
+        self.sql("DELETE FROM records WHERE candidate_id = 'ona-a-1'")
+        # Records only, as a server unpacks: the portrait goes all the same.
+        code, out, _ = self.run_main("--no-photos", "--prune")
+        gone = {f"{ELECTION}/ona-a-1.json", f"{ELECTION}/photos/ona-a-1.jpg"}
+        self.assertEqual(code, 0)
+        self.assertEqual(self.files(), self.before - gone)
+        for name in gone:
+            self.assertIn(f"removed {self.into / name}\n", out)
+        self.assertEqual(self.run_main()[0], 0)
+
+    def test_prune_removes_an_election_the_whole_archive_lacks(self):
+        self.sql(f"DELETE FROM records WHERE election_id = '{self.OTHER}'")
+        self.assertEqual(self.run_main()[0], 1)
+        self.assertEqual(self.files(), self.before)
+        self.assertEqual(self.run_main("--prune")[0], 0)
+        # The directory too: the index builder takes an empty one for an election.
+        self.assertEqual([path.name for path in self.into.iterdir()], [ELECTION])
+
+    def test_named_elections_and_a_subset_database_say_nothing_of_the_others(self):
+        self.sql(f"DELETE FROM records WHERE election_id = '{self.OTHER}'")
+        self.assertEqual(self.run_main(ELECTION, "--prune")[0], 0)
+        self.assertEqual(self.files(), self.before)
+        self.sql("INSERT INTO meta VALUES ('subset', '1')")
+        self.assertEqual(self.run_main("--prune")[0], 0)
+        self.assertEqual(self.files(), self.before)
+
+    def test_a_subset_build_says_that_it_is_one(self):
+        connection = sqlite3.connect(self.dist / "vrk-corpus.sqlite")
+        self.addCleanup(connection.close)
+        self.assertEqual(connection.execute("SELECT value FROM meta WHERE key = 'subset'").fetchall(), [("1",)])
+
+    def test_only_records_are_ever_removed(self):
+        (self.into / "notes").mkdir()
+        for name in ("notes/plan.json", f"{ELECTION}/copy-of-another.json"):
+            (self.into / name).write_text(json.dumps({"electionId": self.OTHER}), encoding="utf-8")
+        (self.into / "notes" / "broken.json").write_text("{", encoding="utf-8")
+        expected = self.files()
+        self.assertEqual(self.run_main("--prune")[0], 0)
+        self.assertEqual(self.files(), expected)
+
+    def test_prune_never_follows_a_symlink_out_of_the_output(self):
+        # What a worktree's data/ is: links into the main checkout's.
+        outside = self.root / "elsewhere"
+        shutil.move(self.into / self.OTHER, outside)
+        (self.into / self.OTHER).symlink_to(outside, target_is_directory=True)
+        photos = self.root / "photos-elsewhere"
+        shutil.move(self.into / ELECTION / "photos", photos)
+        (self.into / ELECTION / "photos").symlink_to(photos, target_is_directory=True)
+        self.sql("DELETE FROM records WHERE candidate_id IN ('ona-a-1', 'kazys-x-9')")
+        code, _, err = self.run_main("--prune")
+        self.assertEqual(code, 1)
+        self.assertEqual(err.count("a symlink leads out of"), 3)
+        self.assertTrue((outside / "kazys-x-9.json").is_file())
+        self.assertTrue((outside / "photos" / "kazys-x-9.jpg").is_file())
+        self.assertTrue((photos / "ona-a-1.jpg").is_file())
+        self.assertFalse((self.into / ELECTION / "ona-a-1.json").exists())
+
+    def test_an_empty_database_removes_nothing(self):
+        self.sql("DELETE FROM records")
+        with self.assertRaisesRegex(SystemExit, "nothing to unpack"):
+            self.run_main("--prune")
+        self.assertEqual(self.files(), self.before)
 
 
 class StockPython(unittest.TestCase):

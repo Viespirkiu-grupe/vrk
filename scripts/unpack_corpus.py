@@ -17,7 +17,7 @@ beside it hold the portraits (issue #130), so:
     python scripts/unpack_corpus.py vrk-corpus.sqlite.gz 2016-seimo # one election
     python scripts/unpack_corpus.py vrk-corpus.sqlite.gz --no-photos
     python scripts/unpack_corpus.py vrk-corpus.sqlite.gz --photos ~/Downloads
-    python scripts/unpack_corpus.py vrk-corpus.sqlite.gz --compact  # a server's
+    python scripts/unpack_corpus.py vrk-corpus.sqlite.gz --compact --prune # a server's
 
 writes `data/<election-id>/<record-file>.json`, the election's
 `anomalies.jsonl`, and every portrait sidecar the records name, in the same
@@ -27,6 +27,15 @@ layout a scrape produces. After it, `scripts/build_person_index.py` and
 The `.gz`, the `.xz` and a plain `.sqlite` all do. A compressed one is
 unpacked to a temporary file among the election directories, 2.4 GB for the
 whole corpus, which is removed at the end.
+
+**What the release no longer holds.** A person's record is dropped from the
+next release when they ask for it (DATA_TERMS.md), but unpacking over an older
+tree writes files and removes none, and `build_person_index.py` reads every
+`*.json` it finds. So the records on disk that the database lacks are reported
+and the script exits non-zero; `--prune` deletes them and their portraits, and
+prints each one. Without it nothing is ever deleted: on a scraper's own
+machine `data/` may be ahead of the release. Naming elections looks inside
+those alone.
 
 **What comes back.** Under the `full` profile, the corpus: same records, same
 key order, same bytes. Verified on a real election — a `full` build of
@@ -67,7 +76,7 @@ import sys
 import tempfile
 from collections import Counter
 from collections.abc import Iterator
-from contextlib import contextmanager
+from contextlib import contextmanager, suppress
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -182,6 +191,59 @@ def photo_reference(record: dict) -> str | None:
     return None
 
 
+def remove(path: Path, root: Path) -> bool:
+    """Delete one file and say so, unless a symlink led out of `root` to it."""
+    if not path.parent.resolve().is_relative_to(root.resolve()):
+        return False
+    path.unlink()
+    print(f"removed {path}")
+    return True
+
+
+def stale_records(election_dir: Path, kept: set[str]) -> Iterator[tuple[Path, dict]]:
+    """The records in `election_dir` that are not in `kept`.
+
+    A record names its directory as its `electionId`. Any other JSON is not
+    this script's to report, and above all not to delete: the output directory
+    is whatever the caller said it is.
+    """
+    for path in sorted(election_dir.glob("*.json")):
+        if path.name in kept:
+            continue
+        try:
+            record = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        if isinstance(record, dict) and record.get("electionId") == election_dir.name:
+            yield path, record
+
+
+def clear_stale(
+    election_dir: Path, into: Path, kept: set[str], kept_photos: set[str], prune: bool, counts: Counter[str]
+) -> list[str]:
+    """Report the election's records the database lacks or, with `prune`,
+    delete them. Returns the ones still there."""
+    left: list[str] = []
+    for path, record in stale_records(election_dir, kept):
+        if not prune:
+            counts["stale"] += 1
+            left.append(f"{election_dir.name}/{path.name}: not in the database")
+            continue
+        stale = {path: "removed"}
+        reference = photo_reference(record)
+        if reference and reference not in kept_photos and Path(reference).parent == Path(PHOTOS_DIR):
+            if (election_dir / reference).is_file():
+                # The portrait first: were the run to stop between the two,
+                # the next would still find it through the record.
+                stale = {election_dir / reference: "photos_removed", **stale}
+        for target, count in stale.items():
+            if remove(target, into):
+                counts[count] += 1
+            else:
+                left.append(f"{target}: not in the database, and not removed: a symlink leads out of {into}")
+    return left
+
+
 def unpack(
     database: Path,
     into: Path,
@@ -190,12 +252,14 @@ def unpack(
     photos_dir: Path | None = None,
     with_photos: bool = True,
     compact: bool = False,
+    prune: bool = False,
 ) -> tuple[Counter[str], list[str]]:
     """Write the database's records under `into`. Returns (counts, problems).
 
     Portraits are read from the parts in `photos_dir`, by default the
     database's own directory; `with_photos=False` writes the records alone.
-    `compact` writes them without the scraper's indent.
+    `compact` writes them without the scraper's indent. A record under `into`
+    that the database lacks is a problem, or with `prune` is deleted.
     """
     layout = {"indent": None, "separators": (",", ":")} if compact else {}
     counts: Counter[str] = Counter()
@@ -207,7 +271,8 @@ def unpack(
         # Which elections had an `anomalies.jsonl` at build time, empty or
         # not: an empty one says "scraped, nothing to report" and no file at
         # all says nothing, so the two are kept apart.
-        had_anomaly_file = set(filter(None, read_meta(connection).get("anomalyFiles", "").split(",")))
+        meta = read_meta(connection)
+        had_anomaly_file = set(filter(None, meta.get("anomalyFiles", "").split(",")))
         try:
             connection.execute("SELECT 1 FROM records LIMIT 1")
         except sqlite3.OperationalError as error:
@@ -218,6 +283,8 @@ def unpack(
             ) from error
 
         available = [row[0] for row in connection.execute("SELECT DISTINCT election_id FROM records ORDER BY 1")]
+        if not available:
+            raise SystemExit("the `records` table is empty: there is nothing to unpack")
         wanted = election_ids or available
         unknown = sorted(set(wanted) - set(available))
         if unknown:
@@ -239,17 +306,22 @@ def unpack(
         for election_id in wanted:
             election_dir = into / election_id
             election_dir.mkdir(parents=True, exist_ok=True)
+            kept: set[str] = set()
+            kept_photos: set[str] = set()
             for row in connection.execute(
                 "SELECT * FROM records WHERE election_id = ? ORDER BY candidate_id", (election_id,)
             ):
                 record = reconstruct_record(row)
                 write_json(election_dir / row["record_file"], record, **layout)
                 counts["records"] += 1
+                kept.add(row["record_file"])
+                reference = photo_reference(record)
+                if reference:
+                    kept_photos.add(reference)
 
                 if not with_photos:
                     counts["photos_skipped"] += bool(row["photo_sha256"])
                     continue
-                reference = photo_reference(record)
                 digest = row["photo_sha256"]
                 if reference is None:
                     if digest:
@@ -294,6 +366,21 @@ def unpack(
                 counts["anomalies"] += len(events)
                 counts["anomaly_files"] += 1
             counts["elections"] += 1
+            problems += clear_stale(election_dir, into, kept, kept_photos, prune, counts)
+
+        if not election_ids and not meta.get("subset"):
+            # The whole archive, so an election it lacks is stale entirely.
+            for election_dir in sorted(p for p in into.iterdir() if p.is_dir() and p.name not in available):
+                removed_before = counts["removed"]
+                problems += clear_stale(election_dir, into, set(), set(), prune, counts)
+                if counts["removed"] > removed_before and not any(election_dir.glob("*.json")):
+                    # Its log names the same people, and the index builder
+                    # takes an empty directory for an election.
+                    if (election_dir / ANOMALIES_NAME).is_file():
+                        remove(election_dir / ANOMALIES_NAME, into)
+                    for directory in (election_dir / PHOTOS_DIR, election_dir):
+                        with suppress(OSError):
+                            directory.rmdir()
     finally:
         photos.close()
         connection.close()
@@ -333,6 +420,12 @@ def main() -> int:
         help="Write the records without indentation, about 1.3 GB less for the whole corpus."
         " Every script here parses the JSON, so all of them read such a tree; it is only"
         " no longer byte-identical to a scraped one.",
+    )
+    parser.add_argument(
+        "--prune",
+        action="store_true",
+        help="Delete the records the database does not hold, with their portraits, and print"
+        " each. Without it they are reported and the script exits non-zero.",
     )
     args = parser.parse_args()
 
@@ -377,6 +470,7 @@ def run(args: argparse.Namespace, database: Path) -> int:
         photos_dir=args.photos or args.database.parent,
         with_photos=not args.no_photos,
         compact=args.compact,
+        prune=args.prune,
     )
     print(
         f"wrote {counts['records']} record(s) across {counts['elections']} election(s)"
@@ -385,7 +479,15 @@ def run(args: argparse.Namespace, database: Path) -> int:
         + (f" ({counts['photos_stripped']} with metadata stripped)" if counts["photos_stripped"] else "")
         + (f", {counts['photos_skipped']} portrait(s) not written (--no-photos)" if counts["photos_skipped"] else "")
         + (f", {counts['anomalies']} anomaly event(s)" if counts["anomalies"] else "")
+        + (f"; removed {counts['removed']} record(s) the database lacks" if counts["removed"] else "")
+        + (f" and {counts['photos_removed']} portrait(s)" if counts["photos_removed"] else "")
     )
+    if counts["stale"]:
+        print(
+            f"{counts['stale']} record(s) under {args.into}/ are not in the database."
+            " If they were removed from the release, --prune deletes them.",
+            file=sys.stderr,
+        )
     for problem in problems[:20]:
         print(f"    {problem}", file=sys.stderr)
     if len(problems) > 20:
