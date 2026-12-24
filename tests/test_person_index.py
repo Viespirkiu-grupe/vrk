@@ -63,14 +63,16 @@ class BirthDateTests(unittest.TestCase):
 
 
 class RegistryCarriageTests(unittest.TestCase):
-    """people.json copies the registry entries whole, `parent` included: the
-    dashboard's term grouping (issue #122) reads that field and nothing else,
-    and a parent that names no registered election must fail the build
-    rather than leave its by-election ungrouped."""
+    """The index copies the registry entries whole, `parent` and `note`
+    included: the dashboard's term grouping (issue #122) and the remark it
+    prints under an election read those fields and nothing else, and a parent
+    that names no registered election must fail the build rather than leave
+    its by-election ungrouped."""
 
     REGISTRY = [
         {"id": "2016-seimo", "date": "2016-10-09", "kind": "seimo",
-         "name": "2016 m. spalio 9 d. Lietuvos Respublikos Seimo rinkimai", "shortName": "2016 Seimas"},
+         "name": "2016 m. spalio 9 d. Lietuvos Respublikos Seimo rinkimai", "shortName": "2016 Seimas",
+         "note": "Pastaba puslapiui."},
         {"id": "2017-balandzio-23-seimo-anyksciai-panevezys", "date": "2017-04-23", "kind": "seimo",
          "parent": "2016-seimo", "name": "2017 m. balandžio 23 d. nauji Lietuvos Respublikos Seimo rinkimai",
          "shortName": "2017-04 Seimas"},
@@ -78,7 +80,7 @@ class RegistryCarriageTests(unittest.TestCase):
          "name": "2020 m. spalio 11 d. Lietuvos Respublikos Seimo rinkimai", "shortName": "2020 Seimas"},
     ]
 
-    def test_present_elections_ride_whole_into_the_index_parent_included(self):
+    def test_present_elections_ride_whole_into_the_index_parent_and_note_included(self):
         import tempfile
 
         with tempfile.TemporaryDirectory() as tmp:

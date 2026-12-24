@@ -162,6 +162,11 @@ How to read the columns:
   126 elected candidacies (three double-nominated winners).
 - The 48 annulled March 2015 council winners in Šilutė and Trakai are not
   counted; the June repeat elections carry those seats.
+- `1996-spalio-20-seimo` holds only the candidates who stood in a
+  constituency. 17 of the 137 members seated on election night stood on a
+  party list alone and have no record, so its 120 is not the whole Seimas.
+  The election's `note` in `scraper/elections.json` says so in Lithuanian,
+  for the page.
 - `2004-ep` counts 14 for 13 seats: Prunskienė, whose mandate ended at her
   request eight days after the vote, and Didžiokas, who replaced her.
 - **declared a conviction** is 0 by absence for `2004-prezidento` (no

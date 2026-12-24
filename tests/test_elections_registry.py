@@ -105,15 +105,26 @@ KINDS = {"seimo", "savivaldybiu", "prezidento", "ep", "mero"}
 
 class RegistryShapeTests(unittest.TestCase):
     def test_every_entry_has_the_five_required_fields(self):
-        # `parent` is the one optional field; TermGroupingTests says exactly
-        # which entries carry it.
+        # `parent` and `note` are the optional fields; TermGroupingTests and
+        # the test below say exactly which entries carry them.
         for entry in REGISTRY:
             with self.subTest(entry.get("id")):
                 self.assertEqual(
-                    set(entry) - {"parent"}, {"id", "date", "kind", "name", "shortName"}, entry.get("id")
+                    set(entry) - {"parent", "note"}, {"id", "date", "kind", "name", "shortName"}, entry.get("id")
                 )
                 for field in ("id", "date", "kind", "name", "shortName"):
                     self.assertTrue(str(entry[field]).strip(), field)
+
+    def test_only_the_1996_seimas_has_a_note_and_its_count_is_right(self):
+        notes = {entry["id"]: entry["note"] for entry in REGISTRY if "note" in entry}
+        self.assertEqual(list(notes), ["1996-spalio-20-seimo"])
+        results = json.loads(
+            (REPO_ROOT / "sitemaps" / "1996-spalio-20-seimo.results.json").read_text(encoding="utf-8")
+        )
+        without_record = results["details"]["membersNotInSitemap"]
+        # All of them won a list seat: none stood in a constituency.
+        self.assertEqual({member["seat"] for member in without_record}, {"daugiamandate"})
+        self.assertIn(f" {len(without_record)} Seimo narių", notes["1996-spalio-20-seimo"])
 
     def test_kind_is_one_of_the_five(self):
         for entry in REGISTRY:

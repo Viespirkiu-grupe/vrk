@@ -395,6 +395,8 @@ order.
   whose term it fills: the latest earlier general of the same family, `mero`
   folding into `savivaldybiu`. Absent on a general. `vrk.sqlite` carries it,
   so `COALESCE(parent, id)` is the term key.
+- **`note`** — optional: one Lithuanian sentence for an election whose figures
+  mislead without it. Only the 1996 Seimas has one.
 
 Ids are frozen. New ones follow
 [ADDING_AN_ELECTION.md](ADDING_AN_ELECTION.md); the registry test pins every
