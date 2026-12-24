@@ -15,7 +15,7 @@ button, input, select { font: inherit; color: inherit; }
 button, select { cursor: pointer; }
 button { border: var(--border); background: var(--panel); border-radius: var(--radius-md); padding: 8px 14px; transition: background var(--transition), border-color var(--transition); }
 button:hover { background: var(--shade); border-color: #a8a29e; }
-button:disabled { opacity: .45; cursor: default; }
+button:is(:disabled, [aria-disabled='true']) { opacity: .45; cursor: default; }
 select { width: 100%; min-width: 0; padding: 8px 10px; border: var(--border); border-radius: var(--radius-md); background: var(--panel); }
 input[type='checkbox'] { accent-color: var(--ink); width: 16px; height: 16px; flex: 0 0 auto; cursor: pointer; }
 :focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; border-radius: var(--radius-sm); }
@@ -83,6 +83,7 @@ html.nav-open { overflow: hidden; }
 #results { isolation: isolate; max-height: 62vh; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
 /* The room the rows will take, so nothing below jumps when they arrive. */
 #results:empty { height: 62vh; }
+#listError ~ #results:empty { height: auto; }
 .row { position: relative; display: flex; align-items: flex-start; gap: 10px; padding: 14px 6px; border-bottom: var(--border); cursor: pointer; transition: background var(--transition); }
 .row:hover { background: var(--shade); }
 .row.active { background: var(--accent-soft); box-shadow: inset 3px 0 0 var(--accent); }
@@ -99,8 +100,8 @@ html.nav-open { overflow: hidden; }
 .row .pt { display: block; color: var(--muted); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 3px; }
 .row .cnt { color: var(--muted); font-size: 11px; white-space: nowrap; padding-top: 3px; font-variant-numeric: tabular-nums; }
 .row .cmpbox { display: block; margin: 3px 0 0; }
-#newerData { margin: 12px 0; padding: 10px 12px; border: var(--border); border-radius: var(--radius-md); background: var(--accent-soft); font-size: 13px; }
-#newerData button { margin-top: 6px; padding: 5px 10px; font-size: 12px; }
+:is(#newerData, #listError) { margin: 12px 0; padding: 10px 12px; border: var(--border); border-radius: var(--radius-md); background: var(--accent-soft); font-size: 13px; }
+:is(#newerData, #listError) button { margin-top: 6px; padding: 5px 10px; font-size: 12px; }
 .comparison-hint { margin: 14px 0 0; color: var(--muted); font-size: 11px; }
 #cmpbar { position: sticky; bottom: 0; display: flex; align-items: center; flex-wrap: wrap; gap: 8px; padding: 12px 8px; background: var(--shade); border-top: var(--border); font-size: 12px; }
 #cmpbar[hidden] { display: none; }
@@ -213,6 +214,12 @@ table.cmp tr:hover td { background-color: var(--bg); }
 table.cmp td.null { color: var(--muted); }
 table.cmp td.unmapped { color: var(--muted); background: var(--shade); }
 table.cmp.ranking :is(th, td):first-child { width: 1%; min-width: 3.5em; max-width: none; white-space: nowrap; }
+/* In a ranking the name stays in sight, not the rank before it. */
+table.cmp.ranking th:first-child { left: auto; }
+table.cmp.ranking :is(th, td):nth-child(2) { position: sticky; left: 0; z-index: 1; }
+table.cmp.ranking thead th:nth-child(2) { z-index: 3; }
+table.cmp.ranking td:nth-child(2) { background-color: var(--panel); }
+table.cmp.ranking tr:hover td:nth-child(2) { background-color: var(--bg); }
 .loading { color: var(--muted); padding: 24px; font-size: 13px; }
 /* Party switches (issue #199): the distribution as plain bars, so it reflows
    at any width, and the ranking's nominator line under each name. */
@@ -331,7 +338,7 @@ table.covgrid td.never { color: var(--muted); background: repeating-linear-gradi
   .overview-card { padding: 20px; }
   .overview-heading h1, #person .placeholder h2 { font-size: 24px; }
   .tablewrap { margin-inline: 0; }
-  table.cmp th:first-child { min-width: 128px; max-width: 160px; }
+  table.cmp th:first-child, table.cmp.ranking td:nth-child(2) { min-width: 128px; max-width: 160px; }
   table.cmp th, table.cmp td { padding: 8px; font-size: 12px; }
   table.covgrid th.concept { white-space: normal; min-width: 120px; max-width: 160px; }
   .site-footer-shell { padding: 28px 20px 20px; }

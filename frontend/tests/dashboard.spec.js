@@ -1044,6 +1044,86 @@ test('a one-row record nests as a list, a multi-row section stays a table (#210)
   await expect(earlier.locator(':scope > .tablewrap > table.rec > tbody > tr')).toHaveCount(2);
 });
 
+test('Back, Forward and a reload keep what was chosen in a view', async ({ page }) => {
+  await ready(page);
+  await selectView(page, 'aggBtn');
+  await expect(page.locator('#aggElection')).toHaveValue('2024-seimo');
+  await page.locator('#aggElection').selectOption('2020-seimo');
+  await selectView(page, 'nominatorBtn');
+  const first = await page.locator('#nominatorPick').inputValue();
+  const other = first === 'test-party' ? 'other-party' : 'test-party';
+  await page.locator('#nominatorPick').selectOption(other);
+  await selectView(page, 'moversBtn');
+  await page.locator('#mvSeries').selectOption('1');
+  await page.locator('#mvDir').selectOption('asc');
+  await page.locator('#results .rowmain').first().click();
+  await expect(page.locator('#person h1')).toHaveText('Ona NAUJOJI');
+
+  await page.goBack();
+  await expect(page.locator('#mvSeries')).toHaveValue('1');
+  await expect(page.locator('#mvDir')).toHaveValue('asc');
+  await page.goBack();
+  await expect(page.locator('#nominatorPick')).toHaveValue(other);
+  await page.goBack();
+  await expect(page.locator('#aggElection')).toHaveValue('2020-seimo');
+  await expect(page.locator('#person .ecard').first()).toContainText('2020 m.');
+  await page.goForward();
+  await expect(page.locator('#nominatorPick')).toHaveValue(other);
+  await page.reload();
+  await expect(page.locator('#nominatorPick')).toHaveValue(other);
+
+  // Opened from the menu it starts afresh; what the sidebar chose stays too.
+  await selectView(page, 'aggBtn');
+  await expect(page.locator('#aggElection')).toHaveValue('2024-seimo');
+  await openFilters(page);
+  await page.locator('#fElection').selectOption('2020-seimo');
+  await expect(page.locator('#aggElection')).toHaveValue('2020-seimo');
+  await page.locator('#fElection').selectOption('');
+  await selectView(page, 'coverageBtn');
+  await page.goBack();
+  await expect(page.locator('#aggElection')).toHaveValue('2020-seimo');
+});
+
+test('without votes the statistics say why, in a visitor\'s words', async ({ page }) => {
+  const without2024 = index.people.map(p => ({ ...p, e: p.e.map(e => e.id === '2024-seimo' ? { ...e, v: undefined, cv: undefined } : e) }));
+  await routeIndex(page, { ...index, people: without2024 });
+  await ready(page, '/suvestine');
+  const votes = page.locator('#person .sec').filter({ has: page.getByRole('heading', { name: 'Balsai' }) });
+  await expect(votes).toContainText('Šių rinkimų balsų skaičių čia nėra.');
+  // 2020 has them, only not for the one candidate the filter leaves.
+  await page.locator('#aggElection').selectOption('2020-seimo');
+  await expect(votes).toContainText('Pirmumo balsai žinomi 1 iš 2');
+  await openFilters(page);
+  await page.locator('#fParty').selectOption('other-party');
+  await expect(votes).toContainText('Pagal šiuos filtrus rodomų kandidatų balsų skaičių duomenyse nėra.');
+  await expect(page.locator('#person')).not.toContainText(/docs\/|votes_source|korpus/);
+});
+
+test('a ranking scrolled sideways keeps the names in sight', async ({ page }) => {
+  test.skip(test.info().project.name !== 'phone', 'it fits a wider window');
+  await page.setViewportSize({ width: 320, height: 740 });
+  await ready(page, '/pokyciai');
+  const wrap = page.locator('#person .tablewrap');
+  const at = () => wrap.evaluate((w) => {
+    const { left } = w.getBoundingClientRect();
+    const [head, cell] = [w.querySelector('th:nth-child(2)'), w.querySelector('td:nth-child(2)')].map(c => c.getBoundingClientRect());
+    return { head: Math.round(head.left - left), left: Math.round(cell.left - left), fade: parseFloat(w.style.getPropertyValue('--sticky')) - (cell.right - left) };
+  });
+  const start = await at();
+  expect(start.left).toBeGreaterThan(30);
+  // The rank goes first, and the fade starts where the name ends all along.
+  for (const [scrollLeft, left] of [[20, start.left - 20], [9999, 0]]) {
+    await wrap.evaluate((w, x) => { w.scrollLeft = x; }, scrollLeft);
+    await expect.poll(async () => (await at()).left).toBe(left);
+    await expect.poll(async () => Math.abs((await at()).fade)).toBeLessThanOrEqual(1);
+    expect((await at()).head).toBe(left);
+  }
+  await expect(wrap).not.toHaveAttribute('data-more-right');
+  // Opaque: the amounts pass under it.
+  expect(await wrap.locator('td:nth-child(2)').first().evaluate(c => getComputedStyle(c).backgroundColor)).toMatch(/^rgb\(/);
+  await noPageOverflow(page);
+});
+
 test('every summary view remains usable', async ({ page }) => {
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
@@ -1184,9 +1264,10 @@ test('failed index reports a visible error', async ({ page }) => {
   await page.goto('/');
   await expect(page.locator('#topstats')).toContainText('indekso įkelti nepavyko');
   await expect(page.locator('#person [role="alert"]')).toContainText('Duomenų šiuo metu pasiekti nepavyko');
-  await expect(page.getByRole('button', { name: 'Bandyti dar kartą' })).toBeVisible();
+  const retry = page.locator('#person').getByRole('button', { name: 'Bandyti dar kartą' });
+  await expect(retry).toBeVisible();
   await installFixtures(page);
-  await page.getByRole('button', { name: 'Bandyti dar kartą' }).click();
+  await retry.click();
   await expect(page.locator('#results .row')).toHaveCount(3);
 });
 
@@ -1878,6 +1959,126 @@ test.describe('loading', () => {
       await expect(page.locator('#topstats')).toContainText('3 asmenys');
     });
   }
+  test('a search without the list says so, shows nobody and can be tried again', async ({ page }) => {
+    await serve(page);
+    let down = true;
+    await page.route(url => url.pathname === '/people-list.json' && /v=b\d/.test(url.search), route =>
+      down ? route.fulfill({ status: 502, body: '' }) : route.fallback());
+    await page.goto('/');
+    const failed = page.locator('#listError');
+    await expect(failed).toContainText('Be jo ieškoti ir filtruoti negalima.');
+    // The opening rows are nobody's answer yet, and right.
+    await expect(page.locator('#results .row')).toHaveCount(3);
+    await openFilters(page);
+    await expect(page.locator('#fElection')).toContainText('nepavyko įkelti');
+    await page.locator('#search').fill('bandomasis');
+    await expect(page.locator('#results .row')).toHaveCount(0);
+    await expect(page.locator('#count')).toHaveText('sąrašo įkelti nepavyko');
+
+    const retry = failed.getByRole('button', { name: 'Bandyti dar kartą' });
+    await retry.click();
+    await expect(retry).toBeFocused();
+    await expect(retry).toBeEnabled();
+    down = false;
+    await retry.click();
+    await expect(page.locator('#results .row .nm')).toHaveText(['Jonas BANDOMASIS']);
+    await expect(page.locator('#results .rowmain')).toBeFocused();
+    await expect(failed).toHaveCount(0);
+    await expect(page.locator('#count')).toHaveText('rasta 1');
+    await expect(page.locator('#fElection option')).toHaveCount(3);
+  });
+
+  // Whatever else asks for the list next, its arrival clears the failure.
+  for (const [name, ask] of [
+    ['typing', page => page.locator('#search').pressSequentially('bandomasis', { delay: 60 })],
+    ['the CSV', page => page.locator('#csvBtn').click()],
+    ['a view', page => selectView(page, 'switchesBtn')],
+  ]) {
+    test(`a list that failed and came with ${name} is no longer said to have failed`, async ({ page }) => {
+      await serve(page);
+      let down = true;
+      await page.route(url => url.pathname === '/people-list.json' && /v=b\d/.test(url.search), async route => {
+        if (down) return route.fulfill({ status: 502, body: '' });
+        await new Promise(resolve => setTimeout(resolve, 300));
+        return route.fallback();
+      });
+      await page.goto('/');
+      await expect(page.locator('#listError')).toBeVisible();
+      down = false;
+      await ask(page);
+      await expect(page.locator('#listError')).toHaveCount(0);
+      await expect(page.locator('#count')).toHaveText(name === 'typing' ? 'rasta 1' : 'rasta 3');
+      await expect(page.locator('#fElection option')).toHaveCount(3);
+    });
+  }
+
+  test('a slow second try leaves the focus with whoever went on meanwhile', async ({ page }) => {
+    await serve(page);
+    let answer = { status: 502, body: '' };
+    let release = null;
+    await page.route(url => url.pathname === '/people-list.json' && /v=b\d/.test(url.search), async route => {
+      if (release) await release.promise;
+      return answer ? route.fulfill(answer) : route.fallback();
+    });
+    await page.goto('/');
+    const retry = page.locator('#listError button');
+    await expect(retry).toBeVisible();
+    for (const comes of [false, true]) {
+      release = Promise.withResolvers();
+      if (comes) answer = null;
+      await retry.click();
+      await expect(retry).toHaveText('kraunama…');
+      await expect(retry).toBeFocused();
+      await page.locator('#search').focus();
+      release.resolve();
+      if (comes) await expect(page.locator('#listError')).toHaveCount(0);
+      else await expect(retry).toHaveText('Bandyti dar kartą');
+      await expect(page.locator('#search')).toBeFocused();
+    }
+  });
+
+  test('a second try that shows no row, or cannot help, still leaves the focus somewhere', async ({ page }) => {
+    const files = splitIndex(index);
+    await serve(page);
+    let answer = { status: 502, body: '' };
+    await page.route(url => url.pathname === '/people-list.json' && /v=b\d/.test(url.search), route =>
+      answer ? route.fulfill(answer) : route.fallback());
+    const retry = page.locator('#listError button');
+    for (const newer of [false, true]) {
+      answer = { status: 502, body: '' };
+      await page.goto('/');
+      await page.locator('#search').fill('qqqqq');
+      await expect(retry).toBeVisible();
+      answer = null;
+      if (newer) {
+        for (const part of ['list', 'version']) {
+          await page.route(url => url.pathname === `/people-${part}.json`, route =>
+            route.fulfill({ contentType: 'application/json', body: JSON.stringify({ ...files[part], build: 'newer' }) }));
+        }
+      }
+      await retry.press('Enter');
+      await expect(retry).toHaveCount(0);
+      await expect(newer ? page.locator('#newerData button') : page.locator('#search')).toBeFocused();
+    }
+    await page.unrouteAll({ behavior: 'ignoreErrors' });
+  });
+
+  test('when nothing loads, the list says so too and brings everything back', async ({ page }) => {
+    await serve(page);
+    let down = true;
+    await page.route(url => url.pathname === '/people-tables.json' && /v=b\d/.test(url.search), route =>
+      down ? route.fulfill({ status: 502, body: '' }) : route.fallback());
+    await page.goto('/');
+    await expect(page.locator('#bootError')).toBeVisible();
+    // In the first screen of a phone, where the pane's own message is not.
+    await expect(page.locator('#listError')).toBeInViewport();
+    down = false;
+    await page.locator('#listError button').click();
+    await expect(page.locator('#results .row')).toHaveCount(3);
+    await expect(page.locator('#bootError')).toHaveCount(0);
+    await expect(page.locator('#topstats')).toContainText('3 asmenys');
+  });
+
   test('newer data on the server is offered, not forced, on someone with a selection', async ({ page }) => {
     const files = splitIndex(index);
     let loads = 0;

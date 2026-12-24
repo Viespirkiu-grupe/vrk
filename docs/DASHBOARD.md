@@ -87,7 +87,9 @@ response carries `nosniff`, a narrow CSP and `no-referrer`.
   key or a merged-away key is rewritten to the canonical path with
   `replaceState`. Clicks use `pushState`, so Back and Forward work.
 - A path naming nobody shows „Nuoroda … nieko neatitinka.“
-- Filters and the search box are not in the URL.
+- Filters and the search box are not in the URL. What is chosen in a view's
+  own selects is kept in its history entry (`keepChoices`), so Back, Forward
+  and a reload show the same figures.
 
 | URL | File |
 |---|---|
@@ -260,6 +262,11 @@ records two people. The builder fails if any override key stops matching.
 Display rules:
 
 - A failed record load shows a banner saying the empty cells are not answers.
+- When the list does not load, a line under the count says so and offers
+  another try; under a search or a filter the opening rows go, because they
+  are not its answer.
+- A wide table keeps its first column in sight when scrolled sideways, a
+  ranking its second, the name.
 - A cell whose concept the election never asked is dimmed („form never
   asked“), apart from an unanswered question.
 - Charts scale to `ceil(max/tick) * tick` and fit their pane down to 52 px a

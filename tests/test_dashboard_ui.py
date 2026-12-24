@@ -1094,7 +1094,6 @@ class VotesAndConstituencyTests(unittest.TestCase):
         self.assertIn('"apygarda", "partijos_id"', SOURCE)
         self.assertIn('"pirmumo_balsai", "balsai_apygardoje"', SOURCE)
         self.assertIn("Daugiausiai pirmumo balsų", SOURCE)
-        self.assertIn("balsų skaičių nėra", SOURCE)
 
     def test_the_card_header_prints_no_vote_counts(self):
         # Issue #204: the counts moved off the <summary> into the opened card.

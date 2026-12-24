@@ -572,8 +572,11 @@ const TABLES = once(async () => {
     window.scrollTo(0, at);
   }
 });
-//: What the search, the facets and the counts read.
+//: What the search, the facets and the counts read. Whoever asks for it --
+//: the CSV, the workplaces, a statistics view, an old link -- `wantList`
+//: draws what came of it, or a failure it had shown would stay on screen.
 const LIST = once(async () => {
+  queueMicrotask(wantList);
   const [list] = await Promise.all([index.part("list"), TABLES.get()]);
   const { people, candidacies } = decodeList(list, INDEX);
   INDEX.people = people;
@@ -853,8 +856,10 @@ function boot() {
     updateCompareBar();
     renderList();
   });
-  // On a person's own page the list waits until someone turns to it.
-  for (const type of ["pointerenter", "focusin"]) document.getElementById("left").addEventListener(type, wantList, { once: true });
+  // On a person's own page the list waits until someone turns to it. Once it
+  // has failed they are on their way to the button that asks again.
+  const turnedTo = () => { if (!listFailed) wantList(); };
+  for (const type of ["pointerenter", "focusin"]) document.getElementById("left").addEventListener(type, turnedTo, { once: true });
   prefetchPeople(document.getElementById("results"));
   // One way in, for a click, a shared link and the Back button alike
   // (issue #147): the hash was read once at boot and assigned by showPerson,
@@ -888,19 +893,58 @@ const LIST_FAILED = "sąrašo įkelti nepavyko";
 function wantList() {
   if (listWanted) return;
   listWanted = true;
+  // The button stays the same one throughout, and not `disabled`: either
+  // would drop the focus of whoever pressed it.
+  const retry = document.querySelector("#listError button");
+  if (retry) {
+    retry.setAttribute("aria-disabled", "true");
+    retry.textContent = "kraunama…";
+    labelUnbuiltFilters("kraunama…");
+  }
   LIST.get().then(
     () => {
       const redraw = listAwaited || listFailed;
+      // The workplaces wait for the list, so its failure was theirs too.
+      if (listFailed) workplacesFailedAt = null;
       listFailed = false;
       if (redraw) renderList();
+      const waiting = !!retry && document.activeElement === retry;
+      document.getElementById("listError")?.remove();
+      if (waiting) (document.querySelector("#results .rowmain, #results button") || document.getElementById("search")).focus({ preventScroll: true });
       warmUp();
     },
     (err) => {
       listWanted = false;
       listFailed = true;
       console.error("people-list.json neįkeltas", err);
-      if (INDEX) document.getElementById("count").textContent = LIST_FAILED;
+      showListFailed(err);
     });
+}
+
+//: Beside the count, and with a way to try again. The opening rows are right
+//: without the list, but under a search or a filter they passed for its
+//: answer, so then they go.
+function showListFailed(err) {
+  document.getElementById("count").textContent = LIST_FAILED;
+  labelUnbuiltFilters("nepavyko įkelti");
+  if (listAwaited) document.getElementById("results").replaceChildren();
+  let line = document.getElementById("listError");
+  // `offerReload` has said it already, and asking again cannot help.
+  if (err.newerData) {
+    if (line?.contains(document.activeElement)) document.querySelector("#newerData button").focus({ preventScroll: true });
+    line?.remove();
+    return;
+  }
+  if (line) {
+    const retry = line.querySelector("button");
+    retry.removeAttribute("aria-disabled");
+    retry.textContent = "Bandyti dar kartą";
+    return;
+  }
+  line = document.createElement("p");
+  line.id = "listError";
+  line.append("Be jo ieškoti ir filtruoti negalima. ", retryButton("Bandyti dar kartą", wantList));
+  document.getElementById("filterrow").after(line);
 }
 
 //: Ask for the workplaces, three quarters of a megabyte that only a search
@@ -919,7 +963,11 @@ function wantWorkplaces() {
       workplacesFailedAt = performance.now();
       console.error("people-workplaces.json neįkeltas", err);
     },
-  ).then(() => { workplacesWanted = false; renderList(); });
+  ).then(() => {
+    workplacesWanted = false;
+    // Without the list they failed with it, and it says so itself.
+    if (LIST.ready) renderList();
+  });
 }
 
 //: A row someone points at or tabs to is about to be opened: its person's
@@ -1161,6 +1209,21 @@ function followFacets(redraw) {
   facetedView = { token: renderToken, redraw };
 }
 
+//: What is chosen in a view's own selects stays with its history entry, so
+//: that Back and a reload show the figures that were on screen. Returns what
+//: saves them, for a choice made without the reader's hand on the select.
+function keepChoices(...selects) {
+  const kept = (history.state && history.state.choices) || {};
+  for (const select of selects) {
+    if ([...select.options].some(option => option.value === kept[select.id])) select.value = kept[select.id];
+  }
+  const save = () => {
+    history.replaceState({ choices: Object.fromEntries(selects.map(select => [select.id, select.value])) }, "");
+  };
+  for (const select of selects) select.addEventListener("change", save);
+  return save;
+}
+
 //: The line for a view that covers everybody whatever the sidebar says.
 function facetsIgnoredLine() {
   const line = document.createElement("div");
@@ -1248,6 +1311,12 @@ function fillElectionSelect(select) {
 }
 
 let filtersBuilt = false;
+//: What the selects say until the list they are made from is in.
+function labelUnbuiltFilters(text) {
+  if (filtersBuilt) return;
+  for (const option of document.querySelectorAll("#filters option")) option.textContent = text;
+}
+
 function buildFilters() {
   if (filtersBuilt) return;
   filtersBuilt = true;
@@ -1793,6 +1862,13 @@ function updateScrollWrap(wrap) {
   const max = wrap.scrollWidth - wrap.clientWidth;
   wrap.toggleAttribute("data-more-left", max > 1 && wrap.scrollLeft > 1);
   wrap.toggleAttribute("data-more-right", max > 1 && wrap.scrollLeft < max - 1);
+  // Measured at every scroll: a ranking's name column is the second one, and
+  // moves until the rank before it has gone.
+  const table = wrap.querySelector(":scope > table");
+  const cell = table?.rows[0]?.cells[table.classList.contains("ranking") ? 1 : 0];
+  const sticky = cell && getComputedStyle(cell).position === "sticky"
+    ? cell.getBoundingClientRect().right - wrap.getBoundingClientRect().left : 0;
+  wrap.style.setProperty("--sticky", `${Math.max(0, Math.round(sticky))}px`);
 }
 
 function measureScrollWrap(wrap) {
@@ -1801,10 +1877,6 @@ function measureScrollWrap(wrap) {
   // inside a wrapper of the same size resizes only itself.
   const content = wrap.firstElementChild;
   if (content && !scrollWrapContent.has(content)) { scrollWrapContent.add(content); scrollWraps.observe(content); }
-  const cell = wrap.querySelector(":scope > table")?.rows[0]?.cells[0];
-  const sticky = cell && getComputedStyle(cell).position === "sticky"
-    ? cell.getBoundingClientRect().right - wrap.getBoundingClientRect().left : 0;
-  wrap.style.setProperty("--sticky", `${Math.max(0, Math.round(sticky))}px`);
   // A classic scrollbar is part of the box the mask covers; keep it opaque.
   wrap.style.setProperty("--bar", `${wrap.offsetHeight - wrap.clientHeight}px`);
   wrap.style.setProperty("--vbar", `${wrap.offsetWidth - wrap.clientWidth}px`);
@@ -2616,6 +2688,7 @@ function showAggregates() {
   fillElectionSelect(select);
   const filtered = document.getElementById("fElection").value;
   if (filtered) select.value = filtered;
+  const save = keepChoices(select);
   bar.append(heading, select);
   root.appendChild(bar);
   const note = document.createElement("div");
@@ -2750,7 +2823,11 @@ function showAggregates() {
           `iš viso ${fmtInt(withVotes.reduce((n, [, e]) => n + e.v, 0))}, mediana ${fmtInt(median(withVotes.map(([, e]) => e.v)))}.`
         : withRace.length
           ? `Balsai apygardoje žinomi ${fmtInt(withRace.length)} iš ${fmtInt(total)} kandidatavimų (${pct(withRace.length, total)}).`
-          : "Šių rinkimų įrašuose balsų skaičių nėra: VRK rezultatus skelbia puslapiuose, kurių korpusas neskaito (žr. docs/CANDIDACIES.md, votes_source)."
+          : INDEX.people.some(p => p.e.some(e => (e.v ?? e.cv) != null && inElection(e, id)))
+            ? "Pagal šiuos filtrus rodomų kandidatų balsų skaičių duomenyse nėra."
+            : ELECTIONS.get(id).date < "2000"  // the councils of 1997, and no other
+              ? "VRK paskelbė tik šių rinkimų sąrašų balsus, kandidatų balsų nėra."
+              : "Šių rinkimų balsų skaičių čia nėra. VRK juos skelbia atskiruose rezultatų puslapiuose, kurie dar nesurinkti."
     );
     const ranking = (title, key, unit) => {
       const rows = pairs.filter(([, e]) => e[key] != null).sort((a, b) => b[1][key] - a[1][key]).slice(0, 10);
@@ -2919,7 +2996,7 @@ function showAggregates() {
   select.addEventListener("change", render);
   followFacets((changed) => {
     const election = document.getElementById("fElection").value;
-    if (changed === "fElection" && election) select.value = election;
+    if (changed === "fElection" && election) { select.value = election; save(); }
     render();
   });
   render();
@@ -2954,6 +3031,7 @@ function showNominator() {
   if (select.options.length && !select.options[0].value) select.options[0].remove();
   const chosen = document.getElementById("fParty").value;
   if (chosen) select.value = chosen;
+  const save = keepChoices(select);
   bar.append(heading, select);
   root.appendChild(bar);
   const note = document.createElement("div");
@@ -3086,7 +3164,7 @@ function showNominator() {
   select.addEventListener("change", render);
   followFacets((changed) => {
     const party = document.getElementById("fParty").value;
-    if (changed === "fParty" && party) select.value = party;
+    if (changed === "fParty" && party) { select.value = party; save(); }
     render();
   });
   render();
@@ -3258,6 +3336,7 @@ function showMovers() {
       holder.prepend(note);
     }
   }
+  keepChoices(document.getElementById("mvSeries"), document.getElementById("mvDir"));
   document.getElementById("mvSeries").addEventListener("change", render);
   document.getElementById("mvDir").addEventListener("change", render);
   followFacets(render);
