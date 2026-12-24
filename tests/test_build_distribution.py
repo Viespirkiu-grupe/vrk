@@ -23,6 +23,7 @@ import shutil
 import sqlite3
 import subprocess
 import sys
+import tarfile
 import tempfile
 import unittest
 import unittest.mock
@@ -674,6 +675,51 @@ class UnpackOverAnOlderTree(unittest.TestCase):
         self.assertTrue((outside / "photos" / "kazys-x-9.jpg").is_file())
         self.assertTrue((photos / "ona-a-1.jpg").is_file())
         self.assertFalse((self.into / ELECTION / "ona-a-1.json").exists())
+
+    def portraits_tar(self, *names: str) -> tuple[Path, Path]:
+        """A release's tar of `names`, and the portraits/ of an older one."""
+        portraits = self.root / "portraits"
+        portraits.mkdir()
+        for name in (*names, "pgone.webp"):
+            (portraits / name).write_bytes(b"RIFF" + name.encode() * 200)
+        (portraits / "readme.txt").write_text("not a portrait", encoding="utf-8")
+        tar_path = self.root / "vrk-web-portraits.tar"
+        with tarfile.open(tar_path, "w") as tar:
+            for name in names:
+                tar.add(portraits / name, arcname=f"portraits/{name}")
+        return tar_path, portraits
+
+    def test_prune_removes_the_web_portraits_the_tar_does_not_list(self):
+        tar_path, portraits = self.portraits_tar("pona.webp", "prasa.webp")
+        code, _, err = self.run_main("--web-portraits", str(tar_path))
+        self.assertEqual(code, 1)
+        self.assertIn("pgone.webp: not in the release's tar", err)
+        self.assertTrue((portraits / "pgone.webp").is_file())
+        inode = portraits.stat().st_ino
+        code, out, _ = self.run_main("--web-portraits", str(tar_path), "--prune")
+        self.assertEqual(code, 0)
+        self.assertIn(f"removed {portraits / 'pgone.webp'}\n", out)
+        self.assertEqual({path.name for path in portraits.iterdir()}, {"pona.webp", "prasa.webp", "readme.txt"})
+        self.assertEqual(portraits.stat().st_ino, inode, "the container has this directory mounted")
+
+    def test_a_tar_not_yet_unpacked_is_reported(self):
+        tar_path, portraits = self.portraits_tar("pona.webp")
+        (portraits / "pona.webp").unlink()
+        code, _, err = self.run_main("--web-portraits", str(tar_path), "--prune")
+        self.assertEqual(code, 1)
+        self.assertIn("lacks 1 portrait(s) of the tar", err)
+
+    def test_a_cut_off_tar_removes_nothing(self):
+        tar_path, portraits = self.portraits_tar("pona.webp", "prasa.webp")
+        with tarfile.open(tar_path) as tar:
+            second = tar.getmembers()[1]
+        # Where tarfile notices nothing: inside the second member's header.
+        tar_path.write_bytes(tar_path.read_bytes()[: second.offset + 100])
+        with tarfile.open(tar_path) as tar:
+            self.assertEqual(tar.getnames(), ["portraits/pona.webp"])
+        with self.assertRaisesRegex(SystemExit, "cut off"):
+            self.run_main("--web-portraits", str(tar_path), "--prune")
+        self.assertTrue((portraits / "prasa.webp").is_file())
 
     def test_an_empty_database_removes_nothing(self):
         self.sql("DELETE FROM records")

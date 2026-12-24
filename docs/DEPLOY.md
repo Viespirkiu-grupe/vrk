@@ -17,16 +17,19 @@ On the server, with Docker, `gh` and `python3`:
    `data/` and `portraits/`.
 
    ```bash
-   gh release download corpus-YYYY-MM-DD --pattern 'vrk-corpus.sqlite.gz' --pattern 'vrk-web-portraits.tar'
-   python3 scripts/unpack_corpus.py vrk-corpus.sqlite.gz --no-photos --compact --prune
+   gh release download corpus-YYYY-MM-DD --clobber --pattern 'vrk-corpus.sqlite.gz' --pattern 'vrk-web-portraits.tar'
    tar -xf vrk-web-portraits.tar
+   python3 scripts/unpack_corpus.py vrk-corpus.sqlite.gz --no-photos --compact --prune --web-portraits vrk-web-portraits.tar
    ```
 
-   `--prune` deletes the records an older release had and this one does not,
-   so that a person removed from the release leaves the site too.
+   `--prune` deletes the records and portraits an older release had and this
+   one does not, so that a person removed from the release leaves the site
+   too. It prints each one. The script needs only Python's standard library:
+   there is nothing to install.
 
-   The script needs only Python's standard library: there is nothing to
-   install.
+   Releases after `corpus-2026-10-24` also have the database as
+   `vrk-corpus.sqlite.xz`, a third of the size. Name it in both commands
+   instead.
 
 3. **Copy the settings.** Then check `.env`: the user ID in it must be able
    to read `data/` and `portraits/` and write `dashboard/`.

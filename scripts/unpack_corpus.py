@@ -37,6 +37,10 @@ prints each one. Without it nothing is ever deleted: on a scraper's own
 machine `data/` may be ahead of the release. Naming elections looks inside
 those alone.
 
+`tar -xf vrk-web-portraits.tar` removes no picture either. `--web-portraits`
+with that tar's name, once it is unpacked, treats the pictures it does not
+list the same way.
+
 **What comes back.** Under the `full` profile, the corpus: same records, same
 key order, same bytes. Verified on a real election — a `full` build of
 `2019-prezidento` unpacked into an empty directory and `diff -r` against
@@ -70,9 +74,11 @@ import gzip
 import hashlib
 import json
 import lzma
+import os
 import shutil
 import sqlite3
 import sys
+import tarfile
 import tempfile
 from collections import Counter
 from collections.abc import Iterator
@@ -87,6 +93,9 @@ from scraper.shared.files import PORTRAIT_KEYS, write_json  # noqa: E402
 
 ANOMALIES_NAME = "anomalies.jsonl"
 PHOTOS_DIR = "photos"
+
+#: The directory inside vrk-web-portraits.tar, unpacked beside `data/`.
+WEB_PORTRAITS_DIR = "portraits"
 
 #: How a release's database is compressed, by its suffix.
 COMPRESSED = {".gz": gzip.open, ".xz": lzma.open}
@@ -241,6 +250,41 @@ def clear_stale(
                 counts[count] += 1
             else:
                 left.append(f"{target}: not in the database, and not removed: a symlink leads out of {into}")
+    return left
+
+
+def listed_portraits(tar_path: Path) -> set[str]:
+    """The `.webp` names in the release's vrk-web-portraits.tar."""
+    prefix = f"{WEB_PORTRAITS_DIR}/"
+    with tarfile.open(tar_path) as tar:
+        names = {name[len(prefix):] for name in tar.getnames() if name.startswith(prefix) and name.endswith(".webp")}
+    # A whole tar ends in two empty blocks. tarfile reads one cut off between
+    # two members without a word, and --prune would drop every later picture.
+    with open(tar_path, "rb") as handle:
+        handle.seek(-1024, os.SEEK_END)
+        whole = not any(handle.read())
+    if not whole or not names:
+        raise SystemExit(f"{tar_path} is cut off or holds no web portraits. Download it again.")
+    return names
+
+
+def clear_stale_portraits(directory: Path, listed: set[str], prune: bool, counts: Counter[str]) -> list[str]:
+    """`clear_stale` for the web portraits. Returns what is still wrong.
+
+    File by file, never by putting a new directory in the old one's place:
+    the site's container has this very directory mounted (compose.sample.yml)
+    and would serve the old one until it restarts.
+    """
+    on_disk = {path.name for path in directory.glob("*.webp")}
+    left: list[str] = []
+    for name in sorted(on_disk - listed):
+        if prune and remove(directory / name, directory):
+            counts["web_portraits_removed"] += 1
+        else:
+            counts["stale"] += 1
+            left.append(f"{directory / name}: not in the release's tar")
+    if listed - on_disk:
+        left.append(f"{directory}/ lacks {len(listed - on_disk)} portrait(s) of the tar: unpack it there first")
     return left
 
 
@@ -427,17 +471,25 @@ def main() -> int:
         help="Delete the records the database does not hold, with their portraits, and print"
         " each. Without it they are reported and the script exits non-zero.",
     )
+    parser.add_argument(
+        "--web-portraits",
+        type=Path,
+        metavar="TAR",
+        help=f"The release's vrk-web-portraits.tar, already unpacked: treat the {WEB_PORTRAITS_DIR}/*.webp"
+        " beside the output directory that it does not list as --prune says.",
+    )
     args = parser.parse_args()
 
     if not args.database.is_file():
         print(f"No such file: {args.database}", file=sys.stderr)
         return 2
 
+    listed = listed_portraits(args.web_portraits) if args.web_portraits else None
     with plain_database(args.database, args.into) as database:
-        return run(args, database)
+        return run(args, database, listed)
 
 
-def run(args: argparse.Namespace, database: Path) -> int:
+def run(args: argparse.Namespace, database: Path, listed: set[str] | None) -> int:
     """The unpacking itself, from a `database` SQLite can open."""
     connection = sqlite3.connect(database)
     try:
@@ -472,6 +524,8 @@ def run(args: argparse.Namespace, database: Path) -> int:
         compact=args.compact,
         prune=args.prune,
     )
+    if listed is not None:
+        problems += clear_stale_portraits(args.into.parent / WEB_PORTRAITS_DIR, listed, args.prune, counts)
     print(
         f"wrote {counts['records']} record(s) across {counts['elections']} election(s)"
         f" into {args.into}/"
@@ -481,11 +535,12 @@ def run(args: argparse.Namespace, database: Path) -> int:
         + (f", {counts['anomalies']} anomaly event(s)" if counts["anomalies"] else "")
         + (f"; removed {counts['removed']} record(s) the database lacks" if counts["removed"] else "")
         + (f" and {counts['photos_removed']} portrait(s)" if counts["photos_removed"] else "")
+        + (f"; removed {counts['web_portraits_removed']} web portrait(s)" if counts["web_portraits_removed"] else "")
     )
     if counts["stale"]:
         print(
-            f"{counts['stale']} record(s) under {args.into}/ are not in the database."
-            " If they were removed from the release, --prune deletes them.",
+            f"{counts['stale']} file(s) here are not in the release."
+            " If they were removed from it, --prune deletes them.",
             file=sys.stderr,
         )
     for problem in problems[:20]:
