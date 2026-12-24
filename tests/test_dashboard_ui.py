@@ -1698,7 +1698,8 @@ class FacetUsabilityTests(unittest.TestCase):
         self.assertIn("searchTimer = setTimeout(renderList, SEARCH_DEBOUNCE_MS);", SOURCE)
         self.assertNotIn('addEventListener("input", renderList)', SOURCE)
         # A select fires once, so the facets stay immediate.
-        self.assertIn('document.getElementById(id).addEventListener("change", renderList);', SOURCE)
+        self.assertIn('document.getElementById(id).addEventListener("change", () => facetChanged(id));', SOURCE)
+        self.assertRegex(SOURCE, r"function facetChanged\(selectId\) \{\n  renderList\(\);")
 
 
 @unittest.skipIf(NODE is None, "node not installed — behavioural checks skipped")
@@ -1888,7 +1889,9 @@ class CsvRowTests(unittest.TestCase):
                 r"^function roleLabel\(e\) \{.*?^\}",
                 r"^function electedLabel\(e\) \{.*?^\}",
                 r"^function candidacyMatches\(e, f\) \{.*?^\}",
-                r"^function personMatches\(p, q, f\) \{.*?^\}",
+                r"^const saysOf = .*?;$",
+                r"^function personMatches\(p, words, f\) \{.*?^\}",
+                r"^const searchWords = .*?;$",
                 r"^function csvField\(value\) \{.*?^\}",
                 r"^function csvMoney\(value\) \{.*?^\}",
                 r"^function exportCSV\(\) \{.*?^\}",

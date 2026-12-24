@@ -57,15 +57,27 @@ function moneyCell(value, record) {
   return fmtEUR(declaredInLitas(record) ? n / LITAS_PER_EURO : n);
 }
 
+//: The forms filed for elections before 2004 state income after tax, and
+//: every later one before it („Gauta pajamų (be mokesčių) suma“, then „Gautų
+//: pajamų suma“; scraper/shared/deklaracijos.py). The figures are shown as
+//: declared, so whatever sets them side by side says which is which.
+const incomeIsNet = (id) => ((ELECTIONS.get(id) || {}).date || "9") < "2004";
+const NET_INCOME_NOTE = "Iki 2004 m. rinkimų pajamos deklaruotos atskaičius mokesčius, vėliau — prieš mokesčius, "
+  + "todėl tiesiogiai nepalyginamos.";
+
 // The income row resolves through the `deklaruotos-pajamos` concept, so the
 // 1996-2000 records whose declared total the page contradicts show the
 // employment row they do publish, said in so many words rather than left
 // blank. See declaredIncome() in lib/finance.js.
-function incomeCell(value, record) {
+function incomeCell(value, record, candidacy) {
   const income = declaredIncome(record.normalized || {});
   if (income.value == null) return null;
   const shown = fmtEUR(declaredInLitas(record) ? income.value / LITAS_PER_EURO : income.value);
-  return income.employmentOnly ? `${shown} (darbo santykiai)` : shown;
+  const notes = [
+    income.employmentOnly && "darbo santykiai",
+    candidacy && incomeIsNet(candidacy.id) && "atskaičius mokesčius",
+  ].filter(Boolean);
+  return notes.length ? `${shown} (${notes.join(", ")})` : shown;
 }
 
 // Education is an object -- {aprasas, irasai:[{issilavinimas,
@@ -364,6 +376,7 @@ const CONCEPT_ROWS = [
   { concept: "pinigines-lesos", format: moneyCell },
   { concept: "gautos-pajamos", format: incomeCell },
   { concept: "turtas-ir-pinigines-lesos", format: moneyCell },
+  { concept: "turtas-ir-vertybiniai-popieriai", format: moneyCell },
   { concept: "turtas-ir-pinigines-lesos-metu-pradzioje", format: moneyCell },
   { concept: "kalendoriniais-metais-isigytas-turtas", format: moneyCell },
   { concept: "gautos-pajamos-darbo-santykiu", format: moneyCell },
@@ -639,11 +652,13 @@ async function exportCSVWhenReady() {
 // every party that nominated them. Each candidacy's workplace/position string
 // is searched beside it once that file is in, so the box also answers
 // "valstiečių" or "Vilniaus universitetas" (issue #87).
+//: The birth date tells namesakes apart: 1,849 names belong to more than one
+//: person.
 function searchText(p) {
   const names = [p.k, ...(p.ak || [])].map(k => k.slice(0, k.lastIndexOf("|")));
   const partyNames = [...new Set(p.e.map(e => e.p).filter(Boolean))]
     .flatMap(id => { const party = INDEX.parties[id] || {}; return [party.n, party.f]; });
-  return [p.n, ...names, ...partyNames];
+  return [p.n, p.b, ...names, ...partyNames];
 }
 
 //: `fold` over many people's texts at once: normalising one long string costs
@@ -797,6 +812,7 @@ function boot() {
     // A fragment-only move (an in-page anchor) is not a new view, except a
     // pasted `/#<pid>` on the front page, which is the legacy person link.
     if (location.pathname === routedPath && !(location.pathname === "/" && location.hash.length > 1)) return;
+    arriving = false;
     route();
   });
   TABLES.get().then(() => { drawStats(); renderList(); }, bootFailed);
@@ -874,7 +890,18 @@ let routedPath = null;
 //: path again redraws without a second entry.
 function navigate(path) {
   if (path !== location.pathname + location.search || location.hash) history.pushState(null, "", path);
+  arriving = false;
   route();
+}
+
+//: Whether the view on screen is the one the page was opened at. Its pane is
+//: not focused: nobody has moved yet, and the browser draws its keyboard
+//: ring around all of it.
+let arriving = true;
+
+//: Bring the pane's top into view, below the list on a phone.
+function revealPane() {
+  document.getElementById("person").scrollIntoView({ block: "start" });
 }
 
 //: Point the URL at what is on screen without a history entry or a reroute.
@@ -917,6 +944,7 @@ function route() {
   setTitle(document.getElementById(view).textContent.trim());
   wantList();
   whenLoaded(reads, show);
+  if (arriving) revealPane();
 }
 
 function nobody(key) {
@@ -933,6 +961,12 @@ function openPeople(keys, draw) {
     const found = [...new Map(people.filter(Boolean).map(p => [p.pid, p])).values()];
     if (found.length !== keys.length || !draw(found)) nobody(keys.join(","));
   });
+  // Before the records are in, or a tap on a phone, where the pane is below
+  // the list, showed nothing until they were: 0.6 to 3.5 seconds.
+  const row = [...document.querySelectorAll("#results .row")]
+    .find(el => el.querySelector(".rowmain").pathname === location.pathname);
+  if (row) markActiveRow(row.dataset.key);
+  revealPane();
 }
 
 function openPerson([person]) {
@@ -1031,6 +1065,19 @@ function updateFilterToggle() {
   const toggle = document.getElementById("filterToggle");
   const open = !document.getElementById("filters").hidden;
   toggle.textContent = `Filtrai${count ? ` (${count})` : ""} ${open ? "▴" : "▾"}`;
+}
+
+//: A statistics view follows the sidebar's facets while it is on screen. It
+//: gives its own redraw rather than being opened anew, which would lose the
+//: choices made in it.
+let facetedView = null;
+function followFacets(redraw) {
+  facetedView = { token: renderToken, redraw };
+}
+
+function facetChanged(selectId) {
+  renderList();
+  if (facetedView && facetedView.token === renderToken) facetedView.redraw(selectId);
 }
 
 function resetFilters() {
@@ -1261,7 +1308,7 @@ function buildFilters() {
   addOption(fWon, "unknown", "be rezultatų duomenų");
 
   for (const id of ["fElection", "fParty", "fMunicipality", "fConstituency", "fRole", "fWon", "fNationality"]) {
-    document.getElementById(id).addEventListener("change", renderList);
+    document.getElementById(id).addEventListener("change", () => facetChanged(id));
   }
 }
 
@@ -1299,17 +1346,22 @@ function candidacyMatches(e, f) {
   return true;
 }
 
-function personMatches(p, q, f) {
-  if (q && !p._f.includes(q) && !(p._w && p._w.includes(q))) return false;
+const saysOf = (p, text) => p._f.includes(text) || (p._w ? p._w.includes(text) : false);
+
+//: Every word somewhere, not the query as one string: a skipped middle name
+//: („Kazimira Prunskienė“ is recorded with two given names, as 2,214 people
+//: are) or a name with a party beside it („Kubilius TS-LKD“) found nobody.
+function personMatches(p, words, f) {
+  if (!words.every(word => saysOf(p, word))) return false;
   if (f.any && !p.e.some(e => candidacyMatches(e, f))) return false;
   return true;
 }
 
-// Matching stops at MATCH_CAP so a bare search does not walk all 60k people;
-// only the first RENDER_LIMIT rows are built. The count says both numbers --
+const searchWords = () => fold(document.getElementById("search").value).split(/\s+/).filter(Boolean);
+
+// Only the first RENDER_LIMIT rows are built. The count says both numbers --
 // it used to report the match count alone ("5,000+ shown") while 300 rows
 // existed, which read as a claim about what was on screen.
-const MATCH_CAP = 5000;
 const RENDER_LIMIT = 300;
 
 function latestPartyId(p) {
@@ -1317,30 +1369,32 @@ function latestPartyId(p) {
   return null;
 }
 
-//: The people a search and the facets leave, up to MATCH_CAP. Without either
-//: that is everybody, whose first rows the tables already carry.
-function matchingPeople(q, f) {
-  if (!q && !f.any) {
-    const people = LIST.ready ? INDEX.people : FIRST_PEOPLE;
-    return { rows: people, total: Math.min(LIST.ready ? people.length : INDEX.stats.persons, MATCH_CAP) };
+//: The people a search and the facets leave: those with the words side by
+//: side first, so that „Vilniaus universitetas“ is not lost among everyone
+//: who has a „Vilniaus“ and a „universitetas“. Without either it is
+//: everybody, whose first rows the tables already carry.
+function matchingPeople(words, f) {
+  if (!words.length && !f.any) {
+    return LIST.ready
+      ? { rows: INDEX.people, total: INDEX.people.length }
+      : { rows: FIRST_PEOPLE, total: INDEX.stats.persons };
   }
-  if (q) foldNames(INDEX.people.length);
-  const rows = [];
+  if (words.length) foldNames(INDEX.people.length);
+  const phrase = words.join(" ");
+  const rows = [], scattered = [];
   for (const p of INDEX.people) {
-    if (!personMatches(p, q, f)) continue;
-    rows.push(p);
-    if (rows.length >= MATCH_CAP) break;
+    if (personMatches(p, words, f)) (words.length < 2 || saysOf(p, phrase) ? rows : scattered).push(p);
   }
-  return { rows, total: rows.length };
+  return { rows: rows.concat(scattered), total: rows.length + scattered.length };
 }
 
 function renderList() {
   updateFilterToggle();
   if (!INDEX) return;
-  const q = fold(document.getElementById("search").value.trim());
+  const words = searchWords();
   const f = activeFilters();
   const countLine = document.getElementById("count");
-  if ((q || f.any) && !LIST.ready) {
+  if ((words.length || f.any) && !LIST.ready) {
     // The rows on screen stay until there is an answer to replace them with.
     countLine.textContent = "kraunama…";
     listAwaited = true;
@@ -1348,11 +1402,11 @@ function renderList() {
     return;
   }
   listAwaited = false;
-  const { rows, total } = matchingPeople(q, f);
+  const { rows, total } = matchingPeople(words, f);
   const shown = Math.min(rows.length, RENDER_LIMIT);
   // Workplaces are their own file, asked for by the first search.
-  const searching = q && WORKPLACES.loading;
-  countLine.textContent = `rasta ${fmtInt(total)}${total >= MATCH_CAP ? "+" : ""}` +
+  const searching = words.length > 0 && WORKPLACES.loading;
+  countLine.textContent = `rasta ${fmtInt(total)}` +
     (shown < total ? ` · rodoma ${fmtInt(shown)}` : "") +
     (searching ? " · ieškoma darbovietėse…" : "");
   const frag = document.createDocumentFragment();
@@ -1394,7 +1448,10 @@ function renderList() {
     const cnt = document.createElement("span");
     cnt.className = "cnt";
     cnt.textContent = `Rinkimų: ${p.e.length}`;
-    div.append(box, main, cnt);
+    const mark = document.createElement("label");
+    mark.className = "cmpmark";
+    mark.append(box);
+    div.append(mark, main, cnt);
     main.addEventListener("keydown", (ev) => {
       const move = (row) => row && row.querySelector(".rowmain");
       if (ev.key === "ArrowDown" && move(div.nextElementSibling)) {
@@ -1443,8 +1500,8 @@ function updateCompareBar() {
 // ---------------------------------------------------------------------------
 
 function exportCSV() {
-  const q = fold(document.getElementById("search").value.trim());
-  if (q) foldNames(INDEX.people.length);
+  const words = searchWords();
+  if (words.length) foldNames(INDEX.people.length);
   const f = activeFilters();
   const header = [
     // `rinkimai` is the slug, and `rinkimu_pavadinimas` its registry name:
@@ -1464,7 +1521,7 @@ function exportCSV() {
   ];
   const rows = [header];
   for (const p of INDEX.people) {
-    if (!personMatches(p, q, f)) continue;
+    if (!personMatches(p, words, f)) continue;
     for (const e of p.e) {
       if (f.any && !candidacyMatches(e, f)) continue;
       const m = e.m || [];
@@ -1617,7 +1674,7 @@ function measureScrollWrap(wrap) {
   // inside a wrapper of the same size resizes only itself.
   const content = wrap.firstElementChild;
   if (content && !scrollWrapContent.has(content)) { scrollWrapContent.add(content); scrollWraps.observe(content); }
-  const cell = wrap.querySelector(":scope > table")?.rows[0]?.cells[0];
+  const cell = wrap.querySelector(":scope > .chart > .chart-axis") || wrap.querySelector(":scope > table")?.rows[0]?.cells[0];
   const sticky = cell && getComputedStyle(cell).position === "sticky"
     ? cell.getBoundingClientRect().right - wrap.getBoundingClientRect().left : 0;
   wrap.style.setProperty("--sticky", `${Math.max(0, Math.round(sticky))}px`);
@@ -1846,7 +1903,7 @@ function donationSections(sections) {
   for (const [key, section] of sections) {
     const block = document.createElement("div"); block.className = "campaign-subsection";
     const records = Array.isArray(section.records) ? section.records : [];
-    const h = document.createElement("h5");
+    const h = document.createElement("h3");
     h.textContent = `${section.title || labelFor(key)}${records.length ? ` (${fmtInt(records.length)})` : ""}`;
     block.appendChild(h);
     for (const note of [section.message, section.status]) {
@@ -2130,14 +2187,14 @@ async function showPerson(p) {
   // the full-resolution archive, not something this page loads.
   showPortrait(head, portrait, token);
   const hd = document.createElement("div");
-  const h2 = document.createElement("h2"); h2.textContent = p.n;
+  const heading = document.createElement("h1"); heading.textContent = p.n;
   const meta = document.createElement("div"); meta.className = "meta";
   const won = p.e.filter(e => e.w === true).length;
   const unknown = p.e.filter(e => e.w === undefined).length;
   meta.textContent = (p.b ? `Gimė ${p.b} · ` : "Gimimo data nežinoma · ") +
     `rinkimų: ${p.e.length}, laimėta: ${won}` +
     (unknown ? `, be rezultatų duomenų: ${unknown}` : "");
-  hd.append(h2, meta);
+  hd.append(heading, meta);
   // Who fielded them, in time order (issue #195): consecutive candidacies
   // under one nominator merge into a run with its years, and a return to an
   // earlier nominator is a new run.
@@ -2188,7 +2245,7 @@ async function showPerson(p) {
       }
       for (const [sec, val] of sections) {
         const wrap = document.createElement("div"); wrap.className = "sec";
-        const h = document.createElement("h4"); h.textContent = labelFor(sec);
+        const h = document.createElement("h2"); h.textContent = labelFor(sec);
         wrap.appendChild(h);
         wrap.appendChild(sec === "politines-kampanijos-dalyvio-duomenys" ? renderCampaign(val, e) : renderValue(val, sec));
         body.appendChild(wrap);
@@ -2259,8 +2316,8 @@ async function showPerson(p) {
   // `focus()` alone scrolls the nearest edge into view, which on a phone --
   // where the pane is 3,000 px of a scrolling document -- landed 1,095 px
   // *below* the person's name. Focus without scrolling, then align the top.
-  root.focus({ preventScroll: true });
-  root.scrollIntoView({ block: "start" });
+  // The scrolling was done when the link was followed (`openPeople`).
+  if (!arriving) root.focus({ preventScroll: true });
   announce(
     `${p.n}: ${fmtInt(p.e.length)} ${plural(p.e.length, "kandidatavimas", "kandidatavimai", "kandidatavimų")}` +
     (failed.length ? `, ${fmtInt(failed.length)} neįkelta` : "")
@@ -2291,10 +2348,10 @@ async function showCompare() {
   const failed = perPerson.flatMap(([, , bad]) => bad);
 
   root.innerHTML = "";
-  const h2 = document.createElement("h2");
-  h2.style.cssText = "margin:0 0 4px;font-size:20px";
-  h2.textContent = "Asmenų palyginimas";
-  root.appendChild(h2);
+  const heading = document.createElement("h1");
+  heading.style.cssText = "margin:0 0 4px;font-size:20px";
+  heading.textContent = "Asmenų palyginimas";
+  root.appendChild(heading);
   const compareBanner = failureBanner(failed);
   if (compareBanner) root.appendChild(compareBanner);
   const note = document.createElement("div");
@@ -2353,8 +2410,8 @@ async function showCompare() {
   }
   wrap.appendChild(t);
   root.appendChild(wrap);
-  focusPane();
-  announce(`Palyginami ${persons.length} asmenys.`);
+  if (!arriving) root.focus({ preventScroll: true });
+  announce(`Palyginami ${persons.length} ${plural(persons.length, "asmuo", "asmenys", "asmenų")}.`);
 }
 
 // ---------------------------------------------------------------------------
@@ -2431,9 +2488,9 @@ function showAggregates() {
 
   const bar = document.createElement("div");
   bar.style.cssText = "display:flex;gap:12px;align-items:center;margin-bottom:4px;flex-wrap:wrap";
-  const h2 = document.createElement("h2");
-  h2.style.cssText = "margin:0;font-size:20px";
-  h2.textContent = "Rinkimų suvestinė";
+  const heading = document.createElement("h1");
+  heading.style.cssText = "margin:0;font-size:20px";
+  heading.textContent = "Rinkimų suvestinė";
   const select = document.createElement("select");
   select.id = "aggElection";
   select.setAttribute("aria-label", "Suvestinės rinkimai");
@@ -2441,7 +2498,7 @@ function showAggregates() {
   fillElectionSelect(select);
   const filtered = document.getElementById("fElection").value;
   if (filtered) select.value = filtered;
-  bar.append(h2, select);
+  bar.append(heading, select);
   root.appendChild(bar);
   const note = document.createElement("div");
   note.className = "aggnote";
@@ -2493,7 +2550,7 @@ function showAggregates() {
 
     const section = (title, denominatorText) => {
       const wrap = document.createElement("div"); wrap.className = "sec";
-      const h = document.createElement("h4"); h.textContent = title;
+      const h = document.createElement("h2"); h.textContent = title;
       wrap.appendChild(h);
       if (denominatorText) {
         const d = document.createElement("div"); d.className = "aggnote";
@@ -2735,6 +2792,11 @@ function showAggregates() {
     }
   }
   select.addEventListener("change", render);
+  followFacets((changed) => {
+    const election = document.getElementById("fElection").value;
+    if (changed === "fElection" && election) select.value = election;
+    render();
+  });
   render();
 }
 
@@ -2754,9 +2816,9 @@ function showNominator() {
 
   const bar = document.createElement("div");
   bar.style.cssText = "display:flex;gap:12px;align-items:center;margin-bottom:4px;flex-wrap:wrap";
-  const h2 = document.createElement("h2");
-  h2.style.cssText = "margin:0;font-size:20px";
-  h2.textContent = "Iškėlėjo suvestinė";
+  const heading = document.createElement("h1");
+  heading.style.cssText = "margin:0;font-size:20px";
+  heading.textContent = "Iškėlėjo suvestinė";
   const select = document.createElement("select");
   select.id = "nominatorPick";
   select.setAttribute("aria-label", "Suvestinės iškėlėjas");
@@ -2767,7 +2829,7 @@ function showNominator() {
   if (select.options.length && !select.options[0].value) select.options[0].remove();
   const chosen = document.getElementById("fParty").value;
   if (chosen) select.value = chosen;
-  bar.append(h2, select);
+  bar.append(heading, select);
   root.appendChild(bar);
   const note = document.createElement("div");
   note.className = "aggnote";
@@ -2858,7 +2920,7 @@ function showNominator() {
       entry.n += 1;
       if (e.w === true) entry.won += 1;
     }
-    const h = document.createElement("h4");
+    const h = document.createElement("h2");
     h.textContent = "Dažniausiai kelti asmenys";
     h.style.cssText = "margin:16px 0 6px;font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)";
     holder.appendChild(h);
@@ -2881,6 +2943,11 @@ function showNominator() {
     holder.appendChild(pwrap);
   }
   select.addEventListener("change", render);
+  followFacets((changed) => {
+    const party = document.getElementById("fParty").value;
+    if (changed === "fParty" && party) select.value = party;
+    render();
+  });
   render();
 }
 
@@ -2897,10 +2964,10 @@ function showCoverage() {
   clearActiveRows();
   const root = document.getElementById("person");
   root.innerHTML = "";
-  const h2 = document.createElement("h2");
-  h2.style.cssText = "margin:0 0 4px;font-size:20px";
-  h2.textContent = "Ką klausė kiekvienų rinkimų anketa";
-  root.appendChild(h2);
+  const heading = document.createElement("h1");
+  heading.style.cssText = "margin:0 0 4px;font-size:20px";
+  heading.textContent = "Ką klausė kiekvienų rinkimų anketa";
+  root.appendChild(heading);
   const coverage = INDEX.coverage;
   if (!coverage) {
     const missing = document.createElement("div");
@@ -2924,7 +2991,10 @@ function showCoverage() {
   for (const e of elections) {
     const th = document.createElement("th");
     th.className = "vert";
-    th.textContent = electionShortName(e.id);
+    // Turned inside its cell: a cell turned whole turns its borders too.
+    const turned = document.createElement("span");
+    turned.textContent = electionShortName(e.id);
+    th.appendChild(turned);
     th.title = electionName(e.id);
     head.appendChild(th);
   }
@@ -2950,7 +3020,8 @@ function showCoverage() {
       td.textContent = String(Math.round(share));
       // From 97 % lightness (nobody answered) to 40 % (everybody did).
       td.style.background = `hsl(215, 55%, ${(97 - 0.57 * share).toFixed(1)}%)`;
-      td.style.color = share > 55 ? "#fff" : "#0c0a09";
+      // Whichever of the two reads better there: never under 4.5:1.
+      td.style.color = share > 81.4 ? "#fff" : "#000";
       td.title = `${th.textContent} — ${electionName(e.id)}: ${fmtInt(filled)} iš ${fmtInt(records)} (${share.toFixed(1).replace(".", ",")} %)`;
     }
   });
@@ -2967,7 +3038,7 @@ function showMovers() {
 
   const bar = document.createElement("div");
   bar.style.cssText = "display:flex;gap:12px;align-items:center;margin-bottom:14px;flex-wrap:wrap";
-  bar.innerHTML = `<h2 style="margin:0;font-size:20px">Didžiausi pokyčiai</h2>
+  bar.innerHTML = `<h1 style="margin:0;font-size:20px">Didžiausi pokyčiai</h1>
     <select id="mvSeries" aria-label="Deklaracijos rodiklis" style="padding:6px 8px;border:1px solid var(--line);border-radius:6px">
       ${MONEY_SERIES.map(([label], i) => `<option value="${i}">${label}</option>`).join("")}
     </select>
@@ -3034,9 +3105,16 @@ function showMovers() {
     });
     const wrap = makeScrollWrap(t);
     holder.replaceChildren(wrap);
+    if (MONEY_SERIES[s][1] === INCOME_PATH) {
+      const note = document.createElement("div");
+      note.className = "aggnote";
+      note.textContent = NET_INCOME_NOTE;
+      holder.prepend(note);
+    }
   }
   document.getElementById("mvSeries").addEventListener("change", render);
   document.getElementById("mvDir").addEventListener("change", render);
+  followFacets(render);
   render();
 }
 
@@ -3065,10 +3143,10 @@ function showSwitches() {
   clearActiveRows();
   const root = document.getElementById("person");
   root.innerHTML = "";
-  const h2 = document.createElement("h2");
-  h2.style.cssText = "margin:0 0 4px;font-size:20px";
-  h2.textContent = "Partijų keitimai";
-  root.appendChild(h2);
+  const heading = document.createElement("h1");
+  heading.style.cssText = "margin:0 0 4px;font-size:20px";
+  heading.textContent = "Partijų keitimai";
+  root.appendChild(heading);
 
   const rows = partySwitchRows();
   const switched = rows.filter(r => r.switches);
@@ -3083,7 +3161,7 @@ function showSwitches() {
   root.appendChild(wrap);
   const section = (title, text) => {
     const sec = document.createElement("div"); sec.className = "sec";
-    const h = document.createElement("h4"); h.textContent = title;
+    const h = document.createElement("h2"); h.textContent = title;
     sec.appendChild(h);
     if (text) {
       const d = document.createElement("div"); d.className = "aggnote";
@@ -3221,6 +3299,7 @@ function buildAssetPane(loaded, failedCount = 0) {
     label: electionShortName(e.id),
     values: MONEY_SERIES.map(([, path]) => moneyEUR(r, path)),
     employmentOnly: incomeIsEmploymentOnly(r),
+    net: incomeIsNet(e.id),
   }));
   const allValues = cols.flatMap(c => c.values.filter(v => v != null));
   if (!allValues.length) {
@@ -3261,9 +3340,13 @@ function buildAssetPane(loaded, failedCount = 0) {
   // The svg keeps its natural width and the card scrolls instead: squeezed
   // to the pane, an 8-election chart shrank its 11px labels to 3.3px.
   let svg = `<svg aria-label="Turto ir pajamų deklaracijos pagal rinkimus; reikšmės pateiktos lentelėje po diagrama" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img">`;
+  // The amounts stand over the chart rather than in it, and stay put when it
+  // scrolls: on a phone it opens at its right-hand end, where six elections
+  // or more used to leave the bars without a scale.
+  let axis = "";
   for (let t = 0; t <= axisMax; t += tick) {
-    svg += `<line x1="${mL}" y1="${y(t)}" x2="${W - mR}" y2="${y(t)}" stroke="var(--line)"/>` +
-      `<text x="${mL - 8}" y="${y(t) + 4}" text-anchor="end" font-size="11" fill="var(--muted)">${fmtEUR(t)}</text>`;
+    svg += `<line x1="${mL}" y1="${y(t)}" x2="${W - mR}" y2="${y(t)}" stroke="var(--line)"/>`;
+    axis += `<span style="top:${y(t).toFixed(1)}px">${fmtEUR(t)}</span>`;
   }
   const groupW = plotW / cols.length, barW = Math.min(30, Math.max(7, groupW * 0.24));
   cols.forEach((col, i) => {
@@ -3280,12 +3363,12 @@ function buildAssetPane(loaded, failedCount = 0) {
 
   const card = document.createElement("div"); card.className = "ecard";
   card.style.padding = "16px";
-  card.innerHTML = `<div class="tablewrap chartwrap">${svg}</div>` +
+  card.innerHTML = `<div class="tablewrap chartwrap"><div class="chart"><div class="chart-axis" aria-hidden="true" style="width:${mL}px;height:${mT + plotH + 8}px;margin-bottom:${-(mT + plotH + 8)}px">${axis}</div>${svg}</div></div>` +
     `<div style="display:flex;gap:18px;margin-top:8px;font-size:13px;color:var(--muted);flex-wrap:wrap">` +
     MONEY_SERIES.map(([label, , color]) =>
       `<span><span style="display:inline-block;width:11px;height:11px;background:${color};border-radius:2px;margin-right:5px"></span>${label}</span>`
     ).join("") +
-    `<span style="margin-left:auto">nėra stulpelio — nedeklaruota arba nepaskelbta · užveskite pelę ant stulpelio, kad matytumėte sumą` +
+    `<span style="margin-left:auto">nėra stulpelio — nedeklaruota arba nepaskelbta · tikslios sumos — lentelėje po diagrama` +
     `</span></div>`;
   watchScrollWrap(card.querySelector(".chartwrap"));
   pane.appendChild(card);
@@ -3318,10 +3401,17 @@ function buildAssetPane(loaded, failedCount = 0) {
   });
   const tableWrap = makeScrollWrap(t);
   pane.appendChild(tableWrap);
+  const income = MONEY_SERIES.findIndex(([, path]) => path === INCOME_PATH);
+  const withIncome = cols.filter(col => col.values[income] != null);
+  if (withIncome.some(col => col.net) && withIncome.some(col => !col.net)) {
+    const note = document.createElement("div");
+    note.className = "aggnote";
+    note.textContent = NET_INCOME_NOTE;
+    pane.appendChild(note);
+  }
   if (employmentOnly) {
     const note = document.createElement("div");
-    note.className = "loading";
-    note.style.textAlign = "left";
+    note.className = "aggnote";
     note.textContent = "* 1996–2000 m. deklaracijų išrašuose bendra pajamų suma prieštarauja pačios deklaracijos "
       + "1 eilutei, todėl neskelbiama; rodoma tos eilutės suma — tik su darbo santykiais susijusios pajamos.";
     pane.appendChild(note);
