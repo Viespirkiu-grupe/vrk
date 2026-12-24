@@ -36,8 +36,13 @@ sqlite3 dist/vrk.sqlite "SELECT election_id, AVG(education_higher)
 
 - `person_id` — the pid ([DASHBOARD.md](DASHBOARD.md)): blake2s over the
   name+birth key, with `scraper/person_overrides.json` merges applied.
-- `election_id`, `election_date`, `election_kind` (`seimo` | `savivaldybiu`
-  | `prezidento` | `ep` | `mero`), from `scraper/elections.json`.
+- `election_id`, `election_name`, `election_date`, `election_kind` (`seimo` |
+  `savivaldybiu` | `prezidento` | `ep` | `mero`), from
+  `scraper/elections.json`.
+- `election_parent` — the general election whose term this one fills. Never
+  empty: a general election is its own parent, so group by this column to get
+  terms, and read the generals off `election_parent = election_id`. This is
+  not the `elections` table's `parent`, which is NULL on a general.
 - `candidate_id`, `candidate_name`, `source_url`, `birth_date`,
   `birth_place`.
 - `nationality` — declared nationality folded from 117 spellings into 45
@@ -141,6 +146,8 @@ columns**:
   tax re-grossed, empty where a net figure's tax row is unpublished.
 - `income_floor_only` — the archive records whose figure is the employment
   row alone (a floor, not a total); `income_tax_eur` is that row's tax.
+- `quality_flags` — `saltinio-klaida` on the three declarations whose page is
+  arithmetically impossible, empty on every other row.
 
 **Campaign finance.**
 
@@ -188,8 +195,8 @@ of every gated column. A plain build fails when:
 `--update-baseline` classifies only zeros the builder can explain
 structurally and refuses the rest. `tests/test_candidacy_table.py` checks
 every structural rule against the checked-in rates, without a corpus.
-`conviction_details`, `declarations_flagged` and `prior_office` are not
-gated.
+`conviction_details`, `declarations_flagged`, `prior_office` and
+`quality_flags` are not gated.
 
 ## What this table is not
 

@@ -535,6 +535,31 @@ class KnownLows(unittest.TestCase):
                 self.assertIn(concept, concepts)
 
 
+class ColumnsAreDocumented(unittest.TestCase):
+    """docs/CANDIDACIES.md names every column. `election_parent` was missing
+    there while the `elections` table's `parent`, which is NULL where this one
+    is not, was described: filtering on NULL returned no general election."""
+
+    def test_every_column_is_in_the_doc_in_backticks(self):
+        text = (REPO_ROOT / "docs" / "CANDIDACIES.md").read_text(encoding="utf-8")
+        for column in table.COLUMNS + table.CAMPAIGN_COLUMNS:
+            with self.subTest(column):
+                self.assertIn(f"`{column}`", text)
+
+    def test_a_general_election_is_its_own_parent(self):
+        for election, parent in (
+            ({"id": "2016-seimo", "date": "2016-10-09", "kind": "seimo", "name": "2016 m."}, "2016-seimo"),
+            (
+                {"id": "2019-rugsejo-8-seimo", "date": "2019-09-08", "kind": "seimo", "name": "2019 m.",
+                 "parent": "2016-seimo"},
+                "2016-seimo",
+            ),
+        ):
+            with self.subTest(election["id"]):
+                row = table.project_record({"candidateId": "a"}, election, {}, {})
+                self.assertEqual((row["election_parent"], row["election_name"]), (parent, election["name"]))
+
+
 class WriterTests(unittest.TestCase):
     """The two writers, which no test named (issue #163).
 
