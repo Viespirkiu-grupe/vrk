@@ -38,7 +38,7 @@ pip install -r requirements-dev.txt
 pytest
 ```
 
-The tracked fixtures run about 1,680 tests on a fresh clone. The rest skip
+The tracked fixtures run about 2,300 tests on a fresh clone. The rest skip
 and name the command that produces what they need
 ([docs/FIXTURE_SAMPLES.md](docs/FIXTURE_SAMPLES.md)).
 

@@ -67,20 +67,31 @@ On the server, with Docker, `gh` and `python3`:
 ```bash
 git pull --ff-only
 docker compose pull
-docker compose run --rm vrk-app python scripts/build_person_index.py
-docker compose up -d
+docker compose run --rm vrk-app python scripts/build_person_index.py && docker compose up -d --wait
 python3 scripts/smoke_check.py https://vrk.viespirkiai.org
 ```
 
-The index is rebuilt because its format belongs to the code: a new page
-cannot read an old index. An unchanged one costs a minute and no visitor's
-cache. The last command checks the live site and prints what failed, if
-anything.
+For a new corpus, repeat step 2 after `git pull`: the unpack script is part of
+the code.
 
-For a new corpus, repeat step 2 first.
+The index is rebuilt because its format belongs to the code: neither a new
+page nor an old one reads the other's. That is why the third line is one
+command. The site can show no data from the moment the new index is written
+until the new container is up, a few seconds. If the build fails, the old
+container keeps the index it has: do not start the new one. Rebuilding an
+unchanged index costs a minute, and each visitor 21 KB. The last command
+checks the live site and prints what failed, if anything.
 
-A `compose.yml` copied before December 2026 lacks the `init` and `logging`
-lines of `compose.sample.yml`; copy them over.
+The first time a server from before December 2026 is updated:
+
+- its `compose.yml` lacks the `init` and `logging` lines of
+  `compose.sample.yml`; copy them over;
+- the index files the new page does not read stay behind. Delete them once it
+  is up:
+
+  ```bash
+  rm -f dashboard/people.json* dashboard/people-details.json*
+  ```
 
 ## Rolling back
 
@@ -90,11 +101,10 @@ In `compose.yml`, set `image:` to an older one, e.g.
 index it can read, and start it:
 
 ```bash
-docker compose run --rm vrk-app python scripts/build_person_index.py
-docker compose up -d
+docker compose run --rm vrk-app python scripts/build_person_index.py && docker compose up -d --wait
 ```
 
-Without the first command an older page meets a newer index and shows no data.
+Without the first half an older page meets a newer index and shows no data.
 `smoke_check.py` goes with the code it came with: run the older commit's.
 
 ## Cloudflare

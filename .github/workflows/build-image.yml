@@ -16,10 +16,6 @@ on:
     tags: ['v*']
   workflow_dispatch:
 
-concurrency:
-  group: build-image-${{ github.ref }}
-  cancel-in-progress: true
-
 env:
   REGISTRY: ghcr.io
   # metadata-action lowercases it, as registry names must be.
@@ -60,6 +56,14 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
+      # Merges come minutes apart and each builds its own image, to roll back
+      # to. `latest` and `main` are the newest commit's, whichever run is last.
+      - id: head
+        run: |
+          newest=$(git ls-remote origin "$GITHUB_REF" | cut -f1)
+          [ "$newest" = "$GITHUB_SHA" ] && newest=true || newest=false
+          echo "newest=$newest" >> "$GITHUB_OUTPUT"
+
       - id: meta
         uses: docker/metadata-action@v5
         with:
@@ -67,9 +71,9 @@ jobs:
           tags: |
             type=sha,format=long
             type=sha
-            type=ref,event=branch
+            type=ref,event=branch,enable=${{ steps.head.outputs.newest }}
             type=ref,event=tag
-            type=raw,value=latest,enable={{is_default_branch}}
+            type=raw,value=latest,enable=${{ github.ref == 'refs/heads/main' && steps.head.outputs.newest == 'true' }}
 
       # The same layers, from this job's own builder: only the tags and the
       # labels are new.
