@@ -14,12 +14,14 @@ must give back the same people.
 from __future__ import annotations
 
 import gzip
+import http.client
 import importlib.util
 import json
 import os
 import shutil
 import subprocess
 import tempfile
+import threading
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -283,6 +285,58 @@ class WriteTests(unittest.TestCase):
         (self.out / files.VERSION_NAME).write_bytes(old)
         with self.assertRaisesRegex(ValueError, "two builds"):
             files.load_index(self.out)
+
+    def test_no_step_of_a_rebuild_puts_new_bytes_under_an_old_address(self):
+        # What is sent as immutable stays at the edge and in the browser for a
+        # year. Asked after every rename, the server may call only the bytes
+        # the address was made for that.
+        serve = _load("serve_dashboard", REPO_ROOT / "scripts" / "serve_dashboard.py")
+        first = files.write_index(hand_made(), self.out / "dashboard")
+        cwd = os.getcwd()
+        os.chdir(self.out)
+        self.addCleanup(os.chdir, cwd)
+        server = serve.make_server(port=0)
+        self.addCleanup(server.server_close)
+        self.addCleanup(server.shutdown)
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+
+        def get(url: str, coding: str) -> tuple[str, bytes]:
+            connection = http.client.HTTPConnection("127.0.0.1", server.server_address[1], timeout=10)
+            self.addCleanup(connection.close)
+            connection.request("GET", url, headers={"Accept-Encoding": coding})
+            response = connection.getresponse()
+            self.assertEqual(response.status, 200, url)
+            return response.headers["Cache-Control"], response.read()
+
+        urls = [f"/{name}?v={first[part]}" for part, name in files.PARTS.items()]
+        urls += [f"/people/{name}.json?v={version}" for name, version in first["people"].items()]
+        before = {(url, coding): get(url, coding) for url in urls for coding in ("br", "gzip", "identity")}
+        for asked, (cache, _) in before.items():
+            self.assertEqual(cache, serve.IMMUTABLE_CACHE_CONTROL, asked)
+
+        # One change that reaches every file.
+        changed = hand_made()
+        changed["stats"]["persons"] = 4
+        for person in changed["people"]:
+            person["n"] += " II"
+            person["e"][0].update(wp="Kauno technologijos universitetas", v=9)
+        renamed = []
+        replace = os.replace
+
+        def replace_and_ask(source, target):
+            replace(source, target)
+            renamed.append(Path(target).name)
+            for asked, (_, body) in before.items():
+                cache, now = get(*asked)
+                if cache == serve.IMMUTABLE_CACHE_CONTROL:
+                    self.assertEqual(now, body, f"{asked} after {renamed[-1]}")
+
+        with mock.patch.object(files.os, "replace", replace_and_ask):
+            files.write_index(changed, self.out / "dashboard")
+        self.assertEqual(renamed[-1][: len(files.VERSION_NAME)], files.VERSION_NAME)
+        self.assertGreaterEqual(len(renamed), 2 * (len(urls) + 1))
+        # And in the end no old address is.
+        self.assertEqual({get(*asked)[0] for asked in before}, {serve.REVALIDATE_CACHE_CONTROL})
 
     def test_nothing_is_replaced_when_a_file_cannot_be_made(self):
         # Compressing is the slow part and it can fail; the site keeps the

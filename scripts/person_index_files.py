@@ -294,14 +294,20 @@ def _is_current(path: Path, body: bytes) -> bool:
 
 
 def _stage(path: Path, body: bytes, copies: dict[str, bytes | None]) -> list[tuple[Path, Path | None]]:
-    """Write the file and its copies under temporary names, all one mtime."""
+    """Write the file and its copies under temporary names, all one mtime.
+
+    The file is renamed before its copies. The server answers with a copy but
+    checks the address against the file, so a new copy beside the old file went
+    out as the old version, to be kept for a year. The other way round it skips
+    the old copies: they are older than the file.
+    """
     moves: list[tuple[Path, Path | None]] = []
     unchanged = path.is_file() and path.read_bytes() == body
     times = None
     if unchanged:
         stat = path.stat()
         times = (stat.st_atime_ns, stat.st_mtime_ns)
-    for suffix, content in [*copies.items(), ("", body)]:
+    for suffix, content in [("", body), *copies.items()]:
         target = _sibling(path, suffix) if suffix else path
         if content is None:
             # A copy that could not be made is removed: the server would skip
