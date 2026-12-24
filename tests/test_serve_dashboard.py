@@ -13,10 +13,13 @@ what is asserted is what a browser gets.
 
 from __future__ import annotations
 
+import contextlib
 import http.client
 import importlib.util
+import io
 import json
 import os
+import socket
 import tempfile
 import threading
 import unittest
@@ -353,6 +356,27 @@ class ServerTests(unittest.TestCase):
         # The widening is per server: the stock handler is untouched.
         self.assertNotIn("vrk.viespirkiai.org", serve.GzipHandler.allowed_hosts)
 
+    def test_a_burst_of_connections_fits_the_queue(self):
+        # At the stdlib's 5 the kernel dropped connections from about ten at
+        # once, and each waited 1 s or more to try again.
+        server, _ = self.serve(port=0)
+        self.assertGreaterEqual(server.request_queue_size, 128)
+
+    def test_a_client_that_left_is_one_line_in_the_log(self):
+        # It was a 25-line traceback, for every tab closed mid-download.
+        server, _ = self.serve(port=0)
+        for error, lines in ((BrokenPipeError(32, "Broken pipe"), 1), (ConnectionResetError(54, "reset by peer"), 1), (KeyError("bug"), None)):
+            with self.subTest(error), contextlib.redirect_stderr(io.StringIO()) as log:
+                try:
+                    raise error
+                except Exception:  # noqa: BLE001 - as the stdlib's request loop does
+                    server.handle_error(None, ("10.0.0.7", 1234))
+                if lines:
+                    self.assertEqual(log.getvalue().count("\n"), lines, log.getvalue())
+                    self.assertIn("10.0.0.7 disconnected", log.getvalue())
+                else:
+                    self.assertIn("Traceback", log.getvalue())
+
     def test_a_bind_of_all_interfaces_is_honoured(self):
         server, port = self.serve("0.0.0.0", 0, ["vrk.viespirkiai.org"])
         self.assertEqual(server.server_address[0], "0.0.0.0")
@@ -387,6 +411,14 @@ class ServerTests(unittest.TestCase):
         self.assertEqual(self.get("/conftest.py", self.GZIP, method="HEAD")[0], 404)
         self.assertEqual(self.get("/", self.GZIP, method="HEAD")[0], 200)
         self.assertEqual(self.get("/people-list.json", self.GZIP, method="HEAD")[0], 200)
+
+    def test_a_small_response_leaves_in_one_piece(self):
+        # Headers and body were two writes, and Nagle's algorithm held the
+        # second until the client's delayed ACK: 43 ms on a kept connection.
+        with socket.create_connection(("127.0.0.1", self.port), timeout=10) as connection:
+            for _ in range(10):
+                connection.sendall(b"GET /people-version.json HTTP/1.1\r\nHost: localhost\r\n\r\n")
+                self.assertTrue(connection.recv(65536).endswith(json.dumps(self.VERSION).encode()))
 
     # -- redirects and page routes -------------------------------------------
 

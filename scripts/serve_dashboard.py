@@ -370,6 +370,12 @@ def _host_names(hosts) -> frozenset[str]:  # noqa: ANN001 - any iterable of str
 class GzipHandler(SimpleHTTPRequestHandler):
     protocol_version = "HTTP/1.1"
 
+    #: The headers and the body are two writes. Unbuffered and with Nagle on,
+    #: as the stdlib has it, the second waited for the client's delayed ACK:
+    #: 43 ms on every small response of a kept-alive connection.
+    wbufsize = -1
+    disable_nagle_algorithm = True
+
     #: The Host names answered; `make_server` widens it per server.
     allowed_hosts = _host_names(ALLOWED_HOSTS)
 
@@ -547,6 +553,22 @@ class GzipHandler(SimpleHTTPRequestHandler):
             return False
 
 
+class Server(ThreadingHTTPServer):
+    #: The stdlib's 5 let about ten connections at once through; the kernel
+    #: dropped the rest and the clients tried again after 1 s, then 2 and 4.
+    #: A proxy opens that many for one person page. The kernel caps this at
+    #: its own limit (somaxconn, 4096 on Linux).
+    request_queue_size = 512
+
+    def handle_error(self, request, client_address) -> None:  # noqa: ANN001 - stdlib signature
+        # A visitor who closed the tab mid-download is not a fault of ours.
+        error = sys.exc_info()[1]
+        if isinstance(error, ConnectionError):
+            sys.stderr.write(f"{client_address[0]} disconnected: {error}\n")
+        else:
+            super().handle_error(request, client_address)
+
+
 def parse_args(argv: list[str] | None = None, environ=os.environ) -> argparse.Namespace:  # noqa: ANN001 - a mapping
     """The listen address and extra Host names, a flag winning over its env."""
     parser = argparse.ArgumentParser(description="Serve the site, the index, data/ and portraits/.")
@@ -565,9 +587,9 @@ def parse_args(argv: list[str] | None = None, environ=os.environ) -> argparse.Na
     return args
 
 
-def make_server(bind: str = DEFAULT_BIND, port: int = DEFAULT_PORT, allow_hosts=()) -> ThreadingHTTPServer:  # noqa: ANN001
+def make_server(bind: str = DEFAULT_BIND, port: int = DEFAULT_PORT, allow_hosts=()) -> Server:  # noqa: ANN001
     handler = type("Handler", (GzipHandler,), {"allowed_hosts": GzipHandler.allowed_hosts | _host_names(allow_hosts)})
-    return ThreadingHTTPServer((bind, port), handler)
+    return Server((bind, port), handler)
 
 
 def main(argv: list[str] | None = None) -> int:
