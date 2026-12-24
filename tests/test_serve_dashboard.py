@@ -412,6 +412,34 @@ class ServerTests(unittest.TestCase):
         self.assertEqual(self.get("/", self.GZIP, method="HEAD")[0], 200)
         self.assertEqual(self.get("/people-list.json", self.GZIP, method="HEAD")[0], 200)
 
+    # -- requests no page makes ---------------------------------------------
+
+    def raw(self, request: bytes) -> bytes:
+        """Everything the server answers on one connection, until it closes it."""
+        with socket.create_connection(("127.0.0.1", self.port), timeout=10) as connection:
+            connection.sendall(request)
+            return b"".join(iter(lambda: connection.recv(65536), b""))
+
+    def test_a_request_with_a_body_closes_the_connection(self):
+        # The body was left unread and taken for the next request. Behind a
+        # proxy, which keeps its connections, that one is another visitor's:
+        # they got the stylesheet for their /people-list.json?v=<hash>,
+        # marked immutable.
+        smuggled = b"GET /_astro/app.css HTTP/1.1\r\nHost: localhost\r\nX-Swallow: "
+        following = b"GET /people-list.json HTTP/1.1\r\nHost: localhost\r\n\r\n"
+        length = b"Content-Length: %d\r\n" % len(smuggled)
+        for method in (b"GET", b"HEAD"):
+            for headers in (length, b"Content-Length: 0\r\n" + length, b"Transfer-Encoding: chunked\r\n"):
+                with self.subTest(method=method, headers=headers):
+                    answer = self.raw(
+                        method + b" /people-version.json HTTP/1.1\r\nHost: localhost\r\n" + headers + b"\r\n" + smuggled + following
+                    )
+                    self.assertTrue(answer.startswith(b"HTTP/1.1 400 "), answer[:80])
+                    self.assertIn(b"\r\nConnection: close\r\n", answer)
+                    self.assertEqual(answer.count(b"HTTP/1.1 "), 1)
+        # An empty body is none.
+        self.assertEqual(self.get("/", {"Content-Length": "0"})[0], 200)
+
     def test_a_small_response_leaves_in_one_piece(self):
         # Headers and body were two writes, and Nagle's algorithm held the
         # second until the client's delayed ACK: 43 ms on a kept connection.

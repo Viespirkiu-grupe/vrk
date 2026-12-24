@@ -419,6 +419,14 @@ class GzipHandler(SimpleHTTPRequestHandler):
 
     def _guard(self) -> bool:
         """True when the request may be served; otherwise it is answered."""
+        # Nothing here reads a body, so its bytes would be taken for the next
+        # request on this connection, which behind a proxy is another
+        # visitor's: they got the answer to whatever the body asked for. Every
+        # error closes the connection, and the leftover bytes go with it.
+        lengths = self.headers.get_all("Content-Length", [])
+        if "Transfer-Encoding" in self.headers or any(length.strip() != "0" for length in lengths):
+            self._refuse(400, "A request here has no body")
+            return False
         host = (self.headers.get("Host") or "").rsplit(":", 1)[0].strip("[]").lower()
         if host and host not in self.allowed_hosts:
             self._refuse(403, "This server does not answer for that host")
