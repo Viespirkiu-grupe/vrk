@@ -75,7 +75,16 @@ For a new corpus, repeat step 2 first.
 
 Every push to main builds an image tagged with its commit. In
 `compose.yml`, set `image:` to an older one, e.g.
-`ghcr.io/viespirkiu-grupe/vrk:sha-1a2b3c4`, then run `docker compose up -d`.
+`ghcr.io/viespirkiu-grupe/vrk:sha-1a2b3c4`, then let that image build the
+index it can read, and start it:
+
+```bash
+docker compose run --rm vrk-app python scripts/build_person_index.py
+docker compose up -d
+```
+
+Without the first command an older page meets a newer index and shows no data.
+`smoke_check.py` goes with the code it came with: run the older commit's.
 
 ## Cloudflare
 
