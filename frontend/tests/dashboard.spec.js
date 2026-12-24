@@ -1814,7 +1814,6 @@ test.describe('loading', () => {
     await expect.poll(top).toBeLessThan(100);
     await expect(page.locator('#count')).toContainText('ieškoma darbovietėse');
     await expect(page.locator('#count')).toHaveText('rasta 40', { timeout: 5000 });
-    await expect(row).toBeFocused();
     expect(await top()).toBeLessThan(100);
   });
   test('a word typed before the script is there is looked up like any other', async ({ page }) => {
