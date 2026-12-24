@@ -897,6 +897,27 @@ class VersionedIndexTests(unittest.TestCase):
         _, headers, _ = self.get(f"/people-list.json?v={self.version}")
         self.assertEqual(headers["cache-control"], "no-cache")
 
+    def test_a_rollback_while_the_body_is_read_pins_nothing(self):
+        # A tab opened before a deploy still asks for the first index's
+        # address. The second index is read for it, and the first is back on
+        # disk by the time its hash is taken.
+        first = self.list.read_bytes()
+        newer = b'{"build":"b2","people":[]}'
+        self.list.write_bytes(newer)
+        read = serve.GzipHandler._representation
+
+        def read_then_roll_back(handler, path):
+            answer = read(handler, path)
+            self.list.write_bytes(first)
+            return answer
+
+        with unittest.mock.patch.object(serve.GzipHandler, "_representation", read_then_roll_back):
+            status, headers, body = self.get(f"/people-list.json?v={self.version}")
+        self.assertEqual((status, body), (200, newer))
+        self.assertEqual(headers["cache-control"], "no-cache")
+        # Undisturbed, the same address is immutable again.
+        self.assertEqual(self.get(f"/people-list.json?v={self.version}")[1]["cache-control"], serve.IMMUTABLE_CACHE_CONTROL)
+
     def test_a_person_file_is_immutable_under_its_short_hash(self):
         # The version file names eight digits of each of the 256.
         body = b'{"campaigns":{},"people":{}}'

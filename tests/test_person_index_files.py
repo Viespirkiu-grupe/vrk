@@ -13,6 +13,7 @@ must give back the same people.
 
 from __future__ import annotations
 
+import contextlib
 import gzip
 import http.client
 import importlib.util
@@ -301,12 +302,13 @@ class WriteTests(unittest.TestCase):
         threading.Thread(target=server.serve_forever, daemon=True).start()
 
         def get(url: str, coding: str) -> tuple[str, bytes]:
-            connection = http.client.HTTPConnection("127.0.0.1", server.server_address[1], timeout=10)
-            self.addCleanup(connection.close)
-            connection.request("GET", url, headers={"Accept-Encoding": coding})
-            response = connection.getresponse()
-            self.assertEqual(response.status, 200, url)
-            return response.headers["Cache-Control"], response.read()
+            # Closed at once: there are 546 of them, and a shell may allow
+            # 256 open files.
+            with contextlib.closing(http.client.HTTPConnection("127.0.0.1", server.server_address[1], timeout=10)) as connection:
+                connection.request("GET", url, headers={"Accept-Encoding": coding})
+                response = connection.getresponse()
+                self.assertEqual(response.status, 200, url)
+                return response.headers["Cache-Control"], response.read()
 
         urls = [f"/{name}?v={first[part]}" for part, name in files.PARTS.items()]
         urls += [f"/people/{name}.json?v={version}" for name, version in first["people"].items()]

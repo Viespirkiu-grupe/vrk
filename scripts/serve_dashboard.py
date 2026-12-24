@@ -486,6 +486,10 @@ class GzipHandler(SimpleHTTPRequestHandler):
             path = path / "index.html"
         try:
             mtime = path.stat().st_mtime
+            # Before the body is read and again after it: only between two
+            # equal answers are the bytes the ones the hash is of. A rollback
+            # brings back a version whose address open tabs still have.
+            version = content_hash(path) if is_versioned(self.path) else None
             coding, body = self._representation(path)
         except (OSError, ValueError):
             # Missing or unreadable, or a name no file can have: a NUL, a
@@ -520,7 +524,7 @@ class GzipHandler(SimpleHTTPRequestHandler):
         # error under `_astro/` marked immutable would pin a missing-asset 404
         # at the edge for a year, and the redirects are cheap enough to ask
         # for every time.
-        current = content_hash(path) if is_versioned(self.path) else None
+        current = version if version and content_hash(path) == version else None
         self.send_header("Cache-Control", cache_control(self.path, current))
         if path.suffix.lower() in COMPRESSIBLE_SUFFIXES:
             # The body depends on Accept-Encoding for everything this server
