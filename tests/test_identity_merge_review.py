@@ -467,6 +467,37 @@ class EvidenceTests(unittest.TestCase):
                 self.record(b, "2019", anketa={"vaikai": theirs})
                 self.assertEqual(self.evidence(a, b).agrees(a, b), agreed)
 
+    def test_two_schools_or_towns_of_one_kind_are_two(self):
+        a = person("Juozas KALNAS", "1966-01-01", ["2007"])
+        b = person("Juozas KAIRYS", "1966-01-01", ["2019"])
+        for mine, theirs in (
+            ("A. Kirsnos vid. mokykla", "Alytaus Dzūkijos vidurinė mokykla"),
+            ("Varnių profesinė m-kla", "Šiaulių 2-oji profesinė mokykla"),
+            ("Kauno technikumas", "Telšių valstybinis technikumas"),
+        ):
+            with self.subTest(f"{mine} / {theirs}"):
+                self.record(a, "2007", anketa={"vieta": "Joniškio mstl.", "mokslas": self.school(mine, "1984")})
+                self.record(
+                    b, "2019",
+                    biografija={"vieta": "Veisiejų mstl., Lazdijų raj. savivaldybė"},
+                    anketa={"mokslas": self.school(theirs, "1984")},
+                )
+                self.assertEqual(self.evidence(a, b).agrees(a, b), [])
+
+    def test_words_beside_or_instead_of_a_name_are_not_the_name(self):
+        a = person("Petras KALNAS", "1966-01-01", ["2007"])
+        b = person("Petras KAIRYS", "1966-01-01", ["2019"])
+        for mine, theirs, agreed in (
+            (("Nėra", "Neturiu"), ("Nėra", "Neturiu"), []),
+            (("Žmona Rasa", "Sūnus Tomas, sūnus Rokas"), ("Žmona Asta", "Sūnus Tomas, sūnus Jonas"), []),
+            (("Žmona Rasa", "Sūnus Vidas"), ("Rasa Kairienė", "Vidas"), ["spouse", "children"]),
+            (("R. Kalnienė", "Tomas"), ("J. Kalnienė", "Rokas"), []),
+        ):
+            with self.subTest(f"{mine} / {theirs}"):
+                self.record(a, "2007", anketa={"sutuoktinis": mine[0], "vaikai": mine[1]})
+                self.record(b, "2019", anketa={"sutuoktinis": theirs[0], "vaikai": theirs[1]})
+                self.assertEqual(self.evidence(a, b).agrees(a, b), agreed)
+
     def test_a_common_word_names_no_workplace(self):
         crowd = [
             person(f"Žmogus {i}", "1950-01-01", ["2007"], wp="Savivaldybė")

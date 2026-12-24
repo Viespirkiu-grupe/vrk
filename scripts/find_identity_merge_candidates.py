@@ -90,7 +90,7 @@ off, or a date one digit off, is not evidence enough on its own, so such a
 pair is listed only when a fact other than the party agrees. The measure is
 the 288 pairs with one birth date and one given name that share a ballot,
 and so are two people for certain: the party agrees on 48 of them, two facts
-on 7, three on none.
+on 6, three on none.
 
 That makes `agrees` worth reading on the weak pairs too. They come out most
 agreements first, and the run counts those with three or more: mostly women
@@ -174,11 +174,6 @@ RECORD_FACTS = {
     "children": "vaiku-vardai-pavardes",
 }
 FACTS = (*RECORD_FACTS, "workplace", "municipality", "party")
-#: Words that say nothing about which place, school or child is meant, by
-#: the first four letters.
-GENERIC_WORDS = frozenset(
-    "LIET RESP RAJO APSK SENI KAIM MIES LTSR TSRS UNIV INST MOKY AKAD KOLE GIMN VIDU AUKS VAIK SUNU DUKR DUKT".split()
-)
 #: A word this many workplaces share names no employer.
 RARE_WORKPLACE_WORD = 40
 #: Weak pairs with this many facts in common are counted apart.
@@ -537,10 +532,26 @@ def words_of(text: str) -> list[str]:
     return respell(" ".join(re.findall(r"\w+", text))).split()
 
 
+#: What says nothing about which place or school is meant, and what stands
+#: beside or instead of the name of a spouse or a child. By the first four
+#: letters, taken after `words_of` as the answers' are: a hand-written MOKY
+#: never met a mokykla, whose Y is respelled, so any two schools finished in
+#: one year were one education.
+PLACE_WORDS, FAMILY_WORDS = (
+    frozenset(word[:4] for word in words_of(words))
+    for words in (
+        "Lietuva Respublika LTSR TSRS apskritis rajonas savivaldybė seniūnija miestas mstl. kaimas"
+        " universitetas institutas akademija kolegija gimnazija technikumas mokykla m-kla"
+        " aukštoji vidurinė vid. profesinė valstybinis fakultetas ir",
+        "vaikas sūnus sūnūs sūnų dukra duktė žmona vyras nėra neturiu turiu dvi",
+    )
+)
+
+
 def stems_of(text: str, letters: int) -> set[str]:
     """What tells one place or school from another, in any case ending:
     Vilnius, Vilniaus and Vilniuje are VILN."""
-    return {word[:4] for word in words_of(text) if len(word) >= letters} - GENERIC_WORDS
+    return {word[:4] for word in words_of(text) if len(word) >= letters} - PLACE_WORDS
 
 
 class Evidence:
@@ -613,11 +624,12 @@ class Evidence:
                 yield from self._schools(value)
             elif fact == "birthplace":
                 yield fact, str(value), stems_of(str(value), 4)
-            elif fact == "spouse":
-                yield fact, str(value), set(words_of(str(value))[:1])
             else:
-                names = {word for word in words_of(str(value)) if len(word) > 2}
-                yield fact, str(value), {name for name in names if name[:4] not in GENERIC_WORDS}
+                names = [word for word in words_of(str(value)) if word[:4] not in FAMILY_WORDS]
+                if fact == "spouse":
+                    # The surname that follows is often the candidate's own.
+                    names = names[:1]
+                yield fact, str(value), {name for name in names if len(name) > 2}
         if candidacy.get("wp"):
             rare = {w for w in self.long_words(candidacy["wp"]) if self.workplace_words[w] <= RARE_WORKPLACE_WORD}
             yield "workplace", candidacy["wp"], rare
