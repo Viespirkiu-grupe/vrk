@@ -586,34 +586,24 @@ async function foldFixture(page) {
   return page.locator('#person .phead .parties');
 }
 
-test('a long nominator line folds its middle and expands in place', async ({ page }) => {
+test('a long nominator line folds its middle and expands in place, for good (#222)', async ({ page }) => {
   const chain = await foldFixture(page);
   const more = chain.getByRole('button', { name: 'Rodyti dar 4' });
-  const less = chain.getByRole('button', { name: 'Suskleisti' });
-  const collapsed = 'SP-B 2001 → koalicija SP-B + Kita partija 2002 → … → SP-B 2007 → koalicija SP-B + Kita partija 2008';
-  await expect(chain).toHaveText(collapsed, { useInnerText: true });
-  await expect(more).toHaveAttribute('aria-expanded', 'false');
-  await expect(chain.locator('.pitem:visible')).toHaveCount(4);
-  await expect(less).toBeHidden();
+  await expect(chain).toHaveText('SP-B 2001 → koalicija SP-B + Kita partija 2002 → … → SP-B 2007 → koalicija SP-B + Kita partija 2008', { useInnerText: true });
+  await expect(chain.locator('.pitem')).toHaveCount(4);
 
-  await more.click();
+  await more.focus();
+  await page.keyboard.press('Enter');
   await expect(chain.locator('.pitem:visible')).toHaveCount(8);
   await expect(chain).toHaveText(
-    'SP-B 2001 → koalicija SP-B + Kita partija 2002 → SP-B 2003 → koalicija SP-B + Kita partija 2004 → SP-B 2005 → koalicija SP-B + Kita partija 2006 → SP-B 2007 → koalicija SP-B + Kita partija 2008 Suskleisti',
+    'SP-B 2001 → koalicija SP-B + Kita partija 2002 → SP-B 2003 → koalicija SP-B + Kita partija 2004 → SP-B 2005 → koalicija SP-B + Kita partija 2006 → SP-B 2007 → koalicija SP-B + Kita partija 2008',
     { useInnerText: true },
   );
-  await expect(more).toBeHidden();
-  await expect(less).toHaveAttribute('aria-expanded', 'true');
-
-  // Collapsing hands focus back to the button that expands it again.
-  await less.click();
-  await expect(chain).toHaveText(collapsed, { useInnerText: true });
-  await expect(more).toBeFocused();
-  await page.keyboard.press('Enter');
-  await expect(chain.locator('.pitem:visible')).toHaveCount(8);
-  await less.focus();
-  await page.keyboard.press('Enter');
-  await expect(chain.locator('.pitem:visible')).toHaveCount(4);
+  // Nothing folds it again, and the keyboard goes on from what came.
+  await expect(chain.locator('.pfold-toggle')).toHaveCount(0);
+  await expect(chain.locator('.pfold')).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(chain.locator('.pname').nth(2)).toBeFocused();
   await noPageOverflow(page);
 });
 

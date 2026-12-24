@@ -2201,9 +2201,9 @@ function nominatorTip(run) {
 
 // The header's nominator line: one item per run with its years, joined by
 // arrows, each item with its tooltip (issue #200). A long line folds its
-// middle behind a bare "…" (issue #198), which
-// expands in place; "Suskleisti" at the end folds it again. Focus follows,
-// so a keyboard user is never left on a control that just disappeared.
+// middle behind a bare "…" (issue #198), which gives way to it for good
+// (issue #222). The focus goes to what came, so a keyboard user is not left
+// on a control that just disappeared.
 function nominatorLine(runs) {
   const line = document.createElement("div");
   line.className = "meta parties";
@@ -2224,37 +2224,25 @@ function nominatorLine(runs) {
   head.forEach((run, i) => line.append(...(i ? [" → "] : []), item(run)));
   if (!hidden.length) return line;
 
-  const fold = document.createElement("span");
-  fold.className = "pfold"; fold.id = `pfold-${++foldSeq}`; fold.hidden = true;
-  fold.tabIndex = -1;
-  for (const run of hidden) fold.append(" → ", item(run));
-  const more = document.createElement("span"); more.className = "pmore";
+  const more = document.createElement("span");
   const open = document.createElement("button");
   open.type = "button"; open.className = "pfold-toggle";
   open.textContent = "…";
   // The bare ellipsis is enough to see; a screen reader still hears the count.
   open.setAttribute("aria-label", `Rodyti dar ${hidden.length}`);
-  open.setAttribute("aria-expanded", "false");
-  open.setAttribute("aria-controls", fold.id);
-  more.append(" → ", open);
-  const close = document.createElement("button");
-  close.type = "button"; close.className = "pfold-toggle"; close.hidden = true;
-  close.textContent = "Suskleisti";
-  close.setAttribute("aria-expanded", "true");
-  close.setAttribute("aria-controls", fold.id);
-  const toggle = expand => {
+  open.addEventListener("click", () => {
     closeTooltip();
-    fold.hidden = !expand; more.hidden = expand; close.hidden = !expand;
-    (expand ? fold : open).focus();
-  };
-  open.addEventListener("click", () => toggle(true));
-  close.addEventListener("click", () => toggle(false));
-  line.append(fold, more);
+    const fold = document.createElement("span");
+    fold.className = "pfold"; fold.tabIndex = -1;
+    for (const run of hidden) fold.append(" → ", item(run));
+    more.replaceWith(fold);
+    fold.focus();
+  });
+  more.append(" → ", open);
+  line.append(more);
   tail.forEach(run => line.append(" → ", item(run)));
-  line.append(" ", close);
   return line;
 }
-let foldSeq = 0;
 
 function clearActiveRows() {
   markActiveRow(null);

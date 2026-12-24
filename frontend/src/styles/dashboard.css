@@ -149,15 +149,10 @@ html.nav-open { overflow: hidden; }
 :is(.phead, .switches) .parties .ptype { color: var(--muted); }
 /* A run's years (issue #195) are secondary in the same way. */
 :is(.phead, .switches) .parties .pyears { color: var(--muted); }
-/* A long line's fold (issue #198): the toggles are muted like the years and
-   carry no underline, so the line still reads as one sentence rather than
-   gaining a link or a panel button. */
-:is(.phead, .switches) .parties .pfold-toggle { padding: 0 2px; border: 0; border-radius: var(--radius-sm); background: none; color: var(--muted); font: inherit; text-decoration: none; cursor: pointer; }
-:is(.phead, .switches) .parties .pfold-toggle:hover { color: var(--ink); }
-/* The "…" itself is a small pill, after the main site's Badge: it reads as a
-   control without competing with the names around it. */
-:is(.phead, .switches) .parties .pmore .pfold-toggle { display: inline-flex; align-items: center; height: 18px; padding: 0 7px; border: var(--border); border-radius: 999px; background: var(--shade); font-size: var(--text-xs); line-height: 1; vertical-align: 1px; }
-:is(.phead, .switches) .parties .pmore .pfold-toggle:hover { border-color: var(--muted); }
+/* A long line's "…" (issue #198) is a small pill, after the main site's
+   Badge: it reads as a control without competing with the names around it. */
+:is(.phead, .switches) .parties .pfold-toggle { display: inline-flex; align-items: center; height: 18px; padding: 0 7px; border: var(--border); border-radius: 999px; background: var(--shade); color: var(--muted); font: inherit; font-size: var(--text-xs); line-height: 1; vertical-align: 1px; cursor: pointer; }
+:is(.phead, .switches) .parties .pfold-toggle:hover { border-color: var(--muted); color: var(--ink); }
 :is(.phead, .switches) .parties .pfold:focus { outline: none; }
 .ecard .win { color: var(--win); font-size: 12px; font-weight: 500; background: var(--win-bg); padding: 2px 7px; border-radius: var(--radius-sm); }
 .ecard .nores { font-size: 12px; color: var(--muted); font-weight: 400; font-style: italic; }
