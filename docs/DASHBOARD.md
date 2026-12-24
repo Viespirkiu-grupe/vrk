@@ -312,6 +312,15 @@ Top-level tables: `elections`, `parties` (`{n, t, f, pr, nr}`), `campaigns`,
   covers its whole list. Every figure carries its count
   (`… — visa kampanija, bendra 105 kandidatavimams`), and the CSV adds
   `kampanijos_aukos_eur` beside `kampanijos_kandidatavimu`.
+- **Amounts** are printed as declared, in euro. What makes two of them
+  incomparable is said beside them: income is after tax in the forms before
+  2004 and before tax later; `vg` declarations leave the family out; `me`
+  figures are misprints of VRK's page, kept out of the ranking and the
+  chart's scale. The CSV has the last two as `deklaracija_tik_kandidato` and
+  `klaida_vrk_puslapyje`.
+- **Search** wants every word, in any order, among a person's names (former
+  ones too), birth date, nominators and workplaces. People with the words
+  side by side come first.
 - **Votes** show inside the opened election card, not its header. An
   election without votes says so in the summary.
 

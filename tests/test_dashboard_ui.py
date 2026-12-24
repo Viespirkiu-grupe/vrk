@@ -1870,7 +1870,8 @@ class CsvRowTests(unittest.TestCase):
             {"pid": "p1", "n": "Vardenė PAVARDENĖ", "b": "1970-01-02", "_f": "",
              "e": [{"id": "2020-seimo", "w": True, "sv": 0, "ap": 0, "p": "ts-lkd",
                     "v": 1234, "cv": 5678, "ed": 1, "wp": "=UAB \"Rizika\"",
-                    "m": [1234.5, 0, 98765.43, None], "lt": True, "ds": False}]},
+                    "m": [1234.5, 0, 98765.43, None], "lt": True, "ds": False,
+                    "vg": True, "me": [2]}]},
         ],
     }
 
@@ -1953,6 +1954,8 @@ class CsvRowTests(unittest.TestCase):
         self.assertEqual(cells["balsai_apygardoje"], "5678")
         self.assertEqual(cells["deklaruota_litais"], "taip")
         self.assertEqual(cells["tik_darbo_santykiu_pajamos"], "")
+        self.assertEqual(cells["deklaracija_tik_kandidato"], "taip")
+        self.assertEqual(cells["klaida_vrk_puslapyje"], "pajamos_eur")
 
     def test_money_is_comma_decimal_and_a_formula_is_neutralised(self):
         cells = self._cells()

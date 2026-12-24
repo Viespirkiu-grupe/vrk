@@ -1536,7 +1536,11 @@ function exportCSV() {
     // campaign -- its declared donations *and* how many candidacies share
     // them, because a party campaign's total is its whole list's.
     "tautybe", "kampanijos_aukos_eur", "kampanijos_kandidatavimu",
+    // What the page says beside the amounts: a declaration that leaves the
+    // family out, and the column whose figure VRK's page misprints.
+    "deklaracija_tik_kandidato", "klaida_vrk_puslapyje",
   ];
+  const amounts = ["turtas_eur", "pinigines_lesos_eur", "pajamos_eur", "turtas_ir_lesos_eur"];
   const rows = [header];
   for (const p of INDEX.people) {
     if (!personMatches(p, words, f)) continue;
@@ -1563,6 +1567,7 @@ function exportCSV() {
         e.tb != null ? ((INDEX.nationalities || [])[e.tb] || {}).label || "" : "",
         campaign && campaign.d != null ? csvMoney(campaign.d) : "",
         campaign ? campaign.n : "",
+        e.vg ? "taip" : "", (e.me || []).map(series => amounts[series]).join(", "),
       ]);
     }
   }
