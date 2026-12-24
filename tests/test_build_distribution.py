@@ -18,6 +18,8 @@ import importlib.util
 import json
 import shutil
 import sqlite3
+import subprocess
+import sys
 import tempfile
 import unittest
 import unittest.mock
@@ -499,6 +501,38 @@ class CorpusRoundTrip(unittest.TestCase):
         )
         self.assertEqual(meta["profile"], "full")
         self.assertEqual(meta["attribution"], dist_mod.ATTRIBUTION)
+
+
+class StockPython(unittest.TestCase):
+    """README.md and docs/DEPLOY.md print the unpack command with no install
+    step before it, so it has to run on a bare `python3`."""
+
+    def test_unpacking_needs_only_the_standard_library(self):
+        # -S leaves site-packages off the path.
+        result = subprocess.run(
+            [sys.executable, "-S", "scripts/unpack_corpus.py", "--help"],
+            cwd=REPO_ROOT, capture_output=True, text=True,
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+
+    def test_no_module_it_loads_evaluates_its_annotations(self):
+        # One `int | None` evaluated at import stops the script on the
+        # Python 3.9 macOS ships as /usr/bin/python3, before --help.
+        listing = subprocess.run(
+            [
+                sys.executable, "-S", "-c",
+                "import sys; sys.path.insert(0, 'scripts'); import unpack_corpus;"
+                " print('\\n'.join(filter(None, (getattr(m, '__file__', None) for m in sys.modules.values()))))",
+            ],
+            cwd=REPO_ROOT, capture_output=True, text=True, check=True,
+        ).stdout
+        loaded = [path for path in map(Path, listing.splitlines()) if path.is_relative_to(REPO_ROOT)]
+        self.assertIn(REPO_ROOT / "scraper" / "shared" / "files.py", loaded)
+        for path in loaded:
+            source = path.read_text(encoding="utf-8")
+            if "def " in source:
+                with self.subTest(str(path.relative_to(REPO_ROOT))):
+                    self.assertIn("from __future__ import annotations", source)
 
 
 class RealElectionRoundTrip(unittest.TestCase):

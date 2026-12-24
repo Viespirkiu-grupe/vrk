@@ -23,6 +23,9 @@ On the server, with Docker, `gh` and `python3`:
    tar -xf vrk-web-portraits.tar
    ```
 
+   The script needs only Python's standard library: there is nothing to
+   install.
+
 3. **Copy the settings.** Then check `.env`: the user ID in it must be able
    to read `data/` and `portraits/` and write `dashboard/`.
 
