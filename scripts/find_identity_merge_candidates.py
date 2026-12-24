@@ -665,6 +665,10 @@ def candidacies_line(person: dict) -> str:
     return f"{len(years)} {'candidacy' if len(years) == 1 else 'candidacies'} {span}, {won} won"
 
 
+def on_one_ballot(row: dict) -> bool:
+    return bool(set(row["elections_a"].split(";")) & set(row["elections_b"].split(";")))
+
+
 def load_decisions(path: Path = OVERRIDES_PATH) -> dict[frozenset[str], str]:
     if not path.exists():
         return {}
@@ -773,6 +777,11 @@ def main() -> int:
     }
     pairs.extend(fragment_pairs(index["people"], pair_row, held_on))
 
+    # The surname and word-order passes look at the names alone.
+    for p in pairs:
+        if p["score"] in ("strong", "given-name") and on_one_ballot(p):
+            p["score"] = "same-ballot"
+
     # The later passes look again at what the ones above left weak, and leave
     # every other score alone.
     by_keys = {frozenset((p["key_a"], p["key_b"])): p for p in pairs}
@@ -810,7 +819,7 @@ def main() -> int:
         for p in weak
         if facts_agreeing(p) >= MANY_FACTS
         and not p["decision"]
-        and not set(p["elections_a"].split(";")) & set(p["elections_b"].split(";"))
+        and not on_one_ballot(p)
     ]
     undecided = [p for p in strong + given if not p["decision"]]
     later = {label: [p for p in pairs if p["score"] == label] for label, _ in LATER_PASSES}

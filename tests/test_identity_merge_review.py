@@ -574,6 +574,16 @@ class ReviewRunTests(unittest.TestCase):
         self.assertEqual([r["score"] for r in rows], ["given-name"])
         self.assertIn("undecided strong/given-name: 1", printed)
 
+    def test_one_ballot_settles_a_pair_the_names_alone_call_strong(self):
+        for name_a, name_b in (("Rasa BALNYTĖ", "Rasa BALNYTĖ-KAIRIENĖ"), ("Rasa BALNYTĖ", "BALNYTĖ Rasa")):
+            for election, score in (("2007", "strong"), ("2019", "same-ballot")):
+                with self.subTest(f"{name_a} / {name_b}, {election}"):
+                    a = person(name_a, "1984-10-05", [election], sv=1)
+                    b = person(name_b, "1984-10-05", ["2019"], sv=1)
+                    rows, printed = self.run_review([a, b])
+                    self.assertEqual([r["score"] for r in rows], [score])
+                    self.assertIn(f"undecided strong/given-name: {int(score == 'strong')}", printed)
+
     def test_weak_pairs_come_out_by_how_much_agrees(self):
         # A surname changed whole: no name rule sees it, the facts do.
         shared = {"sv": 1, "p": "lsdp", "wp": "UAB „Senovė“"}
