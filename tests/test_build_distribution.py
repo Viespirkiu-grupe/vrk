@@ -466,6 +466,33 @@ class CorpusRoundTrip(unittest.TestCase):
         unpacked = sorted(p.name for p in (self.into / ELECTION).rglob("*") if p.is_file())
         self.assertEqual(original, unpacked)
 
+    def run_main(self, *arguments) -> int:
+        with unittest.mock.patch.object(sys, "argv", ["unpack_corpus.py", *map(str, arguments)]):
+            return self.unpack.main()
+
+    @staticmethod
+    def tree(root: Path) -> dict[Path, bytes]:
+        return {path.relative_to(root): path.read_bytes() for path in root.rglob("*") if path.is_file()}
+
+    def test_it_reads_the_release_as_downloaded(self):
+        for suffix in (".gz", ".xz"):
+            with self.subTest(suffix):
+                into = self.root / f"from{suffix}"
+                self.assertEqual(self.run_main(self.dist / f"vrk-corpus.sqlite{suffix}", "--into", into), 0)
+                # The whole tree, so the decompressed copy must be gone too.
+                self.assertEqual(self.tree(into), self.tree(self.into))
+
+    def test_a_cut_off_download_is_refused_and_leaves_nothing(self):
+        for suffix in (".gz", ".xz"):
+            with self.subTest(suffix):
+                download = self.root / f"cut-off.sqlite{suffix}"
+                whole = (self.dist / f"vrk-corpus.sqlite{suffix}").read_bytes()
+                download.write_bytes(whole[: len(whole) // 2])
+                into = self.root / f"from-cut-off{suffix}"
+                with self.assertRaisesRegex(SystemExit, "Download it again"):
+                    self.run_main(download, "--into", into)
+                self.assertEqual(list(into.iterdir()), [])
+
     def test_it_refuses_a_database_with_no_records_table(self):
         with self.assertRaises(SystemExit):
             self.unpack.unpack(self.dist / "vrk.sqlite", self.root / "nope")

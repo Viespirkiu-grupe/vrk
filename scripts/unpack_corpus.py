@@ -12,16 +12,20 @@ This is the return path. `vrk-corpus.sqlite` holds one row per record with
 the whole envelope in it, and the `vrk-photos-N.sqlite` parts downloaded
 beside it hold the portraits (issue #130), so:
 
-    python scripts/unpack_corpus.py vrk-corpus.sqlite            # -> ./data
-    python scripts/unpack_corpus.py vrk-corpus.sqlite --into /tmp/corpus
-    python scripts/unpack_corpus.py vrk-corpus.sqlite 2016-seimo # one election
-    python scripts/unpack_corpus.py vrk-corpus.sqlite --no-photos
-    python scripts/unpack_corpus.py vrk-corpus.sqlite --photos ~/Downloads
+    python scripts/unpack_corpus.py vrk-corpus.sqlite.gz            # -> ./data
+    python scripts/unpack_corpus.py vrk-corpus.sqlite.gz --into /tmp/corpus
+    python scripts/unpack_corpus.py vrk-corpus.sqlite.gz 2016-seimo # one election
+    python scripts/unpack_corpus.py vrk-corpus.sqlite.gz --no-photos
+    python scripts/unpack_corpus.py vrk-corpus.sqlite.gz --photos ~/Downloads
 
 writes `data/<election-id>/<record-file>.json`, the election's
 `anomalies.jsonl`, and every portrait sidecar the records name, in the same
 layout a scrape produces. After it, `scripts/build_person_index.py` and
 `scripts/build_candidacy_table.py` both run against the unpacked tree.
+
+The `.gz`, the `.xz` and a plain `.sqlite` all do. A compressed one is
+unpacked to a temporary file among the election directories, 2.4 GB for the
+whole corpus, which is removed at the end.
 
 **What comes back.** Under the `full` profile, the corpus: same records, same
 key order, same bytes. Verified on a real election — a `full` build of
@@ -50,11 +54,17 @@ built from.
 from __future__ import annotations
 
 import argparse
+import gzip
 import hashlib
 import json
+import lzma
+import shutil
 import sqlite3
 import sys
+import tempfile
 from collections import Counter
+from collections.abc import Iterator
+from contextlib import contextmanager
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -65,6 +75,29 @@ from scraper.shared.files import PORTRAIT_KEYS, write_json  # noqa: E402
 
 ANOMALIES_NAME = "anomalies.jsonl"
 PHOTOS_DIR = "photos"
+
+#: How a release's database is compressed, by its suffix.
+COMPRESSED = {".gz": gzip.open, ".xz": lzma.open}
+
+
+@contextmanager
+def plain_database(database: Path, into: Path) -> Iterator[Path]:
+    """A database SQLite can open: the file itself, or a decompressed copy
+    that is gone afterwards. The copy goes into the output directory, which
+    has to be writable and roomy anyway."""
+    opener = COMPRESSED.get(database.suffix)
+    if opener is None:
+        yield database
+        return
+    into.mkdir(parents=True, exist_ok=True)
+    with tempfile.NamedTemporaryFile(dir=into, prefix=".unpack-", suffix=".sqlite") as copy:
+        try:
+            with opener(database, "rb") as packed:
+                shutil.copyfileobj(packed, copy, 1024 * 1024)
+        except (EOFError, gzip.BadGzipFile, lzma.LZMAError) as error:
+            raise SystemExit(f"{database} does not decompress ({error}). Download it again.") from error
+        copy.flush()
+        yield Path(copy.name)
 
 
 def read_meta(connection: sqlite3.Connection) -> dict[str, str]:
@@ -173,7 +206,7 @@ def unpack(
             connection.execute("SELECT 1 FROM records LIMIT 1")
         except sqlite3.OperationalError as error:
             raise SystemExit(
-                f"{database}: no `records` table — this is not a corpus database."
+                "no `records` table — this is not a corpus database."
                 " The release's `vrk-corpus.sqlite` is the one that carries the"
                 f" records ({error})"
             ) from error
@@ -183,7 +216,7 @@ def unpack(
         unknown = sorted(set(wanted) - set(available))
         if unknown:
             raise SystemExit(
-                f"{database} holds no records for: {', '.join(unknown)}."
+                f"the database holds no records for: {', '.join(unknown)}."
                 f" It carries {len(available)} election(s)."
             )
 
@@ -265,7 +298,9 @@ def main() -> int:
     parser = argparse.ArgumentParser(
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
     )
-    parser.add_argument("database", type=Path, help="vrk-corpus.sqlite from a release")
+    parser.add_argument(
+        "database", type=Path, help="vrk-corpus.sqlite from a release: as .gz, as .xz or already unpacked."
+    )
     parser.add_argument(
         "election_id", nargs="*", help="Elections to write. Defaults to every one the database holds."
     )
@@ -292,7 +327,13 @@ def main() -> int:
         print(f"No such file: {args.database}", file=sys.stderr)
         return 2
 
-    connection = sqlite3.connect(args.database)
+    with plain_database(args.database, args.into) as database:
+        return run(args, database)
+
+
+def run(args: argparse.Namespace, database: Path) -> int:
+    """The unpacking itself, from a `database` SQLite can open."""
+    connection = sqlite3.connect(database)
     try:
         meta = read_meta(connection)
         version = connection.execute("PRAGMA user_version").fetchone()[0]
@@ -317,10 +358,10 @@ def main() -> int:
         )
 
     counts, problems = unpack(
-        args.database,
+        database,
         args.into,
         args.election_id or None,
-        photos_dir=args.photos,
+        photos_dir=args.photos or args.database.parent,
         with_photos=not args.no_photos,
     )
     print(

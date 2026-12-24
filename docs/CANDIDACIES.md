@@ -257,12 +257,14 @@ parts:
 
 ```bash
 gh release download --pattern 'vrk-corpus.sqlite.gz' --pattern 'vrk-photos-*.sqlite'
-gunzip vrk-corpus.sqlite.gz
-python scripts/unpack_corpus.py vrk-corpus.sqlite            # -> ./data
-python scripts/unpack_corpus.py vrk-corpus.sqlite --into /tmp/corpus
-python scripts/unpack_corpus.py vrk-corpus.sqlite --no-photos # records only
+python scripts/unpack_corpus.py vrk-corpus.sqlite.gz            # -> ./data
+python scripts/unpack_corpus.py vrk-corpus.sqlite.gz --into /tmp/corpus
+python scripts/unpack_corpus.py vrk-corpus.sqlite.gz --no-photos # records only
 ```
 
+- It takes the `.gz`, the `.xz` or a plain `.sqlite`. A compressed database
+  is unpacked to a temporary file in the output directory (2.4 GB) and
+  removed at the end.
 - An election whose photo part is missing is refused; `--photos DIR` points
   at the parts.
 - Under `--profile full` the round trip is exact (records, key order,

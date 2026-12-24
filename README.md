@@ -20,12 +20,12 @@ fixes land by offline re-parse.
 
 ```bash
 gh release download --pattern 'vrk-corpus.sqlite.gz' --pattern 'vrk-photos-*.sqlite'
-gunzip vrk-corpus.sqlite.gz
-python3 scripts/unpack_corpus.py vrk-corpus.sqlite   # writes ./data
+python3 scripts/unpack_corpus.py vrk-corpus.sqlite.gz   # writes ./data
 ```
 
 Unpacking needs only Python's standard library: there is nothing to install.
-
+Releases after `corpus-2026-10-24` also have the database as
+`vrk-corpus.sqlite.xz`, a third of the size. The script takes either.
 
 - `candidacies.csv.gz`: one comparable row per (person, election).
 - `vrk-corpus.sqlite.gz`: every record and anomaly log.
