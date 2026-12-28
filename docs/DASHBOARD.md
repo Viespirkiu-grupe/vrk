@@ -266,6 +266,12 @@ Display rules:
   column, then scroll, opening on the latest election.
 - Under 900 px the document scrolls and the filters fold behind **Filtrai**.
 - Bare URLs render as links (`rel="noopener noreferrer"`).
+- An election card opens with a link to the record's
+  `source.candidateSourceUrl`, if that is an http(s) address on vrk.lt. All
+  113,073 records have one (2026-12-28), and `vrkPageLink` names it for the
+  page behind it: *Anketa* (94,565), *Kandidato duomenys* (18,486; 1996–2000)
+  or *Kandidatų sąrašas* (22; the presidential elections of 2002 and 2004,
+  which have one page for all candidates).
 - Result rows are a link plus a checkbox; Space ticks the box, Enter opens
   the person. After a move inside the page the pane takes the focus and a
   `role="status"` region announces the view; at the address the page was

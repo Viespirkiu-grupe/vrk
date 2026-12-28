@@ -162,6 +162,9 @@ html.nav-open { overflow: hidden; }
 .ecard .win { color: var(--win); font-size: 12px; font-weight: 500; background: var(--win-bg); padding: 2px 7px; border-radius: var(--radius-sm); }
 .ecard .nores { font-size: 12px; color: var(--muted); font-weight: 400; font-style: italic; }
 .ecard .body { padding: 8px 20px 20px; border-top: var(--border); }
+.ecard .origin { margin: 8px 0 0; font-size: 13px; }
+.ecard .origin a { color: var(--muted); }
+.ecard .origin a:hover { color: var(--ink); }
 .sec { margin: 20px 0; }
 .sec:last-child { margin-bottom: 0; }
 .sec h2 { margin: 0 0 12px; font-size: 11px; line-height: 1.5; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }

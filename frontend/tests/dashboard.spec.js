@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { installFixtures, routeIndex, splitIndex, people, index } from './fixtures.js';
+import { installFixtures, routeIndex, splitIndex, people, index, records } from './fixtures.js';
 
 const ANNA = '/asmuo/ona-naujoji-test-anna';
 const JONAS = '/asmuo/jonas-bandomasis-test-jonas';
@@ -961,6 +961,53 @@ test('vote counts leave the card header but stay, formatted, in the card and the
   await expect(rows.filter({ hasText: /^Balsai apygardoje/ })).toHaveCount(1);
 });
 
+test("each election card links to the candidate's own page on vrk.lt", async ({ page }) => {
+  await ready(page, ANNA);
+  const links = page.locator('#person .ecard .origin a');
+  await expect(links).toHaveText(['Anketa VRK svetainėje', 'Anketa VRK svetainėje']);
+  for (const [i, election] of ['2024-seimo', '2020-seimo'].entries()) {
+    const link = links.nth(i);
+    await expect(link).toBeVisible();
+    await expect(link).toHaveAttribute('href', records[`/data/${election}/test-anna-${election}.json`].source.candidateSourceUrl);
+    await expect(link).toHaveAttribute('target', '_blank');
+    await expect(link).toHaveAttribute('rel', 'noopener noreferrer');
+    await expect(link).toHaveClass('external-link');
+  }
+  await noPageOverflow(page);
+});
+
+test('the vrk.lt link is named for the page it opens, and only opens vrk.lt', async ({ page }) => {
+  const path = '/data/2024-seimo/test-jonas-2024-seimo.json';
+  let address;
+  await page.route(`**${path}`, route => route.fulfill({
+    contentType: 'application/json',
+    body: JSON.stringify({ ...records[path], source: { candidateSourceUrl: address } }),
+  }));
+  const link = page.locator('#person .ecard .origin a');
+  const site = 'https://www.vrk.lt/statiniai/puslapiai';
+  for (const [url, text] of [
+    [`${site}/rinkimai/2002/savivaldybes/kandidatai/0/kandidatai_anketa_jsp_ri_id_15_asm_kod_0.htm`, 'Anketa VRK svetainėje'],
+    [`${site}/n/rinkimai/seim96/kandvl.htm-0.htm`, 'Kandidato duomenys VRK svetainėje'],
+    [`${site}/rinkimai/2002/Prezidentas/kandidatai.htm`, 'Kandidatų sąrašas VRK svetainėje'],
+    [`${site}/rinkimai/2004/prezidentas/kandidatai/kandidatai_l_19.htm`, 'Kandidatų sąrašas VRK svetainėje'],
+  ]) {
+    address = url;
+    await ready(page, JONAS);
+    await expect(link).toHaveText(text);
+    await expect(link).toHaveAttribute('href', url);
+  }
+  for (const url of [
+    undefined, null, '', 'KandidatasAnketa_rkndId-1.html', 'javascript:alert(1)//www.vrk.lt/anketa',
+    'ftp://www.vrk.lt/anketa.html', 'https://example.org/www.vrk.lt/anketa.html',
+    'https://www.vrk.lt.example.org/anketa.html', 'https://www.vrk.lt@example.org/anketa.html', 'https://netvrk.lt/anketa.html',
+  ]) {
+    address = url;
+    await ready(page, JONAS);
+    await expect(page.locator('#person .ecard .sec').first()).toBeVisible();
+    await expect(link, String(url)).toHaveCount(0);
+  }
+});
+
 function campaignSection(page, card) {
   return page.locator('#person details.ecard').filter({ hasText: card })
     .locator('.sec').filter({ has: page.getByRole('heading', { name: 'Politinės kampanijos dalyvio duomenys', exact: true }) });
@@ -1206,6 +1253,8 @@ test('a missing record warns while retaining the loaded election', async ({ page
   await expect(page.locator('#person h1')).toHaveText('Ona NAUJOJI');
   await expect(page.locator('#person [role="alert"]')).toBeVisible();
   await expect(page.locator('#person')).toContainText('Bandymų universitetas');
+  // The address is in the record, so the card that has none has no link.
+  await expect(page.locator('#person .ecard .origin a')).toHaveCount(1);
 });
 
 test('mobile filters fold and reopening them preserves selected values', async ({ page }) => {

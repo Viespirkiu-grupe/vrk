@@ -1779,6 +1779,25 @@ function appendSourceLinks(dd, nuorodos) {
   }
 }
 
+// A link to the candidate's page on vrk.lt, or null without a usable address.
+// It is named for what VRK keeps there: the questionnaire, a data page in
+// 1996-2000, or one list of all the candidates (president, 2002 and 2004).
+function vrkPageLink(record) {
+  let url;
+  try { url = new URL(record.source.candidateSourceUrl); } catch { return null; }
+  if (!/^https?:$/.test(url.protocol) || !/(^|\.)vrk\.lt$/.test(url.hostname)) return null;
+  const page = /anketa/i.test(url.pathname) ? "Anketa"
+    : /\/kandidatai[^/]*$/.test(url.pathname) ? "Kandidatų sąrašas"
+    : "Kandidato duomenys";
+  const a = document.createElement("a");
+  a.href = url.href;
+  a.target = "_blank";
+  a.rel = "noopener noreferrer";
+  a.className = "external-link";
+  a.textContent = `${page} VRK svetainėje`;
+  return a;
+}
+
 // Wide tables and charts scroll inside a `.tablewrap`, which fades its
 // content at an edge that has more to show (issue #190). The fade is a CSS
 // mask, so it needs no colour to match whatever panel or page is behind it;
@@ -2367,6 +2386,12 @@ async function showPerson(p) {
       err.textContent = `Nepavyko įkelti: ${r._error}`;
       body.appendChild(err);
     } else {
+      const link = vrkPageLink(r);
+      if (link) {
+        const origin = document.createElement("p"); origin.className = "origin";
+        origin.appendChild(link);
+        body.appendChild(origin);
+      }
       const sections = Object.entries(r.normalized || {});
       // The root kandidatavimas — the pre-2016 candidacy block — never
       // rendered anywhere: both panes iterated `normalized` alone (issue
