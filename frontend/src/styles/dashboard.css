@@ -104,6 +104,7 @@ html.nav-open { overflow: hidden; }
 .row .cnt { color: var(--muted); font-size: 11px; white-space: nowrap; padding-top: 3px; font-variant-numeric: tabular-nums; }
 .row .cmpbox { display: block; margin: 3px 0 0; }
 :is(#newerData, #listError) { margin: 12px 0; padding: 10px 12px; border: var(--border); border-radius: var(--radius-md); background: var(--accent-soft); font-size: 13px; }
+#listError strong { display: block; margin-bottom: 2px; font-size: 15px; }
 :is(#newerData, #listError) button { margin-top: 6px; padding: 5px 10px; font-size: 12px; }
 .comparison-hint { margin: 14px 0 0; color: var(--muted); font-size: 11px; }
 #cmpbar { position: sticky; bottom: 0; display: flex; align-items: center; flex-wrap: wrap; gap: 8px; padding: 12px 8px; background: var(--shade); border-top: var(--border); font-size: 12px; }

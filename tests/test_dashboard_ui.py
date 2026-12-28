@@ -965,7 +965,7 @@ class BootFailureTests(unittest.TestCase):
     def test_a_failed_boot_reports_instead_of_freezing(self):
         self.assertIn("function bootFailed(", SOURCE)
         self.assertIn("TABLES.get().catch(bootFailed);", SOURCE)
-        self.assertIn("indekso įkelti nepavyko", SOURCE)
+        self.assertIn("Duomenų įkelti nepavyko.", SOURCE)
 
 
 class TriStateElectedTests(unittest.TestCase):

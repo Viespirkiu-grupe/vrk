@@ -1334,9 +1334,9 @@ test('a late portrait stays off the next person page', async ({ page }) => {
 test('failed index reports a visible error', async ({ page }) => {
   await installFixtures(page, { failedIndex: true });
   await page.goto('/');
-  await expect(page.locator('#topstats')).toContainText('indekso įkelti nepavyko');
+  await expect(page.locator('#topstats')).toHaveText('Duomenų įkelti nepavyko.');
   await expect(page.locator('#person [role="alert"]')).toContainText('Duomenų šiuo metu pasiekti nepavyko');
-  const retry = page.locator('#person').getByRole('button', { name: 'Bandyti dar kartą' });
+  const retry = page.locator('#person').getByRole('button', { name: 'Įkelti dar kartą' });
   await expect(retry).toBeVisible();
   await installFixtures(page);
   await retry.click();
@@ -2016,7 +2016,7 @@ test.describe('loading', () => {
     await expect(page.locator('#results .row')).toHaveCount(1);
     await expect(page.locator('#count')).toHaveText('rasta 1');
   });
-  for (const [file, seen] of [['tables', 'indekso įkelti nepavyko'], ['list', 'sąrašo įkelti nepavyko']]) {
+  for (const [file, seen] of [['tables', 'Duomenų įkelti nepavyko.'], ['list', 'Sąrašo įkelti nepavyko.']]) {
     test(`the ${file} failing once leaves no trace when they come later`, async ({ page }) => {
       await serve(page);
       let failures = 1;
@@ -2040,16 +2040,19 @@ test.describe('loading', () => {
       down ? route.fulfill({ status: 502, body: '' }) : route.fallback());
     await page.goto('/');
     const failed = page.locator('#listError');
-    await expect(failed).toContainText('Be jo ieškoti ir filtruoti negalima.');
+    await expect(failed).toContainText('Sąrašo įkelti nepavyko. Be sąrašo ieškoti ir filtruoti negalima.');
+    await expect(page.locator('#announce')).toHaveText('Sąrašo įkelti nepavyko. Be sąrašo ieškoti ir filtruoti negalima.');
+    // All of it is in the notice, and none beside the CSV button.
+    await expect(page.locator('#count')).toHaveText('');
     // The opening rows are nobody's answer yet, and right.
     await expect(page.locator('#results .row')).toHaveCount(3);
     await openFilters(page);
     await expect(page.locator('#fElection')).toContainText('nepavyko įkelti');
     await page.locator('#search').fill('bandomasis');
     await expect(page.locator('#results .row')).toHaveCount(0);
-    await expect(page.locator('#count')).toHaveText('sąrašo įkelti nepavyko');
+    await expect(page.locator('#count')).toHaveText('');
 
-    const retry = failed.getByRole('button', { name: 'Bandyti dar kartą' });
+    const retry = failed.getByRole('button', { name: 'Įkelti sąrašą dar kartą' });
     await retry.click();
     await expect(retry).toBeFocused();
     await expect(retry).toBeEnabled();
@@ -2106,7 +2109,7 @@ test.describe('loading', () => {
       await page.locator('#search').focus();
       release.resolve();
       if (comes) await expect(page.locator('#listError')).toHaveCount(0);
-      else await expect(retry).toHaveText('Bandyti dar kartą');
+      else await expect(retry).toHaveText('Įkelti sąrašą dar kartą');
       await expect(page.locator('#search')).toBeFocused();
     }
   });
@@ -2175,7 +2178,7 @@ test.describe('loading', () => {
     // asking for the file again could not help.
     await selectView(page, 'aggBtn');
     await expect(page.locator('#person [role=alert]')).toContainText('Duomenys atnaujinti');
-    await expect(page.getByRole('button', { name: 'Bandyti dar kartą' })).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'dar kartą' })).toHaveCount(0);
     await page.unrouteAll({ behavior: 'ignoreErrors' });
     await installFixtures(page);
     await page.locator('#person').getByRole('button', { name: 'Įkelti iš naujo' }).click();
@@ -2225,7 +2228,7 @@ test.describe('loading', () => {
     // The rest of the page is unharmed.
     await expect(page.locator('#results .row')).toHaveCount(3);
     await routeIndex(page, index);
-    await page.locator('#person').getByRole('button', { name: 'Bandyti dar kartą' }).click();
+    await page.locator('#person').getByRole('button', { name: 'Įkelti dar kartą' }).click();
     await expect(page.locator('#person h1')).toHaveText('Didžiausi pokyčiai');
   });
 
@@ -2279,7 +2282,7 @@ test.describe('loading', () => {
       return route.fulfill({ contentType: 'application/json', body: JSON.stringify({ ...files.version, build: versions % 2 ? files.version.build : 'newer' }) });
     });
     await page.goto('/');
-    await expect(page.locator('#count')).toHaveText('sąrašo įkelti nepavyko', { timeout: 10_000 });
+    await expect(page.locator('#listError')).toContainText('Sąrašo įkelti nepavyko.', { timeout: 10_000 });
     expect(loads).toBe(2);
   });
 

@@ -636,7 +636,7 @@ const topstats = document.getElementById("topstats");  // inside it
 function bootFailed(err) {
   console.error("VRK duomenų nepavyko įkelti", err);
   renderToken += 1;  // whatever was being drawn waits for the same files
-  topstats.textContent = "indekso įkelti nepavyko";
+  topstats.textContent = "Duomenų įkelti nepavyko.";
   const root = document.getElementById("person");
   const div = document.createElement("div");
   div.id = "bootError";
@@ -646,7 +646,7 @@ function bootFailed(err) {
   title.textContent = "Duomenų šiuo metu pasiekti nepavyko";
   const message = document.createElement("p");
   message.textContent = "Duomenų failai šiuo metu nepasiekiami. Bandykite dar kartą. Jei tai nepadeda, praneškite projekto komandai.";
-  div.append(title, message, retryButton("Bandyti dar kartą", () => location.reload()));
+  div.append(title, message, retryButton("Įkelti dar kartą", () => location.reload()));
   root.replaceChildren(intro, div);
 }
 
@@ -672,7 +672,7 @@ function viewFailed(div, err) {
   const message = document.createElement("p");
   // Asking again cannot help when the server has moved on.
   message.textContent = err.newerData ? NEWER_DATA : `Duomenų įkelti nepavyko (${err.message}).`;
-  div.replaceChildren(message, err.newerData ? reloadButton() : retryButton("Bandyti dar kartą", route));
+  div.replaceChildren(message, err.newerData ? reloadButton() : retryButton("Įkelti dar kartą", route));
 }
 
 //: The CSV needs every candidacy's figures: the button waits for them, and
@@ -884,7 +884,8 @@ function boot() {
 let listWanted = false;
 let listAwaited = false;
 let listFailed = false;
-const LIST_FAILED = "sąrašo įkelti nepavyko";
+const LIST_FAILED = ["Sąrašo įkelti nepavyko.", "Be sąrašo ieškoti ir filtruoti negalima."];
+const LIST_RETRY = "Įkelti sąrašą dar kartą";
 function wantList() {
   if (listWanted) return;
   listWanted = true;
@@ -894,6 +895,7 @@ function wantList() {
   if (retry) {
     retry.setAttribute("aria-disabled", "true");
     retry.textContent = "kraunama…";
+    announce("");  // so that a second failure is said again
     labelUnbuiltFilters("kraunama…");
   }
   LIST.get().then(
@@ -916,11 +918,11 @@ function wantList() {
     });
 }
 
-//: Beside the count, and with a way to try again. The opening rows are right
-//: without the list, but under a search or a filter they passed for its
-//: answer, so then they go.
+//: A notice in place of the count, with a way to try again. The opening rows
+//: are right without the list, but under a search or a filter they passed for
+//: its answer, so then they go.
 function showListFailed(err) {
-  document.getElementById("count").textContent = LIST_FAILED;
+  document.getElementById("count").textContent = "";
   labelUnbuiltFilters("nepavyko įkelti");
   if (listAwaited) document.getElementById("results").replaceChildren();
   let line = document.getElementById("listError");
@@ -930,15 +932,18 @@ function showListFailed(err) {
     line?.remove();
     return;
   }
+  announce(LIST_FAILED.join(" "));
   if (line) {
     const retry = line.querySelector("button");
     retry.removeAttribute("aria-disabled");
-    retry.textContent = "Bandyti dar kartą";
+    retry.textContent = LIST_RETRY;
     return;
   }
   line = document.createElement("p");
   line.id = "listError";
-  line.append("Be jo ieškoti ir filtruoti negalima. ", retryButton("Bandyti dar kartą", wantList));
+  const title = document.createElement("strong");
+  title.textContent = LIST_FAILED[0];
+  line.append(title, " ", LIST_FAILED[1], " ", retryButton(LIST_RETRY, wantList));
   document.getElementById("filterrow").after(line);
 }
 
@@ -1575,7 +1580,7 @@ function renderList() {
   const shown = Math.min(rows.length, RENDER_LIMIT);
   // Workplaces are their own file, asked for by the first search.
   const searching = words.length > 0 && WORKPLACES.loading;
-  countLine.textContent = listFailed ? LIST_FAILED : `rasta ${fmtInt(total)}` +
+  countLine.textContent = listFailed ? "" : `rasta ${fmtInt(total)}` +
     (shown < total ? ` · rodoma ${fmtInt(shown)}` : "") +
     (searching ? " · ieškoma darbovietėse…" : "") +
     (words.length && !WORKPLACES.ready && !searching && workplacesFailedAt !== null ? " · darbovietėse ieškoti nepavyko" : "");
