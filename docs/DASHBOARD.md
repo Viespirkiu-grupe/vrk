@@ -34,7 +34,8 @@ another port. After a corpus change, rebuild the index, then the portraits.
 For development, `cd frontend && npm run dev` starts Astro at
 <http://127.0.0.1:4321/> and a data server on port 8793 (`VRK_DATA_PORT`).
 Astro proxies the index, labels, concept map, records and portraits to it.
-The dev server answers only `/`, so a reload on a view path is a 404; use
+The dev server answers only `/` and `/mcp/` (with the slash, which the links
+to `/mcp` leave out), so a reload on a view path is a 404; use
 `npm run preview` to try direct links. Ctrl-C stops both.
 
 To verify the frontend:
@@ -61,7 +62,8 @@ the corpus from the release (see the README), then build the index.
 - the Astro build at `/`, and `frontend/dist/index.html` for each view path;
 - the index and `field-labels.json` from `dashboard/`;
 - `data/`, `portraits/` and, of `docs/`, only `concept-map.json`;
-- AI assistants at `/mcp` ([MCP.md](MCP.md)).
+- `/mcp`: a POST is an AI assistant's ([MCP.md](MCP.md)), a browser gets
+  `frontend/src/pages/mcp.astro`, the page that says how to connect one.
 
 Everything else resolves inside the build, so no repository path is
 reachable and there are no directory listings. It listens on 127.0.0.1:8791
@@ -81,6 +83,7 @@ response carries `nosniff`, a narrow CSP and `no-referrer`.
 | `/apreptis` | Anketų aprėptis |
 | `/pokyciai` | Didžiausi (deklaracijų) pokyčiai |
 | `/partiju-keitimai` | Partijų keitimai |
+| `/mcp` | how to connect an AI assistant; a page of its own, without the dashboard's script |
 
 - `frontend/src/lib/routes.js` holds the slugs. A person resolves by pid
   alone; the name slug is decoration.

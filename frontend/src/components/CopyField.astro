@@ -1,0 +1,21 @@
+---
+// A value to copy with its button (scripts/copy.js), after the main site's.
+interface Props { id: string; value: string; label: string; name?: string; }
+const { id, value, label, name } = Astro.props;
+---
+<div class="copy-field">
+  <code id={id}>{value}</code>
+  <button type="button" data-copy={id} aria-label={name}>{label}</button>
+</div>
+
+<style>
+  .copy-field { display: inline-flex; max-width: 100%; border: var(--border); border-radius: var(--radius-lg); overflow: hidden; background: var(--shade); }
+  code { align-self: center; min-width: 0; padding: 11px 16px; overflow-wrap: anywhere; font: 14px/1.5 var(--font-mono); }
+  button { flex: 0 0 auto; border: 0; border-radius: 0; padding: 11px 16px; background: var(--ink); color: var(--panel); font-size: 14px; }
+  button:hover { background: var(--muted); }
+  button:focus-visible { outline: 2px solid var(--panel); outline-offset: -5px; }
+  @media (max-width: 560px) {
+    code { font-size: 12px; padding-inline: 12px; }
+    button { padding-inline: 12px; }
+  }
+</style>

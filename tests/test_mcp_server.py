@@ -540,8 +540,9 @@ class HttpTests(McpTestCase):
     @classmethod
     def setUpClass(cls) -> None:
         super().setUpClass()
-        (cls.root / "frontend" / "dist").mkdir(parents=True)
+        (cls.root / "frontend" / "dist" / "mcp").mkdir(parents=True)
         (cls.root / "frontend" / "dist" / "index.html").write_text("<html>puslapis</html>", encoding="utf-8")
+        (cls.root / "frontend" / "dist" / "mcp" / "index.html").write_text("<html>kaip prijungti</html>", encoding="utf-8")
         cls.addClassCleanup(os.chdir, os.getcwd())
         os.chdir(cls.root)
         cls.server = serve.make_server(port=0, allow_hosts=["vrk.example"])
@@ -586,12 +587,17 @@ class HttpTests(McpTestCase):
             _, _, body = self.ask(body=call, Host=host)
             self.assertEqual(json.loads(json.loads(body)["result"]["content"][0]["text"])["url"], f"{base}/asmuo/{ONA['pid']}")
 
-    def test_a_browser_is_told_what_the_address_is(self):
-        for method in ("GET", "HEAD"):
-            status, headers, body = self.ask(method)
-            self.assertEqual((status, headers["Allow"]), (405, "POST"))
-        self.assertIn("MCP serverį", self.ask("GET")[2].decode())
-        self.assertIn("žmonėms: https://vrk.example/\n", self.ask("GET", Host="vrk.example")[2].decode())
+    def test_a_browser_gets_the_page_about_it(self):
+        for method, page in (("GET", "<html>kaip prijungti</html>"), ("HEAD", "")):
+            # The address people copy is /mcp, so it does not redirect to /mcp/.
+            for path in ("/mcp", "/mcp/", "/mcp?utm=x"):
+                for accept in ("text/html,application/xhtml+xml,*/*;q=0.8", "*/*"):
+                    status, headers, body = self.ask(method, path, Accept=accept)
+                    self.assertEqual((status, headers["Content-Type"], headers["Cache-Control"], body.decode()), (200, "text/html", "no-cache", page))
+            # An older client asks for a stream this way, and takes 405 for
+            # „there is none“. A page in its place would be read as the stream.
+            status, headers, body = self.ask(method, Accept="application/json, text/event-stream")
+            self.assertEqual((status, headers["Allow"], body), (405, "GET, POST", b""))
 
     def test_who_and_what_is_refused(self):
         for asked, status in (

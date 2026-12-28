@@ -1,6 +1,7 @@
 ---
 import DashboardNav from './DashboardNav.astro';
 const base = import.meta.env.BASE_URL;
+const onDashboard = Astro.url.pathname === base;
 ---
 <header class="site-header-shell">
   <div class="navbar">
@@ -9,8 +10,9 @@ const base = import.meta.env.BASE_URL;
       <span class="navbar-brand-section" aria-hidden="true">VRK</span>
     </a>
     <div id="siteMenu" class="site-menu">
-      <DashboardNav />
+      <DashboardNav links={!onDashboard} />
       <nav class="navbar-links" aria-label="Viešpirkiai">
+        <a href="/mcp" aria-current={onDashboard ? undefined : 'page'}>MCP</a>
         <a href="https://viespirkiai.org/apie">Apie projektą</a>
         <a href="https://viespirkiai.org" class="external-link">Viešpirkiai.org</a>
       </nav>

@@ -26,7 +26,8 @@ What it asks, each a pass or a failure:
   `image/webp` and `immutable`.
 - Their page, `/asmuo/<slug>-<pid>`, and `/suvestine` answer with the page.
 - `/field-labels.json` and `/docs/concept-map.json` are 200 JSON.
-- `/mcp`, the address for AI assistants, finds that person too.
+- `/mcp`, the address for AI assistants, finds that person too, and shows a
+  browser its own page.
 - `/dashboard/`, `/scripts/`, `/.git/` and a mistyped asset are 404.
 
 Exit 0 when every check passes, 1 otherwise; each check prints one line.
@@ -262,6 +263,10 @@ def run(base: str, record: Optional[str] = None) -> int:
                 c.check(f"{path} answers with the page", routed.text() == page.text())
         problem = mcp_problem(base, person)
         c.check(f"POST /mcp finds {person['pid']}", not problem, problem)
+
+    about = c.expect("/mcp", 200, "text/html", NO_CACHE)
+    if about is not None and page is not None:
+        c.check("/mcp has a page of its own", about.text() != page.text())
 
     for path in MUST_404:
         c.expect(path, 404)

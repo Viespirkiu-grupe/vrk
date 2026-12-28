@@ -8,8 +8,14 @@ the same files.
 
 ## Connecting
 
-- **Claude, ChatGPT and other chat apps:** add the address as a custom
-  connector (MCP server) in the settings.
+In a browser the same address is a page for people
+(`frontend/src/pages/mcp.astro`), linked from the menu and the footer. It has
+the steps, an example, and questions that Claude has answered through this
+server; try a new one before adding it.
+
+- **Claude:** Customize → Connectors → Add custom connector, on any plan; the
+  free one holds a single such connector.
+- **ChatGPT** (Business, Enterprise, Edu): Plugins → + → Add custom MCP server.
 - **Claude Code:**
 
   ```bash
@@ -56,6 +62,10 @@ the same files.
 needs no other service and no packages. The first call reads the index's
 tables and list, about 45 MB in memory; a rebuilt index is read again by
 itself.
+
+A GET is answered with the page, unless it asks for `text/event-stream`: that
+is an older client looking for a stream of notifications, and 405 tells it
+there is none.
 
 It speaks revision 2026-07-28 of the protocol, which has no handshake, and
 2025-11-25 and 2025-06-18, which most clients still use. It keeps no sessions

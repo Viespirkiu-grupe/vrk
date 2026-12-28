@@ -86,6 +86,8 @@ class AgainstServeDashboard(unittest.TestCase):
             f"ok    GET /portraits/{synthetic_repo.PID}.webp?v={synthetic_repo.PORTRAIT_VERSION} -> 200 image/webp",
             f"ok    GET /asmuo/vardenis-pavardenis-{synthetic_repo.PID} -> 200 text/html",
             f"ok    POST /mcp finds {synthetic_repo.PID}",
+            "ok    GET /mcp -> 200 text/html",
+            "ok    /mcp has a page of its own",
             "ok    GET /dashboard/ -> 404",
             "ok    GET /scripts/ -> 404",
             "ok    GET /.git/ -> 404",

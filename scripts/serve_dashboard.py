@@ -23,7 +23,8 @@ comma-separated `VRK_ALLOW_HOSTS`, open it to that name; the loopback names
 stay allowed beside it, for a health check from inside the container.
 
 `POST /mcp` answers AI assistants from the same files (issue #223,
-scripts/mcp_server.py). It is the only request that may have a body.
+scripts/mcp_server.py). It is the only request that may have a body. A GET of
+the same address is a page about it for people, frontend/src/pages/mcp.astro.
 
 Caching (issue #186): Astro's content-hashed `/_astro/*` files are
 `immutable` for a year, and so is a web portrait asked for with its set's
@@ -128,15 +129,17 @@ def is_route(url_path: str) -> bool:
 
 #: Anything else under the repository root is not the dashboard's business.
 
-#: The one address that takes a POST. A tool call is a few hundred bytes.
+#: The one address that takes a POST. A tool call is a few hundred bytes. A
+#: browser gets the page for people there.
 MCP_PATH = "/mcp"
 MCP_MAX_BODY = 64 * 1024
 #: Seconds to wait for the next bytes of a body that was promised.
 MCP_BODY_TIMEOUT = 10
-MCP_ABOUT = (
-    "Čia dirbtinio intelekto asistentai (pvz., Claude) gauna rinkimų kandidatų duomenis.\n"
-    "Pridėk šį adresą savo asistentui kaip MCP serverį. Kandidatų puslapis žmonėms: {base}/\n"
-)
+
+
+def is_mcp(url_path: str) -> bool:
+    return url_path.split("#", 1)[0].split("?", 1)[0].rstrip("/") == MCP_PATH
+
 
 #: Hosts a browser reaches a loopback server by. A request naming anything
 #: else is a DNS rebind: the name resolves to 127.0.0.1 while the browser
@@ -246,10 +249,13 @@ def preloads(url_path: str, version: dict) -> list[str]:
     where a shared link is told apart from the front page before any script
     has run. Their records are not worth naming: measured, they only took
     bandwidth from the script. `version` is people-version.json. A route this
-    does not know gets the two files every page reads.
+    does not know gets the two files every page reads, and the page at `/mcp`,
+    which reads none, nothing.
     """
     path = url_path.split("#", 1)[0].split("?", 1)[0]
     route = path.rstrip("/") or "/"
+    if route == MCP_PATH:
+        return []
     reads = ["tables", *ROUTE_READS.get(route, ())]
     urls = [f"/{VERSION_FILE}"]
     urls += [f"/{VERSIONED_FILES[name]}?v={version[name]}" for name in reads if name in version]
@@ -414,9 +420,9 @@ class GzipHandler(SimpleHTTPRequestHandler):
 
         `data/…` and `portraits/…` are their repository directories,
         `/docs/concept-map.json` its file, the index files and
-        `/field-labels.json` the generated files in `dashboard/`, and a
-        page route (`is_route`) the built index.html. Everything else is the
-        Astro output, so `/` is the page and a source path such as
+        `/field-labels.json` the generated files in `dashboard/`, a page route
+        (`is_route`) the built index.html, and `/mcp`, without the redirect to
+        `/mcp/`, the page about it. Everything else is the Astro output, so `/` is the page and a source path such as
         `/frontend/src/…` or `/scripts/…` is looked up inside the build and
         is not found. The stdlib normalizes first, so encoded traversals cannot
         escape. A missing build must not fall back to serving the retired MVP
@@ -425,6 +431,8 @@ class GzipHandler(SimpleHTTPRequestHandler):
         root = Path(self.directory)
         if is_route(path):
             return str(root / BUILD_DIR / "index.html")
+        if is_mcp(path):
+            return str(root / BUILD_DIR / "mcp" / "index.html")
         translated = Path(super().translate_path(path))
         relative = translated.relative_to(root)
         name = relative.as_posix()
@@ -511,10 +519,10 @@ class GzipHandler(SimpleHTTPRequestHandler):
         """Answer a GET, and a HEAD with the same headers and no body."""
         if not self._guard():
             return
-        if self._is_mcp():
-            # A person with the address in a browser, or an older client asking
-            # for a stream of notifications, which 405 tells it there is none of.
-            self._answer(405, "text/plain; charset=utf-8", MCP_ABOUT.format(base=self._base()).encode(), Allow="POST")
+        if is_mcp(self.path) and "text/event-stream" in self.headers.get("Accept", "").lower():
+            # An older client asking for a stream of notifications, which 405
+            # tells it there is none of. A browser gets the page.
+            self._answer(405, Allow="GET, POST")
             return
         path = Path(self.translate_path(self.path))
         if self._redirect_directory(path):
@@ -581,9 +589,6 @@ class GzipHandler(SimpleHTTPRequestHandler):
         """Leave the go-ahead to `do_POST`, once it wants the body."""
         return True
 
-    def _is_mcp(self) -> bool:
-        return self.path.split("?", 1)[0].rstrip("/") == MCP_PATH
-
     def do_POST(self) -> None:  # noqa: N802 - stdlib naming
         """Answer an MCP client; no other address takes a POST.
 
@@ -593,7 +598,7 @@ class GzipHandler(SimpleHTTPRequestHandler):
         whatever happened.
         """
         self.close_connection = True
-        if not self._is_mcp():
+        if not is_mcp(self.path):
             self._refuse(405, "Only /mcp takes a POST")
             return
         lengths = self.headers.get_all("Content-Length", [])
