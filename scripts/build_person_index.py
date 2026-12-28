@@ -137,7 +137,7 @@ from scraper.shared.municipalities import county_by_name  # noqa: E402
 from scraper.shared.parties import display_name as party_display_name  # noqa: E402
 from scraper.shared.parties import entry as party_entry  # noqa: E402
 from scraper.shared.parties import partija  # noqa: E402
-from scraper.shared.provenance import parser_commit, utc_now_iso  # noqa: E402
+from scraper.shared.provenance import utc_now_iso  # noqa: E402
 from scraper.shared.source_errors import SOURCE_ERRORS  # noqa: E402
 from scraper.shared.tautybe import tautybe  # noqa: E402
 
@@ -886,10 +886,9 @@ def build_index(
         ],
         "stats": {
             # What this index is a snapshot *of* (issue #89): when it was
-            # built, by parsers at which commit, over a corpus whose newest
-            # record was parsed when. Two builds that disagree now say why.
+            # built, over a corpus whose newest record was parsed when. The
+            # page shows these; the parser commit stays in the records.
             "generatedAt": utc_now_iso(),
-            "parserCommit": parser_commit(),
             "corpusParsedAt": newest_parse or None,
             "records": total,
             "persons": len(entries),
@@ -945,7 +944,7 @@ def main() -> int:
     # renamed in one go; the version file, which names the rest, lands last.
     written = write_index(index, INDEX_DIR)
     stats = index["stats"]
-    print(f"vintage:                  corpus parsed ≤ {stats['corpusParsedAt']}, index built by {stats['parserCommit']}")
+    print(f"vintage:                  corpus parsed ≤ {stats['corpusParsedAt']}")
     print(f"records:                  {stats['records']}")
     print(f"distinct persons:         {stats['persons']}")
     print(f"in multiple elections:    {stats['personsInMultipleElections']}")
