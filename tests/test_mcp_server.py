@@ -623,7 +623,9 @@ class HttpTests(McpTestCase):
             (b"/mcp", b"", b"411"),
             (b"/mcp", length + length, b"411"),
             (b"/mcp", length + b"Transfer-Encoding: chunked\r\n", b"411"),
-            (b"/mcp", b"Transfer-Encoding: chunked\r\n", b"411"),
+            (b"/mcp", b"Transfer-Encoding: gzip, chunked\r\n", b"411"),
+            (b"/mcp", b"Transfer-Encoding: chunked\r\n" * 2, b"411"),
+            (b"/mcp", b"Transfer-Encoding: chunked\r\n", b"400"),
             (b"/mcp", b"Content-Length: +%d\r\n" % len(body), b"411"),
             (b"/mcp", b"Content-Length: -1\r\n", b"411"),
             (b"/mcp", b"not a header\r\n" + length, b"411"),
@@ -634,6 +636,44 @@ class HttpTests(McpTestCase):
                 self.assertTrue(answer.startswith(b"HTTP/1.1 " + status + b" "), answer[:80])
                 self.assertIn(b"\r\nConnection: close\r\n", answer)
                 self.assertEqual(answer.count(b"HTTP/1.1 "), 1)
+
+    def test_a_body_in_chunks(self):
+        # The .NET clients send every message this way.
+        body = json.dumps(request("ping")).encode()
+        following = b"GET / HTTP/1.1\r\nHost: localhost\r\n\r\n"
+
+        def chunk(data: bytes, extension: bytes = b"") -> bytes:
+            return b"%x%s\r\n%s\r\n" % (len(data), extension, data)
+
+        whole, end = chunk(body), b"0\r\n\r\n"
+        half, rest = body[: len(body) // 2], body[len(body) // 2 :]
+        for name, sent, status in (
+            ("one", whole + end, b"200"),
+            ("two, in capitals and with extensions", chunk(half, b";a=b").upper().replace(half.upper(), half) + chunk(rest, b' ;c="d"') + end, b"200"),
+            ("bytes one by one", b"".join(chunk(bytes([byte])) for byte in body) + end, b"200"),
+            ("trailers", whole + b"0\r\nX-Checksum: 1\r\nX-More: 2\r\n\r\n", b"200"),
+            ("nothing", end, b"400"),
+            ("a size too small", b"5\r\n" + body + b"\r\n" + end, b"400"),
+            ("a size too large", b"%x\r\n" % (len(body) + 1) + body + b"\r\n" + end, b"400"),
+            ("a sign", b"+" + whole + end, b"400"),
+            ("a prefix", b"0x" + whole + end, b"400"),
+            ("no size", b"\r\n" + body + b"\r\n" + end, b"400"),
+            ("a bare line feed", whole.replace(b"\r\n", b"\n") + end, b"400"),
+            ("trailers without end", whole + b"0\r\n" + b"X: 1\r\n" * 40, b"400"),
+            ("as much as fits", chunk(body.ljust(serve.MCP_MAX_BODY)) + end, b"200"),
+            ("a byte more", chunk(body.ljust(serve.MCP_MAX_BODY)) + b"1\r\n", b"413"),
+            ("a size of gigabytes", b"ffffffff\r\n", b"413"),
+        ):
+            with self.subTest(name):
+                head = b"POST /mcp HTTP/1.1\r\nHost: localhost\r\nContent-Type: application/json\r\nTransfer-Encoding: Chunked\r\n\r\n"
+                # Bytes the server never reads may reset the connection, and
+                # take the answer with it: none follow a refused body.
+                answer = self.raw(head + sent + (following if status == b"200" else b""))
+                self.assertTrue(answer.startswith(b"HTTP/1.1 " + status + b" "), answer[:80])
+                self.assertIn(b"\r\nConnection: close\r\n", answer)
+                self.assertEqual(answer.count(b"HTTP/1.1 "), 1)
+        old = b"POST /mcp HTTP/1.0\r\nHost: localhost\r\nContent-Type: application/json\r\nTransfer-Encoding: chunked\r\n\r\n"
+        self.assertTrue(self.raw(old + whole + end).startswith(b"HTTP/1.1 411 "))
 
     def test_a_client_that_asks_before_it_sends_the_body(self):
         body = json.dumps(request("ping")).encode()

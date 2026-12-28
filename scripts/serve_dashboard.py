@@ -54,6 +54,7 @@ from collections import OrderedDict
 from email.utils import formatdate
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from typing import BinaryIO
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
@@ -139,6 +140,30 @@ MCP_BODY_TIMEOUT = 10
 
 def is_mcp(url_path: str) -> bool:
     return url_path.split("#", 1)[0].split("?", 1)[0].rstrip("/") == MCP_PATH
+
+
+def read_chunked(stream: BinaryIO, limit: int) -> bytes:
+    """A chunked body, read to its last byte (RFC 9112, 7.1).
+
+    ValueError if it is not one or stops short, OverflowError past `limit`.
+    What a sender may add to a chunk or after the last one is read and dropped.
+    """
+    body = bytearray()
+    while True:
+        size = re.fullmatch(rb"([0-9A-Fa-f]{1,8})[ \t]*(;[^\r\n]*)?\r\n", stream.readline(1024))
+        if not size:
+            raise ValueError("no size of a chunk")
+        length = int(size[1], 16)
+        if not length:
+            break
+        if len(body) + length > limit:
+            raise OverflowError
+        body += stream.read(length)
+        if stream.read(2) != b"\r\n":
+            raise ValueError("a chunk of another size")
+    if not any(stream.readline(1024) == b"\r\n" for _ in range(20)):
+        raise ValueError("no end")
+    return bytes(body)
 
 
 #: Hosts a browser reaches a loopback server by. A request naming anything
@@ -593,17 +618,21 @@ class GzipHandler(SimpleHTTPRequestHandler):
         """Answer an MCP client; no other address takes a POST.
 
         `_guard` says why a body is dangerous on a connection a proxy keeps.
-        Here it is read to its last byte, its length has to be told in the one
-        way every HTTP server reads alike, and the connection closes behind it
-        whatever happened.
+        Here it is read to its last byte, and the connection closes behind it
+        whatever happened. Its end has to be told by one Content-Length or,
+        from clients that write it as they go (the .NET ones), by chunks:
+        given both, two servers may each believe another.
         """
         self.close_connection = True
         if not is_mcp(self.path):
             self._refuse(405, "Only /mcp takes a POST")
             return
         lengths = self.headers.get_all("Content-Length", [])
-        if "Transfer-Encoding" in self.headers or self.headers.get_payload() or len(lengths) != 1 or not re.fullmatch("[0-9]{1,18}", lengths[0]):
-            self._refuse(411, "Say the length of the body in one Content-Length")
+        codings = self.headers.get_all("Transfer-Encoding", [])
+        chunked = self.request_version == "HTTP/1.1" and not lengths and [coding.strip().lower() for coding in codings] == ["chunked"]
+        told = len(lengths) == 1 and not codings and re.fullmatch("[0-9]{1,18}", lengths[0])
+        if self.headers.get_payload() or not (chunked or told):
+            self._refuse(411, "Say the length of the body in one Content-Length, or send it chunked")
             return
         host = self._host()
         origin = re.sub(r"^\w+://|:\d+$", "", self.headers.get("Origin") or "").strip("[]").lower()
@@ -616,7 +645,7 @@ class GzipHandler(SimpleHTTPRequestHandler):
         if self.headers.get_content_type() != "application/json":
             self._refuse(415, "Send application/json")
             return
-        length = int(lengths[0])
+        length = 0 if chunked else int(lengths[0])
         if length > MCP_MAX_BODY:
             self._refuse(413, "The body is too large")
             return
@@ -624,7 +653,14 @@ class GzipHandler(SimpleHTTPRequestHandler):
         if self.request_version == "HTTP/1.1" and self.headers.get("Expect", "").lower() == "100-continue":
             self.wfile.write(b"HTTP/1.1 100 Continue\r\n\r\n")
             self.wfile.flush()
-        body = self.rfile.read(length)
+        try:
+            body = read_chunked(self.rfile, MCP_MAX_BODY) if chunked else self.rfile.read(length)
+        except ValueError:
+            self._refuse(400, "Not a chunked body")
+            return
+        except OverflowError:
+            self._refuse(413, "The body is too large")
+            return
         self.connection.settimeout(self.timeout)
         if len(body) < length:
             return

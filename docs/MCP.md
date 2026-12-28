@@ -72,8 +72,9 @@ It speaks revision 2026-07-28 of the protocol, which has no handshake, and
 and opens no streams.
 
 `/mcp` is the only address that accepts a request body: up to 64 KB of JSON,
-with one plain `Content-Length`. The connection closes after each answer. The
-reason is in `_guard` in `serve_dashboard.py`.
+with one plain `Content-Length` or, as .NET clients send it, chunked. The
+connection closes after each answer. The reason is in `_guard` in
+`serve_dashboard.py`.
 
 One tool works at a time, because the page is served by the same process. A
 call that waits five seconds for its turn is told to try again.
