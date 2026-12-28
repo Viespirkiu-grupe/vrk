@@ -26,6 +26,8 @@ What it asks, each a pass or a failure:
   `image/webp` and `immutable`.
 - Their page, `/asmuo/<slug>-<pid>`, and `/suvestine` answer with the page.
 - `/field-labels.json` and `/docs/concept-map.json` are 200 JSON.
+- `/mcp`, the address for AI assistants, finds that person too, and shows a
+  browser its own page.
 - `/dashboard/`, `/scripts/`, `/.git/` and a mistyped asset are 404.
 
 Exit 0 when every check passes, 1 otherwise; each check prints one line.
@@ -79,9 +81,13 @@ class _NoRedirect(urllib.request.HTTPRedirectHandler):
 _OPENER = urllib.request.build_opener(_NoRedirect)
 
 
-def fetch(base: str, path: str, gzip_ok: bool = False, timeout: float = 30.0) -> Response:
+def fetch(base: str, path: str, gzip_ok: bool = False, timeout: float = 30.0, message: Optional[dict] = None) -> Response:
+    """A GET, or a POST of `message` as JSON."""
     request = urllib.request.Request(base.rstrip("/") + path, headers={"User-Agent": "vrk-smoke-check/1"})
     request.add_header("Accept-Encoding", "gzip" if gzip_ok else "identity")
+    if message is not None:
+        request.data = json.dumps(message).encode()
+        request.add_header("Content-Type", "application/json")
     try:
         with _OPENER.open(request, timeout=timeout) as response:
             return Response(response.status, {k.lower(): v for k, v in response.headers.items()}, response.read())
@@ -148,6 +154,20 @@ class Checker:
             self.check(f"{path} parses as JSON", False, str(error))
             return None
         return value
+
+
+def mcp_problem(base: str, person: dict) -> str:
+    """Why `/mcp` does not find this person, or "" if it does."""
+    call = {"name": "get_kandidatas", "arguments": {"id": person["pid"]}}
+    try:
+        response = fetch(base, "/mcp", message={"jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": call})
+        if response.status != 200:
+            return f"status {response.status}, expected 200"
+        result = json.loads(response.decoded())["result"]
+        text = result["content"][0]["text"]
+        return text if result["isError"] else "" if json.loads(text)["vardas"] == person["n"] else "it found somebody else"
+    except (OSError, ValueError, LookupError, TypeError) as error:
+        return repr(error)
 
 
 PARTS = ("tables", "list", "workplaces", "figures")
@@ -241,6 +261,12 @@ def run(base: str, record: Optional[str] = None) -> int:
             routed = c.expect(path, 200, "text/html", NO_CACHE)
             if routed is not None and page is not None:
                 c.check(f"{path} answers with the page", routed.text() == page.text())
+        problem = mcp_problem(base, person)
+        c.check(f"POST /mcp finds {person['pid']}", not problem, problem)
+
+    about = c.expect("/mcp", 200, "text/html", NO_CACHE)
+    if about is not None and page is not None:
+        c.check("/mcp has a page of its own", about.text() != page.text())
 
     for path in MUST_404:
         c.expect(path, 404)

@@ -67,6 +67,8 @@ python scripts/value_plausibility.py   # is a value possible at all?
 - [FIELD_COVERAGE.md](docs/FIELD_COVERAGE.md),
   [ANOMALY_DETECTION.md](docs/ANOMALY_DETECTION.md): the corpus gates.
 - [DASHBOARD.md](docs/DASHBOARD.md): the Astro browser in `frontend/`.
+- [MCP.md](docs/MCP.md): the corpus for AI assistants, at
+  `https://vrk.viespirkiai.org/mcp`.
 - [DEPLOY.md](docs/DEPLOY.md): production (Docker behind Cloudflare).
 
 ## Licence, data terms and personal data

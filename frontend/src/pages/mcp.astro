@@ -1,0 +1,224 @@
+---
+// The page for people at /mcp, after https://viespirkiai.org/mcp. A POST to
+// the same address is the server itself (docs/MCP.md).
+import Layout from '../layouts/Layout.astro';
+import CopyField from '../components/CopyField.astro';
+import { personPath } from '../lib/routes.js';
+
+const mcpUrl = 'https://vrk.viespirkiai.org/mcp';
+const mcpConfig = `{
+  "mcpServers": {
+    "vrk": {
+      "type": "http",
+      "url": "${mcpUrl}"
+    }
+  }
+}`;
+const claudeCode = `claude mcp add --transport http vrk ${mcpUrl}`;
+const email = 'viespirkiai@viespirkiai.org';
+
+// Each question was put to Claude with this server connected, and answered
+// from the data. Try a new one before it goes here: the corpus has no votes
+// for most elections, and scans in place of some questionnaires.
+const categories = [
+  {
+    title: 'Kandidatai',
+    description: 'Daugiau kaip 60 tūkst. žmonių, kandidatavusių nuo 1996 m. Paieška pagal vardą, savivaldybę, apygardą ar pareigas',
+    question: 'Kas 2023 m. kandidatavo į Kauno miesto merus?',
+  },
+  {
+    title: 'Rinkimų rezultatai',
+    description: 'Seimo, savivaldybių, prezidento ir Europos Parlamento rinkimai: kas išrinktas, o dalyje senesnių rinkimų – ir balsai',
+    question: 'Kiek balsų gavo kandidatai 2002 m. prezidento rinkimuose?',
+  },
+  {
+    title: 'Iškėlėjai',
+    description: 'Partijos, koalicijos ir rinkimų komitetai, taip pat ankstesni partijų pavadinimai',
+    question: 'Kas 2023 m. išrinktas į Alytaus miesto tarybą ir kas juos iškėlė?',
+  },
+  {
+    title: 'Anketos',
+    description: 'Ką kandidatai patys parašė apie savo išsilavinimą, darbą, šeimą, pomėgius ar teistumą',
+    question: 'Kokius pomėgius nurodė 2023 m. kandidatai į Klaipėdos miesto merus?',
+  },
+  {
+    title: 'Turtas ir pajamos',
+    description: 'Beveik visų rinkimų deklaracijos, litais deklaruotos sumos perskaičiuotos į eurus',
+    question: 'Kuris 2023 m. kandidatas į Vilniaus miesto merus deklaravo didžiausias pajamas?',
+  },
+  {
+    title: 'Rinkimų kampanijos',
+    description: 'Aukos ir sutartys iš VRK kampanijų finansavimo puslapių (nuo 2007 m. spalio, ne visų rinkimų)',
+    question: 'Kas daugiausia paaukojo kandidatams į prezidentus 2019 m.?',
+  },
+];
+
+const steps = [
+  { tool: 'Get rinkimai', text: 'Pirmiausia surasiu 2024 m. prezidento rinkimus.' },
+  { tool: 'Search kandidatai', text: 'Kandidatavo 8 žmonės. Peržiūrėsiu kiekvieno deklaraciją.' },
+  { tool: 'Get kandidatas', text: 'Turiu visų aštuonių deklaruotas sumas.' },
+];
+
+// All eight, with what each declared for 2023, in whole euros.
+// tests/test_mcp_page.py asks the server for the same.
+const candidates = [
+  { n: 'Ignas Vėgėlė', pid: 'pea5e0117c06e', assets: 1582089, cash: 256006, income: 168992 },
+  { n: 'Remigijus Žemaitaitis', pid: 'pbf1ed05914d0', assets: 379801, cash: 257523, income: 110655 },
+  { n: 'Gitanas Nausėda', pid: 'p0f0d8e2b972e', assets: 359450, cash: 20854, income: 122760 },
+  { n: 'Eduardas Vaitkus', pid: 'p8eed1de359ad', assets: 330130, cash: 48000, income: 7550 },
+  { n: 'Ingrida Šimonytė', pid: 'p0a1d6eb067f0', assets: 316000, cash: 13060, income: 72071 },
+  { n: 'Andrius Mazuronis', pid: 'p2cd5e7ab9a06', assets: 230000, cash: 19000, income: 55860 },
+  { n: 'Giedrimas Jeglinskas', pid: 'pb4c53d6258d3', assets: 125000, cash: 205705, income: 83950 },
+  { n: 'Dainius Žalimas', pid: 'pf4122e928181', assets: 31000, cash: 9993, income: 140001 },
+];
+const euros = (amount: number) => amount.toLocaleString('lt-LT', { useGrouping: 'always' });
+---
+<Layout
+  title="MCP serveris – Viešpirkiai VRK"
+  description="Prijunkite savo DI asistentą prie Lietuvos rinkimų duomenų: kandidatų anketų, deklaracijų ir rinkimų rezultatų."
+>
+  <main id="workspace" class="mcp" tabindex="-1">
+    <header class="mcp-hero">
+      <p class="eyebrow">Model Context Protocol</p>
+      <h1>Rinkimų duomenys Jūsų DI programoje</h1>
+      <p class="mcp-lead">Leiskite savo DI asistentui pačiam rasti atsakymus VRK kandidatų anketose, deklaracijose ir rinkimų rezultatuose. Nemokamai ir be registracijos.</p>
+      <CopyField id="mcpUrl" value={mcpUrl} label="Kopijuoti" name="Kopijuoti URL" />
+    </header>
+
+    <div class="mcp-columns">
+      <section aria-labelledby="mcp-contents">
+        <h2 id="mcp-contents">Kas prieinama</h2>
+        <ol class="mcp-categories">
+          {categories.map((item, i) => (
+            <li>
+              <span class="mcp-number" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+              <div>
+                <h3>{item.title}</h3>
+                <p>{item.description}</p>
+                <p class="mcp-question">„{item.question}“</p>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <section aria-labelledby="mcp-example">
+        <h2 id="mcp-example" class="sr">Pokalbio pavyzdys</h2>
+        <div class="mcp-chat">
+          <p class="mcp-user"><span class="sr">Klausimas: </span>Kas 2024 m. kandidatavo į prezidentus ir kiek turto jie deklaravo?</p>
+          {steps.map(step => (
+            <div class="mcp-step">
+              <p class="mcp-tool"><span aria-hidden="true">↗↙</span> {step.tool}</p>
+              <p>{step.text}</p>
+            </div>
+          ))}
+          <div class="mcp-answer">
+            <p>Kandidatavo 8 žmonės, išrinktas Gitanas Nausėda. Daugiausia turto deklaravo Ignas Vėgėlė – apie 1,58&nbsp;mln.&nbsp;€, bent keturis kartus daugiau negu bet kuris kitas kandidatas.</p>
+            <table>
+              <thead>
+                <tr><th scope="col">Kandidatas</th><th scope="col">Turtas</th><th scope="col">Pinigai</th><th scope="col">Pajamos</th></tr>
+              </thead>
+              <tbody>
+                {candidates.map(c => (
+                  <tr><td><a href={personPath(c)}>{c.n}</a></td><td>{euros(c.assets)}</td><td>{euros(c.cash)}</td><td>{euros(c.income)}</td></tr>
+                ))}
+              </tbody>
+            </table>
+            <p>Dainius Žalimas turto deklaravo mažiausiai, nors jo pajamos – vienos didžiausių. Eduardo Vaitkaus metinės pajamos – 7&nbsp;550&nbsp;€, nors turto jis deklaravo už 330&nbsp;tūkst.&nbsp;€.</p>
+            <p class="mcp-note">2023 m. deklaracijos, sumos eurais. Turtas – privalomas registruoti, pvz., būstas, žemė, automobiliai. Skolos neįskaičiuotos.</p>
+          </div>
+        </div>
+        <p class="mcp-caption">Sutrumpintas tikras „Claude“ atsakymas, 2026 m. gruodis.</p>
+      </section>
+    </div>
+
+    <div class="mcp-columns">
+      <section aria-labelledby="mcp-connect">
+        <h2 id="mcp-connect">Kaip prijungti</h2>
+        <p>Pridėkite šį MCP serverį:</p>
+        <CopyField id="mcpUrlSetup" value={mcpUrl} label="Kopijuoti" name="Kopijuoti URL" />
+        <p class="mcp-or">arba konfigūraciją:</p>
+        <div class="mcp-file">
+          <div class="mcp-file-head">
+            <span>.mcp.json</span>
+            <button type="button" data-copy="mcpConfig" aria-label="Kopijuoti .mcp.json">Kopijuoti</button>
+          </div>
+          <pre><code id="mcpConfig">{mcpConfig}</code></pre>
+        </div>
+      </section>
+
+      <section class="mcp-apps" aria-label="Pagal programą">
+        <h3>Claude</h3>
+        <p><a href="https://claude.ai/customize/connectors" class="external-link">Customize → Connectors</a> → Add custom connector. Įklijuokite URL, prisijungimo būdas – „No sign-in“. Nemokamame plane galima pridėti vieną tokį serverį.</p>
+        <h3>Claude Code</h3>
+        <CopyField id="mcpClaudeCode" value={claudeCode} label="Kopijuoti" name="Kopijuoti „Claude Code“ komandą" />
+        <h3>ChatGPT <small>(Business, Enterprise ir Edu)</small></h3>
+        <p><a href="https://chatgpt.com/plugins" class="external-link">Plugins</a> → + → Add custom MCP server. Įklijuokite URL, prisijungimo būdas – „No authentication“.</p>
+        <p class="mcp-contact">Naudojate kitur? Kažkas neveikia? Turite pasiūlymų?<br />Parašykite <a href={`mailto:${email}`}>{email}</a>!</p>
+      </section>
+    </div>
+
+    <p class="mcp-reminder">Primename, kad dirbtinis intelektas yra dirbtinis intelektas ir atsakymai gali būti klaidingi. Ko šiuose duomenyse nėra, jis gali pasakyti iš atminties, tad paprašykite nuorodos į kandidato puslapį ar VRK ir pasitikrinkite.</p>
+    <p id="copied" class="sr" role="status"></p>
+  </main>
+</Layout>
+<script>import '../scripts/copy.js';</script>
+
+<style>
+  .mcp { width: 100%; padding: 0 56px; }
+  .mcp:focus:not(:focus-visible) { outline: none; }
+  .mcp-hero { padding: 40px 0; border-bottom: var(--border); }
+  .mcp-lead { max-width: 760px; margin-bottom: 28px; font-size: 17px; line-height: 1.65; color: var(--muted); }
+  .mcp-columns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 48px; padding: 48px 0; border-bottom: var(--border); }
+
+  .mcp-categories { list-style: none; margin: 0; padding: 0; }
+  .mcp-categories li { display: flex; gap: 16px; padding: 14px 0; }
+  .mcp-number { flex: 0 0 20px; padding-top: 3px; font: 12px var(--font-mono); color: var(--muted); }
+  .mcp-categories h3 { margin: 0 0 2px; font-size: 15px; }
+  .mcp-categories p { max-width: 760px; margin: 0; font-size: 13px; color: var(--muted); }
+  .mcp-categories .mcp-question { margin-top: 4px; color: var(--ink); }
+
+  .mcp-chat { display: flex; flex-direction: column; gap: 14px; padding: 16px; border: var(--border); border-radius: var(--radius-lg); background: var(--shade); font-size: 13px; }
+  .mcp-chat p { margin: 0; }
+  .mcp-user { align-self: flex-end; max-width: 85%; padding: 12px 16px; border-radius: var(--radius-lg) var(--radius-lg) var(--radius-sm) var(--radius-lg); background: var(--ink); color: var(--panel); }
+  .mcp-step { color: var(--muted); }
+  .mcp-tool { font: 12px var(--font-mono); }
+  .mcp-chat .mcp-tool { margin-bottom: 4px; }
+  .mcp-answer { padding: 14px 16px; border: var(--border); border-radius: var(--radius-sm) var(--radius-lg) var(--radius-lg); background: var(--panel); }
+  .mcp-answer table { width: 100%; margin: 12px 0; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  .mcp-answer :is(th, td) { padding: 7px 0 7px 12px; border-top: var(--border); text-align: right; vertical-align: bottom; white-space: nowrap; }
+  .mcp-answer :is(th, td):first-child { padding-left: 0; text-align: left; white-space: normal; }
+  .mcp-answer th { border-top: 0; font-size: 12px; font-weight: 400; color: var(--muted); }
+  .mcp-chat .mcp-note { margin-top: 8px; font-size: 12px; color: var(--muted); }
+  .mcp-caption { margin-top: 10px; font-size: 12px; color: var(--muted); }
+
+  .mcp-or { margin: 20px 0 16px; }
+  .mcp-file { border: var(--border); border-radius: var(--radius-lg); overflow: hidden; background: var(--panel); }
+  .mcp-file-head { display: flex; align-items: center; justify-content: space-between; padding: 8px 8px 8px 16px; border-bottom: var(--border); background: var(--shade); font: 12px var(--font-mono); color: var(--muted); }
+  .mcp-file-head button { font: 13px/1.5 var(--font-sans); color: var(--ink); }
+  .mcp-file pre { margin: 0; padding: 16px; white-space: pre-wrap; overflow-wrap: anywhere; font: 13px/1.6 var(--font-mono); }
+  .mcp-apps p { max-width: 760px; }
+  .mcp-apps h3 { margin: 24px 0 6px; font-size: 16px; }
+  .mcp-apps h3:first-child { margin-top: 4px; }
+  .mcp-apps small { font-size: 13px; font-weight: 400; color: var(--muted); }
+  .mcp-contact { margin-top: 28px; }
+  .mcp-reminder { max-width: 860px; margin: 24px 0 40px; font-size: 13px; color: var(--muted); }
+
+  @media (max-width: 1200px) {
+    .mcp { padding-inline: 28px; }
+    .mcp-columns { gap: 32px; }
+  }
+  @media (max-width: 900px) {
+    .mcp-hero { padding: 28px 0; }
+    .mcp-columns { grid-template-columns: minmax(0, 1fr); padding: 32px 0; }
+  }
+  @media (max-width: 560px) {
+    .mcp { padding-inline: 20px; }
+    .mcp-lead { font-size: 15px; }
+    .mcp-user { max-width: 92%; }
+    .mcp-chat { padding: 12px; }
+    .mcp-answer { padding: 12px; }
+    .mcp-answer :is(th, td) { padding-left: 8px; }
+    .mcp-answer td { font-size: 12px; }
+  }
+</style>

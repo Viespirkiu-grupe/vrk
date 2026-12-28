@@ -15,7 +15,7 @@ button, input, select { font: inherit; color: inherit; }
 button, select { cursor: pointer; }
 button { border: var(--border); background: var(--panel); border-radius: var(--radius-md); padding: 8px 14px; transition: background var(--transition), border-color var(--transition); }
 button:hover { background: var(--shade); border-color: #a8a29e; }
-button:disabled { opacity: .45; cursor: default; }
+button:is(:disabled, [aria-disabled='true']) { opacity: .45; cursor: default; }
 select { width: 100%; min-width: 0; padding: 8px 10px; border: var(--border); border-radius: var(--radius-md); background: var(--panel); }
 input[type='checkbox'] { accent-color: var(--ink); width: 16px; height: 16px; flex: 0 0 auto; cursor: pointer; }
 :focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; border-radius: var(--radius-sm); }
@@ -23,7 +23,10 @@ input[type='checkbox'] { accent-color: var(--ink); width: 16px; height: 16px; fl
 .sr { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 .skip-link { position: fixed; top: 8px; left: 16px; padding: 12px 18px; transform: translateY(-150%); background: var(--ink); color: var(--panel); border-radius: var(--radius-md); z-index: 20; }
 .skip-link:focus { transform: translateY(0); }
-.external-link::after { content: '↗'; font-size: .85em; margin-inline-start: 5px; }
+/* Out of the line, or the link's underline runs on below the arrow; the room
+   kept for it is padding, so it cannot wrap away from the last word. */
+.external-link { position: relative; padding-inline-end: calc(5px + .8em); }
+.external-link::after { content: '↗'; position: absolute; margin: .15em 0 0 5px; font-size: .85em; }
 .eyebrow { font-size: 11px; line-height: 1.5; font-weight: 700; letter-spacing: .09em; text-transform: uppercase; color: var(--muted); margin: 0 0 12px; }
 
 /* Brand shell: the same quiet, compact hierarchy as viespirkiai.org. */
@@ -36,7 +39,7 @@ input[type='checkbox'] { accent-color: var(--ink); width: 16px; height: 16px; fl
 .navbar-actions { justify-self: end; display: flex; align-items: center; gap: 8px; }
 .navbar-links { justify-self: end; display: flex; align-items: center; gap: 20px; white-space: nowrap; }
 .navbar-links a { color: var(--muted); text-decoration: none; font-size: 13px; }
-.navbar-links a:hover { color: var(--ink); }
+.navbar-links a:is(:hover, [aria-current='page']) { color: var(--ink); }
 .navbar-hamburger { display: none; width: 44px; height: 44px; padding: 11px; border: 0; background: transparent; flex-direction: column; justify-content: center; gap: 5px; }
 .navbar-hamburger span { display: block; width: 100%; height: 2px; border-radius: 2px; background: currentColor; transition: transform var(--transition), opacity var(--transition); }
 .navbar-hamburger[aria-expanded='true'] span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
@@ -50,7 +53,7 @@ html.nav-open { overflow: hidden; }
 /* Wrap between statistics; split a phrase only if it exceeds the whole column. */
 #topstats .stat-phrase { display: inline-block; max-width: 100%; overflow-wrap: anywhere; }
 .view-navigation { display: flex; min-width: 0; gap: 16px; overflow-x: auto; scrollbar-width: thin; }
-.view-button { flex: 0 0 auto; white-space: nowrap; border: 0; border-bottom: 2px solid transparent; border-radius: 0; color: var(--muted); font-size: 13px; padding: 21px 0; background: transparent; }
+.view-button { flex: 0 0 auto; white-space: nowrap; border: 0; border-bottom: 2px solid transparent; border-radius: 0; color: var(--muted); font-size: 13px; padding: 21px 0; background: transparent; text-decoration: none; }
 .view-button:focus-visible { outline-offset: -3px; }
 .view-button:hover { color: var(--ink); background: transparent; border-bottom-color: #a8a29e; }
 .view-button.active, .view-button[aria-current='page'] { color: var(--ink); border-bottom-color: var(--ink); font-weight: 700; }
@@ -83,6 +86,7 @@ html.nav-open { overflow: hidden; }
 #results { isolation: isolate; max-height: 62vh; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
 /* The room the rows will take, so nothing below jumps when they arrive. */
 #results:empty { height: 62vh; }
+#listError ~ #results:empty { height: auto; }
 .row { position: relative; display: flex; align-items: flex-start; gap: 10px; padding: 14px 6px; border-bottom: var(--border); cursor: pointer; transition: background var(--transition); }
 .row:hover { background: var(--shade); }
 .row.active { background: var(--accent-soft); box-shadow: inset 3px 0 0 var(--accent); }
@@ -99,8 +103,9 @@ html.nav-open { overflow: hidden; }
 .row .pt { display: block; color: var(--muted); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 3px; }
 .row .cnt { color: var(--muted); font-size: 11px; white-space: nowrap; padding-top: 3px; font-variant-numeric: tabular-nums; }
 .row .cmpbox { display: block; margin: 3px 0 0; }
-#newerData { margin: 12px 0; padding: 10px 12px; border: var(--border); border-radius: var(--radius-md); background: var(--accent-soft); font-size: 13px; }
-#newerData button { margin-top: 6px; padding: 5px 10px; font-size: 12px; }
+:is(#newerData, #listError) { margin: 12px 0; padding: 10px 12px; border: var(--border); border-radius: var(--radius-md); background: var(--accent-soft); font-size: 13px; }
+#listError strong { display: block; margin-bottom: 2px; font-size: 15px; }
+:is(#newerData, #listError) button { margin-top: 6px; padding: 5px 10px; font-size: 12px; }
 .comparison-hint { margin: 14px 0 0; color: var(--muted); font-size: 11px; }
 #cmpbar { position: sticky; bottom: 0; display: flex; align-items: center; flex-wrap: wrap; gap: 8px; padding: 12px 8px; background: var(--shade); border-top: var(--border); font-size: 12px; }
 #cmpbar[hidden] { display: none; }
@@ -149,19 +154,17 @@ html.nav-open { overflow: hidden; }
 :is(.phead, .switches) .parties .ptype { color: var(--muted); }
 /* A run's years (issue #195) are secondary in the same way. */
 :is(.phead, .switches) .parties .pyears { color: var(--muted); }
-/* A long line's fold (issue #198): the toggles are muted like the years and
-   carry no underline, so the line still reads as one sentence rather than
-   gaining a link or a panel button. */
-:is(.phead, .switches) .parties .pfold-toggle { padding: 0 2px; border: 0; border-radius: var(--radius-sm); background: none; color: var(--muted); font: inherit; text-decoration: none; cursor: pointer; }
-:is(.phead, .switches) .parties .pfold-toggle:hover { color: var(--ink); }
-/* The "…" itself is a small pill, after the main site's Badge: it reads as a
-   control without competing with the names around it. */
-:is(.phead, .switches) .parties .pmore .pfold-toggle { display: inline-flex; align-items: center; height: 18px; padding: 0 7px; border: var(--border); border-radius: 999px; background: var(--shade); font-size: var(--text-xs); line-height: 1; vertical-align: 1px; }
-:is(.phead, .switches) .parties .pmore .pfold-toggle:hover { border-color: var(--muted); }
+/* A long line's "…" (issue #198) is a small pill, after the main site's
+   Badge: it reads as a control without competing with the names around it. */
+:is(.phead, .switches) .parties .pfold-toggle { display: inline-flex; align-items: center; height: 18px; padding: 0 7px; border: var(--border); border-radius: 999px; background: var(--shade); color: var(--muted); font: inherit; font-size: var(--text-xs); line-height: 1; vertical-align: 1px; cursor: pointer; }
+:is(.phead, .switches) .parties .pfold-toggle:hover { border-color: var(--muted); color: var(--ink); }
 :is(.phead, .switches) .parties .pfold:focus { outline: none; }
 .ecard .win { color: var(--win); font-size: 12px; font-weight: 500; background: var(--win-bg); padding: 2px 7px; border-radius: var(--radius-sm); }
 .ecard .nores { font-size: 12px; color: var(--muted); font-weight: 400; font-style: italic; }
 .ecard .body { padding: 8px 20px 20px; border-top: var(--border); }
+.ecard .origin { margin: 8px 0 0; font-size: 13px; }
+.ecard .origin a { color: var(--muted); }
+.ecard .origin a:hover { color: var(--ink); }
 .sec { margin: 20px 0; }
 .sec:last-child { margin-bottom: 0; }
 .sec h2 { margin: 0 0 12px; font-size: 11px; line-height: 1.5; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
@@ -218,6 +221,12 @@ table.cmp tr:hover td { background-color: var(--bg); }
 table.cmp td.null { color: var(--muted); }
 table.cmp td.unmapped { color: var(--muted); background: var(--shade); }
 table.cmp.ranking :is(th, td):first-child { width: 1%; min-width: 3.5em; max-width: none; white-space: nowrap; }
+/* In a ranking the name stays in sight, not the rank before it. */
+table.cmp.ranking th:first-child { left: auto; }
+table.cmp.ranking :is(th, td):nth-child(2) { position: sticky; left: 0; z-index: 1; }
+table.cmp.ranking thead th:nth-child(2) { z-index: 3; }
+table.cmp.ranking td:nth-child(2) { background-color: var(--panel); }
+table.cmp.ranking tr:hover td:nth-child(2) { background-color: var(--bg); }
 .loading { color: var(--muted); padding: 24px; font-size: 13px; }
 /* Party switches (issue #199): the distribution as plain bars, so it reflows
    at any width, and the ranking's nominator line under each name. */
@@ -336,7 +345,7 @@ table.covgrid td.never { color: var(--muted); background: repeating-linear-gradi
   .overview-card { padding: 20px; }
   .overview-heading h1, #person .placeholder h2 { font-size: 24px; }
   .tablewrap { margin-inline: 0; }
-  table.cmp th:first-child { min-width: 128px; max-width: 160px; }
+  table.cmp th:first-child, table.cmp.ranking td:nth-child(2) { min-width: 128px; max-width: 160px; }
   table.cmp th, table.cmp td { padding: 8px; font-size: 12px; }
   table.covgrid th.concept { white-space: normal; min-width: 120px; max-width: 160px; }
   .site-footer-shell { padding: 28px 20px 20px; }

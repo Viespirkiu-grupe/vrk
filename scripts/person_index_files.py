@@ -92,8 +92,10 @@ MONEY_FIELDS = 4
 #: tables carry what those rows show for the first people of the list, so it
 #: opens before the list itself is in.
 FIRST_ROWS = 300
-#: When and by which commit the index was built. Left out of the build id, so
-#: rebuilding an unchanged corpus leaves every file but the tables as it was.
+#: When the index was built. Left out of the build id, so rebuilding an
+#: unchanged corpus leaves every file but the tables as it was. `parserCommit`
+#: is no longer written, but stays here for an index from before 2026-12-28:
+#: its build id leaves the commit out, and `load_index` checks that id.
 VOLATILE_STATS = ("generatedAt", "parserCommit")
 
 assert {"id", "c", "p", *LIST_COLUMNS, *WORKPLACE_COLUMNS, *FIGURE_COLUMNS} == set(CANDIDACY_KEYS)

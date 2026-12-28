@@ -793,6 +793,9 @@ class PreloadTests(unittest.TestCase):
             f"/palyginti/{self.PID},p0a0000000000": [*always, "people/0a.json", *labels],
             "/asmuo/pff0000000000": [*always, *labels],
             "/asmuo/ona-naujoji": [*always, *labels],
+            # A page that reads no index.
+            "/mcp": [],
+            "/mcp/": [],
         }.items():
             with self.subTest(url):
                 self.assertEqual(self.names(url), expected)

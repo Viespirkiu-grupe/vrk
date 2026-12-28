@@ -22,6 +22,10 @@ container behind a proxy (docs/DEPLOY.md) `--bind 0.0.0.0` and
 comma-separated `VRK_ALLOW_HOSTS`, open it to that name; the loopback names
 stay allowed beside it, for a health check from inside the container.
 
+`POST /mcp` answers AI assistants from the same files (issue #223,
+scripts/mcp_server.py). It is the only request that may have a body. A GET of
+the same address is a page about it for people, frontend/src/pages/mcp.astro.
+
 Caching (issue #186): Astro's content-hashed `/_astro/*` files are
 `immutable` for a year, and so is a web portrait asked for with its set's
 version (`/portraits/<pid>.webp?v=…`, issue #187), and so is an index file
@@ -50,6 +54,11 @@ from collections import OrderedDict
 from email.utils import formatdate
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from typing import BinaryIO
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+import mcp_server  # noqa: E402
 
 DEFAULT_PORT = 8791
 DEFAULT_BIND = "127.0.0.1"
@@ -120,6 +129,42 @@ def is_route(url_path: str) -> bool:
     )
 
 #: Anything else under the repository root is not the dashboard's business.
+
+#: The one address that takes a POST. A tool call is a few hundred bytes. A
+#: browser gets the page for people there.
+MCP_PATH = "/mcp"
+MCP_MAX_BODY = 64 * 1024
+#: Seconds to wait for the next bytes of a body that was promised.
+MCP_BODY_TIMEOUT = 10
+
+
+def is_mcp(url_path: str) -> bool:
+    return url_path.split("#", 1)[0].split("?", 1)[0].rstrip("/") == MCP_PATH
+
+
+def read_chunked(stream: BinaryIO, limit: int) -> bytes:
+    """A chunked body, read to its last byte (RFC 9112, 7.1).
+
+    ValueError if it is not one or stops short, OverflowError past `limit`.
+    What a sender may add to a chunk or after the last one is read and dropped.
+    """
+    body = bytearray()
+    while True:
+        size = re.fullmatch(rb"([0-9A-Fa-f]{1,8})[ \t]*(;[^\r\n]*)?\r\n", stream.readline(1024))
+        if not size:
+            raise ValueError("no size of a chunk")
+        length = int(size[1], 16)
+        if not length:
+            break
+        if len(body) + length > limit:
+            raise OverflowError
+        body += stream.read(length)
+        if stream.read(2) != b"\r\n":
+            raise ValueError("a chunk of another size")
+    if not any(stream.readline(1024) == b"\r\n" for _ in range(20)):
+        raise ValueError("no end")
+    return bytes(body)
+
 
 #: Hosts a browser reaches a loopback server by. A request naming anything
 #: else is a DNS rebind: the name resolves to 127.0.0.1 while the browser
@@ -229,10 +274,13 @@ def preloads(url_path: str, version: dict) -> list[str]:
     where a shared link is told apart from the front page before any script
     has run. Their records are not worth naming: measured, they only took
     bandwidth from the script. `version` is people-version.json. A route this
-    does not know gets the two files every page reads.
+    does not know gets the two files every page reads, and the page at `/mcp`,
+    which reads none, nothing.
     """
     path = url_path.split("#", 1)[0].split("?", 1)[0]
     route = path.rstrip("/") or "/"
+    if route == MCP_PATH:
+        return []
     reads = ["tables", *ROUTE_READS.get(route, ())]
     urls = [f"/{VERSION_FILE}"]
     urls += [f"/{VERSIONED_FILES[name]}?v={version[name]}" for name in reads if name in version]
@@ -397,9 +445,9 @@ class GzipHandler(SimpleHTTPRequestHandler):
 
         `data/…` and `portraits/…` are their repository directories,
         `/docs/concept-map.json` its file, the index files and
-        `/field-labels.json` the generated files in `dashboard/`, and a
-        page route (`is_route`) the built index.html. Everything else is the
-        Astro output, so `/` is the page and a source path such as
+        `/field-labels.json` the generated files in `dashboard/`, a page route
+        (`is_route`) the built index.html, and `/mcp`, without the redirect to
+        `/mcp/`, the page about it. Everything else is the Astro output, so `/` is the page and a source path such as
         `/frontend/src/…` or `/scripts/…` is looked up inside the build and
         is not found. The stdlib normalizes first, so encoded traversals cannot
         escape. A missing build must not fall back to serving the retired MVP
@@ -408,6 +456,8 @@ class GzipHandler(SimpleHTTPRequestHandler):
         root = Path(self.directory)
         if is_route(path):
             return str(root / BUILD_DIR / "index.html")
+        if is_mcp(path):
+            return str(root / BUILD_DIR / "mcp" / "index.html")
         translated = Path(super().translate_path(path))
         relative = translated.relative_to(root)
         name = relative.as_posix()
@@ -427,6 +477,21 @@ class GzipHandler(SimpleHTTPRequestHandler):
     def _refuse(self, code: int, why: str) -> None:
         self.send_error(code, why)
 
+    def _answer(self, status: int, content_type: str = "", body: bytes = b"", **headers: str) -> None:
+        self.send_response(status)
+        if content_type:
+            self.send_header("Content-Type", content_type)
+        self.send_header("Content-Length", str(len(body)))
+        self.send_header("Cache-Control", "no-store")
+        for name, value in headers.items():
+            self.send_header(name, value)
+        self.end_headers()
+        if self.command != "HEAD":
+            self.wfile.write(body)
+
+    def _host(self) -> str:
+        return (self.headers.get("Host") or "").rsplit(":", 1)[0].strip("[]").lower()
+
     def _guard(self) -> bool:
         """True when the request may be served; otherwise it is answered."""
         # Nothing here reads a body, so its bytes would be taken for the next
@@ -439,7 +504,7 @@ class GzipHandler(SimpleHTTPRequestHandler):
         if "Transfer-Encoding" in self.headers or any(length.strip() != "0" for length in lengths) or self.headers.get_payload():
             self._refuse(400, "A request here has no body")
             return False
-        host = (self.headers.get("Host") or "").rsplit(":", 1)[0].strip("[]").lower()
+        host = self._host()
         if host and host not in self.allowed_hosts:
             self._refuse(403, "This server does not answer for that host")
             return False
@@ -478,6 +543,11 @@ class GzipHandler(SimpleHTTPRequestHandler):
     def do_GET(self) -> None:  # noqa: N802 - stdlib naming
         """Answer a GET, and a HEAD with the same headers and no body."""
         if not self._guard():
+            return
+        if is_mcp(self.path) and "text/event-stream" in self.headers.get("Accept", "").lower():
+            # An older client asking for a stream of notifications, which 405
+            # tells it there is none of. A browser gets the page.
+            self._answer(405, Allow="GET, POST")
             return
         path = Path(self.translate_path(self.path))
         if self._redirect_directory(path):
@@ -535,6 +605,68 @@ class GzipHandler(SimpleHTTPRequestHandler):
             self.wfile.write(body)
 
     do_HEAD = do_GET
+
+    def _base(self) -> str:
+        """The site's address as the visitor has it; `Host` has been checked."""
+        return f"{'http' if self._host() in ALLOWED_HOSTS else 'https'}://{self.headers.get('Host', '')}"
+
+    def handle_expect_100(self) -> bool:
+        """Leave the go-ahead to `do_POST`, once it wants the body."""
+        return True
+
+    def do_POST(self) -> None:  # noqa: N802 - stdlib naming
+        """Answer an MCP client; no other address takes a POST.
+
+        `_guard` says why a body is dangerous on a connection a proxy keeps.
+        Here it is read to its last byte, and the connection closes behind it
+        whatever happened. Its end has to be told by one Content-Length or,
+        from clients that write it as they go (the .NET ones), by chunks:
+        given both, two servers may each believe another.
+        """
+        self.close_connection = True
+        if not is_mcp(self.path):
+            self._refuse(405, "Only /mcp takes a POST")
+            return
+        lengths = self.headers.get_all("Content-Length", [])
+        codings = self.headers.get_all("Transfer-Encoding", [])
+        chunked = self.request_version == "HTTP/1.1" and not lengths and [coding.strip().lower() for coding in codings] == ["chunked"]
+        told = len(lengths) == 1 and not codings and re.fullmatch("[0-9]{1,18}", lengths[0])
+        if self.headers.get_payload() or not (chunked or told):
+            self._refuse(411, "Say the length of the body in one Content-Length, or send it chunked")
+            return
+        host = self._host()
+        origin = re.sub(r"^\w+://|:\d+$", "", self.headers.get("Origin") or "").strip("[]").lower()
+        # A page elsewhere may not read this through the browser of whoever
+        # runs it on their own machine. The public site has nothing to protect
+        # from other pages: it answers everybody with the same public data.
+        if host not in self.allowed_hosts or (origin and host in ALLOWED_HOSTS and origin not in self.allowed_hosts):
+            self._refuse(403, "This server does not answer for that host")
+            return
+        if self.headers.get_content_type() != "application/json":
+            self._refuse(415, "Send application/json")
+            return
+        length = 0 if chunked else int(lengths[0])
+        if length > MCP_MAX_BODY:
+            self._refuse(413, "The body is too large")
+            return
+        self.connection.settimeout(MCP_BODY_TIMEOUT)
+        if self.request_version == "HTTP/1.1" and self.headers.get("Expect", "").lower() == "100-continue":
+            self.wfile.write(b"HTTP/1.1 100 Continue\r\n\r\n")
+            self.wfile.flush()
+        try:
+            body = read_chunked(self.rfile, MCP_MAX_BODY) if chunked else self.rfile.read(length)
+        except ValueError:
+            self._refuse(400, "Not a chunked body")
+            return
+        except OverflowError:
+            self._refuse(413, "The body is too large")
+            return
+        self.connection.settimeout(self.timeout)
+        if len(body) < length:
+            return
+        status, answer = mcp_server.respond(body, self.headers.get, Path(os.getcwd()), self._base())
+        # ASCII with escapes: an id echoed back may hold what UTF-8 cannot.
+        self._answer(status, "application/json" if answer else "", json.dumps(answer).encode() if answer else b"", Connection="close")
 
     def _representation(self, path: Path) -> tuple[str, bytes]:
         """The best body this client accepts, with its coding ("" for none)."""

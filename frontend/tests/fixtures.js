@@ -63,6 +63,13 @@ export const records = Object.fromEntries(people.flatMap(person => person.e.map(
   },
 ])));
 
+// Where each record was read from. Rūta's has no address, so her card shows
+// no link; the others are shaped like VRK's, with ids nobody has.
+const VRK_PAGES = 'https://www.vrk.lt/statiniai/puslapiai/rinkimai';
+records['/data/2024-seimo/test-anna-2024-seimo.json'].source = { candidateSourceUrl: `${VRK_PAGES}/0/rnk0/kandidatai/KandidatasAnketa_rkndId-1.html` };
+records['/data/2020-seimo/test-anna-2020-seimo.json'].source = { candidateSourceUrl: `${VRK_PAGES}/0/rnk0/kandidatai/lrsKandidatasAnketa_rkndId-2.html` };
+records['/data/2024-seimo/test-jonas-2024-seimo.json'].source = { candidateSourceUrl: `${VRK_PAGES}/0/rnk0/kandidatai/KandidatasAnketa_rkndId-3.html` };
+
 // The root candidacy block of the 2000-2015 records, with its vote counts
 // (issue #204): the opened card prints them in thousands, the other numbers
 // verbatim.

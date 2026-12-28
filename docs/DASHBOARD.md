@@ -34,7 +34,8 @@ another port. After a corpus change, rebuild the index, then the portraits.
 For development, `cd frontend && npm run dev` starts Astro at
 <http://127.0.0.1:4321/> and a data server on port 8793 (`VRK_DATA_PORT`).
 Astro proxies the index, labels, concept map, records and portraits to it.
-The dev server answers only `/`, so a reload on a view path is a 404; use
+The dev server answers only `/` and `/mcp/` (with the slash, which the links
+to `/mcp` leave out), so a reload on a view path is a 404; use
 `npm run preview` to try direct links. Ctrl-C stops both.
 
 To verify the frontend:
@@ -60,7 +61,9 @@ the corpus from the release (see the README), then build the index.
 
 - the Astro build at `/`, and `frontend/dist/index.html` for each view path;
 - the index and `field-labels.json` from `dashboard/`;
-- `data/`, `portraits/` and, of `docs/`, only `concept-map.json`.
+- `data/`, `portraits/` and, of `docs/`, only `concept-map.json`;
+- `/mcp`: a POST is an AI assistant's ([MCP.md](MCP.md)), a browser gets
+  `frontend/src/pages/mcp.astro`, the page that says how to connect one.
 
 Everything else resolves inside the build, so no repository path is
 reachable and there are no directory listings. It listens on 127.0.0.1:8791
@@ -80,6 +83,7 @@ response carries `nosniff`, a narrow CSP and `no-referrer`.
 | `/apreptis` | Anketų aprėptis |
 | `/pokyciai` | Didžiausi (deklaracijų) pokyčiai |
 | `/partiju-keitimai` | Partijų keitimai |
+| `/mcp` | how to connect an AI assistant; a page of its own, without the dashboard's script |
 
 - `frontend/src/lib/routes.js` holds the slugs. A person resolves by pid
   alone; the name slug is decoration.
@@ -87,7 +91,9 @@ response carries `nosniff`, a narrow CSP and `no-referrer`.
   key or a merged-away key is rewritten to the canonical path with
   `replaceState`. Clicks use `pushState`, so Back and Forward work.
 - A path naming nobody shows „Nuoroda … nieko neatitinka.“
-- Filters and the search box are not in the URL.
+- Filters and the search box are not in the URL. What is chosen in a view's
+  own selects is kept in its history entry (`keepChoices`), so Back, Forward
+  and a reload show the same figures.
 
 | URL | File |
 |---|---|
@@ -228,6 +234,10 @@ records two people. The builder fails if any override key stops matching.
 
 ## What the page offers
 
+- **Info line** on the front page: people, candidacies, people in two or more
+  elections, and `duomenys <date>`, the day the newest record was parsed. Its
+  tooltip has both times in full. No git commit is shown; `parserCommit` is in
+  the records' `provenance` ([OUTPUT_SCHEMA.md](OUTPUT_SCHEMA.md#provenance)).
 - **Search and facets**, answered from the list file and, for workplaces, the
   workplaces file: free text over names, party names and workplace; selects for election, nominator, municipality,
   constituency, office, outcome and declared nationality. A person matches
@@ -260,12 +270,23 @@ records two people. The builder fails if any override key stops matching.
 Display rules:
 
 - A failed record load shows a banner saying the empty cells are not answers.
+- When the list does not load, a line under the count says so and offers
+  another try; under a search or a filter the opening rows go, because they
+  are not its answer.
+- A wide table keeps its first column in sight when scrolled sideways, a
+  ranking its second, the name.
 - A cell whose concept the election never asked is dimmed („form never
   asked“), apart from an unanswered question.
 - Charts scale to `ceil(max/tick) * tick` and fit their pane down to 52 px a
   column, then scroll, opening on the latest election.
 - Under 900 px the document scrolls and the filters fold behind **Filtrai**.
 - Bare URLs render as links (`rel="noopener noreferrer"`).
+- An election card opens with a link to the record's
+  `source.candidateSourceUrl`, if that is an http(s) address on vrk.lt. All
+  113,073 records have one (2026-12-28), and `vrkPageLink` names it for the
+  page behind it: *Anketa* (94,565), *Kandidato duomenys* (18,486; 1996–2000)
+  or *Kandidatų sąrašas* (22; the presidential elections of 2002 and 2004,
+  which have one page for all candidates).
 - Result rows are a link plus a checkbox; Space ticks the box, Enter opens
   the person. After a move inside the page the pane takes the focus and a
   `role="status"` region announces the view; at the address the page was

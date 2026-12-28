@@ -169,6 +169,9 @@ class GroupingTests(unittest.TestCase):
         self.assertEqual(index["stats"]["persons"], 1)
         self.assertEqual(index["stats"]["personsInMultipleElections"], 1)
         self.assertEqual(len(index["people"][0]["e"]), 2)
+        # The records name the commit they were parsed at; the page's index
+        # has no reader for one.
+        self.assertNotIn("parserCommit", index["stats"])
 
     def test_namesakes_with_distinct_birth_dates_stay_apart(self):
         index = self._build(

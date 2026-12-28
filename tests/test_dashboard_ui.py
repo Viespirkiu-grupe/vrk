@@ -56,6 +56,11 @@ class DocumentTests(unittest.TestCase):
         for trace in ("multiOnly", "2+ elections"):
             self.assertNotIn(trace, SOURCE)
 
+    def test_the_page_reads_no_git_commit(self):
+        # The front page's info line named the commit the parsers ran at.
+        self.assertIn("`duomenys ${s.corpusParsedAt.slice(0, 10)}`", UNCOMMENTED)
+        self.assertNotRegex(UNCOMMENTED, r"(parser|build)Commit|parserio versija")
+
     def test_no_english_chrome_survives(self):
         # The strings this pass replaced; a regression would reintroduce them.
         for phrase in (
@@ -960,7 +965,7 @@ class BootFailureTests(unittest.TestCase):
     def test_a_failed_boot_reports_instead_of_freezing(self):
         self.assertIn("function bootFailed(", SOURCE)
         self.assertIn("TABLES.get().catch(bootFailed);", SOURCE)
-        self.assertIn("indekso įkelti nepavyko", SOURCE)
+        self.assertIn("Duomenų įkelti nepavyko.", SOURCE)
 
 
 class TriStateElectedTests(unittest.TestCase):
@@ -1094,7 +1099,6 @@ class VotesAndConstituencyTests(unittest.TestCase):
         self.assertIn('"apygarda", "partijos_id"', SOURCE)
         self.assertIn('"pirmumo_balsai", "balsai_apygardoje"', SOURCE)
         self.assertIn("Daugiausiai pirmumo balsų", SOURCE)
-        self.assertIn("balsų skaičių nėra", SOURCE)
 
     def test_the_card_header_prints_no_vote_counts(self):
         # Issue #204: the counts moved off the <summary> into the opened card.

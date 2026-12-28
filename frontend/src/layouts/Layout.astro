@@ -11,6 +11,7 @@ const {
   description = 'Lietuvos rinkimų kandidatai, jų anketos ir deklaracijos vienoje vietoje. Ieškokite, palyginkite ir tyrinėkite viešus VRK duomenis.',
 } = Astro.props;
 const base = import.meta.env.BASE_URL;
+const onDashboard = Astro.url.pathname === base;
 ---
 <!doctype html>
 <html lang="lt">
@@ -33,10 +34,14 @@ const base = import.meta.env.BASE_URL;
     <title>{title}</title>
   </head>
   <body>
-    <a class="skip-link" href="#workspace">Pereiti prie duomenų</a>
-    <a class="skip-link" href="#person">Praleisti paiešką ir sąrašą</a>
+    <a class="skip-link" href="#workspace">Pereiti prie {onDashboard ? 'duomenų' : 'turinio'}</a>
+    {onDashboard && <a class="skip-link" href="#person">Praleisti paiešką ir sąrašą</a>}
     <SiteHeader />
     <slot />
     <SiteFooter />
   </body>
 </html>
+<script>
+  import '../scripts/theme.js';
+  import '../scripts/navigation.js';
+</script>
