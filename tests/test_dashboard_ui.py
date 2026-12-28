@@ -56,6 +56,11 @@ class DocumentTests(unittest.TestCase):
         for trace in ("multiOnly", "2+ elections"):
             self.assertNotIn(trace, SOURCE)
 
+    def test_the_page_reads_no_git_commit(self):
+        # The front page's info line named the commit the parsers ran at.
+        self.assertIn("`duomenys ${s.corpusParsedAt.slice(0, 10)}`", UNCOMMENTED)
+        self.assertNotRegex(UNCOMMENTED, r"(parser|build)Commit|parserio versija")
+
     def test_no_english_chrome_survives(self):
         # The strings this pass replaced; a regression would reintroduce them.
         for phrase in (

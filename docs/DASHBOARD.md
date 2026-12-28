@@ -228,6 +228,10 @@ records two people. The builder fails if any override key stops matching.
 
 ## What the page offers
 
+- **Info line** on the front page: people, candidacies, people in two or more
+  elections, and `duomenys <date>`, the day the newest record was parsed. Its
+  tooltip has both times in full. No git commit is shown; `parserCommit` is in
+  the records' `provenance` ([OUTPUT_SCHEMA.md](OUTPUT_SCHEMA.md#provenance)).
 - **Search and facets**, answered from the list file and, for workplaces, the
   workplaces file: free text over names, party names and workplace; selects for election, nominator, municipality,
   constituency, office, outcome and declared nationality. A person matches

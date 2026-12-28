@@ -276,6 +276,16 @@ class WriteTests(unittest.TestCase):
         self.assertEqual([p.name for p in path.parent.glob(path.stem + ".*")], [])
         self.assertEqual(compact(files.load_index(self.out)), compact(fewer))
 
+    def test_an_index_that_still_names_a_commit_loads(self):
+        # Builds before 2026-12-28 wrote `parserCommit` and left it out of
+        # their build id.
+        files.write_index(hand_made(), self.out)
+        path = self.out / files.TABLES_NAME
+        tables = json.loads(path.read_text(encoding="utf-8"))
+        tables["stats"]["parserCommit"] = "7d20d72-dirty"
+        path.write_bytes(compact(tables))
+        self.assertEqual(files.load_index(self.out)["stats"]["parserCommit"], "7d20d72-dirty")
+
     def test_files_of_two_builds_are_refused(self):
         # The version file lands last, so a run cut short leaves the old one.
         files.write_index(hand_made(), self.out)

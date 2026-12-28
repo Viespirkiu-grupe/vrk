@@ -780,11 +780,9 @@ function readConceptMap(conceptMap) {
 function drawStats() {
   const s = INDEX.stats;
   // The corpus vintage rides in stats (issue #89): the newest record's
-  // provenance.parsedAt and the parser commit that built the index. Without
-  // it, two coexisting index builds were indistinguishable on sight.
-  const vintage = s.corpusParsedAt
-    ? `duomenys ${s.corpusParsedAt.slice(0, 10)}${s.parserCommit ? ` (${s.parserCommit})` : ""}`
-    : "";
+  // provenance.parsedAt. An index built before 2026-12-28 also names a git
+  // commit (`parserCommit`), which says nothing to a visitor: not shown.
+  const vintage = s.corpusParsedAt ? `duomenys ${s.corpusParsedAt.slice(0, 10)}` : "";
   const statPhrases = [
     `${fmtInt(s.persons)} ${plural(s.persons, "asmuo", "asmenys", "asmenų")}`,
     `${fmtInt(s.records)} ${plural(s.records, "kandidatavimas", "kandidatavimai", "kandidatavimų")}`,
@@ -799,8 +797,7 @@ function drawStats() {
   }));
   if (s.corpusParsedAt) {
     topstats.title = `korpuso naujausias įrašas ${s.corpusParsedAt}` +
-      (s.generatedAt ? `; indeksas sugeneruotas ${s.generatedAt}` : "") +
-      (s.parserCommit ? `; parserio versija ${s.parserCommit}` : "");
+      (s.generatedAt ? `; indeksas sugeneruotas ${s.generatedAt}` : "");
   }
 }
 

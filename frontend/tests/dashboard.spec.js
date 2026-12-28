@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { installFixtures, routeIndex, splitIndex, people, index } from './fixtures.js';
+import { installFixtures, routeIndex, splitIndex, people, records, index } from './fixtures.js';
 
 const ANNA = '/asmuo/ona-naujoji-test-anna';
 const JONAS = '/asmuo/jonas-bandomasis-test-jonas';
@@ -60,6 +60,31 @@ test('the built Astro page loads its data, navigation and stylesheet', async ({ 
   expect(await page.locator('#results').evaluate(el => getComputedStyle(el).overflowY)).toBe('auto');
   await noPageOverflow(page);
   expect(errors).toEqual([]);
+});
+
+// The git commit the parsers ran at says nothing to a visitor. Every record
+// still names one, and so does an index built before 2026-12-28.
+test('the info line dates the data, and no commit shows anywhere', async ({ page }) => {
+  const parserCommit = '7d20d72-dirty';
+  const generatedAt = '2026-01-02T00:00:00Z';
+  await page.route('**/data/**/*.json', route => {
+    const record = records[new URL(route.request().url()).pathname];
+    return route.fulfill({ json: { ...record, provenance: { parsedAt: generatedAt, parserCommit, schemaVersion: 1 } } });
+  });
+  for (const stats of [{ ...index.stats, generatedAt }, { ...index.stats, generatedAt, parserCommit }]) {
+    await routeIndex(page, { ...index, stats });
+    await ready(page);
+    const line = page.locator('#topstats');
+    await expect(line).toHaveText('3 asmenys · 4 kandidatavimai · 1 dalyvavo 2+ rinkimuose · duomenys 2026-01-01');
+    await expect(line).toHaveAttribute('title', `korpuso naujausias įrašas 2026-01-01T00:00:00Z; indeksas sugeneruotas ${generatedAt}`);
+    // Attributes too, so tooltips count.
+    expect(await page.content()).not.toMatch(/7d20d72|dirty/);
+    await page.goto(ANNA);
+    await expect(page.locator('#person details').first()).toBeAttached();
+    for (const card of await page.locator('#person details').all()) await card.evaluate(el => { el.open = true; });
+    await expect(page.locator('#person')).toContainText('Bandymų specialistas');
+    expect(await page.content()).not.toMatch(/7d20d72|dirty/);
+  }
 });
 
 test('search finds a former name and facets compose on the same candidacy', async ({ page }) => {
