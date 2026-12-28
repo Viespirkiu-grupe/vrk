@@ -229,10 +229,49 @@ class ToolTests(McpTestCase):
             with self.subTest(text):
                 self.assertEqual(set(mcp_server.matching(names, text, "apygarda")), expected)
 
+    def test_a_count_says_whose_result_is_not_known(self):
+        for elected, total in ((True, 1), (False, 1)):
+            found = self.call("search_kandidatai", rinkimai=SEIMAS, isrinkti=elected)
+            # Ilona's in 2020, which is in neither.
+            self.assertEqual((found["total"], found["be_rezultatu"]), (total, 1))
+        self.assertEqual(self.call("search_kandidatai", vardas="ilona", rinkimai=SEIMAS, pareigos="Seimo narys", isrinkti=False)["be_rezultatu"], 1)
+        for args in ({"rinkimai": SEIMAS}, {"rinkimai": COUNCIL, "isrinkti": True}, {"vardas": "naujoji", "isrinkti": True}):
+            self.assertNotIn("be_rezultatu", self.call("search_kandidatai", **args))
+
+    def test_what_an_election_leaves_out_is_said_beside_its_candidates(self):
+        note = [f"{REPEAT}: Sąrašų kandidatų čia nėra."]
+        self.assertEqual(self.call("search_kandidatai", rinkimai=REPEAT)["pastabos"], note)
+        self.assertEqual(self.call("search_kandidatai", rinkimai=SEIMAS, isrinkti=True)["pastabos"], note)
+        self.assertNotIn("pastabos", self.call("search_kandidatai", rinkimai=COUNCIL))
+
+    def test_nothing_found_is_not_passed_for_nobody(self):
+        def said(**args) -> str:
+            found = self.call("search_kandidatai", **args)
+            self.assertEqual(found["total"], 0)
+            return " ".join(note for note in found.get("pastabos", []) if not note.startswith(REPEAT))
+
+        for args, words in (
+            ({"rinkimai": SEIMAS, "savivaldybe": "Kauno miesto"}, "Šiuose rinkimuose nenurodoma: savivaldybe. Todėl 0 nereiškia"),
+            ({"rinkimai": SEIMAS, "savivaldybe": "Kauno miesto", "vardas": "Ona", "iskelejas": "GP"}, "nenurodoma: savivaldybe."),
+            ({"rinkimai": COUNCIL, "apygarda": "Žirmūnų", "isrinkti": True}, "nenurodoma: apygarda."),
+            ({"pareigos": "Seimo narys", "savivaldybe": "Kauno miesto"}, "Kandidatuojant į šias pareigas nenurodoma: savivaldybe."),
+            ({"savivaldybe": "Kauno miesto", "apygarda": "Žirmūnų"}, "kartu nenurodoma: savivaldybe, apygarda."),
+            ({"rinkimai": SEIMAS, "pareigos": "meras"}, f"Rinkimuose {SEIMAS} pareigų „meras“ nerinko."),
+            # Here 0 is the answer: the records have the field, and nobody fits.
+            ({"rinkimai": COUNCIL, "savivaldybe": "Kauno rajono", "iskelejas": "GP"}, ""),
+            ({"rinkimai": COUNCIL, "vardas": "Ilona"}, ""),
+            ({"vardas": "Jonas", "apygarda": "Žirmūnų"}, ""),
+            ({"rinkimai": COUNCIL, "pareigos": "meras", "isrinkti": True}, ""),
+        ):
+            with self.subTest(args):
+                self.assertIn(words, said(**args)) if words else self.assertEqual(said(**args), "")
+
     def test_pages(self):
         pages = [self.call("search_kandidatai", rinkimai=COUNCIL, limit=1, page=page) for page in (1, 2, 3)]
         self.assertEqual([page["total"] for page in pages], [2, 2, 2])
         self.assertEqual([[row["vardas"] for row in page["results"]] for page in pages], [["Ona NAUJOJI"], ["Jonas BANDOMASIS"], []])
+        # As a client sends them whose numbers are all doubles.
+        self.assertEqual(self.call("search_kandidatai", rinkimai=COUNCIL, limit=1.0, page=2.0), pages[1])
 
     def test_a_person_with_all_their_elections(self):
         person = self.call("get_kandidatas", id=ONA["pid"])
@@ -326,6 +365,8 @@ class ToolTests(McpTestCase):
             ({"vardas": "a", "limit": 51}, "limit turi būti nuo 1 iki 50"),
             ({"vardas": "a", "page": 0}, "page turi būti nuo 1"),
             ({"vardas": "a", "page": True}, "page turi būti sveikasis"),
+            ({"vardas": "a", "page": 1.5}, "page turi būti sveikasis"),
+            ({"vardas": "a", "page": 1e300}, "page turi būti nuo 1"),
             ({"vardas": "a", "isrinkti": "taip"}, "true arba false"),
             ({"vardas": "a", "pareigos": "karalius"}, "pareigos gali būti: Seimo narys"),
             ({"pavarde": "a"}, "Nežinomas parametras: pavarde. Yra: vardas"),

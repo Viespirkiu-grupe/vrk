@@ -36,6 +36,10 @@ the same files.
   those are counted. A matched party's other predecessors and coalitions are
   named as not counted. Any spelling in `scraper/parties.json` finds its
   party.
+- A search by outcome says how many candidacies met the other conditions but
+  have no published result (`be_rezultatu`). `pastabos` says what the
+  election's records leave out, and when a total of 0 only means that they do
+  not have the field: a Seimas candidacy names no municipality.
 - `null` means there is no answer: VRK published none, or the candidate gave
   none. It is neither „ne“ nor zero.
 - Votes are there only for the elections the corpus has them for, none after

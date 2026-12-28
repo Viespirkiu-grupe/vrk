@@ -356,18 +356,41 @@ def get_rinkimai(index: Index, args: dict, base: str) -> dict:
     return {"rinkimai": rows}
 
 
+def why_nothing(index: Index, about: list, wanted: dict, election: str | None, role: str | None) -> list[str]:
+    """What to say beside a total of 0 that is no answer: these candidacies do
+    not have what they were asked for by, whoever the candidate is."""
+    ats: Any = range(index.starts[-1])
+    for value_of, values in about:
+        ats = [at for at in ats if value_of(at) in values]
+    if not ats:
+        return [f"Rinkimuose {election} pareigų „{role}“ nerinko."]
+    if not wanted or any(all(value_of(at) is not None for value_of, _ in wanted.values()) for at in ats):
+        return []
+    missing = [key for key, (value_of, _) in wanted.items() if all(value_of(at) is None for at in ats)]
+    where = "Šiuose rinkimuose" if election else "Kandidatuojant į šias pareigas" if role else "Viename kandidatavime kartu"
+    return [f"{where} nenurodoma: {', '.join(missing or wanted)}. Todėl 0 nereiškia, kad tokių kandidatų nebuvo: ieškok be šios sąlygos."]
+
+
 def search_kandidatai(index: Index, args: dict, base: str) -> dict:
     words = list(dict.fromkeys(words_of(args.get("vardas", ""))))
     election, role, elected = args.get("rinkimai"), args.get("pareigos"), args.get("isrinkti")
 
     # Each condition on a candidacy: what it reads and the values that fit.
-    wanted: list[tuple[Any, Any]] = []
+    # `about` says which candidacies are asked about, `wanted` what of them.
+    about: list[tuple[Any, Any]] = []
+    wanted: dict[str, tuple[Any, Any]] = {}
     answer: dict[str, Any] = {}
+    notes: list[str] = []
     if election:
         if election not in index.election_by_id:
             raise ToolError(f"Rinkimų „{election}“ nėra. Identifikatorius grąžina get_rinkimai.")
         ids = {at for at, e in enumerate(index.elections) if election in (e["id"], e.get("parent"))}
-        wanted.append((index.columns["ei"].__getitem__, ids))
+        about.append((index.columns["ei"].__getitem__, ids))
+        # What the registry says the election's records leave out.
+        notes += [f"{e['id']}: {e['note']}" for e in (index.elections[at] for at in sorted(ids)) if e.get("note")]
+    letter = next((c for c, name in ROLE_NAMES.items() if name == role), None)
+    if letter:
+        about.append((index.roles.__getitem__, {roles for roles in ("tm", *ROLE_NAMES) if letter in roles}))
     if args.get("iskelejas"):
         name = args["iskelejas"]
         if name in index.parties:
@@ -378,7 +401,7 @@ def search_kandidatai(index: Index, args: dict, base: str) -> dict:
             parties = matching([(*names, *known.get(party, [])) for party, names in zip(index.party_ids, shown)], name, "iskelejas")
         if not parties:
             raise ToolError(f"Iškėlėjo „{name}“ nerasta. Bandyk visą pavadinimą, jo dalį arba kitą santrumpą.")
-        wanted.append((index.columns["pi"].__getitem__, parties))
+        wanted["iskelejas"] = (index.columns["pi"].__getitem__, parties)
         counted = {index.party_ids[i]: spelling for i, spelling in parties.items()}
         answer["iskelejai"] = [describe_party(index, party, counted) for party in sorted(counted)[:MAX_NOMINATORS]]
         if len(counted) > MAX_NOMINATORS:
@@ -389,13 +412,9 @@ def search_kandidatai(index: Index, args: dict, base: str) -> dict:
             if not found:
                 raise ToolError(f"{key} „{args[key]}“ nerasta. Yra: {', '.join(names)}.")
             answer[key] = [names[i] for i in sorted(found)]
-            wanted.append((lambda at, column=column: index.value(column, at), found))
-    letter = next((c for c, name in ROLE_NAMES.items() if name == role), None)
-    if letter:
-        wanted.append((index.roles.__getitem__, {roles for roles in ("tm", *ROLE_NAMES) if letter in roles}))
-    if elected is not None:
-        wanted.append((lambda at: index.elected(at, letter), {elected}))
-    if not words and not wanted:
+            wanted[key] = (lambda at, column=column: index.value(column, at), found)
+    narrowed = bool(about or wanted) or elected is not None
+    if not words and not narrowed:
         raise ToolError("Nurodyk bent vieną sąlygą: vardas, rinkimai, iskelejas, savivaldybe, apygarda, pareigos arba isrinkti.")
 
     people: Any = range(len(index.texts))
@@ -403,11 +422,18 @@ def search_kandidatai(index: Index, args: dict, base: str) -> dict:
         people = [i for i in people if all(word in index.texts[i] for word in words)]
         # „Ona“ is a name before it is a part of „Ilona“.
         people.sort(key=lambda i: not set(words) <= set(index.texts[i].split()))
-    narrowed = bool(wanted)
     if narrowed:
         ats: Any = [at for i in people for at in range(index.starts[i], index.starts[i + 1])] if words else range(index.starts[-1])
-        for value_of, values in wanted:
+        for value_of, values in [*about, *wanted.values()]:
             ats = [at for at in ats if value_of(at) in values]
+        if not ats:
+            notes += why_nothing(index, about, wanted, election, role)
+        if elected is not None:
+            outcomes = [(at, index.elected(at, letter)) for at in ats]
+            ats = [at for at, won in outcomes if won is not None and won == elected]
+            unknown = sum(won is None for _, won in outcomes)
+            if unknown:
+                answer["be_rezultatu"] = unknown
         hits_of: dict[int, list[int]] = {}
         for at in ats:
             hits_of.setdefault(bisect_right(index.starts, at) - 1, []).append(at)
@@ -429,7 +455,7 @@ def search_kandidatai(index: Index, args: dict, base: str) -> dict:
             else describe(index, index.candidacy(hits[0])),
             "url": person_url(base, pid),
         })
-    return {"total": len(found), "page": page, "limit": limit, **answer, "results": rows}
+    return {"total": len(found), "page": page, "limit": limit, **answer, **({"pastabos": notes} if notes else {}), "results": rows}
 
 
 def _pid(text: str) -> str:
@@ -554,7 +580,8 @@ TOOLS: dict[str, dict] = {
             "savivaldybė, vienmandatė apygarda, pareigos, ar išrinktas. total — kiek asmenų rasta. "
             "Prie kiekvieno asmens — jo kandidatavimai, kurie atitiko sąlygas; ieškant vien vardo — tik paskutinis. "
             "Atsakymas pasako, kurie iškėlėjai, savivaldybės ar apygardos atitiko žodžius: jei per daug, patikslink. "
-            "isrinktas: null reiškia, kad rezultatai nepaskelbti. Į Seimą kandidatas galėjo patekti ir pagal sąrašą, ne savo apygardoje: "
+            "isrinktas: null reiškia, kad rezultatai nepaskelbti; be_rezultatu — kiek tokių kandidatavimų atitiko kitas sąlygas, "
+            "bet dėl isrinkti į total neįskaičiuoti. pastabos sako, ko šių rinkimų duomenyse nėra ir kada 0 nėra atsakymas. Į Seimą kandidatas galėjo patekti ir pagal sąrašą, ne savo apygardoje: "
             "nuo 2000 m. tai sako isrinktasKaip, kurį grąžina get_kandidato_anketa su dalis=kandidatavimas."
         ),
         "properties": {
@@ -655,6 +682,9 @@ def check_arguments(tool: dict, args: Any) -> dict:
     for key, value in args.items():
         rule = properties[key]
         kind, name = _TYPES[rule["type"]]
+        # To JSON Schema 5.0 is an integer, and some clients have no other.
+        if kind is int and isinstance(value, float) and value.is_integer():
+            args[key] = value = int(value)
         if not isinstance(value, kind) or (kind is int and isinstance(value, bool)):
             raise ToolError(f"{key} turi būti {name}.")
         if "enum" in rule and value not in rule["enum"]:
