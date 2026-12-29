@@ -312,7 +312,8 @@ pre-2005 records' field names:
 
 - `pirmumoBalsai` + `porinkiminisNumerisSarase` (+ `reitingoBalai` where
   printed) + `pirmumoBalsuSaltinis` — preference votes and post-election
-  list position. Seimas 2008/2012 from `partijos_pirmumo_balsai<listId>.html`
+  list position. Six candidates of 2015 whose votes VRK voided have the
+  source and neither number. Seimas 2008/2012 from `partijos_pirmumo_balsai<listId>.html`
   (id join); 2011/2015 municipal from the per-list ranking pages.
 - `vienmandatesBalsai` — constituency round one,
   `{balsadezese, pastu, isViso, procentai, vieta, saltinis}` as in the
@@ -1535,7 +1536,9 @@ round). No `savarankiskasKampanijosDalyvis`. Added:
 - Beside `porinkiminisNumerisSarase`, `pirmumoBalsai` and
   `pirmumoBalsuSaltinis`: `partinisReitingas` (VRK's party rating) and
   `reitingoBalai` (its product with the preference votes, which the
-  post-election order follows). Every list was ranked.
+  post-election order follows). Lietuvos centro sąjunga asked for its list
+  not to be ranked: its 89 candidates keep the final place, and the other
+  three are `null` (VRK prints 0).
 - `vienmandatesBalsai` on every constituency candidate: `balsadezese`,
   `pastu`, `isViso`, `procentai` (of valid ballots), `vieta` (1 = winner),
   `saltinis` (`rvapgl.htm-<district>.htm`).

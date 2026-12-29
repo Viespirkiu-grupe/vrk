@@ -7,6 +7,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
+from scraper.elections.seimo_2000.results import parse_preference_page as parse_seimo_2000_preference_page
 from scraper.elections.seimo_zirmunu_2015.anketa_parser import (
     _apply_results,
     load_results,
@@ -100,6 +101,33 @@ class ParseListRankingPageTests(unittest.TestCase):
             [(1, "80152", 1048), (2, "80153", 626)],
         )
         self.assertEqual(rows[1]["preElectionPosition"], 4)
+
+    def test_voided_votes_are_not_a_zero(self) -> None:
+        # Two rows of Šilutė, June 2015: a candidate nobody marked, and one
+        # whose 510 votes VRK voided (issue #232).
+        html = """<table>
+        <tr><td>34</td><td><a href="Kandidatas87965/Kandidato87965Anketa.html">Aldona TREČIOKAITIENĖ</a></td><td>34</td><td>0</td></tr>
+        <tr><td>-</td><td><a href="Kandidatas88174/Kandidato88174Anketa.html">Darius SOŠČEKA</a></td><td>7</td><td>0</td></tr>
+        </table>"""
+        rows = parse_list_ranking_page(html, "http://example/ranking.html")
+        self.assertEqual([(row["rank"], row["preferenceVotes"]) for row in rows], [(34, 0), (None, None)])
+
+
+class UnrankedListTests(unittest.TestCase):
+    ROW = (
+        '<table><tr><td>5.</td><td><a href="kandvl.htm-153730.htm">Šileikis Gintaras</a></td>'
+        "<td>5.</td><td>{}</td><td>{}</td><td>{}</td></tr></table>"
+    )
+
+    def test_a_list_that_asked_not_to_be_ranked_has_no_votes(self) -> None:
+        note = "<p>Lietuvos centro sąjungos prašymu jos\n sąrašas nebuvo reitinguojamas.</p>"
+        (row,) = parse_seimo_2000_preference_page(note + self.ROW.format(0, 0, 0))
+        self.assertEqual(row["rank"], 5)
+        self.assertEqual([row[key] for key in ("preferenceVotes", "partyRating", "ratingPoints")], [None] * 3)
+
+    def test_a_ranked_list_keeps_its_figures(self) -> None:
+        (row,) = parse_seimo_2000_preference_page(self.ROW.format(10, 2, 20))
+        self.assertEqual([row[key] for key in ("preferenceVotes", "partyRating", "ratingPoints")], [10, 2, 20])
 
 
 class ApplyResultsVotesTests(unittest.TestCase):

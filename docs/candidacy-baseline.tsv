@@ -798,10 +798,10 @@ constituency_place	2012-seimo	50.8	ok
 constituency_place	2013-kovo-3-seimo-birzai-zarasai-ukmerge	100.0	ok	
 constituency_place	2014-ep	0.0	parser-gap	no vote figures are joined for this election: VRK publishes its results on pages the corpus does not read (issue #133; VOTES_JOINED lists the 26 that carry them)
 constituency_place	2014-prezidento	0.0	parser-gap	no vote figures are joined for this election: VRK publishes its results on pages the corpus does not read (issue #133; VOTES_JOINED lists the 26 that carry them)
-constituency_place	2015-birzelio-21-pakartotiniai-silutes	0.0	upstream-absent	no single-winner race on this ballot
-constituency_place	2015-birzelio-7-pakartotiniai-sirvintos-trakai	0.0	upstream-absent	no single-winner race on this ballot
+constituency_place	2015-birzelio-21-pakartotiniai-silutes	0.0	parser-gap	the votes for mayor are on the municipality results pages and were not joined
+constituency_place	2015-birzelio-7-pakartotiniai-sirvintos-trakai	0.0	parser-gap	the votes for mayor are on the municipality results pages and were not joined
 constituency_place	2015-birzelio-7-seimo-varena-eisiskes	100.0	ok	
-constituency_place	2015-kovo-1-savivaldybiu	0.0	upstream-absent	no single-winner race on this ballot
+constituency_place	2015-kovo-1-savivaldybiu	0.0	parser-gap	the votes for mayor are on the municipality results pages and were not joined
 constituency_place	2015-kovo-1-seimo-zirmunai	100.0	ok	
 constituency_place	2015-lapkricio-8-telsiu-mero	0.0	parser-gap	no vote figures are joined for this election: VRK publishes its results on pages the corpus does not read (issue #133; VOTES_JOINED lists the 26 that carry them)
 constituency_place	2016-seimo	0.0	parser-gap	no vote figures are joined for this election: VRK publishes its results on pages the corpus does not read (issue #133; VOTES_JOINED lists the 26 that carry them)
@@ -853,10 +853,10 @@ constituency_round	2012-seimo	50.8	ok
 constituency_round	2013-kovo-3-seimo-birzai-zarasai-ukmerge	100.0	ok	
 constituency_round	2014-ep	0.0	parser-gap	no vote figures are joined for this election: VRK publishes its results on pages the corpus does not read (issue #133; VOTES_JOINED lists the 26 that carry them)
 constituency_round	2014-prezidento	0.0	parser-gap	no vote figures are joined for this election: VRK publishes its results on pages the corpus does not read (issue #133; VOTES_JOINED lists the 26 that carry them)
-constituency_round	2015-birzelio-21-pakartotiniai-silutes	0.0	upstream-absent	no single-winner race on this ballot
-constituency_round	2015-birzelio-7-pakartotiniai-sirvintos-trakai	0.0	upstream-absent	no single-winner race on this ballot
+constituency_round	2015-birzelio-21-pakartotiniai-silutes	0.0	parser-gap	the votes for mayor are on the municipality results pages and were not joined
+constituency_round	2015-birzelio-7-pakartotiniai-sirvintos-trakai	0.0	parser-gap	the votes for mayor are on the municipality results pages and were not joined
 constituency_round	2015-birzelio-7-seimo-varena-eisiskes	100.0	ok	
-constituency_round	2015-kovo-1-savivaldybiu	0.0	upstream-absent	no single-winner race on this ballot
+constituency_round	2015-kovo-1-savivaldybiu	0.0	parser-gap	the votes for mayor are on the municipality results pages and were not joined
 constituency_round	2015-kovo-1-seimo-zirmunai	100.0	ok	
 constituency_round	2015-lapkricio-8-telsiu-mero	0.0	parser-gap	no vote figures are joined for this election: VRK publishes its results on pages the corpus does not read (issue #133; VOTES_JOINED lists the 26 that carry them)
 constituency_round	2016-seimo	0.0	parser-gap	no vote figures are joined for this election: VRK publishes its results on pages the corpus does not read (issue #133; VOTES_JOINED lists the 26 that carry them)
@@ -908,10 +908,10 @@ constituency_votes	2012-seimo	50.8	ok
 constituency_votes	2013-kovo-3-seimo-birzai-zarasai-ukmerge	100.0	ok	
 constituency_votes	2014-ep	0.0	parser-gap	no vote figures are joined for this election: VRK publishes its results on pages the corpus does not read (issue #133; VOTES_JOINED lists the 26 that carry them)
 constituency_votes	2014-prezidento	0.0	parser-gap	no vote figures are joined for this election: VRK publishes its results on pages the corpus does not read (issue #133; VOTES_JOINED lists the 26 that carry them)
-constituency_votes	2015-birzelio-21-pakartotiniai-silutes	0.0	upstream-absent	no single-winner race on this ballot
-constituency_votes	2015-birzelio-7-pakartotiniai-sirvintos-trakai	0.0	upstream-absent	no single-winner race on this ballot
+constituency_votes	2015-birzelio-21-pakartotiniai-silutes	0.0	parser-gap	the votes for mayor are on the municipality results pages and were not joined
+constituency_votes	2015-birzelio-7-pakartotiniai-sirvintos-trakai	0.0	parser-gap	the votes for mayor are on the municipality results pages and were not joined
 constituency_votes	2015-birzelio-7-seimo-varena-eisiskes	100.0	ok	
-constituency_votes	2015-kovo-1-savivaldybiu	0.0	upstream-absent	no single-winner race on this ballot
+constituency_votes	2015-kovo-1-savivaldybiu	0.0	parser-gap	the votes for mayor are on the municipality results pages and were not joined
 constituency_votes	2015-kovo-1-seimo-zirmunai	100.0	ok	
 constituency_votes	2015-lapkricio-8-telsiu-mero	0.0	parser-gap	no vote figures are joined for this election: VRK publishes its results on pages the corpus does not read (issue #133; VOTES_JOINED lists the 26 that carry them)
 constituency_votes	2016-seimo	0.0	parser-gap	no vote figures are joined for this election: VRK publishes its results on pages the corpus does not read (issue #133; VOTES_JOINED lists the 26 that carry them)
@@ -963,10 +963,10 @@ constituency_votes_pct	2012-seimo	50.8	ok
 constituency_votes_pct	2013-kovo-3-seimo-birzai-zarasai-ukmerge	100.0	ok	
 constituency_votes_pct	2014-ep	0.0	parser-gap	no vote figures are joined for this election: VRK publishes its results on pages the corpus does not read (issue #133; VOTES_JOINED lists the 26 that carry them)
 constituency_votes_pct	2014-prezidento	0.0	parser-gap	no vote figures are joined for this election: VRK publishes its results on pages the corpus does not read (issue #133; VOTES_JOINED lists the 26 that carry them)
-constituency_votes_pct	2015-birzelio-21-pakartotiniai-silutes	0.0	upstream-absent	no single-winner race on this ballot
-constituency_votes_pct	2015-birzelio-7-pakartotiniai-sirvintos-trakai	0.0	upstream-absent	no single-winner race on this ballot
+constituency_votes_pct	2015-birzelio-21-pakartotiniai-silutes	0.0	parser-gap	the votes for mayor are on the municipality results pages and were not joined
+constituency_votes_pct	2015-birzelio-7-pakartotiniai-sirvintos-trakai	0.0	parser-gap	the votes for mayor are on the municipality results pages and were not joined
 constituency_votes_pct	2015-birzelio-7-seimo-varena-eisiskes	100.0	ok	
-constituency_votes_pct	2015-kovo-1-savivaldybiu	0.0	upstream-absent	no single-winner race on this ballot
+constituency_votes_pct	2015-kovo-1-savivaldybiu	0.0	parser-gap	the votes for mayor are on the municipality results pages and were not joined
 constituency_votes_pct	2015-kovo-1-seimo-zirmunai	100.0	ok	
 constituency_votes_pct	2015-lapkricio-8-telsiu-mero	0.0	parser-gap	no vote figures are joined for this election: VRK publishes its results on pages the corpus does not read (issue #133; VOTES_JOINED lists the 26 that carry them)
 constituency_votes_pct	2016-seimo	0.0	parser-gap	no vote figures are joined for this election: VRK publishes its results on pages the corpus does not read (issue #133; VOTES_JOINED lists the 26 that carry them)
