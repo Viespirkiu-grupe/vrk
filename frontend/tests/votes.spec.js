@@ -28,6 +28,11 @@ const people = [
   VAIDA,
   person('vienas', 'Vienas REZULTATAS', [['2020-seimo', 'kita', 50], ['2024-ep', 'kita', 60]]),
   person('prezidente', 'Prana PREZIDENTĖ', [['2019-prezidento', 'kita', 400, 31.2], ['2024-prezidento', 'kita', 600, 44.3]]),
+  person('ilga', 'Radvilė Aleksandra MORKŪNAITĖ-MIKULĖNIENĖ-ASADAUSKAITĖ', [['2020-seimo', 'kita', 90], ['2024-seimo', 'kita', 70]]),
+  person('antras', 'Antanas ANTRASIS', [['2020-seimo', 'kita', 2000], ['2024-seimo', 'kita', 2500]]),
+  person('trecia', 'Teresė TREČIOJI', [['2024-seimo', 'senoji', 2600]]),
+  person('petras', 'Petras EUROPIETIS', [['2019-ep', 'kita', 10]]),
+  person('ketvirta', 'Karolina KETVIRTOJI', [['2024-seimo', 'senoji', 100]]),
 ];
 
 async function install(page) {
@@ -122,6 +127,27 @@ test('a record that failed to load leaves no claim about the best result', async
   await expect(row(page).locator('.votes-change')).toHaveCount(0);
 });
 
+test('a long surname fits beside its line', async ({ page }) => {
+  await page.goto('/palyginti/test-ilga,test-antras');
+  await row(page).locator('summary').click();
+  await expect(row(page).locator('.votes-name')).toHaveCount(2);
+  expect(await row(page).locator('.chart > svg').evaluate(svg => {
+    const { right } = svg.getBoundingClientRect();
+    return Math.min(...[...svg.querySelectorAll('.votes-name')].map(name => right - name.getBoundingClientRect().right));
+  })).toBeGreaterThanOrEqual(0);
+  // On a phone it leaves room for the lines: the newest points are in sight.
+  await page.setViewportSize({ width: 375, height: 800 });
+  await page.reload();
+  await row(page).locator('summary').click();
+  await expect(row(page).locator('.chart circle')).not.toHaveCount(0);
+  expect(await row(page).locator('.chartwrap').evaluate(wrap => {
+    const from = wrap.querySelector('.chart-axis').getBoundingClientRect().right;
+    const to = wrap.querySelector('.votes-name').getBoundingClientRect().left;
+    return to - from;
+  })).toBeGreaterThan(60);
+  await noPageOverflow(page);
+});
+
 test('nothing in it widens a 320 px page', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 740 });
   await page.goto('/asmuo/test-vaida');
@@ -132,4 +158,25 @@ test('nothing in it widens a 320 px page', async ({ page }) => {
   await noPageOverflow(page);
   // Too wide for the screen, the chart opens on the newest election.
   expect(await row(page).locator('.chartwrap').evaluate(el => el.scrollWidth - el.clientWidth - el.scrollLeft)).toBeLessThanOrEqual(1);
+});
+
+test('a comparison of four draws three, and says so', async ({ page }) => {
+  await page.goto('/palyginti/test-vaida,test-antras,test-trecia,test-ketvirta');
+  await expect(row(page).locator('summary')).toHaveText('Balsai per rinkimus');
+  await row(page).locator('summary').click();
+  // The European Parliament has one of them, so there is nothing to choose.
+  await expect(row(page).locator('.votes-line')).toHaveText('Seimas');
+  await expect(row(page).locator('.votes-name')).toHaveText(['VaidaBALSUOTOJA', 'AntanasANTRASIS', 'TeresėTREČIOJI']);
+  await expect(row(page).locator('.votes-note')).toHaveText('Rodomi pirmi 3 iš 4 asmenų, turinčių čia balsų.');
+  await expect(row(page).locator('table.votes-table thead th')).toHaveText(['Rinkimai', 'Vaida BALSUOTOJA', 'Antanas ANTRASIS', 'Teresė TREČIOJI']);
+  // Close results: the names still stand apart.
+  const tops = await row(page).locator('.votes-name').evaluateAll(names => names.map(name => name.getBoundingClientRect()).map(({ top, bottom }) => [top, bottom]).sort((a, b) => a[0] - b[0]));
+  for (let i = 1; i < tops.length; i++) expect(tops[i][0]).toBeGreaterThanOrEqual(tops[i - 1][1]);
+  await noPageOverflow(page);
+});
+
+test('a comparison without a shared line has no row', async ({ page }) => {
+  await page.goto('/palyginti/test-petras,test-trecia');
+  await expect(page.locator('#person table.cmp')).toBeVisible();
+  await expect(row(page)).toHaveCount(0);
 });

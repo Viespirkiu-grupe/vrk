@@ -256,8 +256,8 @@ records two people. The builder fails if any override key stops matching.
   `rinkimu_pavadinimas` beside `rinkimai`.
 - **Palyginti** compares checked people side by side, each cell the newest
   answer tagged with its election.
-- **Votes over the years:** a closed row on a person's page
-  ([below](#votes-over-the-years)).
+- **Votes over the years:** a closed row on a person's page and on a
+  comparison ([below](#votes-over-the-years)).
 - **📊 Rinkimų suvestinė** summarizes one election: party mix, votes,
   campaign finance, nationality, education, money medians, each figure with
   its denominator. **🏛 Iškėlėjai** is the same per nominator. **▦ Aprėptis**
@@ -400,8 +400,8 @@ comparison's *Iškėlė / sąrašas* row shows the raw per-election string.
 
 `frontend/src/lib/votes.js` decides which results share a line, and
 `votes-chart.js` draws them, on the frame the money chart uses
-(`chartFrame` in `chart.js`). A person's page takes the votes from the
-records it loads anyway.
+(`chartFrame` in `chart.js`). A person's page and a comparison take the votes
+from the records they load anyway.
 
 | Line | Elections | Votes | Share of |
 |---|---|---|---|
@@ -410,7 +410,8 @@ records it loads anyway.
 | `Taryba: <municipality>` | councils of that municipality, from 2000 | preference votes | the list's voters |
 | `Prezidentas` | all | first round | valid ballots |
 
-- **Two results make a line.** Without one there is no row.
+- **Two results make a line.** Without one there is no row. In a comparison
+  one result per person is enough, but two people must have one.
 - **By-elections stay out**, with one exception: in Trakai and Šilutė the
   repeat of June 2015 stands in for the void vote of March, also for people
   who did not stand again (`REPEATED_COUNCILS`; no record says so).
@@ -428,6 +429,8 @@ records it loads anyway.
   (presidents before 2024) marks nothing.
 - The closed row shows the line with the most results, the newest if tied,
   and names the last result and the best one.
+- A comparison draws the first three people who have a result on the line,
+  says how many have one, and names those who have none.
 - With a record that failed to load, the closed row names that election
   instead of a best result, and there is no sentence about the largest change.
 - Votes VRK never published stay on the line as a gap, also at its end, and

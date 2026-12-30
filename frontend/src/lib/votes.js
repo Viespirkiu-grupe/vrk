@@ -139,11 +139,12 @@ function voteLines(candidacies, { elections, municipalities, parties }) {
 const votePoints = (slots) => slots.filter(slot => slot.votes != null);
 const unreadSlots = (slots) => slots.filter(slot => slot.missing === "failed");
 
-//: The stretch of a line worth drawing: from the first result to the last. A record that failed to load counts as one, and
+//: The stretch of a line worth drawing, over one person or several: from the
+//: first result to the last. A record that failed to load counts as one, and
 //: so do votes that were never published, or the page would not say that a
 //: result is missing there.
-function voteSpan(slots) {
-  const shown = slots.flatMap((slot, i) => (slot.votes != null || slot.missing === "failed" || slot.missing === "unpublished" ? [i] : []));
+function voteSpan(slotLists) {
+  const shown = slotLists.flatMap(slots => slots.flatMap((slot, i) => (slot.votes != null || slot.missing === "failed" || slot.missing === "unpublished" ? [i] : [])));
   return [Math.min(...shown), Math.max(...shown) + 1];
 }
 
@@ -154,8 +155,44 @@ function voteSeries(candidacies, index) {
   const at = new Map(index.elections.map((election, i) => [election.id, i]));
   return voteLines(candidacies, index)
     .filter(line => votePoints(line.slots).length > 1)
-    .map(line => ({ ...line, slots: line.slots.slice(...voteSpan(line.slots)) }))
+    .map(line => ({ ...line, slots: line.slots.slice(...voteSpan([line.slots])) }))
     .sort((a, b) => votePoints(b.slots).length - votePoints(a.slots).length || at.get(newest(b)) - at.get(newest(a)));
+}
+
+//: How many people a comparison's chart holds: past three, no set of colours
+//: stays apart for every reader.
+const COMPARED = 3;
+
+// The lines on which two people or more have a result, one is enough here:
+// { label, kind, series: [{ name, slots }], withVotes, without, unread }, the first
+// COMPARED people who have one in the order given, over the same elections.
+// `withVotes` counts everyone who has one, `unread` names those whose record
+// on the line failed to load, and `without` the rest.
+// `people` are [name, candidacies].
+function voteComparison(people, index) {
+  const shared = new Map();
+  people.forEach(([name, candidacies], person) => {
+    for (const { label, kind, slots } of voteLines(candidacies, index)) {
+      const found = votePoints(slots).length > 0;
+      if (!found && !unreadSlots(slots).length) continue;
+      if (!shared.has(label)) shared.set(label, { label, kind, series: [], failed: [] });
+      const line = shared.get(label);
+      if (found) line.series.push({ name, slots, person });
+      else line.failed.push(person);
+    }
+  });
+  const at = new Map(index.elections.map((election, i) => [election.id, i]));
+  return [...shared.values()].filter(line => line.series.length > 1).map(({ series, failed, ...line }) => {
+    const drawn = series.slice(0, COMPARED);
+    const span = voteSpan(drawn.map(({ slots }) => slots));
+    return {
+      ...line, withVotes: series.length,
+      without: people.flatMap(([name], i) => (failed.includes(i) || series.some(({ person }) => person === i) ? [] : [name])),
+      unread: failed.map(i => people[i][0]),
+      series: drawn.map(({ name, slots }) => ({ name, slots: slots.slice(...span) })),
+    };
+  }).sort((a, b) => b.series.length - a.series.length || b.series[0].slots.length - a.series[0].slots.length
+    || at.get(b.series[0].slots.at(-1).id) - at.get(a.series[0].slots.at(-1).id));
 }
 
 const shareText = (share) => (share > 0 && share < 0.05 ? "<0,1\u00a0%" : `${share.toFixed(1).replace(".", ",")}\u00a0%`);
@@ -195,4 +232,4 @@ function voteChange(slots) {
     + (point.moved ? " Tuomet kandidatavo su kita partija." : "");
 }
 
-export { constituencyRounds, NO_VOTES, votePoints, voteSeries, shareText, shareName, voteSummary, voteChange };
+export { constituencyRounds, NO_VOTES, votePoints, voteSeries, voteComparison, shareText, shareName, voteSummary, voteChange };

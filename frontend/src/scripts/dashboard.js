@@ -9,7 +9,7 @@ import { personPid, pidIn } from "../lib/pid.js";
 import { decodeList, decodeFirst, addWorkplaces, addFigures } from "../lib/people.js";
 import { once, fetchJson, openIndex } from "../lib/index-files.js";
 import { svgNode, chartFrame } from "../lib/chart.js";
-import { constituencyRounds, voteSeries, voteSummary } from "../lib/votes.js";
+import { constituencyRounds, voteSeries, voteComparison, voteSummary } from "../lib/votes.js";
 import { votesRow } from "../lib/votes-chart.js";
 
 // Election names come from the index, which copies them from the one
@@ -2398,7 +2398,8 @@ async function showPerson(p) {
   head.appendChild(hd); root.appendChild(head);
   const voted = voteSeries(records, INDEX);
   if (voted.length) {
-    root.appendChild(votesRow("Balsai", voted, VOTES_PAGE,
+    root.appendChild(votesRow("Balsai",
+      voted.map(({ label, kind, slots }) => ({ label, kind, series: [{ name: p.n, slots }] })), VOTES_PAGE,
       { text: voteSummary(voted[0], electionShortName), strip: voted[0].slots }));
   }
 
@@ -2562,6 +2563,17 @@ async function showCompare() {
   note.className = "aggnote";
   note.textContent = "Kiekviename langelyje — naujausias to asmens atsakymas ir rinkimai, kuriuose jis pateiktas.";
   root.appendChild(note);
+  const votes = voteComparison(perPerson.map(([p, good, bad]) => [p.n, [...good, ...bad]]), INDEX);
+  if (votes.length) {
+    root.appendChild(votesRow("Balsai per rinkimus", votes.map(line => ({
+      ...line,
+      note: [
+        line.withVotes > line.series.length ? `Rodomi pirmi ${line.series.length} iš ${line.withVotes} asmenų, turinčių čia balsų.` : null,
+        line.without.length ? `Čia neturi balsų duomenų: ${line.without.join(", ")}.` : null,
+        line.unread.length ? `Neįkelti įrašai: ${line.unread.join(", ")}.` : null,
+      ].filter(Boolean).join(" "),
+    })), VOTES_PAGE));
+  }
 
   const wrap = makeScrollWrap();
   const t = document.createElement("table"); t.className = "cmp";
