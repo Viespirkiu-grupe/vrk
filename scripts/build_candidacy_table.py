@@ -220,51 +220,10 @@ UNGATED_COLUMNS = frozenset(
     {"quality_flags", "conviction_details", "declarations_flagged", "prior_office", "votes_missing"}
 )
 
-#: The elections whose records carry a vote figure, a candidate's or a
-#: list's (issues #133 and #232): the 2000-2004 static sites print them on the
-#: candidate's own pages, the 2007-2015 trees were joined by issue #99, the
-#: 1996-1999 archive family carries them in its candidacy list. Every other
-#: election publishes its results on pages the corpus does not read, so its
-#: vote columns are a parser gap, not an upstream absence.
-VOTES_JOINED = frozenset(
-    {
-        "1997-kovo-23-savivaldybiu-tarybu",
-        "1997-birzelio-29-svenciniu-tarybos-pakartotiniai",
-        "2005-lapkricio-20-seimo-kedainiai",
-        "2007-vasario-25-savivaldybiu",
-        "2009-ep",
-        "2009-prezidento",
-        "2014-ep",
-        "2014-prezidento",
-        "2015-lapkricio-8-telsiu-mero",
-        "1996-spalio-20-seimo",
-        "1997-kovo-23-seimo-pakartotiniai",
-        "1997-gruodzio-21-seimo-pakartotiniai",
-        "1998-kovo-22-seimo-pakartotiniai",
-        "1998-lapkricio-15-seimo-pakartotiniai",
-        "1999-kovo-21-seimo-pakartotiniai",
-        "2000-kovo-19-savivaldybiu-tarybu",
-        "2000-seimo",
-        "2002-gruodzio-22-savivaldybiu-tarybu",
-        "2002-prezidento",
-        "2003-birzelio-15-seimo-nauji",
-        "2004-ep",
-        "2004-prezidento",
-        "2004-seimo",
-        "2007-spalio-7-seimo-dzukija",
-        "2008-seimo",
-        "2009-lapkricio-15-seimo-silale-silute-vilnius-salcininkai",
-        "2011-vasario-13-seimo-marijampole",
-        "2011-vasario-27-savivaldybiu",
-        "2012-seimo",
-        "2013-kovo-3-seimo-birzai-zarasai-ukmerge",
-        "2015-birzelio-7-pakartotiniai-sirvintos-trakai",
-        "2015-birzelio-21-pakartotiniai-silutes",
-        "2015-birzelio-7-seimo-varena-eisiskes",
-        "2015-kovo-1-savivaldybiu",
-        "2015-kovo-1-seimo-zirmunai",
-    }
-)
+#: The elections whose votes are on vrk.lt and not in the records yet: a
+#: parser gap, not an upstream absence. Every other election is joined
+#: (issues #133, #99 and #232).
+VOTES_NOT_JOINED = frozenset({"2019-kovo-3-savivaldybiu-tarybu", "2023-kovo-5-savivaldybiu-tarybu-ir-meru"})
 
 #: The council elections in which VRK published the lists' votes and never a
 #: candidate's own.
@@ -471,6 +430,9 @@ def votes_missing(row: dict[str, Any], record: dict[str, Any]) -> str | None:
         return "tik-saraso-balsai" if row["list_votes"] is not None else None
     if row["list_name"] is not None and row["list_name"] == UNRANKED_LISTS.get(election_id):
         return "sarasas-nereitinguotas"
+    if "Seimo nutarimu" in (record.get("candidateNote") or ""):
+        # Jonava, 2025: "išbrauktas - Seimo nutarimu" on all four candidates.
+        return "rinkimai-neivyko"
     candidacy = record.get("kandidatavimas")
     candidacy = candidacy if isinstance(candidacy, dict) else {}
     if candidacy.get("rezultataiNeskelbiami"):
@@ -543,9 +505,7 @@ def project_record(
     row["list_name"] = candidacy["sarasas"]
     row["list_position"] = candidacy["numeris-sarase"]
     row["post_election_position"] = candidacy["porinkiminis-numeris"]
-    # Positive = the preference votes moved the candidate up the list. For
-    # the 2016-2025 elections, which publish no vote counts, this pair is
-    # the only preference signal there is (issue #133).
+    # Positive = the preference votes moved the candidate up the list.
     if row["list_position"] is not None and row["post_election_position"] is not None:
         row["list_movement"] = row["list_position"] - row["post_election_position"]
     # `elected` is any office on the ballot; the two per-office columns are
@@ -1118,12 +1078,12 @@ def _known_zero_note(column: str, election: dict[str, Any]) -> field_coverage.Ba
     if column == "list_movement":
         # Empty exactly where the post-election ranking is.
         return _known_zero_note("post_election_position", election)
-    if column in VOTE_COLUMNS and eid not in VOTES_JOINED:
+    if column in VOTE_COLUMNS and eid in VOTES_NOT_JOINED:
         return field_coverage.Baseline(
             0.0,
             "parser-gap",
             "no vote figures are joined for this election: VRK publishes its results on"
-            " pages the corpus does not read (issue #133; VOTES_JOINED lists those that carry them)",
+            " pages the corpus does not read (issue #232; VOTES_NOT_JOINED)",
         )
     rules: list[tuple[bool, str]] = [
         (column in {"preference_votes", "preference_votes_measure"} and no_list, "no list on the ballot, so no preference votes"),

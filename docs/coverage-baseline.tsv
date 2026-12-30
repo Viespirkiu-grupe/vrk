@@ -65,6 +65,22 @@ apygardos-balsai	2015-birzelio-7-seimo-varena-eisiskes	100.0	ok
 apygardos-balsai	2015-kovo-1-savivaldybiu	2.9	partly-published	the votes are on the 434 candidates for mayor; the other 14715 of 15149 stood for the council alone and had no single-winner race
 apygardos-balsai	2015-kovo-1-seimo-zirmunai	100.0	ok	
 apygardos-balsai	2015-lapkricio-8-telsiu-mero	100.0	ok	
+apygardos-balsai	2016-seimo	47.6	partly-published	the constituency block is on the 673 candidates who stood in a constituency; the other 742 of 1415 stood on the list alone and had no single-winner race
+apygardos-balsai	2017-balandzio-23-meru	100.0	ok	
+apygardos-balsai	2017-balandzio-23-seimo-anyksciai-panevezys	100.0	ok	
+apygardos-balsai	2017-rugsejo-10-marijampoles-mero	100.0	ok	
+apygardos-balsai	2018-rugsejo-16-seimo-zanavykai	100.0	ok	
+apygardos-balsai	2019-prezidento	100.0	ok	
+apygardos-balsai	2019-rugsejo-8-seimo	100.0	ok	
+apygardos-balsai	2020-seimo	43.2	partly-published	the constituency block is on the 758 candidates who stood in a constituency; the other 996 of 1754 stood on the list alone and had no single-winner race
+apygardos-balsai	2021-balandzio-11-radviliskio-mero	100.0	ok	
+apygardos-balsai	2021-spalio-10-meru	100.0	ok	
+apygardos-balsai	2023-geguzes-7-visagino-mero	100.0	ok	
+apygardos-balsai	2023-rugsejo-3-seimo-raseiniai-kedainiai	100.0	ok	
+apygardos-balsai	2023-spalio-8-kupiskio-mero	100.0	ok	
+apygardos-balsai	2024-prezidento	100.0	ok	
+apygardos-balsai	2024-seimo	40.2	partly-published	the constituency block is on the 699 candidates who stood in a constituency; the other 1041 of 1740 stood on the list alone and had no single-winner race
+apygardos-balsai	2025-kovo-16-meru	71.4	partly-published	the Jonava race did not take place (votes_missing: rinkimai-neivyko); the other 10 of 14 candidates have their votes
 ar-buvote-pripazintas-kaltu	2000-kovo-19-savivaldybiu-tarybu	99.3	ok	
 ar-buvote-pripazintas-kaltu	2000-seimo	99.7	ok	
 ar-buvote-pripazintas-kaltu	2002-gruodzio-22-savivaldybiu-tarybu	100.0	ok	
@@ -1022,6 +1038,11 @@ pirmumo-balsai	2014-ep	100.0	ok
 pirmumo-balsai	2015-birzelio-21-pakartotiniai-silutes	99.2	ok	
 pirmumo-balsai	2015-birzelio-7-pakartotiniai-sirvintos-trakai	97.6	ok	
 pirmumo-balsai	2015-kovo-1-savivaldybiu	99.8	ok	
+pirmumo-balsai	2016-seimo	98.0	ok	
+pirmumo-balsai	2019-ep	100.0	ok	
+pirmumo-balsai	2020-seimo	98.3	ok	
+pirmumo-balsai	2024-ep	100.0	ok	
+pirmumo-balsai	2024-seimo	98.9	ok	
 pomegiai	2000-seimo	74.9	ok	
 pomegiai	2003-birzelio-15-seimo-nauji	85.2	ok	
 pomegiai	2004-ep	80.9	ok	
@@ -1170,6 +1191,11 @@ sarasas-balsai	2014-ep	100.0	ok
 sarasas-balsai	2015-birzelio-21-pakartotiniai-silutes	100.0	ok	
 sarasas-balsai	2015-birzelio-7-pakartotiniai-sirvintos-trakai	97.6	ok	
 sarasas-balsai	2015-kovo-1-savivaldybiu	99.9	ok	
+sarasas-balsai	2016-seimo	98.0	ok	
+sarasas-balsai	2019-ep	100.0	ok	
+sarasas-balsai	2020-seimo	98.3	ok	
+sarasas-balsai	2024-ep	100.0	ok	
+sarasas-balsai	2024-seimo	98.9	ok	
 savanoriska-karo-tarnyba	2020-seimo	100.0	ok	
 savivaldybe	1997-birzelio-29-svenciniu-tarybos-pakartotiniai	100.0	ok	
 savivaldybe	1997-kovo-23-savivaldybiu-tarybu	100.0	ok	

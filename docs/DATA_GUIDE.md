@@ -147,14 +147,14 @@ Traps:
 - *Annulled results:* 48 March 2015 council winners in Šilutė and Trakai carry
   `kandidatavimas.rezultataiPanaikinti` and `isrinktas: false`.
 
-**Votes.** 1996–2015 only; the 2016–2025 records hold none.
+**Votes.** Every election but the councils of 2019 and 2023.
 `kandidatavimas` has `pirmumoBalsai` (with `porinkiminisNumerisSarase`,
 `pirmumoBalsuSaltinis`, and `reitingoBalai` where VRK computed it) for list
 candidates, and `vienmandatesBalsai` `{balsadezese, pastu, isViso, procentai,
 vieta, saltinis}` for constituency, mayoral and presidential candidates
 (`vienmandatesBalsai2` for a runoff). `sarasoBalsai` is the whole list's
-votes, inside `tarybosNarys` or `daugiamandate`; never sum it over
-candidates. The archive family uses kebab-case (`saraso-balsai`, `turai`).
+votes, inside `tarybosNarys` or `daugiamandate`, or beside the rest from
+2016; never sum it over candidates. The archive family uses kebab-case (`saraso-balsai`, `turai`).
 Resolve through `scraper/shared/kandidatura.py`; the candidacy table has
 `preference_votes`, `list_votes`, `constituency_votes`, and `votes_missing`
 with the reason where VRK published no votes for a candidate.

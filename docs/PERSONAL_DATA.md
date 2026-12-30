@@ -11,10 +11,10 @@ to about a person's record, are in [DATA_TERMS.md](../DATA_TERMS.md).
 
 | subject | paths | who |
 |---|---:|---|
-| `candidate` | 772 | the candidate: what they declared about themselves |
+| `candidate` | 773 | the candidate: what they declared about themselves |
 | `family` | 41 | the candidate's spouse, partner, children or other family members |
 | `third-party` | 115 | someone else named on the candidate's pages: a treasurer, an auditor, a donor, a counterparty, a trustee |
-| `none` | 247 | not about a person: an election fact, an organisation, an identifier, a URL, a hash |
+| `none` | 248 | not about a person: an election fact, an organisation, an identifier, a URL, a hash |
 
 `records` below is the widest reach of any path in the group -- how many
 records carry at least that field -- not a sum over paths.
@@ -32,7 +32,7 @@ records carry at least that field -- not a sum over paths.
 | `political` | 35 | 66,760 | party membership, the nominating organisation, the programme |
 | `family` | 3 | 95,213 | marital status, family composition and counts |
 | `biographical` | 73 | 95,204 | education, work, activity, languages, hobbies, free text about oneself |
-| `public-record` | 135 | 105,737 | the candidacy itself: office, constituency, list, votes, outcome, registration |
+| `public-record` | 136 | 105,737 | the candidacy itself: office, constituency, list, votes, outcome, registration |
 | `technical` | 5 | 17 | an identifier, a URL, a hash, a date of fetch or filing, a selector |
 | `mixed` | 318 | 105,737 | a raw page block whose rows carry several of the above; the normalized twin says which |
 
@@ -59,7 +59,7 @@ records carry at least that field -- not a sum over paths.
 | sensitivity | paths | records | what |
 |---|---:|---:|---|
 | `public-record` | 26 | 19,950 | the candidacy itself: office, constituency, list, votes, outcome, registration |
-| `technical` | 221 | 113,073 | an identifier, a URL, a hash, a date of fetch or filing, a selector |
+| `technical` | 222 | 113,073 | an identifier, a URL, a hash, a date of fetch or filing, a selector |
 
 ## People who never stood for election
 
