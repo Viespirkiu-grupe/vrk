@@ -784,20 +784,20 @@ constituency_place	2002-prezidento	0.0	upstream-absent	the presidential results 
 constituency_place	2003-birzelio-15-seimo-nauji	100.0	ok	
 constituency_place	2004-ep	0.0	upstream-absent	no single-winner race on this ballot
 constituency_place	2004-prezidento	0.0	upstream-absent	the presidential results pages print votes and shares, never a place
-constituency_place	2004-seimo	0.0	parser-gap	the constituency round pages of this tree row candidates under ids the candidate pages do not carry, and were not joined (OUTPUT_SCHEMA)
-constituency_place	2005-lapkricio-20-seimo-kedainiai	0.0	parser-gap	no vote figures are joined for this election: VRK publishes its results on pages the corpus does not read (issue #133; VOTES_JOINED lists those that carry them)
+constituency_place	2004-seimo	48.1	ok	
+constituency_place	2005-lapkricio-20-seimo-kedainiai	100.0	ok	
 constituency_place	2007-spalio-7-seimo-dzukija	100.0	ok	
 constituency_place	2007-vasario-25-savivaldybiu	0.0	upstream-absent	no single-winner race on this ballot
 constituency_place	2008-seimo	49.3	ok	
-constituency_place	2009-ep	0.0	parser-gap	no vote figures are joined for this election: VRK publishes its results on pages the corpus does not read (issue #133; VOTES_JOINED lists those that carry them)
+constituency_place	2009-ep	0.0	upstream-absent	no single-winner race on this ballot
 constituency_place	2009-lapkricio-15-seimo-silale-silute-vilnius-salcininkai	100.0	ok	
 constituency_place	2009-prezidento	100.0	ok	
 constituency_place	2011-vasario-13-seimo-marijampole	100.0	ok	
 constituency_place	2011-vasario-27-savivaldybiu	0.0	upstream-absent	the self-nominated individuals competed with the lists, not with one another, so they have no place
 constituency_place	2012-seimo	50.8	ok	
 constituency_place	2013-kovo-3-seimo-birzai-zarasai-ukmerge	100.0	ok	
-constituency_place	2014-ep	0.0	parser-gap	no vote figures are joined for this election: VRK publishes its results on pages the corpus does not read (issue #133; VOTES_JOINED lists those that carry them)
-constituency_place	2014-prezidento	0.0	parser-gap	no vote figures are joined for this election: VRK publishes its results on pages the corpus does not read (issue #133; VOTES_JOINED lists those that carry them)
+constituency_place	2014-ep	0.0	upstream-absent	no single-winner race on this ballot
+constituency_place	2014-prezidento	100.0	ok	
 constituency_place	2015-birzelio-21-pakartotiniai-silutes	2.2	ok	
 constituency_place	2015-birzelio-7-pakartotiniai-sirvintos-trakai	4.6	ok	
 constituency_place	2015-birzelio-7-seimo-varena-eisiskes	100.0	ok	
@@ -839,20 +839,20 @@ constituency_round	2002-prezidento	100.0	ok
 constituency_round	2003-birzelio-15-seimo-nauji	100.0	ok	
 constituency_round	2004-ep	0.0	upstream-absent	no single-winner race on this ballot
 constituency_round	2004-prezidento	100.0	ok	
-constituency_round	2004-seimo	0.0	parser-gap	the constituency round pages of this tree row candidates under ids the candidate pages do not carry, and were not joined (OUTPUT_SCHEMA)
-constituency_round	2005-lapkricio-20-seimo-kedainiai	0.0	parser-gap	no vote figures are joined for this election: VRK publishes its results on pages the corpus does not read (issue #133; VOTES_JOINED lists those that carry them)
+constituency_round	2004-seimo	48.1	ok	
+constituency_round	2005-lapkricio-20-seimo-kedainiai	100.0	ok	
 constituency_round	2007-spalio-7-seimo-dzukija	100.0	ok	
 constituency_round	2007-vasario-25-savivaldybiu	0.0	upstream-absent	no single-winner race on this ballot
 constituency_round	2008-seimo	49.3	ok	
-constituency_round	2009-ep	0.0	parser-gap	no vote figures are joined for this election: VRK publishes its results on pages the corpus does not read (issue #133; VOTES_JOINED lists those that carry them)
+constituency_round	2009-ep	0.0	upstream-absent	no single-winner race on this ballot
 constituency_round	2009-lapkricio-15-seimo-silale-silute-vilnius-salcininkai	100.0	ok	
 constituency_round	2009-prezidento	100.0	ok	
 constituency_round	2011-vasario-13-seimo-marijampole	100.0	ok	
 constituency_round	2011-vasario-27-savivaldybiu	0.9	ok	
 constituency_round	2012-seimo	50.8	ok	
 constituency_round	2013-kovo-3-seimo-birzai-zarasai-ukmerge	100.0	ok	
-constituency_round	2014-ep	0.0	parser-gap	no vote figures are joined for this election: VRK publishes its results on pages the corpus does not read (issue #133; VOTES_JOINED lists those that carry them)
-constituency_round	2014-prezidento	0.0	parser-gap	no vote figures are joined for this election: VRK publishes its results on pages the corpus does not read (issue #133; VOTES_JOINED lists those that carry them)
+constituency_round	2014-ep	0.0	upstream-absent	no single-winner race on this ballot
+constituency_round	2014-prezidento	100.0	ok	
 constituency_round	2015-birzelio-21-pakartotiniai-silutes	2.2	ok	
 constituency_round	2015-birzelio-7-pakartotiniai-sirvintos-trakai	4.6	ok	
 constituency_round	2015-birzelio-7-seimo-varena-eisiskes	100.0	ok	
@@ -894,20 +894,20 @@ constituency_votes	2002-prezidento	100.0	ok
 constituency_votes	2003-birzelio-15-seimo-nauji	100.0	ok	
 constituency_votes	2004-ep	0.0	upstream-absent	no single-winner race on this ballot
 constituency_votes	2004-prezidento	100.0	ok	
-constituency_votes	2004-seimo	0.0	parser-gap	the constituency round pages of this tree row candidates under ids the candidate pages do not carry, and were not joined (OUTPUT_SCHEMA)
-constituency_votes	2005-lapkricio-20-seimo-kedainiai	0.0	parser-gap	no vote figures are joined for this election: VRK publishes its results on pages the corpus does not read (issue #133; VOTES_JOINED lists those that carry them)
+constituency_votes	2004-seimo	48.1	ok	
+constituency_votes	2005-lapkricio-20-seimo-kedainiai	100.0	ok	
 constituency_votes	2007-spalio-7-seimo-dzukija	100.0	ok	
 constituency_votes	2007-vasario-25-savivaldybiu	0.0	upstream-absent	no single-winner race on this ballot
 constituency_votes	2008-seimo	49.3	ok	
-constituency_votes	2009-ep	0.0	parser-gap	no vote figures are joined for this election: VRK publishes its results on pages the corpus does not read (issue #133; VOTES_JOINED lists those that carry them)
+constituency_votes	2009-ep	0.0	upstream-absent	no single-winner race on this ballot
 constituency_votes	2009-lapkricio-15-seimo-silale-silute-vilnius-salcininkai	100.0	ok	
 constituency_votes	2009-prezidento	100.0	ok	
 constituency_votes	2011-vasario-13-seimo-marijampole	100.0	ok	
 constituency_votes	2011-vasario-27-savivaldybiu	0.9	ok	
 constituency_votes	2012-seimo	50.8	ok	
 constituency_votes	2013-kovo-3-seimo-birzai-zarasai-ukmerge	100.0	ok	
-constituency_votes	2014-ep	0.0	parser-gap	no vote figures are joined for this election: VRK publishes its results on pages the corpus does not read (issue #133; VOTES_JOINED lists those that carry them)
-constituency_votes	2014-prezidento	0.0	parser-gap	no vote figures are joined for this election: VRK publishes its results on pages the corpus does not read (issue #133; VOTES_JOINED lists those that carry them)
+constituency_votes	2014-ep	0.0	upstream-absent	no single-winner race on this ballot
+constituency_votes	2014-prezidento	100.0	ok	
 constituency_votes	2015-birzelio-21-pakartotiniai-silutes	2.2	ok	
 constituency_votes	2015-birzelio-7-pakartotiniai-sirvintos-trakai	4.6	ok	
 constituency_votes	2015-birzelio-7-seimo-varena-eisiskes	100.0	ok	
@@ -949,20 +949,20 @@ constituency_votes_pct	2002-prezidento	100.0	ok
 constituency_votes_pct	2003-birzelio-15-seimo-nauji	100.0	ok	
 constituency_votes_pct	2004-ep	0.0	upstream-absent	no single-winner race on this ballot
 constituency_votes_pct	2004-prezidento	100.0	ok	
-constituency_votes_pct	2004-seimo	0.0	parser-gap	the constituency round pages of this tree row candidates under ids the candidate pages do not carry, and were not joined (OUTPUT_SCHEMA)
-constituency_votes_pct	2005-lapkricio-20-seimo-kedainiai	0.0	parser-gap	no vote figures are joined for this election: VRK publishes its results on pages the corpus does not read (issue #133; VOTES_JOINED lists those that carry them)
+constituency_votes_pct	2004-seimo	48.1	ok	
+constituency_votes_pct	2005-lapkricio-20-seimo-kedainiai	100.0	ok	
 constituency_votes_pct	2007-spalio-7-seimo-dzukija	100.0	ok	
 constituency_votes_pct	2007-vasario-25-savivaldybiu	0.0	upstream-absent	no single-winner race on this ballot
 constituency_votes_pct	2008-seimo	49.3	ok	
-constituency_votes_pct	2009-ep	0.0	parser-gap	no vote figures are joined for this election: VRK publishes its results on pages the corpus does not read (issue #133; VOTES_JOINED lists those that carry them)
+constituency_votes_pct	2009-ep	0.0	upstream-absent	no single-winner race on this ballot
 constituency_votes_pct	2009-lapkricio-15-seimo-silale-silute-vilnius-salcininkai	100.0	ok	
 constituency_votes_pct	2009-prezidento	100.0	ok	
 constituency_votes_pct	2011-vasario-13-seimo-marijampole	100.0	ok	
 constituency_votes_pct	2011-vasario-27-savivaldybiu	0.9	ok	
 constituency_votes_pct	2012-seimo	50.8	ok	
 constituency_votes_pct	2013-kovo-3-seimo-birzai-zarasai-ukmerge	100.0	ok	
-constituency_votes_pct	2014-ep	0.0	parser-gap	no vote figures are joined for this election: VRK publishes its results on pages the corpus does not read (issue #133; VOTES_JOINED lists those that carry them)
-constituency_votes_pct	2014-prezidento	0.0	parser-gap	no vote figures are joined for this election: VRK publishes its results on pages the corpus does not read (issue #133; VOTES_JOINED lists those that carry them)
+constituency_votes_pct	2014-ep	0.0	upstream-absent	no single-winner race on this ballot
+constituency_votes_pct	2014-prezidento	100.0	ok	
 constituency_votes_pct	2015-birzelio-21-pakartotiniai-silutes	2.2	ok	
 constituency_votes_pct	2015-birzelio-7-pakartotiniai-sirvintos-trakai	4.6	ok	
 constituency_votes_pct	2015-birzelio-7-seimo-varena-eisiskes	100.0	ok	
@@ -2547,16 +2547,16 @@ list_movement	2004-prezidento	0.0	upstream-absent	presidential candidates stand 
 list_movement	2004-seimo	94.6	ok	
 list_movement	2005-lapkricio-20-seimo-kedainiai	0.0	upstream-absent	a single-mandate Seimas by-election; no party list on the ballot
 list_movement	2007-spalio-7-seimo-dzukija	0.0	upstream-absent	a single-mandate Seimas by-election; no party list on the ballot
-list_movement	2007-vasario-25-savivaldybiu	0.0	upstream-absent	VRK publishes no post-election list ranking for this election
+list_movement	2007-vasario-25-savivaldybiu	100.0	ok	
 list_movement	2008-seimo	98.4	ok	
-list_movement	2009-ep	0.0	upstream-absent	VRK publishes no post-election list ranking for this election
+list_movement	2009-ep	100.0	ok	
 list_movement	2009-lapkricio-15-seimo-silale-silute-vilnius-salcininkai	0.0	upstream-absent	a single-mandate Seimas by-election; no party list on the ballot
 list_movement	2009-prezidento	0.0	upstream-absent	presidential candidates stand on no list
 list_movement	2011-vasario-13-seimo-marijampole	0.0	upstream-absent	a single-mandate Seimas by-election; no party list on the ballot
 list_movement	2011-vasario-27-savivaldybiu	99.1	ok	
 list_movement	2012-seimo	96.9	ok	
 list_movement	2013-kovo-3-seimo-birzai-zarasai-ukmerge	0.0	upstream-absent	a single-mandate Seimas by-election; no party list on the ballot
-list_movement	2014-ep	0.0	upstream-absent	VRK publishes no post-election list ranking for this election
+list_movement	2014-ep	100.0	ok	
 list_movement	2014-prezidento	0.0	upstream-absent	presidential candidates stand on no list
 list_movement	2015-birzelio-21-pakartotiniai-silutes	99.2	ok	
 list_movement	2015-birzelio-7-pakartotiniai-sirvintos-trakai	97.6	ok	
@@ -2710,19 +2710,19 @@ list_votes	2003-birzelio-15-seimo-nauji	0.0	upstream-absent	no list on the ballo
 list_votes	2004-ep	100.0	ok	
 list_votes	2004-prezidento	0.0	upstream-absent	no list on the ballot
 list_votes	2004-seimo	94.6	ok	
-list_votes	2005-lapkricio-20-seimo-kedainiai	0.0	parser-gap	no vote figures are joined for this election: VRK publishes its results on pages the corpus does not read (issue #133; VOTES_JOINED lists those that carry them)
+list_votes	2005-lapkricio-20-seimo-kedainiai	0.0	upstream-absent	no list on the ballot
 list_votes	2007-spalio-7-seimo-dzukija	0.0	upstream-absent	no list on the ballot
 list_votes	2007-vasario-25-savivaldybiu	100.0	ok	
-list_votes	2008-seimo	0.0	parser-gap	the lists' own totals are on the results pages and were not joined
-list_votes	2009-ep	0.0	parser-gap	no vote figures are joined for this election: VRK publishes its results on pages the corpus does not read (issue #133; VOTES_JOINED lists those that carry them)
+list_votes	2008-seimo	98.4	ok	
+list_votes	2009-ep	100.0	ok	
 list_votes	2009-lapkricio-15-seimo-silale-silute-vilnius-salcininkai	0.0	upstream-absent	no list on the ballot
 list_votes	2009-prezidento	0.0	upstream-absent	no list on the ballot
 list_votes	2011-vasario-13-seimo-marijampole	0.0	upstream-absent	no list on the ballot
 list_votes	2011-vasario-27-savivaldybiu	99.1	ok	
-list_votes	2012-seimo	0.0	parser-gap	the lists' own totals are on the results pages and were not joined
+list_votes	2012-seimo	97.1	ok	
 list_votes	2013-kovo-3-seimo-birzai-zarasai-ukmerge	0.0	upstream-absent	no list on the ballot
-list_votes	2014-ep	0.0	parser-gap	no vote figures are joined for this election: VRK publishes its results on pages the corpus does not read (issue #133; VOTES_JOINED lists those that carry them)
-list_votes	2014-prezidento	0.0	parser-gap	no vote figures are joined for this election: VRK publishes its results on pages the corpus does not read (issue #133; VOTES_JOINED lists those that carry them)
+list_votes	2014-ep	100.0	ok	
+list_votes	2014-prezidento	0.0	upstream-absent	no list on the ballot
 list_votes	2015-birzelio-21-pakartotiniai-silutes	100.0	ok	
 list_votes	2015-birzelio-7-pakartotiniai-sirvintos-trakai	97.6	ok	
 list_votes	2015-birzelio-7-seimo-varena-eisiskes	0.0	upstream-absent	no list on the ballot
@@ -3262,16 +3262,16 @@ post_election_position	2004-prezidento	0.0	upstream-absent	presidential candidat
 post_election_position	2004-seimo	94.6	ok	
 post_election_position	2005-lapkricio-20-seimo-kedainiai	0.0	upstream-absent	a single-mandate Seimas by-election; no party list on the ballot
 post_election_position	2007-spalio-7-seimo-dzukija	0.0	upstream-absent	a single-mandate Seimas by-election; no party list on the ballot
-post_election_position	2007-vasario-25-savivaldybiu	0.0	upstream-absent	VRK publishes no post-election list ranking for this election
+post_election_position	2007-vasario-25-savivaldybiu	100.0	ok	
 post_election_position	2008-seimo	98.4	ok	
-post_election_position	2009-ep	0.0	upstream-absent	VRK publishes no post-election list ranking for this election
+post_election_position	2009-ep	100.0	ok	
 post_election_position	2009-lapkricio-15-seimo-silale-silute-vilnius-salcininkai	0.0	upstream-absent	a single-mandate Seimas by-election; no party list on the ballot
 post_election_position	2009-prezidento	0.0	upstream-absent	presidential candidates stand on no list
 post_election_position	2011-vasario-13-seimo-marijampole	0.0	upstream-absent	a single-mandate Seimas by-election; no party list on the ballot
 post_election_position	2011-vasario-27-savivaldybiu	99.1	ok	
 post_election_position	2012-seimo	96.9	ok	
 post_election_position	2013-kovo-3-seimo-birzai-zarasai-ukmerge	0.0	upstream-absent	a single-mandate Seimas by-election; no party list on the ballot
-post_election_position	2014-ep	0.0	upstream-absent	VRK publishes no post-election list ranking for this election
+post_election_position	2014-ep	100.0	ok	
 post_election_position	2014-prezidento	0.0	upstream-absent	presidential candidates stand on no list
 post_election_position	2015-birzelio-21-pakartotiniai-silutes	99.2	ok	
 post_election_position	2015-birzelio-7-pakartotiniai-sirvintos-trakai	97.6	ok	
@@ -3315,19 +3315,19 @@ preference_votes	2003-birzelio-15-seimo-nauji	0.0	upstream-absent	no list on the
 preference_votes	2004-ep	100.0	ok	
 preference_votes	2004-prezidento	0.0	upstream-absent	no list on the ballot, so no preference votes
 preference_votes	2004-seimo	84.3	ok	
-preference_votes	2005-lapkricio-20-seimo-kedainiai	0.0	parser-gap	no vote figures are joined for this election: VRK publishes its results on pages the corpus does not read (issue #133; VOTES_JOINED lists those that carry them)
+preference_votes	2005-lapkricio-20-seimo-kedainiai	0.0	upstream-absent	no list on the ballot, so no preference votes
 preference_votes	2007-spalio-7-seimo-dzukija	0.0	upstream-absent	no list on the ballot, so no preference votes
-preference_votes	2007-vasario-25-savivaldybiu	0.0	parser-gap	the preference votes are on the lists' pages and were not joined
+preference_votes	2007-vasario-25-savivaldybiu	99.9	ok	
 preference_votes	2008-seimo	98.4	ok	
-preference_votes	2009-ep	0.0	parser-gap	no vote figures are joined for this election: VRK publishes its results on pages the corpus does not read (issue #133; VOTES_JOINED lists those that carry them)
+preference_votes	2009-ep	100.0	ok	
 preference_votes	2009-lapkricio-15-seimo-silale-silute-vilnius-salcininkai	0.0	upstream-absent	no list on the ballot, so no preference votes
 preference_votes	2009-prezidento	0.0	upstream-absent	no list on the ballot, so no preference votes
 preference_votes	2011-vasario-13-seimo-marijampole	0.0	upstream-absent	no list on the ballot, so no preference votes
 preference_votes	2011-vasario-27-savivaldybiu	99.1	ok	
 preference_votes	2012-seimo	97.1	ok	
 preference_votes	2013-kovo-3-seimo-birzai-zarasai-ukmerge	0.0	upstream-absent	no list on the ballot, so no preference votes
-preference_votes	2014-ep	0.0	parser-gap	no vote figures are joined for this election: VRK publishes its results on pages the corpus does not read (issue #133; VOTES_JOINED lists those that carry them)
-preference_votes	2014-prezidento	0.0	parser-gap	no vote figures are joined for this election: VRK publishes its results on pages the corpus does not read (issue #133; VOTES_JOINED lists those that carry them)
+preference_votes	2014-ep	100.0	ok	
+preference_votes	2014-prezidento	0.0	upstream-absent	no list on the ballot, so no preference votes
 preference_votes	2015-birzelio-21-pakartotiniai-silutes	99.2	ok	
 preference_votes	2015-birzelio-7-pakartotiniai-sirvintos-trakai	97.6	ok	
 preference_votes	2015-birzelio-7-seimo-varena-eisiskes	0.0	upstream-absent	no list on the ballot, so no preference votes
@@ -3370,19 +3370,19 @@ preference_votes_measure	2003-birzelio-15-seimo-nauji	0.0	upstream-absent	no lis
 preference_votes_measure	2004-ep	100.0	ok	
 preference_votes_measure	2004-prezidento	0.0	upstream-absent	no list on the ballot, so no preference votes
 preference_votes_measure	2004-seimo	84.3	ok	
-preference_votes_measure	2005-lapkricio-20-seimo-kedainiai	0.0	parser-gap	no vote figures are joined for this election: VRK publishes its results on pages the corpus does not read (issue #133; VOTES_JOINED lists those that carry them)
+preference_votes_measure	2005-lapkricio-20-seimo-kedainiai	0.0	upstream-absent	no list on the ballot, so no preference votes
 preference_votes_measure	2007-spalio-7-seimo-dzukija	0.0	upstream-absent	no list on the ballot, so no preference votes
-preference_votes_measure	2007-vasario-25-savivaldybiu	0.0	parser-gap	the preference votes are on the lists' pages and were not joined
+preference_votes_measure	2007-vasario-25-savivaldybiu	99.9	ok	
 preference_votes_measure	2008-seimo	98.4	ok	
-preference_votes_measure	2009-ep	0.0	parser-gap	no vote figures are joined for this election: VRK publishes its results on pages the corpus does not read (issue #133; VOTES_JOINED lists those that carry them)
+preference_votes_measure	2009-ep	100.0	ok	
 preference_votes_measure	2009-lapkricio-15-seimo-silale-silute-vilnius-salcininkai	0.0	upstream-absent	no list on the ballot, so no preference votes
 preference_votes_measure	2009-prezidento	0.0	upstream-absent	no list on the ballot, so no preference votes
 preference_votes_measure	2011-vasario-13-seimo-marijampole	0.0	upstream-absent	no list on the ballot, so no preference votes
 preference_votes_measure	2011-vasario-27-savivaldybiu	99.1	ok	
 preference_votes_measure	2012-seimo	97.1	ok	
 preference_votes_measure	2013-kovo-3-seimo-birzai-zarasai-ukmerge	0.0	upstream-absent	no list on the ballot, so no preference votes
-preference_votes_measure	2014-ep	0.0	parser-gap	no vote figures are joined for this election: VRK publishes its results on pages the corpus does not read (issue #133; VOTES_JOINED lists those that carry them)
-preference_votes_measure	2014-prezidento	0.0	parser-gap	no vote figures are joined for this election: VRK publishes its results on pages the corpus does not read (issue #133; VOTES_JOINED lists those that carry them)
+preference_votes_measure	2014-ep	100.0	ok	
+preference_votes_measure	2014-prezidento	0.0	upstream-absent	no list on the ballot, so no preference votes
 preference_votes_measure	2015-birzelio-21-pakartotiniai-silutes	99.2	ok	
 preference_votes_measure	2015-birzelio-7-pakartotiniai-sirvintos-trakai	97.6	ok	
 preference_votes_measure	2015-birzelio-7-seimo-varena-eisiskes	0.0	upstream-absent	no list on the ballot, so no preference votes
@@ -3754,20 +3754,20 @@ votes_source	2002-prezidento	100.0	ok
 votes_source	2003-birzelio-15-seimo-nauji	100.0	ok	
 votes_source	2004-ep	100.0	ok	
 votes_source	2004-prezidento	100.0	ok	
-votes_source	2004-seimo	94.6	ok	
-votes_source	2005-lapkricio-20-seimo-kedainiai	0.0	parser-gap	no vote figures are joined for this election: VRK publishes its results on pages the corpus does not read (issue #133; VOTES_JOINED lists those that carry them)
+votes_source	2004-seimo	100.0	ok	
+votes_source	2005-lapkricio-20-seimo-kedainiai	100.0	ok	
 votes_source	2007-spalio-7-seimo-dzukija	100.0	ok	
 votes_source	2007-vasario-25-savivaldybiu	100.0	ok	
 votes_source	2008-seimo	100.0	ok	
-votes_source	2009-ep	0.0	parser-gap	no vote figures are joined for this election: VRK publishes its results on pages the corpus does not read (issue #133; VOTES_JOINED lists those that carry them)
+votes_source	2009-ep	100.0	ok	
 votes_source	2009-lapkricio-15-seimo-silale-silute-vilnius-salcininkai	100.0	ok	
 votes_source	2009-prezidento	100.0	ok	
 votes_source	2011-vasario-13-seimo-marijampole	100.0	ok	
 votes_source	2011-vasario-27-savivaldybiu	100.0	ok	
 votes_source	2012-seimo	100.0	ok	
 votes_source	2013-kovo-3-seimo-birzai-zarasai-ukmerge	100.0	ok	
-votes_source	2014-ep	0.0	parser-gap	no vote figures are joined for this election: VRK publishes its results on pages the corpus does not read (issue #133; VOTES_JOINED lists those that carry them)
-votes_source	2014-prezidento	0.0	parser-gap	no vote figures are joined for this election: VRK publishes its results on pages the corpus does not read (issue #133; VOTES_JOINED lists those that carry them)
+votes_source	2014-ep	100.0	ok	
+votes_source	2014-prezidento	100.0	ok	
 votes_source	2015-birzelio-21-pakartotiniai-silutes	100.0	ok	
 votes_source	2015-birzelio-7-pakartotiniai-sirvintos-trakai	100.0	ok	
 votes_source	2015-birzelio-7-seimo-varena-eisiskes	100.0	ok	

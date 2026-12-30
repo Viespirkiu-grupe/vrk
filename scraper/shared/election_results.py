@@ -425,6 +425,19 @@ def collect_race_votes(
     return {"unresolved": unresolved, "mismatches": mismatches}
 
 
+def votes_lookup(details: dict[str, Any]) -> dict[str, dict[str, Any]]:
+    """`details.votes` of a results file, with each list's own votes on its
+    candidates where the file holds them once per list (`listTotals`)."""
+    votes = details.get("votes") or {}
+    totals = details.get("listTotals")
+    if totals:
+        for row in votes.values():
+            if row.get("listId"):
+                row["sarasoBalsai"] = totals["lists"][row["listId"]]
+                row["sarasoRezultatuSaltinis"] = totals["sourceUrl"]
+    return votes
+
+
 #: `details.votes[<id>]` keys that go into the record as they are.
 _VOTE_FIELDS = (
     "porinkiminisNumerisSarase",
@@ -653,6 +666,77 @@ def parse_preference_page(html: str, url: str) -> list[dict[str, Any]]:
     return rows
 
 
+LIST_TOTALS_PAGE = "rezultatai_daugiamand_apygardose/rezultatai_daugiamand_apygardose1turas.html"
+PREFERENCE_PAGE_PATTERN = re.compile(r"partijos_pirmumo_balsai(\d+)\.html$")
+
+
+def parse_list_totals_page(html: str) -> dict[str, Any]:
+    """The nationwide list table of a Seimas or EP election (2008-2014):
+    every list's votes by its id, and the printed total."""
+    lists: dict[str, int] = {}
+    total = None
+    table = None
+    for anchor in BeautifulSoup(html, "lxml").find_all("a", href=PREFERENCE_PAGE_PATTERN):
+        tr = anchor.find_parent("tr")
+        table = table or tr.find_parent("table")
+        cells = _row_texts(tr)
+        lists[PREFERENCE_PAGE_PATTERN.search(anchor["href"]).group(1)] = int(cells[_first_count(cells) + 2])
+    for tr in table.find_all("tr") if table is not None else []:
+        cells = _row_texts(tr)
+        if cells and cells[0].lower().startswith("iš viso"):
+            total = int(cells[_first_count(cells) + 2])
+            break
+    return {"lists": lists, "total": total}
+
+
+def collect_list_votes(
+    results_dir: Path, tree: str, entries: list[dict[str, Any]]
+) -> tuple[dict[str, dict[str, Any]], dict[str, Any]]:
+    """Every list candidate's preference votes and final place, keyed by VRK
+    candidate id: one ranking page per list named in the sitemap (none on a
+    by-election). The lists' own votes are in the stats' `listTotals`, which
+    `votes_lookup` puts on each candidate by `listId`."""
+    votes: dict[str, dict[str, Any]] = {}
+    list_ids = sorted(
+        {
+            str((entry.get("daugiamandateCandidacy") or {}).get("sarasoId") or "").split("-")[0]
+            for entry in entries
+        }
+        - {""}
+    )
+    missing: list[str] = []
+    mismatches: list[dict[str, Any]] = []
+    totals: dict[str, Any] = {"lists": {}, "total": None}
+    totals_url = f"{tree_root(tree)}/{LIST_TOTALS_PAGE}"
+    if list_ids:
+        totals = parse_list_totals_page(fetch_page(results_dir, totals_url))
+        found = sum(totals["lists"].values())
+        if found != totals["total"]:
+            mismatches.append({"expected": totals["total"], "found": found, "sourceUrl": totals_url})
+    for list_id in list_ids:
+        url = f"{tree_root(tree)}/rezultatai_daugiamand_apygardose/partijos_pirmumo_balsai{list_id}.html"
+        html = fetch_optional_page(results_dir, url)
+        if html is None:
+            missing.append(url)
+            continue
+        for row in parse_preference_page(html, url):
+            entry = votes.setdefault(row["vrkCandidateId"], {})
+            entry["porinkiminisNumerisSarase"] = row["porinkiminisNumerisSarase"]
+            entry["pirmumoBalsai"] = row["pirmumoBalsai"]
+            if row["reitingoBalai"] is not None:
+                entry["reitingoBalai"] = row["reitingoBalai"]
+            entry["pirmumoBalsuSaltinis"] = url
+            entry["listId"] = list_id
+    return votes, {
+        # Once per list, not on every candidate: with the page's address on
+        # 1,577 rows the 2008 file was too big for git to carry.
+        "listTotals": {"sourceUrl": totals_url, "lists": totals["lists"]} if list_ids else None,
+        "preferencePages": len(list_ids) - len(missing),
+        "preferencePagesMissing": missing,
+        "voteSumMismatches": mismatches,
+    }
+
+
 def collect_seimo_votes(
     results_dir: Path,
     tree: str,
@@ -662,37 +746,16 @@ def collect_seimo_votes(
     """Every candidate's votes, keyed by VRK candidate id (issue #99).
 
     Preference votes come from one `partijos_pirmumo_balsai<listId>.html`
-    page per list — the list ids are on the sitemap's own candidacies (the
-    2012 form carries a `-1` suffix the page name drops) and the rows carry
-    anketa links, so that join is by id. District votes ride the constituency
+    page per list (`collect_list_votes`) — the list ids are on the sitemap's
+    own candidacies (the 2012 form carries a `-1` suffix the page name drops)
+    and the rows carry anketa links, so that join is by id. District votes ride the constituency
     pages `seimo_constituency_winners` already walked: a row with an anketa
     link (2007-2008) joins by id, one without (the 2012-on `sm_kand` row
     pages, whose ids are re-issued) resolves by name within the
     constituency's own candidates, and a row resolving to neither is a
     counted finding, not a silent drop.
     """
-    votes: dict[str, dict[str, Any]] = {}
-    list_ids = sorted(
-        {
-            str((entry.get("daugiamandateCandidacy") or {}).get("sarasoId") or "").split("-")[0]
-            for entry in entries
-        }
-        - {""}
-    )
-    preference_pages_missing: list[str] = []
-    for list_id in list_ids:
-        url = f"{tree_root(tree)}/rezultatai_daugiamand_apygardose/partijos_pirmumo_balsai{list_id}.html"
-        html = fetch_optional_page(results_dir, url)
-        if html is None:
-            preference_pages_missing.append(url)
-            continue
-        for row in parse_preference_page(html, url):
-            entry = votes.setdefault(row["vrkCandidateId"], {})
-            entry["porinkiminisNumerisSarase"] = row["porinkiminisNumerisSarase"]
-            entry["pirmumoBalsai"] = row["pirmumoBalsai"]
-            if row["reitingoBalai"] is not None:
-                entry["reitingoBalai"] = row["reitingoBalai"]
-            entry["pirmumoBalsuSaltinis"] = url
+    votes, list_stats = collect_list_votes(results_dir, tree, entries)
 
     unresolved_rows: list[dict[str, Any]] = []
     for record in winners:
@@ -732,8 +795,7 @@ def collect_seimo_votes(
 
     in_sitemap = {entry["vrkCandidateId"] for entry in entries if entry.get("vrkCandidateId")}
     stats = {
-        "preferencePages": len(list_ids) - len(preference_pages_missing),
-        "preferencePagesMissing": preference_pages_missing,
+        **list_stats,
         "candidatesWithVotes": len(votes),
         "votesNotInSitemap": len(set(votes) - in_sitemap),
         "voteRowsUnresolved": unresolved_rows,
@@ -1267,6 +1329,7 @@ def build_seimo_members_results(
         "preferencePagesMissing": len(vote_stats["preferencePagesMissing"]),
         "candidatesWithVotes": vote_stats["candidatesWithVotes"],
         "voteRowsUnresolved": len(vote_stats["voteRowsUnresolved"]),
+        "voteSumMismatches": len(vote_stats["voteSumMismatches"]),
     }
     details = {
         "notInSitemap": not_in_sitemap,
@@ -1278,7 +1341,9 @@ def build_seimo_members_results(
         ],
         "votes": votes,
         "voteRowsUnresolved": vote_stats["voteRowsUnresolved"],
+        "listTotals": vote_stats["listTotals"],
         "preferencePagesMissing": vote_stats["preferencePagesMissing"],
+        "voteSumMismatches": vote_stats["voteSumMismatches"],
     }
     write_results(output_path, election_id, elected, stats, [url], details)
     return output_path, stats
@@ -1305,8 +1370,22 @@ def build_ep_results(
         elected[member["vrkCandidateId"]] = _winner_entry(
             "daugiamandate", url, "members-list", party=member["cells"][1] if len(member["cells"]) > 1 else None
         )
-    stats = {"membersListed": len(members), "membersInSitemap": len(elected), "membersNotInSitemap": len(not_in_sitemap)}
-    write_results(output_path, election_id, elected, stats, [url], {"notInSitemap": not_in_sitemap})
+    votes, vote_stats = collect_list_votes(results_dir, tree, entries)
+    stats = {
+        "membersListed": len(members),
+        "membersInSitemap": len(elected),
+        "membersNotInSitemap": len(not_in_sitemap),
+        "preferencePages": vote_stats["preferencePages"],
+        "candidatesWithVotes": len(votes),
+        "votesNotInSitemap": len(set(votes) - set(by_id)),
+        "voteSumMismatches": len(vote_stats["voteSumMismatches"]),
+    }
+    details = {
+        "notInSitemap": not_in_sitemap,
+        "votes": votes,
+        **{key: vote_stats[key] for key in ("listTotals", "preferencePagesMissing", "voteSumMismatches")},
+    }
+    write_results(output_path, election_id, elected, stats, [url, f"{tree_root(tree)}/{LIST_TOTALS_PAGE}"], details)
     return output_path, stats
 
 
@@ -1649,6 +1728,7 @@ def parse_municipality_results_page_2007(html: str, url: str) -> dict[str, Any]:
                 "listNumber": _int_cell(cells[0]),
                 "listName": normalize_space(anchor.get_text(" ", strip=True)),
                 "listId": match.group(2),
+                "rankingUrl": resolve_url(anchor["href"], url),
                 "mandates": _row_mandates(cells),
                 "votes": int(cells[_first_count(cells) + 2]),
             }
@@ -1693,6 +1773,25 @@ def parse_mandates_page_2007(html: str) -> list[dict[str, Any]]:
     return winners
 
 
+def parse_list_page_2007(html: str) -> list[dict[str, Any]]:
+    """One list of one 2007 municipality in its final order: final place,
+    surname-first name with the anketa link, preference votes, place on the
+    ballot."""
+    rows: list[dict[str, Any]] = []
+    for anchor in BeautifulSoup(html, "lxml").find_all("a", href=ANKETA_ID_PATTERN):
+        cells = _row_texts(anchor.find_parent("tr"))
+        rows.append(
+            {
+                "vrkCandidateId": ANKETA_ID_PATTERN.search(anchor["href"]).group(1),
+                "name": normalize_space(anchor.get_text(" ", strip=True)),
+                "rank": _int_cell(cells[0]),
+                "preferenceVotes": _int_cell(cells[2]),
+                "listPosition": _int_cell(cells[3]),
+            }
+        )
+    return rows
+
+
 def build_municipal_mandates_results(
     election_id: str,
     tree: str,
@@ -1723,6 +1822,7 @@ def build_municipal_mandates_results(
     sources: list[str] = []
     votes: dict[str, dict[str, Any]] = {}
     lists_without_candidates: list[dict[str, Any]] = []
+    list_page_mismatches: list[dict[str, Any]] = []
     by_municipality: dict[Any, list[dict[str, Any]]] = {}
     for entry in entries:
         by_municipality.setdefault(entry.get("municipality"), []).append(entry)
@@ -1772,6 +1872,19 @@ def build_municipal_mandates_results(
                 votes.setdefault(vrk_id, {}).update(
                     sarasoBalsai=list_info["votes"], sarasoRezultatuSaltinis=page_url
                 )
+            on_page = set()
+            for row in parse_list_page_2007(fetch_page(results_dir, list_info["rankingUrl"])):
+                on_page.add(row["vrkCandidateId"])
+                votes.setdefault(row["vrkCandidateId"], {}).update(
+                    porinkiminisNumerisSarase=row["rank"],
+                    pirmumoBalsai=row["preferenceVotes"],
+                    pirmumoBalsuSaltinis=list_info["rankingUrl"],
+                )
+            if on_page != set(on_list):
+                list_page_mismatches.append(
+                    {"municipality": label, "listName": list_info["listName"], "sourceUrl": list_info["rankingUrl"],
+                     "onlyOnPage": sorted(on_page - set(on_list)), "onlyInSitemap": sorted(set(on_list) - on_page)}
+                )
         list_mandates_sum = sum(lst["mandates"] or 0 for lst in parsed["lists"])
         muni_stats: dict[str, Any] = {
             "municipality": label,
@@ -1805,13 +1918,16 @@ def build_municipal_mandates_results(
             1 for m in per_municipality if "compositionMandates" in m and m["compositionMandates"] != m["listMandatesTotal"]
         ),
         "seats": count_stats(elected),
-        "candidatesWithListVotes": len(votes),
+        "candidatesWithVotes": sum(1 for v in votes.values() if v.get("pirmumoBalsai") is not None),
+        "candidatesWithListVotes": sum(1 for v in votes.values() if "sarasoBalsai" in v),
         "candidatesWithoutListVotes": len(set(by_id) - set(votes)),
         "listsWithoutCandidates": len(lists_without_candidates),
+        "listPageMismatches": len(list_page_mismatches),
     }
     details = {
         "votes": votes,
         "listsWithoutCandidates": lists_without_candidates,
+        "listPageMismatches": list_page_mismatches,
         "perMunicipality": per_municipality,
         "councilNotInSitemap": council_not_in_sitemap,
         "municipalityMismatches": municipality_mismatches,

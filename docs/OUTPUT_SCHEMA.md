@@ -313,8 +313,10 @@ pre-2005 records' field names:
 - `pirmumoBalsai` + `porinkiminisNumerisSarase` (+ `reitingoBalai` where
   printed) + `pirmumoBalsuSaltinis` — preference votes and post-election
   list position. Six candidates of 2015 whose votes VRK voided have the
-  source and neither number. Seimas 2008/2012 from `partijos_pirmumo_balsai<listId>.html`
-  (id join); 2011/2015 municipal from the per-list ranking pages.
+  source and neither number, and 14 of 2007 have a dash for the votes: the
+  place and no `pirmumoBalsai`. Seimas 2008/2012 and EP 2009/2014 from
+  `partijos_pirmumo_balsai<listId>.html`
+  (id join); 2007/2011/2015 municipal from the per-list ranking pages.
 - `vienmandatesBalsai` — constituency round one,
   `{balsadezese, pastu, isViso, procentai, vieta, saltinis}` as in the
   2000–2004 records (`balsadezese` is the "apylinkėse" column, `procentai`
@@ -322,17 +324,15 @@ pre-2005 records' field names:
   runoff. 2007–2008 rows join by anketa id; from 2012 by name within the
   constituency, unresolved rows going to the results file's
   `voteRowsUnresolved`. The same two blocks hold a mayor's votes (2015) and a
-  presidential candidate's (2009), joined by name within the race. The 143
+  presidential candidate's (2009 and 2014), joined by name within the race. The 143
   self-nominated individuals of 2011 stood beside the lists, so their votes
   are here too, with a null `vieta` and a computed `procentai`.
 - `sarasoBalsai` + `sarasoRezultatuSaltinis` — the list's own votes, in the
   municipality or the whole country. They sit in the block that names the
   list: `tarybosNarys` for a council (2007, 2011, 2015), `daugiamandate` for
-  the Seimas and the EP (2000, 2004).
+  the Seimas and the EP (2000–2014).
 
-Not read: the 2007 councils' preference votes, the EP elections of 2009 and
-2014, the 2014 president's votes and the list totals of the 2008 and 2012
-Seimas. The 2016-on elections have no results tree, so no votes.
+The 2016-on elections have no results tree, so no votes.
 
 ### Elected status on the 2016–2025 pages (derived from `profilis.pastaba`)
 
@@ -1428,7 +1428,9 @@ seats (5 first round, 66 runoffs). Every list candidate has
 `porinkiminisNumerisSarase`, `pirmumoBalsai`, `pirmumoBalsuSaltinis`; the
 128 on the unranked LLRA list have the list order and a null
 `pirmumoBalsai`. `daugiamandate` has the list's votes (`sarasoBalsai`,
-`sarasoRezultatuSaltinis`). Constituency votes are not joined.
+`sarasoRezultatuSaltinis`). Every constituency candidate has
+`vienmandatesBalsai`, and `vienmandatesBalsai2` where there was a runoff, in
+the shape described for the 2007–2015 family.
 
 ### `profilis.kita`
 

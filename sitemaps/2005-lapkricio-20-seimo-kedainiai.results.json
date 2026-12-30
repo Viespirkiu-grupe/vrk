@@ -1,9 +1,11 @@
 {
   "electionId": "2005-lapkricio-20-seimo-kedainiai",
-  "generatedAt": "2026-08-23T12:45:18+00:00",
+  "generatedAt": "2026-12-30T00:25:38+00:00",
   "sources": [
     "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2005/seimas/rezultatai/rez_isrinkti_l_21_1.htm",
-    "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2005/seimas/rezultatai/rezv_isrinkti_l_21_2_1.htm"
+    "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2005/seimas/rezultatai/rezv_isrinkti_l_21_2_1.htm",
+    "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2005/seimas/rezultatai/rezv_apg_l_1675_1.htm",
+    "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2005/seimas/rezultatai/rezv_apg_l_1675_2.htm"
   ],
   "stats": {
     "seats": 1,
@@ -14,7 +16,10 @@
     "roundWinnersPageDiff": 0,
     "decidedInRound": [
       2
-    ]
+    ],
+    "candidatesWithVotes": 5,
+    "voteRowsUnresolved": 0,
+    "voteSumMismatches": 0
   },
   "elected": {
     "315628": {
@@ -29,6 +34,93 @@
     }
   },
   "details": {
-    "notInSitemap": []
+    "notInSitemap": [],
+    "votes": {
+      "315628": {
+        "vienmandate": [
+          {
+            "turas": 1,
+            "balsadezese": 4997,
+            "pastu": 941,
+            "isViso": 5938,
+            "procentai": 59.45,
+            "vieta": 1,
+            "saltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2005/seimas/rezultatai/rezv_apg_l_1675_1.htm"
+          },
+          {
+            "turas": 2,
+            "balsadezese": 7361,
+            "pastu": 1396,
+            "isViso": 8757,
+            "procentai": 68.78,
+            "vieta": 1,
+            "saltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2005/seimas/rezultatai/rezv_apg_l_1675_2.htm"
+          }
+        ]
+      },
+      "315626": {
+        "vienmandate": [
+          {
+            "turas": 1,
+            "balsadezese": 2153,
+            "pastu": 340,
+            "isViso": 2493,
+            "procentai": 24.96,
+            "vieta": 2,
+            "saltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2005/seimas/rezultatai/rezv_apg_l_1675_1.htm"
+          },
+          {
+            "turas": 2,
+            "balsadezese": 3389,
+            "pastu": 586,
+            "isViso": 3975,
+            "procentai": 31.22,
+            "vieta": 2,
+            "saltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2005/seimas/rezultatai/rezv_apg_l_1675_2.htm"
+          }
+        ]
+      },
+      "315627": {
+        "vienmandate": [
+          {
+            "turas": 1,
+            "balsadezese": 606,
+            "pastu": 92,
+            "isViso": 698,
+            "procentai": 6.99,
+            "vieta": 3,
+            "saltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2005/seimas/rezultatai/rezv_apg_l_1675_1.htm"
+          }
+        ]
+      },
+      "315629": {
+        "vienmandate": [
+          {
+            "turas": 1,
+            "balsadezese": 401,
+            "pastu": 88,
+            "isViso": 489,
+            "procentai": 4.9,
+            "vieta": 4,
+            "saltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2005/seimas/rezultatai/rezv_apg_l_1675_1.htm"
+          }
+        ]
+      },
+      "315625": {
+        "vienmandate": [
+          {
+            "turas": 1,
+            "balsadezese": 290,
+            "pastu": 81,
+            "isViso": 371,
+            "procentai": 3.71,
+            "vieta": 5,
+            "saltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2005/seimas/rezultatai/rezv_apg_l_1675_1.htm"
+          }
+        ]
+      }
+    },
+    "voteRowsUnresolved": [],
+    "voteSumMismatches": []
   }
 }

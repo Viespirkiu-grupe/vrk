@@ -2127,9 +2127,12 @@
         "2015-birzelio-7-pakartotiniai-sirvintos-trakai": "kandidatavimas.pirmumoBalsai",
         "2015-birzelio-21-pakartotiniai-silutes": "kandidatavimas.pirmumoBalsai",
         "2015-kovo-1-savivaldybiu": "kandidatavimas.pirmumoBalsai",
-        "1996-spalio-20-seimo": "kandidatavimas.teigiami-balsai"
+        "1996-spalio-20-seimo": "kandidatavimas.teigiami-balsai",
+        "2007-vasario-25-savivaldybiu": "kandidatavimas.pirmumoBalsai",
+        "2009-ep": "kandidatavimas.pirmumoBalsai",
+        "2014-ep": "kandidatavimas.pirmumoBalsai"
       },
-      "note": "The candidate's preference votes on the list (issue #133): the root block's pirmumoBalsai on the 2000-2015 list elections -- read off the candidate's pages to 2004, joined from the results trees from 2007 (issue #99) -- and, on 1996-spalio-20-seimo, the rating system's positive votes (teigiami-balsai on the multi-mandate entry of the kandidatavimas list; the 1997-1999 by-elections had no list seats). scraper/shared/kandidatura.py returns it as pirmumo-balsai with pirmumo-balsu-matas naming which of the two it is, and reitingo-balai / neigiami-balsai verbatim beside it. The 2016-2025 elections publish no vote counts the records carry; there the numeris-sarase / porinkiminis-numeris pair is the only preference signal. 2004-seimo: the 128 LLRA list candidates carry a rank and a null figure (VRK did not rank the list)."
+      "note": "The candidate's preference votes on the list (issue #133): the root block's pirmumoBalsai on the 2000-2015 list elections -- read off the candidate's pages to 2004, joined from the results trees from 2007 (issues #99 and #232) -- and, on 1996-spalio-20-seimo, the rating system's positive votes (teigiami-balsai on the multi-mandate entry of the kandidatavimas list; the 1997-1999 by-elections had no list seats). scraper/shared/kandidatura.py returns it as pirmumo-balsai with pirmumo-balsu-matas naming which of the two it is, and reitingo-balai / neigiami-balsai verbatim beside it. The 2016-2025 elections publish no vote counts the records carry; there the numeris-sarase / porinkiminis-numeris pair is the only preference signal. 2004-seimo: the 128 LLRA list candidates carry a rank and a null figure (VRK did not rank the list)."
     },
     "sarasas-balsai": {
       "label-lt": "Sąrašo balsai",
@@ -2146,7 +2149,11 @@
         "2011-vasario-27-savivaldybiu": "kandidatavimas.tarybosNarys.sarasoBalsai",
         "2015-kovo-1-savivaldybiu": "kandidatavimas.tarybosNarys.sarasoBalsai",
         "2015-birzelio-7-pakartotiniai-sirvintos-trakai": "kandidatavimas.tarybosNarys.sarasoBalsai",
-        "2015-birzelio-21-pakartotiniai-silutes": "kandidatavimas.tarybosNarys.sarasoBalsai"
+        "2015-birzelio-21-pakartotiniai-silutes": "kandidatavimas.tarybosNarys.sarasoBalsai",
+        "2008-seimo": "kandidatavimas.daugiamandate.sarasoBalsai",
+        "2009-ep": "kandidatavimas.daugiamandate.sarasoBalsai",
+        "2012-seimo": "kandidatavimas.daugiamandate.sarasoBalsai",
+        "2014-ep": "kandidatavimas.daugiamandate.sarasoBalsai"
       },
       "note": "The LIST's votes -- in the municipality, or in the whole country for a Seimas or EP list -- and not the candidate's, hence the name kept apart from pirmumo-balsai (issues #133 and #232). It sits in the block that names the list: tarybosNarys for a council, daugiamandate for the Seimas and the EP, and the kebab-case saraso-balsai on the 1996 list entry and the 1997 records. In 1997 it is the only vote figure VRK published."
     },
@@ -2176,9 +2183,12 @@
         "2015-kovo-1-savivaldybiu": "kandidatavimas.vienmandatesBalsai.isViso",
         "2015-birzelio-7-pakartotiniai-sirvintos-trakai": "kandidatavimas.vienmandatesBalsai.isViso",
         "2015-birzelio-21-pakartotiniai-silutes": "kandidatavimas.vienmandatesBalsai.isViso",
-        "2015-lapkricio-8-telsiu-mero": "kandidatavimas.vienmandatesBalsai.isViso"
+        "2015-lapkricio-8-telsiu-mero": "kandidatavimas.vienmandatesBalsai.isViso",
+        "2004-seimo": "kandidatavimas.vienmandatesBalsai.isViso",
+        "2005-lapkricio-20-seimo-kedainiai": "kandidatavimas.vienmandatesBalsai.isViso",
+        "2014-prezidento": "kandidatavimas.vienmandatesBalsai.isViso"
       },
-      "note": "The candidate's first-round votes in the single-winner race: a Seimas constituency, a municipality for a mayor, or the whole country for a presidential candidate (issue #133). In 2011 it is the votes of the individuals who stood for a council on their own, beside the lists. Three shapes: the 2000-2015 root block's vienmandatesBalsai.isViso (vienmandatesBalsai2 is the runoff, which no dotted path can address in isolation), the presidential and 2003 pages' turai[] list (the fan-out resolves the first entry, round one), and the 1996-1999 archive family's per-candidacy turai inside the kandidatavimas list. 2004-seimo stays unmapped: its constituency round pages were not joined (OUTPUT_SCHEMA). The 2016-2025 elections publish no vote counts the records carry. scraper/shared/kandidatura.py returns every round as apygardos-turai and the last round contested flattened as apygardos-balsai / -turas / -vieta / -procentai; the dashboard's row reads the rounds off the record."
+      "note": "The candidate's first-round votes in the single-winner race: a Seimas constituency, a municipality for a mayor, or the whole country for a presidential candidate (issue #133). In 2011 it is the votes of the individuals who stood for a council on their own, beside the lists. Three shapes: the 2000-2015 root block's vienmandatesBalsai.isViso (vienmandatesBalsai2 is the runoff, which no dotted path can address in isolation), the presidential and 2003 pages' turai[] list (the fan-out resolves the first entry, round one), and the 1996-1999 archive family's per-candidacy turai inside the kandidatavimas list. The 2016-2025 elections publish no vote counts the records carry. scraper/shared/kandidatura.py returns every round as apygardos-turai and the last round contested flattened as apygardos-balsai / -turas / -vieta / -procentai; the dashboard's row reads the rounds off the record."
     }
   },
   "derived": {

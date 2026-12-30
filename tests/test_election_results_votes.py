@@ -14,11 +14,15 @@ from scraper.elections.seimo_zirmunu_2015.anketa_parser import (
 )
 from scraper.shared.election_results import (
     apply_votes,
+    collect_list_votes,
     collect_race_votes,
+    parse_list_page_2007,
     parse_list_ranking_page,
+    parse_list_totals_page,
     parse_preference_page,
     parse_race_table,
     parse_seimo_district_page,
+    votes_lookup,
 )
 
 PREFERENCE_HTML = """
@@ -180,6 +184,82 @@ class ListVotesTests(unittest.TestCase):
         candidacy: dict = {}
         apply_votes(candidacy, {"pirmumoBalsai": 0, "porinkiminisNumerisSarase": 34})
         self.assertEqual(candidacy["pirmumoBalsai"], 0)
+
+
+# The EP of 2014, one list, and Vilnius in 2007.
+LIST_TOTALS_HTML = """
+<table>
+<tr><td>2</td><td><a href="partijos_balsai_apygardoje5046.html">Tėvynės sąjunga - Lietuvos krikščionys demokratai</a></td><td><a href="partijos_pirmumo_balsai5046.html">pirm.</a></td><td>163087</td><td>36306</td><td>199393</td><td>16.46%</td><td>17,43%</td><td></td><td>2</td></tr>
+<tr><td>8</td><td><a href="partijos_balsai_apygardoje5041.html">Liberalų ir centro sąjunga</a></td><td><a href="partijos_pirmumo_balsai5041.html">pirm.</a></td><td>14230</td><td>2697</td><td>16927</td><td>1.40%</td><td>1,48%</td><td></td><td>0</td></tr>
+<tr><td>Iš viso:</td><td></td><td>177317</td><td>39003</td><td>216320</td><td>94.46%</td><td>100.00%</td><td></td><td>11</td></tr>
+</table>
+"""
+LIST_2007_HTML = """
+<table>
+<tr><td>1</td><td><a href="Kandidatas1659/Kandidato1659Anketa.html">PALECKIS ALGIRDAS</a></td><td>10643</td><td>1</td></tr>
+<tr><td>2</td><td><a href="Kandidatas1897/Kandidato1897Anketa.html">POŽELA JURAS</a></td><td>6298</td><td>4</td></tr>
+<tr><td>18</td><td><a href="Kandidatas12928/Kandidato12928Anketa.html">KLIMAŠAUSKAS ARNOLDAS</a></td><td>-</td><td>13</td></tr>
+</table>
+"""
+
+
+class ListPagesTests(unittest.TestCase):
+    def test_every_lists_votes_by_its_id(self) -> None:
+        page = parse_list_totals_page(LIST_TOTALS_HTML)
+        self.assertEqual(page, {"lists": {"5046": 199393, "5041": 16927}, "total": 216320})
+
+    def test_the_2007_page_gives_the_final_place_and_a_dash_is_no_count(self) -> None:
+        rows = parse_list_page_2007(LIST_2007_HTML)
+        self.assertEqual(
+            [(r["vrkCandidateId"], r["rank"], r["preferenceVotes"], r["listPosition"]) for r in rows],
+            [("1659", 1, 10643, 1), ("1897", 2, 6298, 4), ("12928", 18, None, 13)],
+        )
+
+    def test_a_by_election_has_no_lists_and_reads_no_page(self) -> None:
+        # The suite refuses the network, so a fetch here would raise.
+        with tempfile.TemporaryDirectory() as tmp:
+            votes, stats = collect_list_votes(Path(tmp), "tree", [{"vrkCandidateId": "1"}])
+        self.assertEqual((votes, stats["preferencePages"], stats["voteSumMismatches"]), ({}, 0, []))
+
+
+class BuiltFilesTests(unittest.TestCase):
+    """The built files of 2004-2014: every row joined, every sum right."""
+
+    SITEMAPS = Path(__file__).resolve().parents[1] / "sitemaps"
+
+    def _payload(self, election_id: str) -> dict:
+        path = self.SITEMAPS / f"{election_id}.results.json"
+        if not path.exists():
+            self.skipTest(f"{path.name} is not in this checkout")
+        return json.loads(path.read_text(encoding="utf-8"))
+
+    def test_every_row_joins_and_the_sums_are_vrks(self) -> None:
+        for election_id, field, candidates in (
+            ("2004-seimo", "constituencyCandidatesWithVotes", 602),
+            ("2005-lapkricio-20-seimo-kedainiai", "candidatesWithVotes", 5),
+            ("2008-seimo", "candidatesWithVotes", 1603),
+            ("2009-ep", "candidatesWithVotes", 262),
+            ("2014-ep", "candidatesWithVotes", 215),
+            ("2014-prezidento", "candidatesWithVotes", 7),
+        ):
+            with self.subTest(election_id):
+                stats = self._payload(election_id)["stats"]
+                self.assertEqual(stats[field], candidates)
+                self.assertEqual(stats["voteSumMismatches"], 0)
+                self.assertEqual(stats.get("voteRowsUnresolved", 0), 0)
+
+    def test_no_candidate_has_more_votes_than_their_list(self) -> None:
+        for election_id in ("2007-vasario-25-savivaldybiu", "2008-seimo", "2009-ep", "2014-ep"):
+            with self.subTest(election_id):
+                votes = votes_lookup(self._payload(election_id)["details"]).values()
+                on_lists = [v for v in votes if "porinkiminisNumerisSarase" in v]
+                self.assertTrue(on_lists)
+                self.assertFalse([v for v in on_lists if (v.get("pirmumoBalsai") or 0) > v["sarasoBalsai"]])
+
+    def test_both_rounds_of_the_2014_president(self) -> None:
+        votes = self._payload("2014-prezidento")["details"]["votes"].values()
+        both = sorted([r["isViso"] for r in v["vienmandate"]] for v in votes if len(v["vienmandate"]) == 2)
+        self.assertEqual(both, [[181659, 486214], [612485, 701999]])
 
 
 class UnrankedListTests(unittest.TestCase):

@@ -102,9 +102,19 @@ class Prezidento2014AnketaParserTests(unittest.TestCase):
                 "isrinktasKaip": "prezidentas",
                 "rezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/2014_prezidento_rinkimai/output_lt/rinkimu_diena/rezultatai_isankstiniai2.html",
                 "rezultatuTuras": 2,
+                "vienmandatesBalsai": {
+                    "balsadezese": 531106, "pastu": 81379, "isViso": 612485, "procentai": 46.64, "vieta": 1,
+                    "saltinis": "https://www.vrk.lt/statiniai/puslapiai/2014_prezidento_rinkimai/output_lt/rezultatai_vienmand_apygardose/rezultatai_vienmand_apygardose1turas.html",
+                },
+                "vienmandatesBalsai2": {
+                    "balsadezese": 591042, "pastu": 110957, "isViso": 701999, "procentai": 59.08, "vieta": 1,
+                    "saltinis": "https://www.vrk.lt/statiniai/puslapiai/2014_prezidento_rinkimai/output_lt/rezultatai_vienmand_apygardose2/rezultatai_vienmand_apygardose2turas.html",
+                },
             },
         )
-        self.assertEqual(self.balcytis["kandidatavimas"], {"vrkCandidateId": "70874", "isrinktas": False})
+        loser = self.balcytis["kandidatavimas"]
+        self.assertIs(loser["isrinktas"], False)
+        self.assertEqual((loser["vienmandatesBalsai"]["isViso"], loser["vienmandatesBalsai2"]["isViso"]), (181659, 486214))
         self.assertEqual(self.grybauskaite_stats["anomalies"], [])
 
     def test_normalized_section_order_includes_trustees(self) -> None:

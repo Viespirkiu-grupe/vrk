@@ -230,8 +230,12 @@ VOTES_JOINED = frozenset(
     {
         "1997-kovo-23-savivaldybiu-tarybu",
         "1997-birzelio-29-svenciniu-tarybos-pakartotiniai",
+        "2005-lapkricio-20-seimo-kedainiai",
         "2007-vasario-25-savivaldybiu",
+        "2009-ep",
         "2009-prezidento",
+        "2014-ep",
+        "2014-prezidento",
         "2015-lapkricio-8-telsiu-mero",
         "1996-spalio-20-seimo",
         "1997-kovo-23-seimo-pakartotiniai",
@@ -262,10 +266,6 @@ VOTES_JOINED = frozenset(
     }
 )
 
-#: Of those, the elections with party lists whose lists' own totals were not
-#: joined.
-LIST_VOTES_NOT_JOINED = frozenset({"2008-seimo", "2012-seimo"})
-
 #: The council elections in which VRK published the lists' votes and never a
 #: candidate's own.
 LIST_VOTES_ONLY = frozenset(
@@ -286,15 +286,9 @@ VOTES_MISSING_REASONS = {
     "tik-saraso-balsai": "VRK published the lists' votes only",
     "nepaskelbta": "VRK's archive has no per-candidate results for the municipality",
     "sarasas-nereitinguotas": "the list asked not to be ranked, so no preference votes were counted",
-    "tuscias-langelis": "the results page names the candidate and their final place and leaves the votes blank",
+    "tuscias-langelis": "the results page names the candidate and their final place, with a blank or a dash for the votes",
     "balsai-negaliojantys": "VRK voided the candidate's votes",
     "rinkimai-neivyko": "the election did not take place",
-}
-
-#: Elections whose single-winner race was not joined, and why; their
-#: preference votes are.
-CONSTITUENCY_VOTES_NOT_JOINED = {
-    "2004-seimo": "the constituency round pages of this tree row candidates under ids the candidate pages do not carry, and were not joined (OUTPUT_SCHEMA)",
 }
 
 #: The Seimas by-elections whose 2016-era cards name the constituency
@@ -363,7 +357,9 @@ NO_CAMPAIGN_PAGES = frozenset(
 #: no root porinkiminisNumerisSarase, no profile porinkiminis key, no
 #: postElectionPosition. Seimas by-elections and the mayoral races are
 #: covered by their own rules; these are the generals and EP elections that
-#: simply never printed one.
+#: simply never printed one: the two of 1997, whose pages give no order after
+#: the vote. (2007 and the EP elections of 2009 and 2014 stood here until
+#: issue #232 read their lists' pages, which do.)
 #:
 #: This list was written against the corpus as it stood for issue #93 and
 #: went stale under it: issue #99's results join landed afterwards and
@@ -377,9 +373,6 @@ POST_RANKING_ABSENT = frozenset(
     {
         "1997-kovo-23-savivaldybiu-tarybu",
         "1997-birzelio-29-svenciniu-tarybos-pakartotiniai",
-        "2007-vasario-25-savivaldybiu",
-        "2009-ep",
-        "2014-ep",
     }
 )
 
@@ -1136,10 +1129,7 @@ def _known_zero_note(column: str, election: dict[str, Any]) -> field_coverage.Ba
         (column in {"preference_votes", "preference_votes_measure"} and no_list, "no list on the ballot, so no preference votes"),
         (column == "list_votes" and no_list, "no list on the ballot"),
         (column in {"preference_votes", "preference_votes_measure"} and eid in LIST_VOTES_ONLY, "VRK published the lists' votes only (votes_missing: tik-saraso-balsai)"),
-        (column in {"preference_votes", "preference_votes_measure"} and eid == "2007-vasario-25-savivaldybiu", "PARSER-GAP: the preference votes are on the lists' pages and were not joined"),
-        (column == "list_votes" and eid in LIST_VOTES_NOT_JOINED, "PARSER-GAP: the lists' own totals are on the results pages and were not joined"),
         (column in {"constituency_votes", "constituency_round", "constituency_place", "constituency_votes_pct"} and not single_winner_race, "no single-winner race on this ballot"),
-        (column in {"constituency_votes", "constituency_round", "constituency_place", "constituency_votes_pct"} and eid in CONSTITUENCY_VOTES_NOT_JOINED, f"PARSER-GAP: {CONSTITUENCY_VOTES_NOT_JOINED.get(eid)}"),
         (column == "constituency_votes_pct" and date < "2000", "the archive's round pages print votes and place, never a share"),
         (column == "constituency_place" and eid in {"2002-prezidento", "2004-prezidento"}, "the presidential results pages print votes and shares, never a place"),
         (column == "constituency_place" and eid == "2011-vasario-27-savivaldybiu", "the self-nominated individuals competed with the lists, not with one another, so they have no place"),

@@ -61,7 +61,7 @@ class SeimoKedainiu2005ResultsTests(unittest.TestCase):
     def test_runoff_winner(self) -> None:
         self.assertEqual(MEMBERS_PAGE, "rez_isrinkti_l_21_1.htm")
         payload = json.loads((SITEMAPS / f"{ELECTION_ID}.results.json").read_text(encoding="utf-8"))
-        self.assertEqual(payload["stats"], {"seats": 1, "membersListed": 1, "membersInSitemap": 1, "membersNotInSitemap": 0, "districtMismatches": 0, "roundWinnersPageDiff": 0, "decidedInRound": [2]})
+        self.assertEqual(payload["stats"], {"seats": 1, "membersListed": 1, "membersInSitemap": 1, "membersNotInSitemap": 0, "districtMismatches": 0, "roundWinnersPageDiff": 0, "decidedInRound": [2], "candidatesWithVotes": 5, "voteRowsUnresolved": 0, "voteSumMismatches": 0})
         self.assertEqual(
             payload["elected"],
             {"315628": {"seat": "vienmandate", "method": "members-list", "sourceUrl": RESULTS_ROOT + MEMBERS_PAGE, "party": "Darbo partija", "round": 2, "districtId": "1675", "districtNumber": 43, "districtName": "Kėdainių"}},
@@ -91,6 +91,9 @@ class SeimoKedainiu2005AnketaParserTests(unittest.TestCase):
                 "isrinktasKaip": "vienmandate",
                 "rezultatuSaltinis": RESULTS_ROOT + MEMBERS_PAGE,
                 "rezultatuTuras": 2,
+                # 59.45 % in the first round and still a runoff: the turnout was too low.
+                "vienmandatesBalsai": {"balsadezese": 4997, "pastu": 941, "isViso": 5938, "procentai": 59.45, "vieta": 1, "saltinis": RESULTS_ROOT + "rezv_apg_l_1675_1.htm"},
+                "vienmandatesBalsai2": {"balsadezese": 7361, "pastu": 1396, "isViso": 8757, "procentai": 68.78, "vieta": 1, "saltinis": RESULTS_ROOT + "rezv_apg_l_1675_2.htm"},
                 "savarankiskasKampanijosDalyvis": {"sprendimas": "Nr.475, 2005.10.25", "nuoroda": CANDIDATES + "pazym_l_601.pdf"},
             },
         )

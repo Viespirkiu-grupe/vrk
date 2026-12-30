@@ -214,6 +214,8 @@ class Seimo2008AnketaParserTests(unittest.TestCase):
                     "sarasoNumeris": 5,
                     "sarasoId": "3433",
                     "numerisSarase": 1,
+                    "sarasoBalsai": 243823,
+                    "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/2008_seimo_rinkimai/output_lt/rezultatai_daugiamand_apygardose/rezultatai_daugiamand_apygardose1turas.html",
                 },
                 "isrinktas": True,
                 "isrinktasKaip": "vienmandate",

@@ -83,7 +83,8 @@ class Ep2009ResultsTests(unittest.TestCase):
         self.assertEqual(RESULTS_TREE, "2009_ep_rinkimai")
         self.assertEqual(MEMBERS_PAGE, "rezultatai/index.html")
         payload = json.loads((SITEMAPS / f"{ELECTION_ID}.results.json").read_text(encoding="utf-8"))
-        self.assertEqual(payload["stats"], {"membersListed": 12, "membersInSitemap": 12, "membersNotInSitemap": 0})
+        self.assertEqual(payload["stats"], {"membersListed": 12, "membersInSitemap": 12, "membersNotInSitemap": 0,
+                                            "preferencePages": 15, "candidatesWithVotes": 262, "votesNotInSitemap": 0, "voteSumMismatches": 0})
         self.assertEqual(payload["elected"]["25370"]["party"], "Tėvynės sąjunga - Lietuvos krikščionys demokratai")
 
 
@@ -114,10 +115,16 @@ class Ep2009AnketaParserTests(unittest.TestCase):
                     "sarasoNumeris": 11,
                     "sarasoId": "3565",
                     "numerisSarase": 1,
+                    "sarasoBalsai": 147756,
+                    "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/2009_ep_rinkimai/output_lt/rezultatai_daugiamand_apygardose/rezultatai_daugiamand_apygardose1turas.html",
                 },
                 "isrinktas": True,
                 "isrinktasKaip": "daugiamandate",
                 "rezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/2009_ep_rinkimai/output_lt/rezultatai/index.html",
+                "porinkiminisNumerisSarase": 1,
+                "pirmumoBalsai": 103830,
+                "reitingoBalai": 103830,
+                "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/2009_ep_rinkimai/output_lt/rezultatai_daugiamand_apygardose/partijos_pirmumo_balsai3565.html",
             },
         )
         self.assertFalse(self.zuokas["kandidatavimas"]["isrinktas"])

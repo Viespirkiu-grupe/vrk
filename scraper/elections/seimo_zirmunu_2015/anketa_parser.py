@@ -34,7 +34,7 @@ from scraper.shared.anketa_tabs import (
 )
 from scraper.shared.anomalies import build_anomaly_event
 from scraper.shared.deklaracijos import normalize_declaration, section_form
-from scraper.shared.election_results import ANKETA_ID_PATTERN, apply_votes, load_results_lookup
+from scraper.shared.election_results import ANKETA_ID_PATTERN, apply_votes, load_results_lookup, votes_lookup
 from scraper.shared.files import load_candidate_index, write_candidate_record
 from scraper.shared.values import as_money
 
@@ -1628,8 +1628,8 @@ def load_results(results_path: Path | None) -> dict[str, Any] | None:
         payload = json.loads(results_path.read_text(encoding="utf-8"))
         if isinstance(payload, dict):
             details = payload.get("details")
-            if isinstance(details, dict) and isinstance(details.get("votes"), dict):
-                votes = details["votes"]
+            if isinstance(details, dict):
+                votes = votes_lookup(details)
     return {"elected": elected, "votes": votes}
 
 

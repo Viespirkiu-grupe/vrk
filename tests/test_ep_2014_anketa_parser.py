@@ -126,8 +126,14 @@ class Ep2014AnketaParserTests(unittest.TestCase):
                     "sarasoNumeris": 1,
                     "sarasoId": "4953",
                     "numerisSarase": 1,
+                    "sarasoBalsai": 189373,
+                    "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/2014_ep_rinkimai/output_lt/rezultatai_daugiamand_apygardose/rezultatai_daugiamand_apygardose1turas.html",
                 },
                 "isrinktas": False,
+                "porinkiminisNumerisSarase": 4,
+                "pirmumoBalsai": 78068,
+                "reitingoBalai": 78068,
+                "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/2014_ep_rinkimai/output_lt/rezultatai_daugiamand_apygardose/partijos_pirmumo_balsai4953.html",
             },
         )
         self.assertEqual(self.panka["kandidatavimas"]["daugiamandate"]["sarasas"], "Tautininkų sąjunga")

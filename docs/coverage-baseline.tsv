@@ -48,6 +48,8 @@ apygardos-balsai	2000-seimo	55.2	partly-published	the constituency block is on t
 apygardos-balsai	2002-prezidento	100.0	ok	
 apygardos-balsai	2003-birzelio-15-seimo-nauji	100.0	ok	
 apygardos-balsai	2004-prezidento	100.0	ok	
+apygardos-balsai	2004-seimo	48.1	partly-published	the constituency block is on the 602 candidates who stood in a constituency; the other 649 of 1251 stood on the list alone and had no single-winner race
+apygardos-balsai	2005-lapkricio-20-seimo-kedainiai	100.0	ok	
 apygardos-balsai	2007-spalio-7-seimo-dzukija	100.0	ok	
 apygardos-balsai	2008-seimo	49.3	partly-published	the constituency block is on the 790 candidates who stood in a constituency; the other 813 of 1603 stood on the list alone and had no single-winner race
 apygardos-balsai	2009-lapkricio-15-seimo-silale-silute-vilnius-salcininkai	100.0	ok	
@@ -56,6 +58,7 @@ apygardos-balsai	2011-vasario-13-seimo-marijampole	100.0	ok
 apygardos-balsai	2011-vasario-27-savivaldybiu	0.9	partly-published	the votes are on the 143 self-nominated individuals who stood beside the lists; the other 16257 of 16400 stood on a list and had no single-winner race
 apygardos-balsai	2012-seimo	50.8	partly-published	the constituency block is on the 978 candidates who stood in a constituency; the other 949 of 1927 stood on the list alone and had no single-winner race
 apygardos-balsai	2013-kovo-3-seimo-birzai-zarasai-ukmerge	100.0	ok	
+apygardos-balsai	2014-prezidento	100.0	ok	
 apygardos-balsai	2015-birzelio-21-pakartotiniai-silutes	2.2	partly-published	the votes are on the 8 candidates for mayor; the other 358 of 366 stood for the council alone and had no single-winner race
 apygardos-balsai	2015-birzelio-7-pakartotiniai-sirvintos-trakai	4.6	partly-published	the votes are on the 15 candidates for mayor; the other 312 of 327 stood for the council alone and had no single-winner race
 apygardos-balsai	2015-birzelio-7-seimo-varena-eisiskes	100.0	ok	
@@ -1010,9 +1013,12 @@ pirmumo-balsai	2000-seimo	83.6	ok
 pirmumo-balsai	2002-gruodzio-22-savivaldybiu-tarybu	99.8	ok	
 pirmumo-balsai	2004-ep	100.0	ok	
 pirmumo-balsai	2004-seimo	84.3	ok	
+pirmumo-balsai	2007-vasario-25-savivaldybiu	99.9	ok	
 pirmumo-balsai	2008-seimo	98.4	ok	
+pirmumo-balsai	2009-ep	100.0	ok	
 pirmumo-balsai	2011-vasario-27-savivaldybiu	99.1	ok	
 pirmumo-balsai	2012-seimo	97.1	ok	
+pirmumo-balsai	2014-ep	100.0	ok	
 pirmumo-balsai	2015-birzelio-21-pakartotiniai-silutes	99.2	ok	
 pirmumo-balsai	2015-birzelio-7-pakartotiniai-sirvintos-trakai	97.6	ok	
 pirmumo-balsai	2015-kovo-1-savivaldybiu	99.8	ok	
@@ -1156,7 +1162,11 @@ sarasas-balsai	2002-gruodzio-22-savivaldybiu-tarybu	100.0	ok
 sarasas-balsai	2004-ep	100.0	ok	
 sarasas-balsai	2004-seimo	94.6	ok	
 sarasas-balsai	2007-vasario-25-savivaldybiu	100.0	ok	
+sarasas-balsai	2008-seimo	98.4	ok	
+sarasas-balsai	2009-ep	100.0	ok	
 sarasas-balsai	2011-vasario-27-savivaldybiu	99.1	ok	
+sarasas-balsai	2012-seimo	97.1	ok	
+sarasas-balsai	2014-ep	100.0	ok	
 sarasas-balsai	2015-birzelio-21-pakartotiniai-silutes	100.0	ok	
 sarasas-balsai	2015-birzelio-7-pakartotiniai-sirvintos-trakai	97.6	ok	
 sarasas-balsai	2015-kovo-1-savivaldybiu	99.9	ok	
