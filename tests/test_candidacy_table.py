@@ -353,6 +353,12 @@ class KnownZeros(unittest.TestCase):
         seimas_2004 = {"id": "2004-seimo", "kind": "seimo", "date": "2004-10-10"}
         self.assertIsNone(table._known_zero_note("preference_votes", seimas_2004))
         self.assertEqual(table._known_zero_note("constituency_votes", seimas_2004).status, "parser-gap")
+        # Mayors are elected directly since 2015 (issue #232): the race is not
+        # absent there, only unread; the councils of 2011 elected no mayor.
+        council_2015 = {"id": "2015-kovo-1-savivaldybiu", "kind": "savivaldybiu", "date": "2015-03-01"}
+        self.assertEqual(table._known_zero_note("constituency_votes", council_2015).status, "parser-gap")
+        council_2011 = {"id": "2011-vasario-27-savivaldybiu", "kind": "savivaldybiu", "date": "2011-02-27"}
+        self.assertEqual(table._known_zero_note("constituency_votes", council_2011).status, "upstream-absent")
         # The list movement is empty exactly where the ranking is.
         self.assertEqual(
             table._known_zero_note("list_movement", by_election).note,

@@ -725,7 +725,11 @@ def parse_municipality_results_page(html: str, url: str) -> dict[str, Any]:
 
 def parse_list_ranking_page(html: str, url: str) -> list[dict[str, Any]]:
     """Post-preference ranking rows: rank, anketa id, name, mayor-elect marker,
-    and the preference votes the ranking was computed from (issue #99)."""
+    and the preference votes the ranking was computed from (issue #99).
+
+    A candidate whose votes VRK voided after the election (six in 2015) is
+    printed last with "-" for a rank and 0 votes. The votes were cast, so the
+    0 is not a count: they are None (issue #232)."""
     soup = BeautifulSoup(html, "lxml")
     rows: list[dict[str, Any]] = []
     for anchor in soup.find_all("a", href=True):
@@ -741,11 +745,12 @@ def parse_list_ranking_page(html: str, url: str) -> list[dict[str, Any]]:
         pre_text = normalize_space(cells[2].get_text(" ", strip=True)) if len(cells) > 2 else ""
         votes_text = normalize_space(cells[3].get_text(" ", strip=True)) if len(cells) > 3 else ""
         name_cell_text = normalize_space(anchor.parent.get_text(" ", strip=True)) if anchor.parent else ""
+        rank = int(rank_text) if rank_text.isdigit() else None
         rows.append(
             {
-                "rank": int(rank_text) if rank_text.isdigit() else None,
+                "rank": rank,
                 "preElectionPosition": int(pre_text) if pre_text.isdigit() else None,
-                "preferenceVotes": _int_cell(votes_text),
+                "preferenceVotes": _int_cell(votes_text) if rank is not None else None,
                 "vrkCandidateId": match.group(1),
                 "name": normalize_space(anchor.get_text(" ", strip=True)),
                 "mayorElect": MAYOR_ELECT_MARKER in name_cell_text,

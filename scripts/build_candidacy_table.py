@@ -255,10 +255,19 @@ VOTES_JOINED = frozenset(
 #: the candidate's preference votes.
 LIST_VOTES_JOINED = frozenset({"2000-kovo-19-savivaldybiu-tarybu", "2002-gruodzio-22-savivaldybiu-tarybu"})
 
-#: A general whose constituency round-one pages were not joined (the 2004
-#: tree rows candidates under ids the candidate pages do not carry --
-#: OUTPUT_SCHEMA); the preference votes are.
-CONSTITUENCY_VOTES_NOT_JOINED = frozenset({"2004-seimo"})
+#: Elections whose single-winner race was not joined, and why; their
+#: preference votes are.
+CONSTITUENCY_VOTES_NOT_JOINED = {
+    "2004-seimo": "the constituency round pages of this tree row candidates under ids the candidate pages do not carry, and were not joined (OUTPUT_SCHEMA)",
+    **dict.fromkeys(
+        (
+            "2015-kovo-1-savivaldybiu",
+            "2015-birzelio-7-pakartotiniai-sirvintos-trakai",
+            "2015-birzelio-21-pakartotiniai-silutes",
+        ),
+        "the votes for mayor are on the municipality results pages and were not joined",
+    ),
+}
 
 #: The Seimas by-elections whose 2016-era cards name the constituency
 #: without its number ("Anykščių-Panevėžio", "Zanavykų", "Žirmūnų").
@@ -1050,7 +1059,8 @@ def _known_zero_note(column: str, election: dict[str, Any]) -> field_coverage.Ba
     campaign_era = date >= "2007-10"  # campaign-finance pages exist from the 2007 Dzūkija by-election on
     seimas_by_election = kind == "seimo" and eid not in SEIMAS_GENERALS
     no_list = kind in {"prezidento", "mero"} or seimas_by_election
-    single_winner_race = kind in {"seimo", "prezidento"}
+    # A mayor is elected directly since the 2015 municipal general.
+    single_winner_race = kind != "ep" and not (kind == "savivaldybiu" and date < "2015")
     if column == "list_movement":
         # Empty exactly where the post-election ranking is.
         return _known_zero_note("post_election_position", election)
@@ -1066,7 +1076,7 @@ def _known_zero_note(column: str, election: dict[str, Any]) -> field_coverage.Ba
         (column == "list_votes" and no_list, "no list on the ballot"),
         (column == "list_votes" and eid not in LIST_VOTES_JOINED, "PARSER-GAP: the list's own total is on the results pages and was not joined; only the 2000 and 2002 municipal trees carry it beside the candidate's preference votes"),
         (column in {"constituency_votes", "constituency_round", "constituency_place", "constituency_votes_pct"} and not single_winner_race, "no single-winner race on this ballot"),
-        (column in {"constituency_votes", "constituency_round", "constituency_place", "constituency_votes_pct"} and eid in CONSTITUENCY_VOTES_NOT_JOINED, "PARSER-GAP: the constituency round pages of this tree row candidates under ids the candidate pages do not carry, and were not joined (OUTPUT_SCHEMA)"),
+        (column in {"constituency_votes", "constituency_round", "constituency_place", "constituency_votes_pct"} and eid in CONSTITUENCY_VOTES_NOT_JOINED, f"PARSER-GAP: {CONSTITUENCY_VOTES_NOT_JOINED.get(eid)}"),
         (column == "constituency_votes_pct" and date < "2000", "the archive's round pages print votes and place, never a share"),
         (column == "constituency_place" and kind == "prezidento", "the presidential results pages print votes and shares, never a place"),
         (column == "constituency_number" and eid in CONSTITUENCY_NUMBER_NOT_PRINTED, "the 2017-2019 by-election cards print the constituency's name without its number"),

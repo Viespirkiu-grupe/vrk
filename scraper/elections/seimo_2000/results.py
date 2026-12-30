@@ -165,11 +165,20 @@ def parse_list_results_page(html: str) -> list[dict[str, Any]]:
     return rows
 
 
+#: The Centre Union's page: "Lietuvos centro sąjungos prašymu jos sąrašas
+#: nebuvo reitinguojamas."
+UNRANKED_LIST_PATTERN = re.compile(r"sąrašas\s+nebuvo\s+reitinguojamas")
+
+
 def parse_preference_page(html: str) -> list[dict[str, Any]]:
     """Rows of one list's preference page: post-election rank, VRK id,
     name, pre-election number, preference votes, party rating, rating
-    points."""
+    points.
+
+    A list that asked not to be ranked prints 0 in the last three columns of
+    every row. Nobody counted those votes, so they are None (issue #232)."""
     soup = BeautifulSoup(html, "lxml")
+    ranked = UNRANKED_LIST_PATTERN.search(soup.get_text(" ", strip=True)) is None
     table = _candidate_table(soup)
     rows: list[dict[str, Any]] = []
     if table is None:
@@ -187,9 +196,9 @@ def parse_preference_page(html: str) -> list[dict[str, Any]]:
                 "vrkCandidateId": CANDIDATE_PAGE_PATTERN.search(anchor["href"]).group(1),
                 "name": normalize_space(anchor.get_text(" ", strip=True)),
                 "listPosition": _int(cells[2].get_text(" ", strip=True)),
-                "preferenceVotes": _int(cells[3].get_text(" ", strip=True)),
-                "partyRating": _int(cells[4].get_text(" ", strip=True)),
-                "ratingPoints": _int(cells[5].get_text(" ", strip=True)),
+                "preferenceVotes": _int(cells[3].get_text(" ", strip=True)) if ranked else None,
+                "partyRating": _int(cells[4].get_text(" ", strip=True)) if ranked else None,
+                "ratingPoints": _int(cells[5].get_text(" ", strip=True)) if ranked else None,
             }
         )
     return rows

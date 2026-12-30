@@ -265,6 +265,9 @@ function constituencyRounds(record) {
   return rounds.sort((a, b) => a.turas - b.turas);
 }
 
+// The concepts VRK publishes as results: no questionnaire ever asked for them.
+const VOTE_CONCEPTS = new Set(["pirmumo-balsai", "apygardos-balsai", "sarasas-balsai"]);
+
 const ROUND_NUMERALS = ["I", "II", "III"];
 function constituencyVotesCell(value, record) {
   const rounds = constituencyRounds(record);
@@ -2491,7 +2494,8 @@ async function showPerson(p) {
       td.textContent = c == null ? "—" : c;
       if (c == null) {
         td.className = mapped ? "null" : "null unmapped";
-        if (!mapped) td.title = "Šių rinkimų anketa šio lauko neskelbė";
+        if (VOTE_CONCEPTS.has(row.concept)) td.title = "Šių rinkimų tokių balsų duomenyse nėra";
+        else if (!mapped) td.title = "Šių rinkimų anketa šio lauko neskelbė";
       }
       else if (row.format === moneyCell) td.style.fontVariantNumeric = "tabular-nums";
     }
@@ -3222,7 +3226,7 @@ function showCoverage() {
   }
   const note = document.createElement("div");
   note.className = "aggnote";
-  note.textContent = "Langelyje — kiek procentų tų rinkimų įrašų atsakė į klausimą; brūkšnys — tų rinkimų anketa šio klausimo neturėjo. Neklausta nėra neatsakyta.";
+  note.textContent = "Langelyje — kiek procentų tų rinkimų įrašų atsakė į klausimą; brūkšnys — tų rinkimų anketa šio klausimo neturėjo, o balsų eilutėse — tokių balsų duomenyse nėra. Neklausta nėra neatsakyta.";
   root.append(note, facetsIgnoredLine());
   const elections = (INDEX.elections || []).filter(e => coverage.filled[e.id]).reverse();
   const t = document.createElement("table");
@@ -3257,7 +3261,8 @@ function showCoverage() {
       if (filled == null) {
         td.className = "never";
         td.textContent = "—";
-        td.title = `${th.textContent} — ${electionName(e.id)}: anketa šio klausimo neturėjo`;
+        td.title = `${th.textContent} — ${electionName(e.id)}: `
+          + (VOTE_CONCEPTS.has(concept) ? "tokių balsų duomenyse nėra" : "anketa šio klausimo neturėjo");
         continue;
       }
       const share = records ? (100 * filled) / records : 0;
