@@ -7,6 +7,7 @@ from scraper.elections.kupiskio_mero_2023.anketa_parser import _normalize_anketa
 from scraper.elections.savivaldybiu_2023.anketa_parser import parse_anketa_sample
 from scraper.elections.savivaldybiu_2023.candidate_samples import expected_tabs_for
 from scraper.shared.deklaracijos import DECLARATION_BLOCK_KEYS
+from local_data import require
 
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
@@ -41,6 +42,12 @@ def _parse(candidate_id: str) -> dict:
             output_root=Path(tmp),
         )
         return json.loads(output_path.read_text(encoding="utf-8"))
+
+
+def _listed(block: dict) -> dict:
+    """A candidacy block as the listing pages give it: without the votes,
+    which come from a results file too big for git, so a clone has none."""
+    return {key: value for key, value in block.items() if "alsai" not in key and not key.endswith("Saltinis")}
 
 
 class Savivaldybiu2023ExpectedTabsTests(unittest.TestCase):
@@ -151,7 +158,7 @@ class Savivaldybiu2023AnketaParserTests(unittest.TestCase):
         for payload in self.everyone:
             with self.subTest(candidate=payload["candidateId"]):
                 self.assertEqual(
-                    list(payload["kandidatavimas"].keys()),
+                    list(_listed(payload["kandidatavimas"])),
                     [
                         "vrkCandidateId",
                         "savivaldybe",
@@ -165,6 +172,12 @@ class Savivaldybiu2023AnketaParserTests(unittest.TestCase):
                     list(payload["kandidatavimas"]["savivaldybe"].keys()),
                     ["id", "number", "name"],
                 )
+
+    def test_a_council_candidate_has_their_votes_and_the_lists(self) -> None:
+        require(Path("sitemaps") / f"{ELECTION_ID}.results.json")
+        block = self.sakalauskiene["kandidatavimas"]
+        self.assertEqual((block["pirmumoBalsai"], block["tarybosNarys"]["sarasoBalsai"]), (195, 4737))
+        self.assertNotIn("vienmandatesBalsai", block)
 
     def test_kandidatavimas_council_only(self) -> None:
         # Council-only candidates carry a list seat and no mayoral candidacy.
@@ -184,7 +197,7 @@ class Savivaldybiu2023AnketaParserTests(unittest.TestCase):
         # disagreement with `sitemaps/`, which
         # `tests/test_fixture_sitemap_agreement.py` now guards.
         self.assertEqual(
-            kandidatavimas["tarybosNarys"],
+            _listed(kandidatavimas["tarybosNarys"]),
             {
                 "partyList": {
                     "id": "32298",

@@ -7,7 +7,7 @@ from pathlib import Path
 from scraper.elections.savivaldybiu_2019.anketa_parser import parse_anketa_sample
 from scraper.elections.savivaldybiu_2019.candidate_samples import expected_tabs_for
 
-from local_data import Fixture
+from local_data import Fixture, require
 
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
@@ -139,6 +139,12 @@ def _published_amounts(payload: dict) -> dict[str, int | float]:
     return amounts
 
 
+def _listed(block: dict) -> dict:
+    """A candidacy block as the listing pages give it: without the votes,
+    which come from a results file too big for git, so a clone has none."""
+    return {key: value for key, value in block.items() if "alsai" not in key and not key.endswith("Saltinis")}
+
+
 class Savivaldybiu2019ExpectedTabsTests(unittest.TestCase):
     def test_campaign_tab_is_expected_only_of_mayoral_candidates(self) -> None:
         # As in 2023: a council candidate's campaign is run by the party list,
@@ -249,7 +255,7 @@ class Savivaldybiu2019AnketaParserTests(unittest.TestCase):
             with self.subTest(candidate=name):
                 payload = getattr(self, name)
                 self.assertEqual(
-                    list(payload["kandidatavimas"].keys()),
+                    list(_listed(payload["kandidatavimas"])),
                     [
                         "vrkCandidateId",
                         "savivaldybe",
@@ -264,6 +270,14 @@ class Savivaldybiu2019AnketaParserTests(unittest.TestCase):
                     ["id", "number", "name"],
                 )
 
+    def test_a_candidate_for_both_offices_has_the_votes_of_both(self) -> None:
+        require(Path("sitemaps") / f"{ELECTION_ID}.results.json")
+        block = self.dauksys["kandidatavimas"]
+        self.assertEqual((block["pirmumoBalsai"], block["tarybosNarys"]["sarasoBalsai"]), (1498, 3946))
+        # First in round one, second in the runoff.
+        first, second = block["vienmandatesBalsai"], block["vienmandatesBalsai2"]
+        self.assertEqual((first["isViso"], first["vieta"], second["isViso"], second["vieta"]), (4160, 1, 7248, 2))
+
     def test_kandidatavimas_council_only(self) -> None:
         kandidatavimas = self.aleksejevaite["kandidatavimas"]
         self.assertEqual(kandidatavimas["vrkCandidateId"], "2409490")
@@ -275,7 +289,7 @@ class Savivaldybiu2019AnketaParserTests(unittest.TestCase):
         self.assertIsNone(kandidatavimas["meras"])
         self.assertFalse(kandidatavimas["isrinktas"])
         self.assertEqual(
-            kandidatavimas["tarybosNarys"],
+            _listed(kandidatavimas["tarybosNarys"]),
             {
                 "partyList": {
                     "id": "28698",
@@ -290,7 +304,7 @@ class Savivaldybiu2019AnketaParserTests(unittest.TestCase):
 
         # Same list, elected: the post-election position moved her up to 2.
         self.assertEqual(
-            self.ziliene["kandidatavimas"]["tarybosNarys"],
+            _listed(self.ziliene["kandidatavimas"]["tarybosNarys"]),
             {
                 "partyList": {
                     "id": "28698",
@@ -400,7 +414,7 @@ class Savivaldybiu2019AnketaParserTests(unittest.TestCase):
         kandidatavimas = self.dauksys["kandidatavimas"]
         self.assertEqual(kandidatavimas["roles"], ["tarybos-narys", "meras"])
         self.assertEqual(
-            kandidatavimas["tarybosNarys"],
+            _listed(kandidatavimas["tarybosNarys"]),
             {
                 "partyList": {
                     "id": "27808",

@@ -220,11 +220,6 @@ UNGATED_COLUMNS = frozenset(
     {"quality_flags", "conviction_details", "declarations_flagged", "prior_office", "votes_missing"}
 )
 
-#: The elections whose votes are on vrk.lt and not in the records yet: a
-#: parser gap, not an upstream absence. Every other election is joined
-#: (issues #133, #99 and #232).
-VOTES_NOT_JOINED = frozenset({"2019-kovo-3-savivaldybiu-tarybu", "2023-kovo-5-savivaldybiu-tarybu-ir-meru"})
-
 #: The council elections in which VRK published the lists' votes and never a
 #: candidate's own.
 LIST_VOTES_ONLY = frozenset(
@@ -421,8 +416,8 @@ def _eur(value: Any, rate: float | None) -> float | None:
 
 def votes_missing(row: dict[str, Any], record: dict[str, Any]) -> str | None:
     """Why this candidacy has no votes of its own (a VOTES_MISSING_REASONS
-    key), or None where it has them -- and where the election's votes were not
-    read at all, which `votes_unexplained` counts."""
+    key), or None where it has them -- and where nobody knows why, which
+    `votes_unexplained` counts and the build refuses."""
     if row["preference_votes"] is not None or row["constituency_votes"] is not None:
         return None
     election_id = row["election_id"]
@@ -1065,8 +1060,7 @@ def measure_cells(rows: list[dict[str, Any]]) -> list[field_coverage.Cell]:
 #: Why a cell is legitimately empty, applied when --update-baseline meets a
 #: new zero: (column, predicate over the registry entry, note). Anything not
 #: covered here stays `unexplained` and the gate demands a human answer.
-#: Every rule is an upstream absence except the vote columns' parser gaps,
-#: which say so (issue #133: the results exist on vrk.lt and are not read).
+#: Every rule is an upstream absence.
 def _known_zero_note(column: str, election: dict[str, Any]) -> field_coverage.Baseline | None:
     eid, kind, date = election["id"], election["kind"], election["date"]
     campaign_era = date >= "2007-10"  # campaign-finance pages exist from the 2007 Dzūkija by-election on
@@ -1078,13 +1072,6 @@ def _known_zero_note(column: str, election: dict[str, Any]) -> field_coverage.Ba
     if column == "list_movement":
         # Empty exactly where the post-election ranking is.
         return _known_zero_note("post_election_position", election)
-    if column in VOTE_COLUMNS and eid in VOTES_NOT_JOINED:
-        return field_coverage.Baseline(
-            0.0,
-            "parser-gap",
-            "no vote figures are joined for this election: VRK publishes its results on"
-            " pages the corpus does not read (issue #232; VOTES_NOT_JOINED)",
-        )
     rules: list[tuple[bool, str]] = [
         (column in {"preference_votes", "preference_votes_measure"} and no_list, "no list on the ballot, so no preference votes"),
         (column == "list_votes" and no_list, "no list on the ballot"),
@@ -1378,6 +1365,13 @@ def main() -> int:
     if subset:
         print("(subset build: fill gate skipped)")
         return 0
+    if unexplained:
+        # Issue #232: an election added without its votes, or a results page
+        # that stopped joining, is a gap somebody must look at.
+        print("ERROR: candidacies with neither votes nor a reason (votes_missing):", file=sys.stderr)
+        for election_id, count in sorted(unexplained.items()):
+            print(f"    {election_id}\t{count}", file=sys.stderr)
+        return 1
     registry_by_id = {e["id"]: e for e in identity.load_registry(repo_root / "scraper" / "elections.json")}
     cells = measure_cells(rows)
     return gate(

@@ -66,7 +66,7 @@ import json
 from pathlib import Path
 import re
 import time
-from typing import Any, Callable, NamedTuple
+from typing import Any, NamedTuple
 import unicodedata
 from urllib.parse import urljoin
 
@@ -2014,6 +2014,10 @@ def _municipality_matches(sitemap_municipality: Any, results_label: str) -> bool
 #   rows, and there each race has a file of its own.
 # - `rezultataiDaugmVrt.json`: the lists' totals, and `lt/rezultatai(Ep)Daugm
 #   PartPirmVrt_rorgId-<list>.html`: one list's preference votes.
+# - In the council elections of 2019 and 2023, one page per municipality with
+#   its lists' totals and the mayors' first round (the JSON has neither by
+#   municipality), and `lt/rezultataiSavPartPirmBalsaiApg_rpgId-<municipality>
+#   _rorgId-<list>.html`: one list's preference votes.
 #
 # `rpg.json` beside them holds the phone numbers and e-mails of the election
 # staff and is never fetched.
@@ -2078,6 +2082,8 @@ class VotesOnlyElection(NamedTuple):
     races: bool = True
     #: The stem of one list's preference page; None where there were no lists.
     list_page: str | None = None
+    #: The stem of one municipality's page, where councils were elected.
+    municipality_page: str | None = None
 
 
 def _rounds(*folders: str) -> tuple[ResultsRound, ...]:
@@ -2086,6 +2092,7 @@ def _rounds(*folders: str) -> tuple[ResultsRound, ...]:
 
 _SEIMO_LIST_PAGE = "rezultataiDaugmPartPirmVrt"
 _EP_LIST_PAGE = "rezultataiEpDaugmPartPirmVrt"
+_COUNCIL_LIST_PAGE = "rezultataiSavPartPirmBalsaiApg"
 
 #: The folders are `rinkimai/rt.json`'s `dir` and `rt_id`. (`rt_no` in the same
 #: file is not the folder.)
@@ -2103,6 +2110,11 @@ VOTES_ONLY_ELECTIONS: dict[str, VotesOnlyElection] = {
     "2017-balandzio-23-seimo-anyksciai-panevezys": VotesOnlyElection(_rounds("748/1/1386", "748/2/1384")),
     "2017-rugsejo-10-marijampoles-mero": VotesOnlyElection(_rounds("784/1/1426", "784/2/1424")),
     "2018-rugsejo-16-seimo-zanavykai": VotesOnlyElection(_rounds("826/1/1466", "826/2/1464")),
+    "2019-kovo-3-savivaldybiu-tarybu": VotesOnlyElection(
+        _rounds("864/1/1506", "864/2/1504"),
+        list_page=_COUNCIL_LIST_PAGE,
+        municipality_page="rezultataiTarNariaiMeraiSavivaldybeje",
+    ),
     "2019-prezidento": VotesOnlyElection(_rounds("904/1/1546", "904/2/1544")),
     # The EP vote of 2019 was held with the presidential runoff, hence the "2".
     "2019-ep": VotesOnlyElection((ResultsRound(1, "904/2/1548"),), races=False, list_page=_EP_LIST_PAGE),
@@ -2110,6 +2122,11 @@ VOTES_ONLY_ELECTIONS: dict[str, VotesOnlyElection] = {
     "2020-seimo": VotesOnlyElection(_rounds("1104/1/1746", "1104/2/1744"), list_page=_SEIMO_LIST_PAGE),
     "2021-balandzio-11-radviliskio-mero": VotesOnlyElection(_rounds("1144/1/1792", "1144/2/1790")),
     "2021-spalio-10-meru": VotesOnlyElection(_rounds("1184/1/1830", "1184/2/1828")),
+    "2023-kovo-5-savivaldybiu-tarybu-ir-meru": VotesOnlyElection(
+        _rounds("1304/1/1922", "1304/2/1920"),
+        list_page=_COUNCIL_LIST_PAGE,
+        municipality_page="rezultataiSavTarNariaiMeraiSavivaldybeje",
+    ),
     # Decided in the first round: the second has no folder.
     "2023-geguzes-7-visagino-mero": VotesOnlyElection(_rounds("1344/1/1946")),
     "2023-rugsejo-3-seimo-raseiniai-kedainiai": VotesOnlyElection(_rounds("1384/1/1986", "1384/2/1984")),
@@ -2300,10 +2317,12 @@ def parse_preference_votes_page(html: str) -> tuple[list[dict[str, Any]], int | 
 
     The column is found by its heading, "Pirmumo balsai": the points,
     "Reitingo balai", stand beside it and are usually the same number."""
-    table = BeautifulSoup(html, "lxml").find("table", class_="partydata")
-    if table is None:
+    for table in BeautifulSoup(html, "lxml").find_all("table", class_="partydata"):
+        headings = [normalize_space(cell.get_text(" ", strip=True)) for cell in table.find_all("th")]
+        if "Pirmumo balsai" in headings:
+            break
+    else:
         raise ValueError("no preference-votes table")
-    headings = [normalize_space(cell.get_text(" ", strip=True)) for cell in table.find_all("th")]
     column = headings.index("Pirmumo balsai")
     rows: list[dict[str, Any]] = []
     printed_sum = None
@@ -2316,7 +2335,7 @@ def parse_preference_votes_page(html: str) -> tuple[list[dict[str, Any]], int | 
         anchor = tr.find("a", href=RKND_ID_PATTERN)
         if anchor is not None:
             rows.append({"id": rknd_id(anchor["href"]), "votes": votes})
-        elif "Iš viso" in texts:
+        elif any(text.rstrip(":") == "Iš viso" for text in texts):
             printed_sum = votes
         else:
             raise ValueError(f"a preference-votes row names no candidate: {texts}")
@@ -2341,10 +2360,86 @@ def read_lists(collection: VoteCollection, results_round: ResultsRound, list_pag
         collection.add_list(candidates, printed_sum, list_votes, url, list_url)
 
 
+COUNCIL_LIST_LINK_PATTERN = re.compile(rf"{_COUNCIL_LIST_PAGE}_rpgId-(\d+)_rorgId-(\d+)\.html")
+MAYOR_LINK_PATTERN = re.compile(r"rezultataiVienmKandRpg_rpgId-\d+_rkndId-(\d+)")
+LIST_VOTES_LINE_PATTERN = re.compile(r"Sąrašo gauti balsai:\s*(\d+)")
+
+
+def parse_municipality_votes_page(html: str) -> dict[str, Any]:
+    """One municipality's page of 2019 or 2023: its lists' votes, its mayoral
+    candidates' first round, and the sum printed under each table."""
+    found: dict[str, Any] = {"lists": {}, "listSum": None, "mayors": [], "mayorSum": None}
+    for table in BeautifulSoup(html, "lxml").find_all("table", class_="partydata"):
+        kind = None
+        for tr in table.find_all("tr"):
+            texts = [normalize_space(cell.get_text(" ", strip=True)) for cell in tr.find_all("td")]
+            list_link = tr.find("a", href=COUNCIL_LIST_LINK_PATTERN)
+            mayor_link = tr.find("a", href=MAYOR_LINK_PATTERN)
+            if list_link is not None:
+                # number, name, links, in the precincts, by post, in all
+                kind = "listSum"
+                list_id = COUNCIL_LIST_LINK_PATTERN.search(list_link["href"]).group(2)
+                if list_id in found["lists"]:
+                    raise ValueError(f"list {list_id} stands twice on the municipality's page")
+                found["lists"][list_id] = _count(texts[5])
+            elif mayor_link is not None:
+                # name, nominator, in the precincts, by post, in all, share of
+                # valid ballots, share of voters
+                kind = "mayorSum"
+                found["mayors"].append(
+                    {
+                        "id": MAYOR_LINK_PATTERN.search(mayor_link["href"]).group(1),
+                        "balsadezese": _count(texts[2]),
+                        "pastu": _count(texts[3]),
+                        "isViso": _count(texts[4]),
+                        "procentai": float(texts[5].replace(",", ".")),
+                    }
+                )
+            elif kind and any(text.rstrip(":") == "Iš viso" for text in texts):
+                label = next(i for i, text in enumerate(texts) if text.rstrip(":") == "Iš viso")
+                found[kind] = _count(texts[label + 3])
+    if not found["lists"] or not found["mayors"]:
+        raise ValueError("a municipality's page without lists or without mayoral candidates")
+    return found
+
+
+def read_councils(collection: VoteCollection, election: VotesOnlyElection) -> None:
+    """The council lists and the mayors' first round, by municipality."""
+    first = election.rounds[0]
+    overview_url = first.url("rezultataiVienmVrt.json")
+    overview = collection.data(overview_url)
+    all_lists = 0
+    for ballots in overview["biuleteniai"]:
+        municipality = ballots.get("rpg_id")
+        if not municipality:
+            continue
+        page_url = first.url(f"lt/{election.municipality_page}_rpgId-{municipality}.html")
+        page = parse_municipality_votes_page(collection.page(page_url))
+        collection.check("mayor-votes-vs-printed-sum", page["mayorSum"], sum(row["isViso"] for row in page["mayors"]), page_url)
+        collection.add_race(1, page["mayors"], _count(ballots["galiojanciu"]), page_url)
+        list_votes = page["lists"]
+        collection.check("list-votes-vs-printed-sum", page["listSum"], sum(list_votes.values()), page_url)
+        all_lists += sum(list_votes.values())
+        for list_id, votes in list_votes.items():
+            url = first.url(f"lt/{election.list_page}_rpgId-{municipality}_rorgId-{list_id}.html")
+            html = collection.page(url)
+            candidates, printed_sum = parse_preference_votes_page(html)
+            if not candidates:
+                raise ValueError(f"{url}: a list without candidates")
+            own_total = LIST_VOTES_LINE_PATTERN.search(page_text(html))
+            collection.check("list-votes-vs-its-own-page", votes, _count(own_total.group(1)) if own_total else None, url)
+            collection.add_list(candidates, printed_sum, votes, url, page_url)
+    # The councils' valid ballots are printed for the whole country only.
+    collection.check("list-votes-vs-valid-ballots", _count(overview["bendraInfo"]["galiojanciu_d"]), all_lists, overview_url)
+    for results_round in election.rounds[1:]:
+        read_races(collection, results_round)
+
+
 def read_election_votes(collection: VoteCollection, election: VotesOnlyElection) -> None:
-    """Every race and list of an election without municipal lists. A council
-    election keeps both on its municipality pages and needs a reader of its
-    own: it fills the same collection and is passed to the builder."""
+    """Every race and list of one election."""
+    if election.municipality_page:
+        read_councils(collection, election)
+        return
     if election.races:
         for results_round in election.rounds:
             read_races(collection, results_round)
@@ -2357,7 +2452,6 @@ def build_votes_only_results(
     sitemap_path: Path | None = None,
     results_dir: Path | None = None,
     output_path: Path | None = None,
-    reader: Callable[[VoteCollection, VotesOnlyElection], None] = read_election_votes,
 ) -> tuple[Path, dict[str, Any]]:
     """`sitemaps/<election-id>.results.json` for an election from 2016 on:
     votes, their shares and places, and no elected status."""
@@ -2369,7 +2463,7 @@ def build_votes_only_results(
         raise ValueError(f"{sitemap_path}: an entry's address has no rkndId")
 
     collection = VoteCollection(results_dir)
-    reader(collection, VOTES_ONLY_ELECTIONS[election_id])
+    read_election_votes(collection, VOTES_ONLY_ELECTIONS[election_id])
 
     unknown = sorted(set(collection.votes) - set(entries))
     without = [

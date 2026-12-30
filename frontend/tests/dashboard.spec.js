@@ -1161,7 +1161,7 @@ test('without votes the statistics say why, in a visitor\'s words', async ({ pag
   await routeIndex(page, { ...index, people: without2024 });
   await ready(page, '/suvestine');
   const votes = page.locator('#person .sec').filter({ has: page.getByRole('heading', { name: 'Balsai' }) });
-  await expect(votes).toContainText('Šių rinkimų balsų skaičių čia nėra.');
+  await expect(votes).toContainText('Šių rinkimų balsų skaičių duomenyse nėra.');
   // 2020 has them, only not for the one candidate the filter leaves.
   await page.locator('#aggElection').selectOption('2020-seimo');
   await expect(votes).toContainText('Pirmumo balsai žinomi 1 iš 2');

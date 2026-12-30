@@ -810,14 +810,14 @@ constituency_place	2017-balandzio-23-seimo-anyksciai-panevezys	100.0	ok
 constituency_place	2017-rugsejo-10-marijampoles-mero	100.0	ok	
 constituency_place	2018-rugsejo-16-seimo-zanavykai	100.0	ok	
 constituency_place	2019-ep	0.0	upstream-absent	no single-winner race on this ballot
-constituency_place	2019-kovo-3-savivaldybiu-tarybu	0.0	parser-gap	no vote figures are joined for this election: VRK publishes its results on pages the corpus does not read (issue #232; VOTES_NOT_JOINED)
+constituency_place	2019-kovo-3-savivaldybiu-tarybu	3.0	partly-published	as the apygardos-balsai concept: the single-winner race here is the mayor's: 410 of 13666 candidates stood in it, the rest for the council alone
 constituency_place	2019-prezidento	100.0	ok	
 constituency_place	2019-rugsejo-8-seimo	100.0	ok	
 constituency_place	2020-seimo	43.2	partly-published	as the apygardos-balsai concept: the constituency block is on the 758 candidates who stood in a constituency; the other 996 of 1754 stood on the list alone and had no single-winner race
 constituency_place	2021-balandzio-11-radviliskio-mero	100.0	ok	
 constituency_place	2021-spalio-10-meru	100.0	ok	
 constituency_place	2023-geguzes-7-visagino-mero	100.0	ok	
-constituency_place	2023-kovo-5-savivaldybiu-tarybu-ir-meru	0.0	parser-gap	no vote figures are joined for this election: VRK publishes its results on pages the corpus does not read (issue #232; VOTES_NOT_JOINED)
+constituency_place	2023-kovo-5-savivaldybiu-tarybu-ir-meru	3.1	partly-published	as the apygardos-balsai concept: the single-winner race here is the mayor's: 433 of 13796 candidates stood in it, the rest for the council alone
 constituency_place	2023-rugsejo-3-seimo-raseiniai-kedainiai	100.0	ok	
 constituency_place	2023-spalio-8-kupiskio-mero	100.0	ok	
 constituency_place	2024-ep	0.0	upstream-absent	no single-winner race on this ballot
@@ -865,14 +865,14 @@ constituency_round	2017-balandzio-23-seimo-anyksciai-panevezys	100.0	ok
 constituency_round	2017-rugsejo-10-marijampoles-mero	100.0	ok	
 constituency_round	2018-rugsejo-16-seimo-zanavykai	100.0	ok	
 constituency_round	2019-ep	0.0	upstream-absent	no single-winner race on this ballot
-constituency_round	2019-kovo-3-savivaldybiu-tarybu	0.0	parser-gap	no vote figures are joined for this election: VRK publishes its results on pages the corpus does not read (issue #232; VOTES_NOT_JOINED)
+constituency_round	2019-kovo-3-savivaldybiu-tarybu	3.0	partly-published	as the apygardos-balsai concept: the single-winner race here is the mayor's: 410 of 13666 candidates stood in it, the rest for the council alone
 constituency_round	2019-prezidento	100.0	ok	
 constituency_round	2019-rugsejo-8-seimo	100.0	ok	
 constituency_round	2020-seimo	43.2	partly-published	as the apygardos-balsai concept: the constituency block is on the 758 candidates who stood in a constituency; the other 996 of 1754 stood on the list alone and had no single-winner race
 constituency_round	2021-balandzio-11-radviliskio-mero	100.0	ok	
 constituency_round	2021-spalio-10-meru	100.0	ok	
 constituency_round	2023-geguzes-7-visagino-mero	100.0	ok	
-constituency_round	2023-kovo-5-savivaldybiu-tarybu-ir-meru	0.0	parser-gap	no vote figures are joined for this election: VRK publishes its results on pages the corpus does not read (issue #232; VOTES_NOT_JOINED)
+constituency_round	2023-kovo-5-savivaldybiu-tarybu-ir-meru	3.1	partly-published	as the apygardos-balsai concept: the single-winner race here is the mayor's: 433 of 13796 candidates stood in it, the rest for the council alone
 constituency_round	2023-rugsejo-3-seimo-raseiniai-kedainiai	100.0	ok	
 constituency_round	2023-spalio-8-kupiskio-mero	100.0	ok	
 constituency_round	2024-ep	0.0	upstream-absent	no single-winner race on this ballot
@@ -920,14 +920,14 @@ constituency_votes	2017-balandzio-23-seimo-anyksciai-panevezys	100.0	ok
 constituency_votes	2017-rugsejo-10-marijampoles-mero	100.0	ok	
 constituency_votes	2018-rugsejo-16-seimo-zanavykai	100.0	ok	
 constituency_votes	2019-ep	0.0	upstream-absent	no single-winner race on this ballot
-constituency_votes	2019-kovo-3-savivaldybiu-tarybu	0.0	parser-gap	no vote figures are joined for this election: VRK publishes its results on pages the corpus does not read (issue #232; VOTES_NOT_JOINED)
+constituency_votes	2019-kovo-3-savivaldybiu-tarybu	3.0	partly-published	as the apygardos-balsai concept: the single-winner race here is the mayor's: 410 of 13666 candidates stood in it, the rest for the council alone
 constituency_votes	2019-prezidento	100.0	ok	
 constituency_votes	2019-rugsejo-8-seimo	100.0	ok	
 constituency_votes	2020-seimo	43.2	partly-published	as the apygardos-balsai concept: the constituency block is on the 758 candidates who stood in a constituency; the other 996 of 1754 stood on the list alone and had no single-winner race
 constituency_votes	2021-balandzio-11-radviliskio-mero	100.0	ok	
 constituency_votes	2021-spalio-10-meru	100.0	ok	
 constituency_votes	2023-geguzes-7-visagino-mero	100.0	ok	
-constituency_votes	2023-kovo-5-savivaldybiu-tarybu-ir-meru	0.0	parser-gap	no vote figures are joined for this election: VRK publishes its results on pages the corpus does not read (issue #232; VOTES_NOT_JOINED)
+constituency_votes	2023-kovo-5-savivaldybiu-tarybu-ir-meru	3.1	partly-published	as the apygardos-balsai concept: the single-winner race here is the mayor's: 433 of 13796 candidates stood in it, the rest for the council alone
 constituency_votes	2023-rugsejo-3-seimo-raseiniai-kedainiai	100.0	ok	
 constituency_votes	2023-spalio-8-kupiskio-mero	100.0	ok	
 constituency_votes	2024-ep	0.0	upstream-absent	no single-winner race on this ballot
@@ -975,14 +975,14 @@ constituency_votes_pct	2017-balandzio-23-seimo-anyksciai-panevezys	100.0	ok
 constituency_votes_pct	2017-rugsejo-10-marijampoles-mero	100.0	ok	
 constituency_votes_pct	2018-rugsejo-16-seimo-zanavykai	100.0	ok	
 constituency_votes_pct	2019-ep	0.0	upstream-absent	no single-winner race on this ballot
-constituency_votes_pct	2019-kovo-3-savivaldybiu-tarybu	0.0	parser-gap	no vote figures are joined for this election: VRK publishes its results on pages the corpus does not read (issue #232; VOTES_NOT_JOINED)
+constituency_votes_pct	2019-kovo-3-savivaldybiu-tarybu	3.0	ok	
 constituency_votes_pct	2019-prezidento	100.0	ok	
 constituency_votes_pct	2019-rugsejo-8-seimo	100.0	ok	
 constituency_votes_pct	2020-seimo	43.2	ok	
 constituency_votes_pct	2021-balandzio-11-radviliskio-mero	100.0	ok	
 constituency_votes_pct	2021-spalio-10-meru	100.0	ok	
 constituency_votes_pct	2023-geguzes-7-visagino-mero	100.0	ok	
-constituency_votes_pct	2023-kovo-5-savivaldybiu-tarybu-ir-meru	0.0	parser-gap	no vote figures are joined for this election: VRK publishes its results on pages the corpus does not read (issue #232; VOTES_NOT_JOINED)
+constituency_votes_pct	2023-kovo-5-savivaldybiu-tarybu-ir-meru	3.1	ok	
 constituency_votes_pct	2023-rugsejo-3-seimo-raseiniai-kedainiai	100.0	ok	
 constituency_votes_pct	2023-spalio-8-kupiskio-mero	100.0	ok	
 constituency_votes_pct	2024-ep	0.0	upstream-absent	no single-winner race on this ballot
@@ -2735,14 +2735,14 @@ list_votes	2017-balandzio-23-seimo-anyksciai-panevezys	0.0	upstream-absent	no li
 list_votes	2017-rugsejo-10-marijampoles-mero	0.0	upstream-absent	no list on the ballot
 list_votes	2018-rugsejo-16-seimo-zanavykai	0.0	upstream-absent	no list on the ballot
 list_votes	2019-ep	100.0	ok	
-list_votes	2019-kovo-3-savivaldybiu-tarybu	0.0	parser-gap	no vote figures are joined for this election: VRK publishes its results on pages the corpus does not read (issue #232; VOTES_NOT_JOINED)
+list_votes	2019-kovo-3-savivaldybiu-tarybu	99.8	ok	
 list_votes	2019-prezidento	0.0	upstream-absent	no list on the ballot
 list_votes	2019-rugsejo-8-seimo	0.0	upstream-absent	no list on the ballot
 list_votes	2020-seimo	98.3	ok	
 list_votes	2021-balandzio-11-radviliskio-mero	0.0	upstream-absent	no list on the ballot
 list_votes	2021-spalio-10-meru	0.0	upstream-absent	no list on the ballot
 list_votes	2023-geguzes-7-visagino-mero	0.0	upstream-absent	no list on the ballot
-list_votes	2023-kovo-5-savivaldybiu-tarybu-ir-meru	0.0	parser-gap	no vote figures are joined for this election: VRK publishes its results on pages the corpus does not read (issue #232; VOTES_NOT_JOINED)
+list_votes	2023-kovo-5-savivaldybiu-tarybu-ir-meru	99.8	ok	
 list_votes	2023-rugsejo-3-seimo-raseiniai-kedainiai	0.0	upstream-absent	no list on the ballot
 list_votes	2023-spalio-8-kupiskio-mero	0.0	upstream-absent	no list on the ballot
 list_votes	2024-ep	100.0	ok	
@@ -3340,14 +3340,14 @@ preference_votes	2017-balandzio-23-seimo-anyksciai-panevezys	0.0	upstream-absent
 preference_votes	2017-rugsejo-10-marijampoles-mero	0.0	upstream-absent	no list on the ballot, so no preference votes
 preference_votes	2018-rugsejo-16-seimo-zanavykai	0.0	upstream-absent	no list on the ballot, so no preference votes
 preference_votes	2019-ep	100.0	ok	
-preference_votes	2019-kovo-3-savivaldybiu-tarybu	0.0	parser-gap	no vote figures are joined for this election: VRK publishes its results on pages the corpus does not read (issue #232; VOTES_NOT_JOINED)
+preference_votes	2019-kovo-3-savivaldybiu-tarybu	99.8	ok	
 preference_votes	2019-prezidento	0.0	upstream-absent	no list on the ballot, so no preference votes
 preference_votes	2019-rugsejo-8-seimo	0.0	upstream-absent	no list on the ballot, so no preference votes
 preference_votes	2020-seimo	98.3	ok	
 preference_votes	2021-balandzio-11-radviliskio-mero	0.0	upstream-absent	no list on the ballot, so no preference votes
 preference_votes	2021-spalio-10-meru	0.0	upstream-absent	no list on the ballot, so no preference votes
 preference_votes	2023-geguzes-7-visagino-mero	0.0	upstream-absent	no list on the ballot, so no preference votes
-preference_votes	2023-kovo-5-savivaldybiu-tarybu-ir-meru	0.0	parser-gap	no vote figures are joined for this election: VRK publishes its results on pages the corpus does not read (issue #232; VOTES_NOT_JOINED)
+preference_votes	2023-kovo-5-savivaldybiu-tarybu-ir-meru	99.8	ok	
 preference_votes	2023-rugsejo-3-seimo-raseiniai-kedainiai	0.0	upstream-absent	no list on the ballot, so no preference votes
 preference_votes	2023-spalio-8-kupiskio-mero	0.0	upstream-absent	no list on the ballot, so no preference votes
 preference_votes	2024-ep	100.0	ok	
@@ -3395,14 +3395,14 @@ preference_votes_measure	2017-balandzio-23-seimo-anyksciai-panevezys	0.0	upstrea
 preference_votes_measure	2017-rugsejo-10-marijampoles-mero	0.0	upstream-absent	no list on the ballot, so no preference votes
 preference_votes_measure	2018-rugsejo-16-seimo-zanavykai	0.0	upstream-absent	no list on the ballot, so no preference votes
 preference_votes_measure	2019-ep	100.0	ok	
-preference_votes_measure	2019-kovo-3-savivaldybiu-tarybu	0.0	parser-gap	no vote figures are joined for this election: VRK publishes its results on pages the corpus does not read (issue #232; VOTES_NOT_JOINED)
+preference_votes_measure	2019-kovo-3-savivaldybiu-tarybu	99.8	ok	
 preference_votes_measure	2019-prezidento	0.0	upstream-absent	no list on the ballot, so no preference votes
 preference_votes_measure	2019-rugsejo-8-seimo	0.0	upstream-absent	no list on the ballot, so no preference votes
 preference_votes_measure	2020-seimo	98.3	ok	
 preference_votes_measure	2021-balandzio-11-radviliskio-mero	0.0	upstream-absent	no list on the ballot, so no preference votes
 preference_votes_measure	2021-spalio-10-meru	0.0	upstream-absent	no list on the ballot, so no preference votes
 preference_votes_measure	2023-geguzes-7-visagino-mero	0.0	upstream-absent	no list on the ballot, so no preference votes
-preference_votes_measure	2023-kovo-5-savivaldybiu-tarybu-ir-meru	0.0	parser-gap	no vote figures are joined for this election: VRK publishes its results on pages the corpus does not read (issue #232; VOTES_NOT_JOINED)
+preference_votes_measure	2023-kovo-5-savivaldybiu-tarybu-ir-meru	99.8	ok	
 preference_votes_measure	2023-rugsejo-3-seimo-raseiniai-kedainiai	0.0	upstream-absent	no list on the ballot, so no preference votes
 preference_votes_measure	2023-spalio-8-kupiskio-mero	0.0	upstream-absent	no list on the ballot, so no preference votes
 preference_votes_measure	2024-ep	100.0	ok	
@@ -3780,14 +3780,14 @@ votes_source	2017-balandzio-23-seimo-anyksciai-panevezys	100.0	ok
 votes_source	2017-rugsejo-10-marijampoles-mero	100.0	ok	
 votes_source	2018-rugsejo-16-seimo-zanavykai	100.0	ok	
 votes_source	2019-ep	100.0	ok	
-votes_source	2019-kovo-3-savivaldybiu-tarybu	0.0	parser-gap	no vote figures are joined for this election: VRK publishes its results on pages the corpus does not read (issue #232; VOTES_NOT_JOINED)
+votes_source	2019-kovo-3-savivaldybiu-tarybu	100.0	ok	
 votes_source	2019-prezidento	100.0	ok	
 votes_source	2019-rugsejo-8-seimo	100.0	ok	
 votes_source	2020-seimo	100.0	ok	
 votes_source	2021-balandzio-11-radviliskio-mero	100.0	ok	
 votes_source	2021-spalio-10-meru	100.0	ok	
 votes_source	2023-geguzes-7-visagino-mero	100.0	ok	
-votes_source	2023-kovo-5-savivaldybiu-tarybu-ir-meru	0.0	parser-gap	no vote figures are joined for this election: VRK publishes its results on pages the corpus does not read (issue #232; VOTES_NOT_JOINED)
+votes_source	2023-kovo-5-savivaldybiu-tarybu-ir-meru	100.0	ok	
 votes_source	2023-rugsejo-3-seimo-raseiniai-kedainiai	100.0	ok	
 votes_source	2023-spalio-8-kupiskio-mero	100.0	ok	
 votes_source	2024-ep	100.0	ok	

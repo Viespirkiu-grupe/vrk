@@ -2856,7 +2856,7 @@ function showAggregates() {
             ? "Pagal šiuos filtrus rodomų kandidatų balsų skaičių duomenyse nėra."
             : ELECTIONS.get(id).date < "2000"  // the councils of 1997, and no other
               ? "VRK paskelbė tik šių rinkimų sąrašų balsus, kandidatų balsų nėra."
-              : "Šių rinkimų balsų skaičių čia nėra. VRK juos skelbia atskiruose rezultatų puslapiuose, kurie dar nesurinkti."
+              : "Šių rinkimų balsų skaičių duomenyse nėra."
     );
     const ranking = (title, key, unit) => {
       const rows = pairs.filter(([, e]) => e[key] != null).sort((a, b) => b[1][key] - a[1][key]).slice(0, 10);

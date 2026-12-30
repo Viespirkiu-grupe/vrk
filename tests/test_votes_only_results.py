@@ -275,6 +275,89 @@ class ListTests(PagesTest):
         self.assertEqual(self.collection.mismatches[0]["what"], "preference-votes-over-list-total")
 
 
+MUNICIPALITY_PAGE = """
+<table class="partydata"><tr><td>Apylinkių skaičius – 22 Pagal gautus iš apylinkių duomenis:</td></tr></table>
+<table class="partydata">
+<tr><th>Rinkimų Nr</th><th>Kandidatų sąrašo pavadinimas</th><th>Pirmumo balsai</th><th>Paduotų balsų skaičius</th></tr>
+<tr><td>10</td><td><a href="rezultataiSavPartBalsaiApg_rpgId-19876_rorgId-28594.html">Lietuvos Respublikos liberalų sąjūdis</a></td>
+<td><a href="rezultataiSavPartPirmBalsaiApg_rpgId-19876_rorgId-28594.html">pirm.</a> (<a href="#">csv</a>)</td><td>1032</td><td>251</td><td>1283</td><td>16,40</td><td>71,24</td><td>4</td></tr>
+<tr><td>9</td><td><a href="rezultataiSavPartBalsaiApg_rpgId-19876_rorgId-28196.html">„Už Zarasų krašto ateitį!“</a></td>
+<td><a href="rezultataiSavPartPirmBalsaiApg_rpgId-19876_rorgId-28196.html">pirm.</a> (<a href="#">csv</a>)</td><td>404</td><td>121</td><td>525</td><td>6,71</td><td>69,14</td><td>1</td></tr>
+<tr><td></td><td></td><td>Iš viso:</td><td>1436</td><td>372</td><td>1808</td><td>95,22</td><td>66,04</td><td>20</td></tr>
+</table>
+<table class="partydata">
+<tr><th>Kandidatas</th><th>Iškėlė</th><th>Paduotų balsų skaičius</th></tr>
+<tr><td><a href="rezultataiVienmKandRpg_rpgId-19876_rkndId-2406786_rus-A.html">Nikolajus GUSEVAS</a></td><td>LSDP</td><td>1306</td><td>481</td><td>1787</td><td>53,44</td><td>52,01</td></tr>
+<tr><td><a href="rezultataiVienmKandRpg_rpgId-19876_rkndId-2406876_rus-A.html">Kęstutis STANKEVIČIUS</a></td><td>LRLS</td><td>1241</td><td>316</td><td>1557</td><td>46,56</td><td>45,32</td></tr>
+<tr><td></td><td>Iš viso:</td><td>2547</td><td>797</td><td>3344</td><td>100,00</td><td>97,38</td></tr>
+</table>
+"""
+
+
+def council_list_page(list_votes: int, *rows: tuple[str, int]) -> str:
+    body = "".join(
+        f'<tr><td>1</td><td><a href="?srcUrl=/rinkimai/864/rnk1144/kandidatai/savKandidatasAnketa_rkndId-{i}.html">X</a></td>'
+        f"<td>2</td><td>{votes}</td><td>0</td></tr>"
+        for i, votes in rows
+    )
+    # In 2023 the line above the table is a "partydata" table as well, and
+    # the "Rinkimų reitingas" beside the votes is 0 where the votes are not.
+    return f"""
+<table class="partydata"><tr><td>Sąrašo gauti balsai: {list_votes} Biuletenių su pirmumo balsais: 520</td></tr></table>
+<table class="partydata">
+<tr><th>Porinkiminis Nr. sąraše</th><th>Vardas, pavardė</th><th>Priešrinkiminis Nr. sąraše</th><th>Pirmumo balsai</th><th>Rinkimų reitingas</th></tr>
+{body}<tr><td>Iš viso:</td><td></td><td></td><td>{sum(votes for _, votes in rows)}</td><td>0</td></tr>
+</table>"""
+
+
+class CouncilTests(PagesTest):
+    """2019 and 2023: one page per municipality, one per list in it."""
+
+    ELECTION = er.VOTES_ONLY_ELECTIONS["2019-kovo-3-savivaldybiu-tarybu"]
+
+    def _read(self, own_total: int = 1283, country: str = "1808") -> None:
+        first, second = self.ELECTION.rounds
+        page = "lt/rezultataiSavPartPirmBalsaiApg_rpgId-19876_rorgId-{}.html"
+        self.serve(
+            first,
+            "rezultataiVienmVrt.json",
+            {
+                "bendraInfo": {"galiojanciu": "3344", "galiojanciu_d": country},
+                "biuleteniai": [ballots("19876", "3344"), {"galiojanciu": "3344"}],
+            },
+        )
+        self.serve(first, "lt/rezultataiTarNariaiMeraiSavivaldybeje_rpgId-19876.html", MUNICIPALITY_PAGE)
+        self.serve(first, page.format("28594"), council_list_page(own_total, ("2406876", 700), ("5", 0)))
+        self.serve(first, page.format("28196"), council_list_page(525, ("6", 300)))
+        self.serve(second, "rezultataiVienmVrt.json", overview(ballots("19876", "6861")))
+        self.serve(
+            second,
+            "mobRezultVrt.json",
+            [mob("19876", "2406786", "2487", "1022", "3509", "50.42"), mob("19876", "2406876", "2445", "907", "3352", "48.16")],
+        )
+        er.read_election_votes(self.collection, self.ELECTION)
+
+    def test_a_candidate_for_both_offices_has_both_kinds_of_votes(self) -> None:
+        self._read()
+        both = self.collection.votes["2406876"]
+        self.assertEqual((both["pirmumoBalsai"], both["sarasoBalsai"]), (700, 1283))
+        self.assertEqual([(r["turas"], r["isViso"], r["vieta"]) for r in both["vienmandate"]], [(1, 1557, 2), (2, 3352, 2)])
+        # Printed in round one, computed in round two: both of valid ballots.
+        self.assertEqual([r["procentai"] for r in both["vienmandate"]], [46.56, 48.86])
+        self.assertTrue(both["sarasoRezultatuSaltinis"].endswith("Savivaldybeje_rpgId-19876.html"))
+        self.assertTrue(both["pirmumoBalsuSaltinis"].endswith("_rpgId-19876_rorgId-28594.html"))
+        # Nobody voted for this one: a zero, not an absence.
+        self.assertEqual(self.collection.votes["5"]["pirmumoBalsai"], 0)
+        self.assertEqual((self.collection.lists, self.collection.races, self.collection.mismatches), (2, 2, []))
+
+    def test_every_total_vrk_prints_is_checked(self) -> None:
+        self._read(own_total=1284, country="1809")
+        self.assertEqual(
+            [found["what"] for found in self.collection.mismatches],
+            ["list-votes-vs-its-own-page", "list-votes-vs-valid-ballots"],
+        )
+
+
 class VotesOnlyFileTests(PagesTest):
     VOTES = {"votes": {"5": {"pirmumoBalsai": 1}}}
 
@@ -321,11 +404,11 @@ class VotesOnlyFileTests(PagesTest):
         )
 
         def reader(collection, _election) -> None:
-            # The seam a council's page readers use.
             collection.add_race(1, [{"id": "1", "balsadezese": 3, "pastu": 0, "isViso": 3, "procentai": None}], 3, "u")
             collection.add_list([{"id": "9", "votes": 1}], None, 2, "p", "l")
 
-        path, stats = er.build_votes_only_results("2024-seimo", sitemap, self.tmp, self.tmp / "o.json", reader)
+        with mock.patch.object(er, "read_election_votes", reader):
+            path, stats = er.build_votes_only_results("2024-seimo", sitemap, self.tmp, self.tmp / "o.json")
         details = json.loads(path.read_text(encoding="utf-8"))["details"]
         self.assertEqual(stats["candidatesWithVotes"], 2)
         self.assertEqual(details["votesUnresolved"], ["9"])

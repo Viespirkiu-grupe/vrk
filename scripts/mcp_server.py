@@ -499,8 +499,8 @@ def get_kandidatas(index: Index, args: dict, base: str) -> dict:
 
 
 NO_VOTES = (
-    "Kur balsų skaičiaus nėra, jis čia nesurinktas arba VRK jo neskelbia. "
-    "2019 ir 2023 m. savivaldybių rinkimų balsus VRK skelbia savo rezultatų puslapiuose."
+    "Kur balsų skaičiaus nėra, VRK kandidato balsų nepaskelbė ar nepripažino "
+    "arba rinkimai neįvyko. Tai nereiškia nulio balsų."
 )
 
 

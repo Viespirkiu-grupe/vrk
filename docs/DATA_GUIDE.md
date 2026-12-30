@@ -147,7 +147,8 @@ Traps:
 - *Annulled results:* 48 March 2015 council winners in Šilutė and Trakai carry
   `kandidatavimas.rezultataiPanaikinti` and `isrinktas: false`.
 
-**Votes.** Every election but the councils of 2019 and 2023.
+**Votes.** Every candidacy has its votes or, in the candidacy table, a
+reason why not (`votes_missing`; never a zero).
 `kandidatavimas` has `pirmumoBalsai` (with `porinkiminisNumerisSarase`,
 `pirmumoBalsuSaltinis`, and `reitingoBalai` where VRK computed it) for list
 candidates, and `vienmandatesBalsai` `{balsadezese, pastu, isViso, procentai,
