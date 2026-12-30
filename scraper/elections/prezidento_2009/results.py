@@ -34,4 +34,5 @@ def build_results(
         results_dir,
         output_path,
         results_page=RESULTS_PAGE,
+        votes_pages=(RESULTS_PAGE,),
     )

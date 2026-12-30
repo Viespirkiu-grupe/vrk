@@ -40,9 +40,10 @@ This resolver flattens all of that into one answer per record:
      "teigiami-balsai", "neigiami-balsai", "reitingo-balai":
                                the 1996 system's three list figures, and the
                                2000/2008/2012 pages' rating points, verbatim,
-     "sarasas-balsai":         the LIST's votes in the municipality (2000 and
-                               2002 municipal) -- the list's, not the
-                               candidate's, hence the separate name,
+     "sarasas-balsai":         the LIST's votes: in the municipality, or in
+                               the country for a Seimas or EP list -- the
+                               list's, not the candidate's, hence the
+                               separate name,
      "apygardos-turai":        the candidate's showing in each round of the
                                single-winner race, oldest first:
                                [{turas, balsai, procentai, vieta, saltinis}],
@@ -356,6 +357,8 @@ def _from_archive_list(entries: list[Any], kind: str | None) -> dict[str, Any]:
             answer["porinkiminis-numeris"] = answer["porinkiminis-numeris"] or _int_of(
                 entry.get("porinkiminis-numeris-sarase")
             )
+            if answer["sarasas-balsai"] is None:
+                answer["sarasas-balsai"] = _number(entry.get("saraso-balsai"))
             # The 1996 rating system: positive and negative votes and the
             # points VRK ranked by. The positive votes are the era's
             # preference vote, and the measure says so.
@@ -399,7 +402,10 @@ def kandidatura(record: dict[str, Any], kind: str | None = None) -> dict[str, An
         _set_municipality(answer, norm_candidacy.get("savivaldybe"))
         answer["sarasas"] = _name_of(norm_candidacy.get("iskele"))
         answer["numeris-sarase"] = _int_of(norm_candidacy.get("numeris-sarase"))
-        return answer  # the 1997 pages publish no vote figures at all
+        # The 1997 pages print the lists' votes and never a candidate's own.
+        answer["sarasas-balsai"] = _number(norm_candidacy.get("saraso-balsai"))
+        _set_source(answer, norm_candidacy.get("saraso-rezultatu-saltinis"))
+        return answer
 
     root = record.get("kandidatavimas")
     root = root if isinstance(root, dict) else {}
@@ -456,11 +462,15 @@ def kandidatura(record: dict[str, Any], kind: str | None = None) -> dict[str, An
     if answer["pirmumo-balsai"] is not None:
         answer["pirmumo-balsu-matas"] = PREFERENCE_VOTES
     answer["reitingo-balai"] = _number(root.get("reitingoBalai"))
-    if isinstance(council, dict):
-        answer["sarasas-balsai"] = _number(council.get("sarasoBalsai"))
+    # The list's own total: in the block that names the list, or beside the
+    # rest on the Seimas and EP records from 2016, which have no such block.
+    list_block = next((block for block in (council, multi) if isinstance(block, dict)), {})
+    answer["sarasas-balsai"] = _number(list_block.get("sarasoBalsai", root.get("sarasoBalsai")))
     rounds = _rounds_from_blocks(root)
     if not rounds:
         rounds = _rounds_from_turai(root.get("turai"))
     _set_rounds(answer, rounds)
     _set_source(answer, root.get("pirmumoBalsuSaltinis"))
+    if answer["balsu-saltinis"] is None:
+        _set_source(answer, list_block.get("sarasoRezultatuSaltinis"), root.get("sarasoRezultatuSaltinis"))
     return answer

@@ -151,10 +151,13 @@ Traps:
 `kandidatavimas` has `pirmumoBalsai` (with `porinkiminisNumerisSarase`,
 `pirmumoBalsuSaltinis`, and `reitingoBalai` where VRK computed it) for list
 candidates, and `vienmandatesBalsai` `{balsadezese, pastu, isViso, procentai,
-vieta, saltinis}` for constituency candidates (`vienmandatesBalsai2` for a
-runoff). The archive family uses kebab-case in its `turai` list. Resolve
-through `scraper/shared/kandidatura.py`; the candidacy table has
-`preference_votes`, `list_votes`, `constituency_votes`.
+vieta, saltinis}` for constituency, mayoral and presidential candidates
+(`vienmandatesBalsai2` for a runoff). `sarasoBalsai` is the whole list's
+votes, inside `tarybosNarys` or `daugiamandate`; never sum it over
+candidates. The archive family uses kebab-case (`saraso-balsai`, `turai`).
+Resolve through `scraper/shared/kandidatura.py`; the candidacy table has
+`preference_votes`, `list_votes`, `constituency_votes`, and `votes_missing`
+with the reason where VRK published no votes for a candidate.
 
 **Placeholders.** `Nenurodė`, `-`, the empty string and a lone `U+FFFD`
 normalize to `null`. Typed "none" answers (`Nėra`, `Nenurodyta`, `--`, `.`)

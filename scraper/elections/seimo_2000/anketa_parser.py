@@ -553,6 +553,9 @@ def _apply_ranking(candidacy: dict[str, Any], vrk_id: str | None, ranking_lookup
     candidacy["partinisReitingas"] = row.get("partyRating")
     candidacy["reitingoBalai"] = row.get("ratingPoints")
     candidacy["pirmumoBalsuSaltinis"] = row.get("sourceUrl")
+    if row.get("listVotes") is not None and isinstance(candidacy.get("daugiamandate"), dict):
+        candidacy["daugiamandate"]["sarasoBalsai"] = row["listVotes"]
+        candidacy["daugiamandate"]["sarasoRezultatuSaltinis"] = row.get("listVotesSourceUrl")
 
 
 def _apply_constituency_votes(candidacy: dict[str, Any], vrk_id: str | None, votes_lookup: dict[str, dict[str, Any]]) -> None:

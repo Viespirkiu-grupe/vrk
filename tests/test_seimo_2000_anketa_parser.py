@@ -274,6 +274,7 @@ class Seimo2000ResultsTests(unittest.TestCase):
         self.assertEqual(payload["elected"]["133893"]["seat"], "daugiamandate")
         self.assertEqual(payload["details"]["constituencyVotes"]["133960"]["total"], 16057)
         self.assertEqual(payload["details"]["ranking"]["133893"]["rank"], 4)
+        self.assertEqual(payload["details"]["ranking"]["133893"]["listVotes"], 457294)
 
 
 class Seimo2000CardParserTests(unittest.TestCase):
@@ -426,6 +427,8 @@ class Seimo2000RecordTests(unittest.TestCase):
                     "numerisSarase": 1,
                     "koalicijosPartija": "Lietuvos socialdemokratų partija",
                     "numerisPartijosSarase": 1,
+                    "sarasoBalsai": 457294,
+                    "sarasoRezultatuSaltinis": SITE_ROOT + "rdl.htm-13.htm",
                 },
                 "isrinktas": True,
                 "isrinktasKaip": "vienmandate",

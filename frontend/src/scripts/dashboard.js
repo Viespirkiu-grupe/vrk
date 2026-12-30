@@ -1947,7 +1947,7 @@ function truncateRows(wrap, shown) {
 // (docs/concept-map.json). The opened card printed them as a raw `11541`
 // once the card header stopped repeating them (issue #204); the rest of the
 // record's numbers -- list positions, ids, rating scores -- stay verbatim.
-const VOTE_COUNT_KEYS = new Set(["pirmumoBalsai", "teigiami-balsai"]);
+const VOTE_COUNT_KEYS = new Set(["pirmumoBalsai", "teigiami-balsai", "sarasoBalsai", "saraso-balsai"]);
 const VOTE_COUNT_PARENTS = {
   vienmandatesBalsai: "isViso", vienmandatesBalsai2: "isViso", turai: "balsai",
 };

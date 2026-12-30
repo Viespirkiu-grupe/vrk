@@ -1,13 +1,16 @@
 {
   "electionId": "2009-prezidento",
-  "generatedAt": "2026-08-21T21:29:49+00:00",
+  "generatedAt": "2026-12-30T00:12:53+00:00",
   "sources": [
     "https://www.vrk.lt/statiniai/puslapiai/2009_prezidento_rinkimai/output_lt/rezultatai_vienmand_apygardose/rezultatai_vienmand_apygardose1turas.html"
   ],
   "stats": {
     "winnerName": "Dalia GRYBAUSKAITĖ",
     "winnersResolved": 1,
-    "unresolved": 0
+    "unresolved": 0,
+    "candidatesWithVotes": 7,
+    "voteRowsUnresolved": 0,
+    "voteSumMismatches": 0
   },
   "elected": {
     "24900": {
@@ -16,5 +19,102 @@
       "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/2009_prezidento_rinkimai/output_lt/rezultatai_vienmand_apygardose/rezultatai_vienmand_apygardose1turas.html",
       "round": 1
     }
+  },
+  "details": {
+    "votes": {
+      "24900": {
+        "vienmandate": [
+          {
+            "turas": 1,
+            "balsadezese": 851306,
+            "pastu": 99101,
+            "isViso": 950407,
+            "procentai": 69.09,
+            "vieta": 1,
+            "saltinis": "https://www.vrk.lt/statiniai/puslapiai/2009_prezidento_rinkimai/output_lt/rezultatai_vienmand_apygardose/rezultatai_vienmand_apygardose1turas.html"
+          }
+        ]
+      },
+      "24890": {
+        "vienmandate": [
+          {
+            "turas": 1,
+            "balsadezese": 146128,
+            "pastu": 16537,
+            "isViso": 162665,
+            "procentai": 11.82,
+            "vieta": 2,
+            "saltinis": "https://www.vrk.lt/statiniai/puslapiai/2009_prezidento_rinkimai/output_lt/rezultatai_vienmand_apygardose/rezultatai_vienmand_apygardose1turas.html"
+          }
+        ]
+      },
+      "24897": {
+        "vienmandate": [
+          {
+            "turas": 1,
+            "balsadezese": 77457,
+            "pastu": 7199,
+            "isViso": 84656,
+            "procentai": 6.15,
+            "vieta": 3,
+            "saltinis": "https://www.vrk.lt/statiniai/puslapiai/2009_prezidento_rinkimai/output_lt/rezultatai_vienmand_apygardose/rezultatai_vienmand_apygardose1turas.html"
+          }
+        ]
+      },
+      "24931": {
+        "vienmandate": [
+          {
+            "turas": 1,
+            "balsadezese": 56181,
+            "pastu": 9074,
+            "isViso": 65255,
+            "procentai": 4.74,
+            "vieta": 4,
+            "saltinis": "https://www.vrk.lt/statiniai/puslapiai/2009_prezidento_rinkimai/output_lt/rezultatai_vienmand_apygardose/rezultatai_vienmand_apygardose1turas.html"
+          }
+        ]
+      },
+      "24930": {
+        "vienmandate": [
+          {
+            "turas": 1,
+            "balsadezese": 48673,
+            "pastu": 5105,
+            "isViso": 53778,
+            "procentai": 3.91,
+            "vieta": 5,
+            "saltinis": "https://www.vrk.lt/statiniai/puslapiai/2009_prezidento_rinkimai/output_lt/rezultatai_vienmand_apygardose/rezultatai_vienmand_apygardose1turas.html"
+          }
+        ]
+      },
+      "24901": {
+        "vienmandate": [
+          {
+            "turas": 1,
+            "balsadezese": 43756,
+            "pastu": 5930,
+            "isViso": 49686,
+            "procentai": 3.61,
+            "vieta": 6,
+            "saltinis": "https://www.vrk.lt/statiniai/puslapiai/2009_prezidento_rinkimai/output_lt/rezultatai_vienmand_apygardose/rezultatai_vienmand_apygardose1turas.html"
+          }
+        ]
+      },
+      "24941": {
+        "vienmandate": [
+          {
+            "turas": 1,
+            "balsadezese": 8197,
+            "pastu": 994,
+            "isViso": 9191,
+            "procentai": 0.67,
+            "vieta": 7,
+            "saltinis": "https://www.vrk.lt/statiniai/puslapiai/2009_prezidento_rinkimai/output_lt/rezultatai_vienmand_apygardose/rezultatai_vienmand_apygardose1turas.html"
+          }
+        ]
+      }
+    },
+    "voteRowsUnresolved": [],
+    "voteSumMismatches": []
   }
 }

@@ -51,11 +51,17 @@ apygardos-balsai	2004-prezidento	100.0	ok
 apygardos-balsai	2007-spalio-7-seimo-dzukija	100.0	ok	
 apygardos-balsai	2008-seimo	49.3	partly-published	the constituency block is on the 790 candidates who stood in a constituency; the other 813 of 1603 stood on the list alone and had no single-winner race
 apygardos-balsai	2009-lapkricio-15-seimo-silale-silute-vilnius-salcininkai	100.0	ok	
+apygardos-balsai	2009-prezidento	100.0	ok	
 apygardos-balsai	2011-vasario-13-seimo-marijampole	100.0	ok	
+apygardos-balsai	2011-vasario-27-savivaldybiu	0.9	partly-published	the votes are on the 143 self-nominated individuals who stood beside the lists; the other 16257 of 16400 stood on a list and had no single-winner race
 apygardos-balsai	2012-seimo	50.8	partly-published	the constituency block is on the 978 candidates who stood in a constituency; the other 949 of 1927 stood on the list alone and had no single-winner race
 apygardos-balsai	2013-kovo-3-seimo-birzai-zarasai-ukmerge	100.0	ok	
+apygardos-balsai	2015-birzelio-21-pakartotiniai-silutes	2.2	partly-published	the votes are on the 8 candidates for mayor; the other 358 of 366 stood for the council alone and had no single-winner race
+apygardos-balsai	2015-birzelio-7-pakartotiniai-sirvintos-trakai	4.6	partly-published	the votes are on the 15 candidates for mayor; the other 312 of 327 stood for the council alone and had no single-winner race
 apygardos-balsai	2015-birzelio-7-seimo-varena-eisiskes	100.0	ok	
+apygardos-balsai	2015-kovo-1-savivaldybiu	2.9	partly-published	the votes are on the 434 candidates for mayor; the other 14715 of 15149 stood for the council alone and had no single-winner race
 apygardos-balsai	2015-kovo-1-seimo-zirmunai	100.0	ok	
+apygardos-balsai	2015-lapkricio-8-telsiu-mero	100.0	ok	
 ar-buvote-pripazintas-kaltu	2000-kovo-19-savivaldybiu-tarybu	99.3	ok	
 ar-buvote-pripazintas-kaltu	2000-seimo	99.7	ok	
 ar-buvote-pripazintas-kaltu	2002-gruodzio-22-savivaldybiu-tarybu	100.0	ok	
@@ -1141,8 +1147,19 @@ rinkimu-teise-kitoje-valstybeje	2007-vasario-25-savivaldybiu	95.4	ok
 rinkimu-teise-kitoje-valstybeje	2009-ep	83.6	ok	
 rinkimu-teise-kitoje-valstybeje	2014-ep	100.0	ok	
 rinkimu-teise-kitoje-valstybeje	2024-ep	100.0	ok	
+sarasas-balsai	1996-spalio-20-seimo	80.1	ok	
+sarasas-balsai	1997-birzelio-29-svenciniu-tarybos-pakartotiniai	100.0	ok	
+sarasas-balsai	1997-kovo-23-savivaldybiu-tarybu	100.0	ok	
 sarasas-balsai	2000-kovo-19-savivaldybiu-tarybu	100.0	ok	
+sarasas-balsai	2000-seimo	90.6	ok	
 sarasas-balsai	2002-gruodzio-22-savivaldybiu-tarybu	100.0	ok	
+sarasas-balsai	2004-ep	100.0	ok	
+sarasas-balsai	2004-seimo	94.6	ok	
+sarasas-balsai	2007-vasario-25-savivaldybiu	100.0	ok	
+sarasas-balsai	2011-vasario-27-savivaldybiu	99.1	ok	
+sarasas-balsai	2015-birzelio-21-pakartotiniai-silutes	100.0	ok	
+sarasas-balsai	2015-birzelio-7-pakartotiniai-sirvintos-trakai	97.6	ok	
+sarasas-balsai	2015-kovo-1-savivaldybiu	99.9	ok	
 savanoriska-karo-tarnyba	2020-seimo	100.0	ok	
 savivaldybe	1997-birzelio-29-svenciniu-tarybos-pakartotiniai	100.0	ok	
 savivaldybe	1997-kovo-23-savivaldybiu-tarybu	100.0	ok	

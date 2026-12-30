@@ -1,6 +1,6 @@
 {
   "electionId": "1996-spalio-20-seimo",
-  "generatedAt": "2026-08-27T20:16:26+00:00",
+  "generatedAt": "2026-12-30T00:12:54+00:00",
   "sources": [
     "https://www.vrk.lt/statiniai/puslapiai/n/rinkimai/seim96/rsnl.htm-1.htm",
     "https://www.vrk.lt/statiniai/puslapiai/n/rinkimai/seim96/rdl.htm",
@@ -15067,6 +15067,7 @@
         "listId": "2",
         "name": "Tėvynės sąjunga (Lietuvos konservatoriai)",
         "votes": 409585,
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/n/rinkimai/seim96/rdl.htm",
         "percent": 29.8,
         "mandates": 33,
         "rankingUrl": "https://www.vrk.lt/statiniai/puslapiai/n/rinkimai/seim96/rkreitl.htm-2.htm"
@@ -15075,6 +15076,7 @@
         "listId": "4",
         "name": "Lietuvos krikščionių demokratų partija",
         "votes": 136259,
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/n/rinkimai/seim96/rdl.htm",
         "percent": 9.91,
         "mandates": 11,
         "rankingUrl": "https://www.vrk.lt/statiniai/puslapiai/n/rinkimai/seim96/rkreitl.htm-4.htm"
@@ -15083,6 +15085,7 @@
         "listId": "3",
         "name": "Lietuvos demokratinė darbo partija",
         "votes": 130837,
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/n/rinkimai/seim96/rdl.htm",
         "percent": 9.52,
         "mandates": 10,
         "rankingUrl": "https://www.vrk.lt/statiniai/puslapiai/n/rinkimai/seim96/rkreitl.htm-3.htm"
@@ -15091,6 +15094,7 @@
         "listId": "18",
         "name": "Lietuvos centro sąjunga",
         "votes": 113333,
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/n/rinkimai/seim96/rdl.htm",
         "percent": 8.24,
         "mandates": 9,
         "rankingUrl": "https://www.vrk.lt/statiniai/puslapiai/n/rinkimai/seim96/rkreitl.htm-18.htm"
@@ -15099,6 +15103,7 @@
         "listId": "7",
         "name": "Lietuvos socialdemokratų partija",
         "votes": 90756,
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/n/rinkimai/seim96/rdl.htm",
         "percent": 6.6,
         "mandates": 7,
         "rankingUrl": "https://www.vrk.lt/statiniai/puslapiai/n/rinkimai/seim96/rkreitl.htm-7.htm"
@@ -15107,6 +15112,7 @@
         "listId": null,
         "name": "Lietuvių nacionalinė partija \"Jaunoji Lietuva\"",
         "votes": 52423,
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/n/rinkimai/seim96/rdl.htm",
         "percent": 3.81,
         "mandates": 0,
         "rankingUrl": null
@@ -15115,6 +15121,7 @@
         "listId": "1",
         "name": "Lietuvos moterų partija",
         "votes": 50494,
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/n/rinkimai/seim96/rdl.htm",
         "percent": 3.67,
         "mandates": 0,
         "rankingUrl": "https://www.vrk.lt/statiniai/puslapiai/n/rinkimai/seim96/rkreitl.htm-1.htm"
@@ -15123,6 +15130,7 @@
         "listId": "24",
         "name": "Krikščionių demokratų sąjunga",
         "votes": 42346,
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/n/rinkimai/seim96/rdl.htm",
         "percent": 3.08,
         "mandates": 0,
         "rankingUrl": "https://www.vrk.lt/statiniai/puslapiai/n/rinkimai/seim96/rkreitl.htm-24.htm"
@@ -15131,6 +15139,7 @@
         "listId": null,
         "name": "Lietuvos lenkų rinkimų akcija",
         "votes": 40941,
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/n/rinkimai/seim96/rdl.htm",
         "percent": 2.98,
         "mandates": 0,
         "rankingUrl": null
@@ -15139,6 +15148,7 @@
         "listId": null,
         "name": "Lietuvos piliečių aljansas",
         "votes": 33389,
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/n/rinkimai/seim96/rdl.htm",
         "percent": 2.43,
         "mandates": 0,
         "rankingUrl": null
@@ -15147,6 +15157,7 @@
         "listId": "63",
         "name": "Lietuvių tautininkų ir Lietuvos demokratų partijos koalicija",
         "votes": 28744,
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/n/rinkimai/seim96/rdl.htm",
         "percent": 2.09,
         "mandates": 0,
         "rankingUrl": "https://www.vrk.lt/statiniai/puslapiai/n/rinkimai/seim96/rkreitl.htm-63.htm"
@@ -15155,6 +15166,7 @@
         "listId": "17",
         "name": "Lietuvos liberalų sąjunga",
         "votes": 25279,
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/n/rinkimai/seim96/rdl.htm",
         "percent": 1.84,
         "mandates": 0,
         "rankingUrl": "https://www.vrk.lt/statiniai/puslapiai/n/rinkimai/seim96/rkreitl.htm-17.htm"
@@ -15163,6 +15175,7 @@
         "listId": "14",
         "name": "Lietuvos valstiečių partija",
         "votes": 22826,
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/n/rinkimai/seim96/rdl.htm",
         "percent": 1.66,
         "mandates": 0,
         "rankingUrl": "https://www.vrk.lt/statiniai/puslapiai/n/rinkimai/seim96/rkreitl.htm-14.htm"
@@ -15171,6 +15184,7 @@
         "listId": null,
         "name": "Lietuvos rusų sąjunga",
         "votes": 22395,
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/n/rinkimai/seim96/rdl.htm",
         "percent": 1.63,
         "mandates": 0,
         "rankingUrl": null
@@ -15179,6 +15193,7 @@
         "listId": "5",
         "name": "Lietuvos politinių kalinių ir tremtinių sąjunga",
         "votes": 20580,
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/n/rinkimai/seim96/rdl.htm",
         "percent": 1.5,
         "mandates": 0,
         "rankingUrl": "https://www.vrk.lt/statiniai/puslapiai/n/rinkimai/seim96/rkreitl.htm-5.htm"
@@ -15187,6 +15202,7 @@
         "listId": "21",
         "name": "Lietuvos laisvės sąjunga",
         "votes": 20511,
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/n/rinkimai/seim96/rdl.htm",
         "percent": 1.49,
         "mandates": 0,
         "rankingUrl": "https://www.vrk.lt/statiniai/puslapiai/n/rinkimai/seim96/rkreitl.htm-21.htm"
@@ -15195,6 +15211,7 @@
         "listId": "79",
         "name": "Lietuvos ūkio partija",
         "votes": 16475,
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/n/rinkimai/seim96/rdl.htm",
         "percent": 1.2,
         "mandates": 0,
         "rankingUrl": "https://www.vrk.lt/statiniai/puslapiai/n/rinkimai/seim96/rkreitl.htm-79.htm"
@@ -15203,6 +15220,7 @@
         "listId": "65",
         "name": "Lietuvos laisvės lyga",
         "votes": 12562,
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/n/rinkimai/seim96/rdl.htm",
         "percent": 0.91,
         "mandates": 0,
         "rankingUrl": "https://www.vrk.lt/statiniai/puslapiai/n/rinkimai/seim96/rkreitl.htm-65.htm"
@@ -15211,6 +15229,7 @@
         "listId": "77",
         "name": "Lietuvos socialinio teisingumo sąjunga",
         "votes": 12234,
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/n/rinkimai/seim96/rdl.htm",
         "percent": 0.89,
         "mandates": 0,
         "rankingUrl": "https://www.vrk.lt/statiniai/puslapiai/n/rinkimai/seim96/rkreitl.htm-77.htm"
@@ -15219,6 +15238,7 @@
         "listId": "73",
         "name": "Lietuvos socialistų partija",
         "votes": 9985,
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/n/rinkimai/seim96/rdl.htm",
         "percent": 0.73,
         "mandates": 0,
         "rankingUrl": "https://www.vrk.lt/statiniai/puslapiai/n/rinkimai/seim96/rkreitl.htm-73.htm"
@@ -15227,6 +15247,7 @@
         "listId": null,
         "name": "Lietuvos Respublikonų partija",
         "votes": 5063,
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/n/rinkimai/seim96/rdl.htm",
         "percent": 0.37,
         "mandates": 0,
         "rankingUrl": null
@@ -15235,6 +15256,7 @@
         "listId": "19",
         "name": "Tautos pažangos partija",
         "votes": 3922,
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/n/rinkimai/seim96/rdl.htm",
         "percent": 0.29,
         "mandates": 0,
         "rankingUrl": "https://www.vrk.lt/statiniai/puslapiai/n/rinkimai/seim96/rkreitl.htm-19.htm"
@@ -15243,6 +15265,7 @@
         "listId": "85",
         "name": "Lietuvos gyvenimo logikos partija",
         "votes": 3361,
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/n/rinkimai/seim96/rdl.htm",
         "percent": 0.24,
         "mandates": 0,
         "rankingUrl": "https://www.vrk.lt/statiniai/puslapiai/n/rinkimai/seim96/rkreitl.htm-85.htm"
@@ -15251,6 +15274,7 @@
         "listId": "83",
         "name": "Lietuvos liaudies partija",
         "votes": 2622,
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/n/rinkimai/seim96/rdl.htm",
         "percent": 0.19,
         "mandates": 0,
         "rankingUrl": "https://www.vrk.lt/statiniai/puslapiai/n/rinkimai/seim96/rkreitl.htm-83.htm"

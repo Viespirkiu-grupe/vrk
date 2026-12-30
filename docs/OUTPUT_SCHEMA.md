@@ -321,11 +321,18 @@ pre-2005 records' field names:
   the share of valid ballots, `vieta` computed); `vienmandatesBalsai2` for a
   runoff. 2007–2008 rows join by anketa id; from 2012 by name within the
   constituency, unresolved rows going to the results file's
-  `voteRowsUnresolved`.
+  `voteRowsUnresolved`. The same two blocks hold a mayor's votes (2015) and a
+  presidential candidate's (2009), joined by name within the race. The 143
+  self-nominated individuals of 2011 stood beside the lists, so their votes
+  are here too, with a null `vieta` and a computed `procentai`.
+- `sarasoBalsai` + `sarasoRezultatuSaltinis` — the list's own votes, in the
+  municipality or the whole country. They sit in the block that names the
+  list: `tarybosNarys` for a council (2007, 2011, 2015), `daugiamandate` for
+  the Seimas and the EP (2000, 2004).
 
-Not read: mayoral votes (`rezultatai_sav_kand`) and the 2011 self-nominated
-individuals' list rows. The 2016-on elections have no results tree, so no
-votes.
+Not read: the 2007 councils' preference votes, the EP elections of 2009 and
+2014, the 2014 president's votes and the list totals of the 2008 and 2012
+Seimas. The 2016-on elections have no results tree, so no votes.
 
 ### Elected status on the 2016–2025 pages (derived from `profilis.pastaba`)
 
@@ -1241,7 +1248,9 @@ The 2009/2014 EP shape — `vrkCandidateId`, `roles: ["daugiamandate"]`,
 list number, `sarasoId` = the list page's id, `numerisSarase`), the results
 join (`isrinktas`, `isrinktasKaip: "daugiamandate"`, `rezultatuSaltinis` =
 the members page) — plus, from the list's ranking page, on every record:
-`porinkiminisNumerisSarase`, `pirmumoBalsai`, `pirmumoBalsuSaltinis`.
+`porinkiminisNumerisSarase`, `pirmumoBalsai`, `pirmumoBalsuSaltinis`, and in
+`daugiamandate` the list's votes, `sarasoBalsai` and
+`sarasoRezultatuSaltinis`.
 
 One post-election substitution: Prunskienė (VNDPS, list 1, position 1) has
 `isrinktas: true` and `mandatasNutrauktas` — `decision` (`label` "VRK 2004
@@ -1418,7 +1427,8 @@ Results: `isrinktas`, `isrinktasKaip` (70 `daugiamandate`, 71
 seats (5 first round, 66 runoffs). Every list candidate has
 `porinkiminisNumerisSarase`, `pirmumoBalsai`, `pirmumoBalsuSaltinis`; the
 128 on the unranked LLRA list have the list order and a null
-`pirmumoBalsai`. Constituency votes are not joined.
+`pirmumoBalsai`. `daugiamandate` has the list's votes (`sarasoBalsai`,
+`sarasoRezultatuSaltinis`). Constituency votes are not joined.
 
 ### `profilis.kita`
 
@@ -1539,6 +1549,8 @@ round). No `savarankiskasKampanijosDalyvis`. Added:
   post-election order follows). Lietuvos centro sąjunga asked for its list
   not to be ranked: its 89 candidates keep the final place, and the other
   three are `null` (VRK prints 0).
+- In `daugiamandate`, the list's votes: `sarasoBalsai` and
+  `sarasoRezultatuSaltinis` (`rdl.htm-13.htm`).
 - `vienmandatesBalsai` on every constituency candidate: `balsadezese`,
   `pastu`, `isViso`, `procentai` (of valid ballots), `vieta` (1 = winner),
   `saltinis` (`rvapgl.htm-<district>.htm`).

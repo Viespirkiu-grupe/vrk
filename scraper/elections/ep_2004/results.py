@@ -48,6 +48,7 @@ RESULTS_ROOT = "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezult
 MEMBERS_PAGE = "rez_isrinkti_l_18_1.htm"
 RESULTS_PAGE = "rez_l_18.htm"
 PREFERENCE_PAGE_PATTERN = re.compile(r"rez_pirm_l_(\d+)\.htm$")
+LIST_RESULT_PATTERN = re.compile(r"rez_part_l_(\d+)_")
 ANKETA_PATTERN = re.compile(r"kand_anketa_l_(\d+)\.htm$")
 DECISION_PATTERN = re.compile(r"VRK\s+\d{4}\s+m\.\s+\S+\s+\d+\s+d\.\s+sprendim\w*\s+Nr\.\s*\d+", re.IGNORECASE)
 SEATS = 13
@@ -148,7 +149,8 @@ def parse_results_page(html: str) -> list[dict[str, Any]]:
             continue
         anchor = None
         for candidate in cells[1].find_all("a", href=True):
-            if "rez_part_l_" in candidate["href"]:
+            match = LIST_RESULT_PATTERN.search(candidate["href"])
+            if match is not None:
                 anchor = candidate
                 break
         if anchor is None:
@@ -158,6 +160,7 @@ def parse_results_page(html: str) -> list[dict[str, Any]]:
         total = normalize_space(cells[4].get_text(" ", strip=True))
         rows.append(
             {
+                "listId": match.group(1),
                 "listNumber": int(number) if number.isdigit() else None,
                 "name": normalize_space(anchor.get_text(" ", strip=True)),
                 "votes": int(total) if total.isdigit() else None,
@@ -280,6 +283,7 @@ def build_results(
 
     # Cross-check two, and every candidate's rank and preference votes: the
     # per-list ranking pages, linked "pirm." from the national page.
+    list_votes = {row["listId"]: row["votes"] for row in list_rows}
     ranking: dict[str, dict[str, Any]] = {}
     bold_ids: set[str] = set()
     preference_urls: list[str] = []
@@ -301,6 +305,8 @@ def build_results(
                 "ranked": row["ranked"],
                 "listId": match.group(1),
                 "sourceUrl": url,
+                "listVotes": list_votes[match.group(1)],
+                "listVotesSourceUrl": results_url,
             }
             if row["mandate"]:
                 bold_ids.add(row["vrkCandidateId"])

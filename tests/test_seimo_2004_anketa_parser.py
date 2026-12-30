@@ -201,7 +201,7 @@ class Seimo2004ResultsTests(unittest.TestCase):
         self.assertEqual(payload["elected"], committed["elected"])
         self.assertEqual(payload["elected"]["295030"]["round"], 1)
         self.assertEqual(payload["elected"]["294653"]["round"], 2)
-        self.assertEqual(payload["details"]["ranking"]["295380"], {"rank": 1, "listPosition": None, "preferenceVotes": None, "ranked": False, "listId": "1832", "sourceUrl": REZULTATAI + "rez_pirm_l_1832.htm"})
+        self.assertEqual(payload["details"]["ranking"]["295380"], {"rank": 1, "listPosition": None, "preferenceVotes": None, "ranked": False, "listId": "1832", "sourceUrl": REZULTATAI + "rez_pirm_l_1832.htm", "listVotes": 45302, "listVotesSourceUrl": REZULTATAI + "rez_l_20.htm"})
 
     def test_members_page_rows(self) -> None:
         html = (RESULTS_DIR / "rezultatai__rez_isrinkti_l_20_1.htm").read_text(encoding="utf-8")
@@ -242,6 +242,8 @@ class Seimo2004AnketaParserTests(unittest.TestCase):
                     "numerisSarase": 1,
                     "koalicijosPartija": "Liberalų demokratų partija",
                     "numerisPartijosSarase": 1,
+                    "sarasoBalsai": 135807,
+                    "sarasoRezultatuSaltinis": REZULTATAI + "rez_l_20.htm",
                 },
                 "isrinktas": True,
                 "isrinktasKaip": "daugiamandate",

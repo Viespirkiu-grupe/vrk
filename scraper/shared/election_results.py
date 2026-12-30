@@ -325,6 +325,139 @@ def _percent_cell(value: str) -> float | None:
     return float(match.group(1).replace(",", ".")) if match else None
 
 
+def _set_places(rows: list[dict[str, Any]]) -> None:
+    """Standard competition ranking on the totals: ties share a place."""
+    totals = sorted((row["votes"] for row in rows if row["votes"] is not None), reverse=True)
+    for row in rows:
+        row["vieta"] = (totals.index(row["votes"]) + 1) if row["votes"] is not None else None
+
+
+#: A candidate's own results page, linked from their row of a single-winner
+#: race: mayors (2015), presidents (2009, 2014), Seimas districts (2004, 2005).
+#: Its number is a results id, issued anew for every round.
+RACE_ROW_PATTERN = re.compile(r"(?:rezultatai_(?:sav|prezidento)_kand|rezv_kand_apg_l_)\d+")
+
+
+def parse_race_table(html: str) -> dict[str, Any]:
+    """The candidates of a single-winner race and the printed total.
+
+    A row is `name [| nominator] | apylinkėse | paštu | iš viso | % nuo
+    galiojančių | % nuo dalyvavusių`, so the counts are the three cells from
+    the first number on. `total` is the "Iš viso" row under the candidates:
+    the valid ballots."""
+    rows: list[dict[str, Any]] = []
+    total = None
+    table = None
+    for anchor in BeautifulSoup(html, "lxml").find_all("a", href=RACE_ROW_PATTERN):
+        tr = anchor.find_parent("tr")
+        if tr is None or (table is not None and tr.find_parent("table") is not table):
+            continue
+        table = tr.find_parent("table")
+        cells = _row_texts(tr)
+        first = _first_count(cells)
+        rows.append(
+            {
+                "name": normalize_space(anchor.get_text(" ", strip=True)),
+                "votesPrecinct": int(cells[first]),
+                "votesPostal": int(cells[first + 1]),
+                "votes": int(cells[first + 2]),
+                "percentValid": _percent_cell(cells[first + 3]),
+            }
+        )
+    if table is not None:
+        for tr in table.find_all("tr"):
+            cells = _row_texts(tr)
+            if cells and cells[0].lower().startswith("iš viso") and cells[1:4] and all(c.isdigit() for c in cells[1:4]):
+                total = int(cells[3])
+                break
+    _set_places(rows)
+    return {"rows": rows, "total": total}
+
+
+def _row_texts(tr: Tag) -> list[str]:
+    return [normalize_space(cell.get_text(" ", strip=True)) for cell in tr.find_all(["td", "th"])]
+
+
+def _first_count(cells: list[str]) -> int:
+    """The index of the first of the three vote counts of a results row. The
+    first cell is a name or a list number, never a count."""
+    for index in range(1, len(cells) - 2):
+        if all(cell.isdigit() for cell in cells[index : index + 3]):
+            return index
+    raise ValueError(f"no vote counts in the results row {cells}")
+
+
+def _round_entry(row: dict[str, Any], round_number: int, url: str) -> dict[str, Any]:
+    """One round of a race as `details.votes[<id>].vienmandate` holds it."""
+    return {
+        "turas": round_number,
+        "balsadezese": row["votesPrecinct"],
+        "pastu": row["votesPostal"],
+        "isViso": row["votes"],
+        "procentai": row["percentValid"],
+        "vieta": row["vieta"],
+        "saltinis": url,
+    }
+
+
+def collect_race_votes(
+    votes: dict[str, dict[str, Any]],
+    race: dict[str, Any],
+    field: list[dict[str, Any]],
+    round_number: int,
+    url: str,
+) -> dict[str, list[Any]]:
+    """Join one round of one race onto `votes` by name within its own field:
+    the ids on these rows are the results tree's, not the candidates'.
+    Returns the rows that joined nobody and, where the candidates' votes do
+    not add up to the printed total, that disagreement."""
+    unresolved: list[Any] = []
+    for row in race["rows"]:
+        hit = resolve_name(row["name"], field)
+        if hit is None or not hit.get("vrkCandidateId"):
+            unresolved.append({"name": row["name"], "round": round_number, "sourceUrl": url})
+            continue
+        votes.setdefault(hit["vrkCandidateId"], {}).setdefault("vienmandate", []).append(
+            _round_entry(row, round_number, url)
+        )
+    found = sum(row["votes"] for row in race["rows"])
+    mismatches = [] if found == race["total"] else [{"expected": race["total"], "found": found, "sourceUrl": url}]
+    return {"unresolved": unresolved, "mismatches": mismatches}
+
+
+#: `details.votes[<id>]` keys that go into the record as they are.
+_VOTE_FIELDS = (
+    "porinkiminisNumerisSarase",
+    "pirmumoBalsai",
+    "reitingoBalai",
+    "pirmumoBalsuSaltinis",
+)
+_LIST_VOTE_FIELDS = ("sarasoBalsai", "sarasoRezultatuSaltinis")
+_ROUND_FIELDS = ("balsadezese", "pastu", "isViso", "procentai", "vieta", "saltinis")
+
+
+def apply_votes(candidacy: dict[str, Any], votes: dict[str, Any] | None) -> None:
+    """The candidate's vote counts, under the field names of the 2000-2004
+    records (issue #99): `pirmumoBalsai` with its post-election list number,
+    and `vienmandatesBalsai` (round one) / `vienmandatesBalsai2` (the runoff)
+    for a constituency, a mayor or a president. The list's own total goes into
+    the block that names the list, `tarybosNarys` or `daugiamandate`, and
+    beside the rest where the record has neither (issue #232)."""
+    if not votes:
+        return
+    list_block = next(
+        (candidacy[key] for key in ("tarybosNarys", "daugiamandate") if isinstance(candidacy.get(key), dict)),
+        candidacy,
+    )
+    for fields, target in ((_VOTE_FIELDS, candidacy), (_LIST_VOTE_FIELDS, list_block)):
+        for key in fields:
+            if votes.get(key) is not None:
+                target[key] = votes[key]
+    for row in votes.get("vienmandate") or []:
+        key = "vienmandatesBalsai2" if row.get("turas") == 2 else "vienmandatesBalsai"
+        candidacy[key] = {field: row.get(field) for field in _ROUND_FIELDS}
+
+
 def parse_seimo_district_page(html: str) -> dict[str, Any]:
     """Verdict and candidate rows of one constituency/round page.
 
@@ -367,10 +500,7 @@ def parse_seimo_district_page(html: str) -> dict[str, Any]:
                 "percentValid": _percent_cell(cells[4]) if len(cells) > 4 else None,
             }
         )
-    # Standard competition ranking on the totals: ties share a place.
-    totals = sorted((row["votes"] for row in rows if row["votes"] is not None), reverse=True)
-    for row in rows:
-        row["vieta"] = (totals.index(row["votes"]) + 1) if row["votes"] is not None else None
+    _set_places(rows)
     # Constituency heading: "Biržų - Kupiškio rinkimų apygarda" / "Nr. 48" appear in the page text.
     number_match = re.search(r"apygard[ao]s? Nr\.?\s*(\d+)|Nr\.\s*(\d+)", text)
     number = None
@@ -597,15 +727,7 @@ def collect_seimo_votes(
                     )
                     continue
                 votes.setdefault(vrk_id, {}).setdefault("vienmandate", []).append(
-                    {
-                        "turas": round_info["round"],
-                        "balsadezese": row["votesPrecinct"],
-                        "pastu": row["votesPostal"],
-                        "isViso": row["votes"],
-                        "procentai": row["percentValid"],
-                        "vieta": row["vieta"],
-                        "saltinis": round_info["sourceUrl"],
-                    }
+                    _round_entry(row, round_info["round"], round_info["sourceUrl"])
                 )
 
     in_sitemap = {entry["vrkCandidateId"] for entry in entries if entry.get("vrkCandidateId")}
@@ -676,6 +798,7 @@ def parse_municipality_results_page(html: str, url: str) -> dict[str, Any]:
                 "listId": match.group(2),
                 "rankingUrl": resolve_url(anchor["href"], url),
                 "mandates": _row_mandates(cells),
+                "votes": int(cells[_first_count(cells) + 2]),
             }
         )
     for anchor in soup.find_all("a", href=True):
@@ -686,11 +809,15 @@ def parse_municipality_results_page(html: str, url: str) -> dict[str, Any]:
         if tr is None:
             continue
         cells = [normalize_space(td.get_text(" ", strip=True)) for td in tr.find_all("td")]
+        first = _first_count(cells)
         individuals.append(
             {
                 "vrkCandidateId": match.group(1),
                 "name": normalize_space(anchor.get_text(" ", strip=True)),
                 "mandates": _row_mandates(cells),
+                "votesPrecinct": int(cells[first]),
+                "votesPostal": int(cells[first + 1]),
+                "votes": int(cells[first + 2]),
             }
         )
     mayoral_field: list[str] = []
@@ -705,11 +832,13 @@ def parse_municipality_results_page(html: str, url: str) -> dict[str, Any]:
     # whose last cell is the mandate column's total (individuals' seats
     # included, in 2011). The table is the one the ranking links live in.
     mandates_total = None
+    votes_total = None
     if results_table is not None:
         for tr in results_table.find_all("tr"):
-            cells = [normalize_space(td.get_text(" ", strip=True)) for td in tr.find_all("td")]
+            cells = _row_texts(tr)
             if cells and cells[0].lower().startswith("iš viso"):
                 mandates_total = _row_mandates([cell for cell in cells if cell])
+                votes_total = int(cells[_first_count(cells) + 2])
                 break
     if mandates_total is None:
         total_match = re.search(r"Iš viso:?\s*(?:\d[\d\s]*\s+){3}[\d,]+%\s+[\d,]+%\s+(\d+)", text)
@@ -720,6 +849,8 @@ def parse_municipality_results_page(html: str, url: str) -> dict[str, Any]:
         "mayoralField": list(dict.fromkeys(mayoral_field)),
         "mayorVerdictName": verdict,
         "listMandatesTotal": mandates_total,
+        "votesTotal": votes_total,
+        "mayoralRace": parse_race_table(html),
     }
 
 
@@ -824,7 +955,11 @@ def municipal_winners(
             "individuals": parsed["individuals"],
             "council": [],
             "listMandatesTotal": parsed["listMandatesTotal"],
+            "votesTotal": parsed["votesTotal"],
+            "mayoralRounds": [],
         }
+        if parsed["mayoralRace"]["rows"]:
+            record["mayoralRounds"].append({"round": 1, "sourceUrl": page["url"], "race": parsed["mayoralRace"]})
         if parsed["mayorVerdictName"]:
             record["mayor"] = {"name": parsed["mayorVerdictName"], "round": 1, "method": "verdict", "sourceUrl": page["url"]}
         else:
@@ -832,6 +967,9 @@ def municipal_winners(
             if second is not None:
                 second_html = fetch_page(results_dir, second["url"])
                 second_parsed = parse_municipality_results_page(second_html, second["url"])
+                record["mayoralRounds"].append(
+                    {"round": 2, "sourceUrl": second["url"], "race": second_parsed["mayoralRace"]}
+                )
                 if second_parsed["mayorVerdictName"]:
                     record["mayor"] = {
                         "name": second_parsed["mayorVerdictName"],
@@ -856,6 +994,7 @@ def municipal_winners(
                     "listName": list_info["listName"],
                     "listId": list_info["listId"],
                     "mandates": mandates,
+                    "votes": list_info["votes"],
                     "rankingUrl": list_info["rankingUrl"],
                     "rankedCandidates": len(ranking),
                     "electedIds": [row["vrkCandidateId"] for row in elected_rows],
@@ -1187,7 +1326,9 @@ def build_presidential_results(
     results_dir: Path,
     output_path: Path,
     results_page: str = "rinkimu_diena/rezultatai_isankstiniai2.html",
+    votes_pages: tuple[str, ...] = (),
 ) -> tuple[Path, dict[str, Any]]:
+    """`votes_pages` are the nationwide vote tables, one per round in order."""
     entries = load_sitemap_entries(sitemap_path)
     url = f"{tree_root(tree)}/{results_page}"
     text = page_text(fetch_page(results_dir, url))
@@ -1197,8 +1338,25 @@ def build_presidential_results(
     hit = resolve_name(winner_name, entries) if winner_name else None
     if hit is not None and hit.get("vrkCandidateId"):
         elected[hit["vrkCandidateId"]] = _winner_entry("prezidentas", url, "verdict", round=2 if "2" in results_page else 1)
-    stats = {"winnerName": winner_name, "winnersResolved": len(elected), "unresolved": 0 if elected else 1}
-    write_results(output_path, election_id, elected, stats, [url])
+    votes: dict[str, dict[str, Any]] = {}
+    unresolved_rows: list[dict[str, Any]] = []
+    mismatches: list[dict[str, Any]] = []
+    votes_urls = [f"{tree_root(tree)}/{page}" for page in votes_pages]
+    for round_number, votes_url in enumerate(votes_urls, start=1):
+        race = parse_race_table(fetch_page(results_dir, votes_url))
+        found = collect_race_votes(votes, race, entries, round_number, votes_url)
+        unresolved_rows.extend(found["unresolved"])
+        mismatches.extend(found["mismatches"])
+    stats = {
+        "winnerName": winner_name,
+        "winnersResolved": len(elected),
+        "unresolved": 0 if elected else 1,
+        "candidatesWithVotes": len(votes),
+        "voteRowsUnresolved": len(unresolved_rows),
+        "voteSumMismatches": len(mismatches),
+    }
+    details = {"votes": votes, "voteRowsUnresolved": unresolved_rows, "voteSumMismatches": mismatches}
+    write_results(output_path, election_id, elected, stats, list(dict.fromkeys([url, *votes_urls])), details)
     return output_path, stats
 
 
@@ -1231,6 +1389,7 @@ def build_municipal_results(
     elected: dict[str, dict[str, Any]] = {}
     votes: dict[str, dict[str, Any]] = {}
     vote_rows_unresolved: list[dict[str, Any]] = []
+    vote_mismatches: list[dict[str, Any]] = []
     per_municipality: list[dict[str, Any]] = []
     unresolved_mayors: list[dict[str, Any]] = []
     council_not_in_sitemap: list[dict[str, Any]] = []
@@ -1241,12 +1400,12 @@ def build_municipal_results(
             continue
         mayor_id = None
         annulment = annulments.get(muni["label"])
+        mayoral_field = [
+            entry for entry in entries
+            if (not has_roles or "meras" in (entry.get("roles") or []))
+            and _municipality_matches(entry.get("municipality"), muni["label"])
+        ]
         if muni["mayor"]:
-            mayoral_field = [
-                entry for entry in entries
-                if (not has_roles or "meras" in (entry.get("roles") or []))
-                and _municipality_matches(entry.get("municipality"), muni["label"])
-            ]
             hit = resolve_name(muni["mayor"]["name"], mayoral_field)
             if hit is None:
                 # Fall back to the ranking pages' own marker when it is unique.
@@ -1342,11 +1501,36 @@ def build_municipal_results(
                         )
                         continue
                     vrk_id = hit["vrkCandidateId"]
-                votes[vrk_id] = {
-                    "porinkiminisNumerisSarase": row["rank"],
-                    "pirmumoBalsai": row.get("preferenceVotes"),
-                    "pirmumoBalsuSaltinis": list_info["rankingUrl"],
-                }
+                votes.setdefault(vrk_id, {}).update(
+                    porinkiminisNumerisSarase=row["rank"],
+                    pirmumoBalsai=row.get("preferenceVotes"),
+                    pirmumoBalsuSaltinis=list_info["rankingUrl"],
+                    sarasoBalsai=list_info["votes"],
+                    sarasoRezultatuSaltinis=muni["sourceUrl"],
+                )
+        # A self-nominated individual (2011) stood on the ballot beside the
+        # lists: a whole vote, not a preference. They have no place, as they
+        # competed with lists; the page's share is of all who voted, so the
+        # share of valid ballots is computed.
+        for individual in muni["individuals"]:
+            if individual["vrkCandidateId"] not in by_id:
+                vote_rows_unresolved.append(
+                    {"municipality": muni["label"], **{k: individual[k] for k in ("name", "vrkCandidateId")}}
+                )
+                continue
+            share = round(100 * individual["votes"] / muni["votesTotal"], 2)
+            votes.setdefault(individual["vrkCandidateId"], {})["vienmandate"] = [
+                _round_entry({**individual, "percentValid": share, "vieta": None}, 1, muni["sourceUrl"])
+            ]
+        ballots = sum(row["votes"] for row in [*muni["lists"], *muni["individuals"]])
+        if muni["votesTotal"] is not None and ballots != muni["votesTotal"]:
+            vote_mismatches.append({"expected": muni["votesTotal"], "found": ballots, "sourceUrl": muni["sourceUrl"]})
+        for mayoral_round in muni["mayoralRounds"]:
+            found = collect_race_votes(
+                votes, mayoral_round["race"], mayoral_field, mayoral_round["round"], mayoral_round["sourceUrl"]
+            )
+            vote_rows_unresolved.extend({"municipality": muni["label"], **row} for row in found["unresolved"])
+            vote_mismatches.extend(found["mismatches"])
         derived_total = len(council_ids) + (1 if mayor_id else 0)
         # The mayor's seat is on top of the list mandates only where a mayor
         # was elected at all — the page then carries a mayoral field. 2011
@@ -1416,6 +1600,7 @@ def build_municipal_results(
         "annulledWinners": sum(1 for e in elected.values() if e.get("annulled")),
         "candidatesWithVotes": len(votes),
         "voteRowsUnresolved": len(vote_rows_unresolved),
+        "voteSumMismatches": len(vote_mismatches),
     }
     details = {
         "annulments": annulments,
@@ -1425,6 +1610,7 @@ def build_municipal_results(
         "seatCountMismatches": seat_mismatches,
         "votes": votes,
         "voteRowsUnresolved": vote_rows_unresolved,
+        "voteSumMismatches": vote_mismatches,
     }
     sources = [muni["sourceUrl"] for muni in walked["municipalities"]]
     write_results(output_path, election_id, elected, stats, sources, details)
@@ -1460,9 +1646,11 @@ def parse_municipality_results_page_2007(html: str, url: str) -> dict[str, Any]:
         cells = [normalize_space(td.get_text(" ", strip=True)) for td in tr.find_all("td")]
         lists.append(
             {
+                "listNumber": _int_cell(cells[0]),
                 "listName": normalize_space(anchor.get_text(" ", strip=True)),
                 "listId": match.group(2),
                 "mandates": _row_mandates(cells),
+                "votes": int(cells[_first_count(cells) + 2]),
             }
         )
     mandates_total = None
@@ -1533,6 +1721,11 @@ def build_municipal_mandates_results(
     seat_mismatches: list[dict[str, Any]] = []
     municipality_mismatches: list[dict[str, Any]] = []
     sources: list[str] = []
+    votes: dict[str, dict[str, Any]] = {}
+    lists_without_candidates: list[dict[str, Any]] = []
+    by_municipality: dict[Any, list[dict[str, Any]]] = {}
+    for entry in entries:
+        by_municipality.setdefault(entry.get("municipality"), []).append(entry)
     for page_url, label, match in find_links(index_html, index_url, MUNICIPAL_2007_DISTRICT_PATTERN):
         district_id = match.group(1)
         parsed = parse_municipality_results_page_2007(fetch_page(results_dir, page_url), page_url)
@@ -1560,6 +1753,25 @@ def build_municipal_mandates_results(
                 listName=winner["listName"],
                 rank=winner["rank"],
             )
+        # Each list's own votes, by the municipality and the list's number.
+        in_municipality = [
+            entry
+            for name, group in by_municipality.items()
+            if _municipality_matches(name, label)
+            for entry in group
+        ]
+        for list_info in parsed["lists"]:
+            on_list = [
+                entry["vrkCandidateId"]
+                for entry in in_municipality
+                if (entry.get("councilCandidacy") or {}).get("listNumber") == list_info["listNumber"]
+            ]
+            if not on_list:
+                lists_without_candidates.append({"municipality": label, **list_info})
+            for vrk_id in on_list:
+                votes.setdefault(vrk_id, {}).update(
+                    sarasoBalsai=list_info["votes"], sarasoRezultatuSaltinis=page_url
+                )
         list_mandates_sum = sum(lst["mandates"] or 0 for lst in parsed["lists"])
         muni_stats: dict[str, Any] = {
             "municipality": label,
@@ -1593,8 +1805,13 @@ def build_municipal_mandates_results(
             1 for m in per_municipality if "compositionMandates" in m and m["compositionMandates"] != m["listMandatesTotal"]
         ),
         "seats": count_stats(elected),
+        "candidatesWithListVotes": len(votes),
+        "candidatesWithoutListVotes": len(set(by_id) - set(votes)),
+        "listsWithoutCandidates": len(lists_without_candidates),
     }
     details = {
+        "votes": votes,
+        "listsWithoutCandidates": lists_without_candidates,
         "perMunicipality": per_municipality,
         "councilNotInSitemap": council_not_in_sitemap,
         "municipalityMismatches": municipality_mismatches,

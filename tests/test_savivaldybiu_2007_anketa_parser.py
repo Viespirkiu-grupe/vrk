@@ -48,6 +48,7 @@ class Savivaldybiu2007AnketaParserTests(unittest.TestCase):
         self.mileikiene = _parse("danute-mileikiene-3258")
 
     def test_records_carry_this_election_id_and_the_municipal_candidacy(self) -> None:
+        require(DEFAULT_RESULTS_PATH)
         self.assertEqual(ELECTION_ID, "2007-vasario-25-savivaldybiu")
         self.assertEqual(self.vysniauskas["electionId"], ELECTION_ID)
         self.assertEqual(self.vysniauskas["candidateId"], "arvydas-vysniauskas-7357")
@@ -58,7 +59,8 @@ class Savivaldybiu2007AnketaParserTests(unittest.TestCase):
         self.assertEqual(k["roles"], ["tarybos-narys"])
         self.assertEqual(
             k["tarybosNarys"],
-            {"partyList": "Lietuvos socialdemokratų partija", "listKind": "partija", "listNumber": 13, "listPosition": 1, "selfNominated": False},
+            {"partyList": "Lietuvos socialdemokratų partija", "listKind": "partija", "listNumber": 13, "listPosition": 1, "selfNominated": False,
+             "sarasoBalsai": 1213, "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/2007_savivaldybiu_tarybu_rinkimai/balsu_uz_partijas_skaiciavimas/rinkimu_apygardos/rapgpl_6835.html"},
         )
         # No mayor was elected directly in 2007.
         self.assertIsNone(k["meras"])

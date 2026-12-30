@@ -34,7 +34,7 @@ from scraper.shared.anketa_tabs import (
 )
 from scraper.shared.anomalies import build_anomaly_event
 from scraper.shared.deklaracijos import normalize_declaration, section_form
-from scraper.shared.election_results import ANKETA_ID_PATTERN, load_results_lookup
+from scraper.shared.election_results import ANKETA_ID_PATTERN, apply_votes, load_results_lookup
 from scraper.shared.files import load_candidate_index, write_candidate_record
 from scraper.shared.values import as_money
 
@@ -1577,26 +1577,6 @@ def _vrk_candidate_id(candidate_meta: dict[str, Any], candidate_source_url: str 
     return match.group(1) if match else None
 
 
-def _apply_votes(candidacy: dict[str, Any], votes: dict[str, Any]) -> None:
-    """The candidate's own vote counts, mirroring the pre-2005 field names
-    (issue #99): `pirmumoBalsai` with its post-election list number, and
-    `vienmandatesBalsai` (round one) / `vienmandatesBalsai2` (the runoff)
-    shaped exactly like the 2000-2004 records' blocks."""
-    for key in ("porinkiminisNumerisSarase", "pirmumoBalsai", "reitingoBalai", "pirmumoBalsuSaltinis"):
-        if votes.get(key) is not None:
-            candidacy[key] = votes[key]
-    for row in votes.get("vienmandate") or []:
-        target = "vienmandatesBalsai2" if row.get("turas") == 2 else "vienmandatesBalsai"
-        candidacy[target] = {
-            "balsadezese": row.get("balsadezese"),
-            "pastu": row.get("pastu"),
-            "isViso": row.get("isViso"),
-            "procentai": row.get("procentai"),
-            "vieta": row.get("vieta"),
-            "saltinis": row.get("saltinis"),
-        }
-
-
 def _apply_results(
     output_payload: dict[str, Any],
     candidate_meta: dict[str, Any],
@@ -1633,7 +1613,7 @@ def _apply_results(
         candidacy["isrinktas"] = False
     votes = votes_lookup.get(vrk_id) if vrk_id else None
     if votes:
-        _apply_votes(candidacy, votes)
+        apply_votes(candidacy, votes)
 
 
 def load_results(results_path: Path | None) -> dict[str, Any] | None:

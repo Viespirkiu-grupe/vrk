@@ -148,8 +148,8 @@ MUNICIPALITY_HTML = """
 <h3>Mero rinkimai</h3>
 <p>Rinkimų rezultatas: Mere išrinkta Nijolė DIRGINČIENĖ.</p>
 <table>
-<tr><td><a href="rezultatai_sav_kand77601_sav7761_1_1.html">Nijolė DIRGINČIENĖ</a></td><td>X</td><td>3476</td></tr>
-<tr><td><a href="rezultatai_sav_kand84012_sav7761_1_1.html">Apolinaras NICIUS</a></td><td>Y</td><td>2658</td></tr>
+<tr><td><a href="rezultatai_sav_kand77601_sav7761_1_1.html">Nijolė DIRGINČIENĖ</a></td><td>X</td><td>3000</td><td>476</td><td>3476</td><td>56,67%</td><td>55,00%</td></tr>
+<tr><td><a href="rezultatai_sav_kand84012_sav7761_1_1.html">Apolinaras NICIUS</a></td><td>Y</td><td>2300</td><td>358</td><td>2658</td><td>43,33%</td><td>42,00%</td></tr>
 </table>
 </body></html>
 """
@@ -208,6 +208,8 @@ class MunicipalPageTests(unittest.TestCase):
         self.assertEqual(parsed["mayorVerdictName"], "Nijolė DIRGINČIENĖ")
         self.assertEqual(parsed["mayoralField"], ["Nijolė DIRGINČIENĖ", "Apolinaras NICIUS"])
         self.assertEqual(parsed["listMandatesTotal"], 24)
+        self.assertEqual([l["votes"] for l in parsed["lists"]], [3623, 2708])
+        self.assertEqual(parsed["votesTotal"], 9479)
 
     def test_2011_page_has_individuals_plain_totals_and_no_mayor(self):
         parsed = parse_municipality_results_page(MUNICIPALITY_2011_HTML, "https://www.vrk.lt/statiniai/puslapiai/t/output_lt/rezultatai_daugiamand_apygardose/apygardos_rezultatai7131.html")
@@ -220,6 +222,11 @@ class MunicipalPageTests(unittest.TestCase):
         # still its last cell, read from the table rather than a regex over
         # the page text — which would otherwise pick up the turnout table.
         self.assertEqual(parsed["listMandatesTotal"], 51)
+        # The self-nominated have no link in the "Pirmumo balsai" cell; their
+        # votes are the whole ballot's, like a list's.
+        self.assertEqual(parsed["lists"][0]["votes"], 34136)
+        self.assertEqual([i["votes"] for i in parsed["individuals"]], [1408, 2745])
+        self.assertEqual(parsed["votesTotal"], 186240)
         self.assertEqual(parsed["mayoralField"], [])
         self.assertIsNone(parsed["mayorVerdictName"])
         # The 2015 page still reads the same way.
@@ -521,6 +528,27 @@ class BuiltResultsPins(unittest.TestCase):
         self.assertEqual(payload["elected"]["12711"]["municipality"], "57. Vilniaus miesto")
         self.assertEqual((payload["elected"]["9852"]["listName"], payload["elected"]["9852"]["rank"]), ("Darbo partija", 3))
         self.assertEqual(len(payload["sources"]), 60)
+        # Every candidate's list has its votes (issue #232).
+        self.assertEqual((stats["candidatesWithListVotes"], stats["candidatesWithoutListVotes"], stats["listsWithoutCandidates"]), (13422, 0, 0))
+
+    def test_the_council_and_mayoral_votes_add_up(self):
+        for election_id in [
+            "2011-vasario-27-savivaldybiu", "2015-kovo-1-savivaldybiu", "2015-birzelio-7-pakartotiniai-sirvintos-trakai",
+            "2015-birzelio-21-pakartotiniai-silutes", "2015-lapkricio-8-telsiu-mero", "2009-prezidento",
+        ]:
+            with self.subTest(election_id):
+                payload = _results(election_id)
+                self.assertEqual(payload["stats"]["voteSumMismatches"], 0)
+                votes = payload["details"]["votes"].values()
+                self.assertFalse(
+                    [v for v in votes if (v.get("pirmumoBalsai") or 0) > v.get("sarasoBalsai", 0)],
+                    "a candidate has more preference votes than their list has votes",
+                )
+        # The one row of 2011 that joins nobody: a candidate VRK's listing lacks.
+        self.assertEqual([r["name"] for r in _results("2011-vasario-27-savivaldybiu")["details"]["voteRowsUnresolved"]], ["Jonas SMALINSKAS"])
+        individuals = [v for v in _results("2011-vasario-27-savivaldybiu")["details"]["votes"].values() if "vienmandate" in v]
+        self.assertEqual(len(individuals), 143)
+        self.assertEqual({v["vienmandate"][0]["vieta"] for v in individuals}, {None})
 
     def test_2015_repeat_elections_and_telsiai(self):
         self.assertEqual(_results("2015-birzelio-7-pakartotiniai-sirvintos-trakai")["stats"]["seats"], {"meras": 2, "tarybos-narys": 24})

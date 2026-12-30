@@ -76,7 +76,8 @@ class Prezidento2009ResultsTests(unittest.TestCase):
         self.assertEqual(RESULTS_PAGE, "rezultatai_vienmand_apygardose/rezultatai_vienmand_apygardose1turas.html")
         payload = json.loads((SITEMAPS / f"{ELECTION_ID}.results.json").read_text(encoding="utf-8"))
         self.assertEqual(
-            payload["stats"], {"winnerName": "Dalia GRYBAUSKAITĖ", "winnersResolved": 1, "unresolved": 0}
+            payload["stats"], {"winnerName": "Dalia GRYBAUSKAITĖ", "winnersResolved": 1, "unresolved": 0,
+                               "candidatesWithVotes": 7, "voteRowsUnresolved": 0, "voteSumMismatches": 0}
         )
         self.assertEqual(list(payload["elected"]), ["24900"])
         self.assertEqual(payload["elected"]["24900"]["round"], 1)
@@ -113,6 +114,11 @@ class Prezidento2009AnketaParserTests(unittest.TestCase):
         self.assertNotIn("patiketiniai", self.grybauskaite["normalized"])
         self.assertNotIn("patiketiniai", self.grybauskaite["rawData"])
 
+    VOTES_URL = (
+        "https://www.vrk.lt/statiniai/puslapiai/2009_prezidento_rinkimai/output_lt"
+        "/rezultatai_vienmand_apygardose/rezultatai_vienmand_apygardose1turas.html"
+    )
+
     def test_top_level_fields_and_elected_join(self) -> None:
         require(DEFAULT_RESULTS_PATH)
         self.assertEqual(self.grybauskaite["electionId"], "2009-prezidento")
@@ -127,9 +133,18 @@ class Prezidento2009AnketaParserTests(unittest.TestCase):
                 "rezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/2009_prezidento_rinkimai"
                 "/output_lt/rezultatai_vienmand_apygardose/rezultatai_vienmand_apygardose1turas.html",
                 "rezultatuTuras": 1,
+                "vienmandatesBalsai": {
+                    "balsadezese": 851306,
+                    "pastu": 99101,
+                    "isViso": 950407,
+                    "procentai": 69.09,
+                    "vieta": 1,
+                    "saltinis": self.VOTES_URL,
+                },
             },
         )
-        self.assertEqual(self.butkevicius["kandidatavimas"], {"vrkCandidateId": "24890", "isrinktas": False})
+        loser = self.butkevicius["kandidatavimas"]
+        self.assertEqual((loser["isrinktas"], loser["vienmandatesBalsai"]["isViso"], loser["vienmandatesBalsai"]["vieta"]), (False, 162665, 2))
         self.assertEqual(self.grybauskaite_stats["anomalies"], [])
 
     def test_normalized_section_order_has_no_trustees(self) -> None:

@@ -195,6 +195,7 @@ def build_results(
     ]
 
     # Every list candidate's post-preference rank and preference votes.
+    list_votes = {row["listId"]: row["votes"] for row in list_rows}
     ranking: dict[str, dict[str, Any]] = {}
     bold_ids: set[str] = set()
     preference_urls: list[str] = []
@@ -215,6 +216,8 @@ def build_results(
                 "ranked": row["ranked"],
                 "listId": match.group(1),
                 "sourceUrl": url,
+                "listVotes": list_votes[match.group(1)],
+                "listVotesSourceUrl": list_results_url,
             }
             if row["mandate"]:
                 bold_ids.add(row["vrkCandidateId"])

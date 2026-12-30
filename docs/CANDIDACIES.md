@@ -77,19 +77,35 @@ sqlite3 dist/vrk.sqlite "SELECT election_id, AVG(education_higher)
   counts mayoral candidates who won only a council seat. 2015 has 57 elected
   mayors because three races were re-run in June.
 
-**Electoral result** (26 elections carry votes).
+**Electoral result.**
 
 - `preference_votes` — the candidate's votes on the list;
   `preference_votes_measure` is `pirmumo-balsai`, or `teigiami-balsai` on
   `1996-spalio-20-seimo` (positive votes under a points system).
-- `list_votes` — the list's total (2000 and 2002 municipal only).
+- `list_votes` — the whole list's votes, in the municipality or the country.
+  The same number stands on every candidate of the list: never sum it.
 - `constituency_votes`, `constituency_round` (1 or 2), `constituency_place`,
   `constituency_votes_pct` (of valid ballots) — the single-winner race's last
-  round contested; the whole country for a presidential candidate.
+  round contested: a Seimas constituency, a municipality for a mayor, the
+  whole country for a presidential candidate. The 143 self-nominated
+  candidates of the 2011 councils have their votes here and no place, as they
+  competed with the lists.
 - `votes_source` — the VRK page the figures came from.
+- `votes_missing` — why a candidacy has neither `preference_votes` nor
+  `constituency_votes`. A zero in those columns is a real count: nobody voted
+  for the candidate.
 
-Other elections' vote columns are empty and their baseline rows say
-`parser-gap`: VRK publishes those results on pages the corpus does not read.
+| `votes_missing` | meaning |
+|---|---|
+| `tik-saraso-balsai` | the councils of 1997: VRK published the lists' votes only |
+| `nepaskelbta` | five municipalities of 2000 whose results per candidate are not in VRK's archive |
+| `sarasas-nereitinguotas` | the list asked not to be ranked, so no preference votes were counted (Centro sąjunga in 2000, LLRA in 2004) |
+| `tuscias-langelis` | the results page gives the final place and leaves the votes blank (2000 and 2002) |
+| `balsai-negaliojantys` | VRK voided the candidate's votes (2015) |
+| `rinkimai-neivyko` | the election did not take place |
+
+Elections whose votes are not read yet have empty vote columns and no reason;
+their baseline rows say `parser-gap`.
 
 **Education** (`scraper/shared/education.py`).
 

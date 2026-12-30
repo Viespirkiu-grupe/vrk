@@ -788,6 +788,9 @@ def _apply_ranking(
     candidacy["porinkiminisNumerisSarase"] = row.get("rank")
     candidacy["pirmumoBalsai"] = row.get("preferenceVotes")
     candidacy["pirmumoBalsuSaltinis"] = row.get("sourceUrl")
+    if row.get("listVotes") is not None and isinstance(candidacy.get("daugiamandate"), dict):
+        candidacy["daugiamandate"]["sarasoBalsai"] = row["listVotes"]
+        candidacy["daugiamandate"]["sarasoRezultatuSaltinis"] = row.get("listVotesSourceUrl")
 
 
 def parse_anketa_samples(
