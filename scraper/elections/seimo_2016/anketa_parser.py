@@ -349,7 +349,9 @@ def parse_anketa_sample(
         **({"candidateNote": candidate_note} if candidate_note else {}),
         # Elected status exists on these pages only as the profile's prose
         # note; the derived flag pair keeps it queryable (issue #100).
-        "kandidatavimas": candidacy_from_elected_note(normalized["profilis"].get("pastaba")),
+        "kandidatavimas": candidacy_from_elected_note(
+            normalized["profilis"].get("pastaba"), ELECTION_ID, candidate_source_url
+        ),
         "source": {
             "candidateSourceUrl": candidate_source_url,
         },

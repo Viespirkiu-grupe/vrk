@@ -1,0 +1,135 @@
+{
+"header": {
+  "resource": "mobRezultVrt",
+  "date": "2016-10-31 14:24:45+0200",
+  "hash": "634726931"
+},
+"data": [
+  {
+    "rpg_id": "0",
+    "id": "26098",
+    "balsadezeje_taip": "56769",
+    "pastu_taip": "11048",
+    "viso_taip": "67817",
+    "proc_taip": "5.33",
+    "tipas": "D"
+  },
+  {
+    "rpg_id": "0",
+    "id": "26092",
+    "balsadezeje_taip": "48939",
+    "pastu_taip": "10681",
+    "viso_taip": "59620",
+    "proc_taip": "4.68",
+    "tipas": "D"
+  },
+  {
+    "rpg_id": "0",
+    "id": "26648",
+    "balsadezeje_taip": "5765",
+    "pastu_taip": "1102",
+    "viso_taip": "6867",
+    "proc_taip": "0.54",
+    "tipas": "D"
+  },
+  {
+    "rpg_id": "0",
+    "id": "26090",
+    "balsadezeje_taip": "60028",
+    "pastu_taip": "9782",
+    "viso_taip": "69810",
+    "proc_taip": "5.48",
+    "tipas": "D"
+  },
+  {
+    "rpg_id": "0",
+    "id": "26124",
+    "balsadezeje_taip": "21861",
+    "pastu_taip": "2866",
+    "viso_taip": "24727",
+    "proc_taip": "1.94",
+    "tipas": "D"
+  },
+  {
+    "rpg_id": "0",
+    "id": "26324",
+    "balsadezeje_taip": "11188",
+    "pastu_taip": "1663",
+    "viso_taip": "12851",
+    "proc_taip": "1.01",
+    "tipas": "D"
+  },
+  {
+    "rpg_id": "0",
+    "id": "26406",
+    "balsadezeje_taip": "19738",
+    "pastu_taip": "2228",
+    "viso_taip": "21966",
+    "proc_taip": "1.72",
+    "tipas": "D"
+  },
+  {
+    "rpg_id": "0",
+    "id": "26644",
+    "balsadezeje_taip": "68812",
+    "pastu_taip": "8302",
+    "viso_taip": "77114",
+    "proc_taip": "6.06",
+    "tipas": "D"
+  },
+  {
+    "rpg_id": "0",
+    "id": "26096",
+    "balsadezeje_taip": "242835",
+    "pastu_taip": "31273",
+    "viso_taip": "274108",
+    "proc_taip": "21.53",
+    "tipas": "D"
+  },
+  {
+    "rpg_id": "0",
+    "id": "26084",
+    "balsadezeje_taip": "98506",
+    "pastu_taip": "16855",
+    "viso_taip": "115361",
+    "proc_taip": "9.06",
+    "tipas": "D"
+  },
+  {
+    "rpg_id": "0",
+    "id": "26086",
+    "balsadezeje_taip": "233285",
+    "pastu_taip": "42990",
+    "viso_taip": "276275",
+    "proc_taip": "21.7",
+    "tipas": "D"
+  },
+  {
+    "rpg_id": "0",
+    "id": "26094",
+    "balsadezeje_taip": "157114",
+    "pastu_taip": "26483",
+    "viso_taip": "183597",
+    "proc_taip": "14.42",
+    "tipas": "D"
+  },
+  {
+    "rpg_id": "0",
+    "id": "26088",
+    "balsadezeje_taip": "2995",
+    "pastu_taip": "503",
+    "viso_taip": "3498",
+    "proc_taip": "0.27",
+    "tipas": "D"
+  },
+  {
+    "rpg_id": "0",
+    "id": "26208",
+    "balsadezeje_taip": "23497",
+    "pastu_taip": "3777",
+    "viso_taip": "27274",
+    "proc_taip": "2.14",
+    "tipas": "D"
+  }
+]
+}

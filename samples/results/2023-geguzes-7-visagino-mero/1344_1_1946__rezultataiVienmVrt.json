@@ -1,0 +1,74 @@
+{
+"header": {
+  "resource": "rezultataiVienmVrt",
+  "date": "2023-05-12 11:37:11+0300",
+  "hash": "-611745411"
+},
+"data": {
+  "bendraInfo": {
+    "apygardu_viso": "1",
+    "apylinkiu_viso": "16",
+    "apygardu_sk_pateike": "1",
+    "apylinkiu_sk_pateike": "16",
+    "viso_rinkeju": "17382",
+    "viso_rinkeju_d": "0",
+    "viso_dalyvavo": "8145",
+    "viso_dalyvavo_proc": "46.86",
+    "negaliojanciu": "86",
+    "negaliojanciu_proc": "1.06",
+    "galiojanciu": "8059",
+    "galiojanciu_proc": "98.94",
+    "viso_dalyvavo_d": "0",
+    "viso_dalyvavo_proc_d": "0",
+    "negaliojanciu_d": "0",
+    "negaliojanciu_proc_d": "0",
+    "galiojanciu_d": "0",
+    "galiojanciu_proc_d": "0",
+    "ar_rodyti_daugiamand": "N"
+  },
+  "isrinkti": [
+    {
+      "kandidatas": "Erlandas GALAGUZ",
+      "apygarda": "59. Visagino",
+      "iskele": "Lietuvos valstiečių ir žaliųjų sąjunga",
+      "rknd_id": "2435245",
+      "rpg_id": "22226",
+      "rpg_numeris": "59",
+      "ar_uzsienio": "N"
+    }
+  ],
+  "dalyvausPakartotiniame": [],
+  "biuleteniai": [
+    {
+      "apygarda_en": "59. Visagino",
+      "apylinkiu_sk": "16",
+      "apylinkiu_pateike_sk": "16",
+      "viso_rinkeju": "17382",
+      "viso_dalyvavo": "8145",
+      "viso_dalyvavo_proc": "46.86",
+      "negaliojanciu": "86",
+      "negaliojanciu_proc": "1.06",
+      "galiojanciu": "8059",
+      "galiojanciu_proc": "98.94",
+      "rt_id": "1946",
+      "rpg_id": "22226",
+      "db_proc_rikiavimui": "8059",
+      "db_numeris_rikiavimui": "59",
+      "ar_uzsienio": "N"
+    },
+    {
+      "apygarda": "Iš viso",
+      "apygarda_en": "Total",
+      "apylinkiu_sk": "16",
+      "apylinkiu_pateike_sk": "16",
+      "viso_rinkeju": "17382",
+      "viso_dalyvavo": "8145",
+      "viso_dalyvavo_proc": "46.86",
+      "negaliojanciu": "86",
+      "negaliojanciu_proc": "1.06",
+      "galiojanciu": "8059",
+      "galiojanciu_proc": "98.94"
+    }
+  ]
+}
+}

@@ -233,6 +233,25 @@ class ModernCard(unittest.TestCase):
                 self.assertIsNone(answer["pirmumo-balsai"])
                 self.assertIsNone(answer["balsu-saltinis"])
 
+    def test_the_votes_of_2016_on_and_the_list_total_at_the_root(self):
+        answer = kandidatura(
+            {
+                "kandidatavimas": {
+                    "isrinktas": False,
+                    "pirmumoBalsai": 91526,
+                    "pirmumoBalsuSaltinis": "https://list",
+                    "sarasoBalsai": 240503,
+                    "sarasoRezultatuSaltinis": "https://lists",
+                    "vienmandatesBalsai": {"isViso": 318, "procentai": 2.05, "vieta": 9, "saltinis": "https://race"},
+                },
+                "normalized": {},
+            },
+            "seimo",
+        )
+        self.assertEqual((answer["pirmumo-balsai"], answer["sarasas-balsai"]), (91526, 240503))
+        self.assertEqual((answer["apygardos-balsai"], answer["apygardos-procentai"]), (318, 2.05))
+        self.assertEqual(answer["balsu-saltinis"], "https://list")
+
 
 class Municipal2019(unittest.TestCase):
     RECORD = {

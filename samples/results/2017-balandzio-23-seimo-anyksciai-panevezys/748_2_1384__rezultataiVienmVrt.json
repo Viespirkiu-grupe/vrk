@@ -1,0 +1,60 @@
+{
+"header": {
+  "resource": "rezultataiVienmVrt",
+  "date": "2017-05-10 16:35:08+0300",
+  "hash": "466927668"
+},
+"data": {
+  "bendraInfo": {
+    "apygardu_viso": "1",
+    "apylinkiu_viso": "46",
+    "apygardu_sk_pateike": "1",
+    "apylinkiu_sk_pateike": "46",
+    "viso_rinkeju": "31864",
+    "viso_dalyvavo": "7751",
+    "viso_dalyvavo_proc": "24.33",
+    "negaliojanciu": "159",
+    "negaliojanciu_proc": "2.05",
+    "galiojanciu": "7592",
+    "galiojanciu_proc": "97.95"
+  },
+  "isrinkti": [
+    {
+      "kandidatas": "ANTANAS BAURA",
+      "apygarda": "49. Anykščių-Panevėžio",
+      "iskele": "Lietuvos valstiečių ir žaliųjų sąjunga",
+      "rknd_id": "1106688",
+      "rpg_id": "19090",
+      "rpg_numeris": "49"
+    }
+  ],
+  "biuleteniai": [
+    {
+      "apylinkiu_sk": "46",
+      "apylinkiu_pateike_sk": "46",
+      "viso_rinkeju": "31864",
+      "viso_dalyvavo": "7751",
+      "viso_dalyvavo_proc": "24.33",
+      "negaliojanciu": "159",
+      "negaliojanciu_proc": "2.05",
+      "galiojanciu": "7592",
+      "galiojanciu_proc": "97.95",
+      "rt_id": "1384",
+      "rpg_id": "19090"
+    },
+    {
+      "apygarda": "Iš viso:",
+      "apylinkiu_sk": "46",
+      "apylinkiu_pateike_sk": "46",
+      "viso_rinkeju": "31864",
+      "viso_dalyvavo": "7751",
+      "viso_dalyvavo_proc": "24.33",
+      "negaliojanciu": "159",
+      "negaliojanciu_proc": "2.05",
+      "galiojanciu": "7592",
+      "galiojanciu_proc": "97.95",
+      "rt_id": "1384"
+    }
+  ]
+}
+}

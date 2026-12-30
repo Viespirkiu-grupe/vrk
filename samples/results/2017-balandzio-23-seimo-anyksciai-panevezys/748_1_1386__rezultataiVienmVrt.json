@@ -1,0 +1,71 @@
+{
+"header": {
+  "resource": "rezultataiVienmVrt",
+  "date": "2017-04-28 13:38:06+0300",
+  "hash": "991372478"
+},
+"data": {
+  "bendraInfo": {
+    "apygardu_viso": "1",
+    "apylinkiu_viso": "46",
+    "apygardu_sk_pateike": "1",
+    "apylinkiu_sk_pateike": "46",
+    "viso_rinkeju": "31882",
+    "viso_dalyvavo": "9431",
+    "viso_dalyvavo_proc": "29.58",
+    "negaliojanciu": "140",
+    "negaliojanciu_proc": "1.48",
+    "galiojanciu": "9291",
+    "galiojanciu_proc": "98.52"
+  },
+  "isrinkti": [],
+  "dalyvausPakartotiniame": [
+    {
+      "kandidatas": "ANTANAS BAURA",
+      "apygarda": "49. Anykščių-Panevėžio",
+      "iskele": "Lietuvos valstiečių ir žaliųjų sąjunga",
+      "is_viso": "3084",
+      "proc_nuo_gal_biul": "33.19",
+      "rknd_id": "1106688",
+      "rpg_id": "19090"
+    },
+    {
+      "kandidatas": "KRISTUPAS AUGUSTAS KRIVICKAS",
+      "apygarda": "49. Anykščių-Panevėžio",
+      "iskele": "Lietuvos centro partija",
+      "is_viso": "1711",
+      "proc_nuo_gal_biul": "18.42",
+      "rknd_id": "1106670",
+      "rpg_id": "19090"
+    }
+  ],
+  "biuleteniai": [
+    {
+      "apylinkiu_sk": "46",
+      "apylinkiu_pateike_sk": "46",
+      "viso_rinkeju": "31882",
+      "viso_dalyvavo": "9431",
+      "viso_dalyvavo_proc": "29.58",
+      "negaliojanciu": "140",
+      "negaliojanciu_proc": "1.48",
+      "galiojanciu": "9291",
+      "galiojanciu_proc": "98.52",
+      "rt_id": "1386",
+      "rpg_id": "19090"
+    },
+    {
+      "apygarda": "Iš viso:",
+      "apylinkiu_sk": "46",
+      "apylinkiu_pateike_sk": "46",
+      "viso_rinkeju": "31882",
+      "viso_dalyvavo": "9431",
+      "viso_dalyvavo_proc": "29.58",
+      "negaliojanciu": "140",
+      "negaliojanciu_proc": "1.48",
+      "galiojanciu": "9291",
+      "galiojanciu_proc": "98.52",
+      "rt_id": "1386"
+    }
+  ]
+}
+}

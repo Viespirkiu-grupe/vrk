@@ -1,0 +1,70 @@
+{
+"header": {
+  "resource": "rezultataiVienmVrt",
+  "date": "2018-09-20 13:50:46+0300",
+  "hash": "666288206"
+},
+"data": {
+  "bendraInfo": {
+    "apygardu_viso": "1",
+    "apylinkiu_viso": "40",
+    "apygardu_sk_pateike": "1",
+    "apylinkiu_sk_pateike": "40",
+    "viso_rinkeju": "31076",
+    "viso_dalyvavo": "9289",
+    "viso_dalyvavo_proc": "29.89",
+    "negaliojanciu": "299",
+    "negaliojanciu_proc": "3.22",
+    "galiojanciu": "8990",
+    "galiojanciu_proc": "96.78"
+  },
+  "isrinkti": [],
+  "dalyvausPakartotiniame": [
+    {
+      "kandidatas": "MINDAUGAS BASTYS",
+      "apygarda": "64. Zanavykų",
+      "is_viso": "1806",
+      "proc_nuo_gal_biul": "20.09",
+      "rknd_id": "2399845",
+      "rpg_id": "19590"
+    },
+    {
+      "kandidatas": "IRENA HAASE",
+      "apygarda": "64. Zanavykų",
+      "iskele": "Tėvynės sąjunga-Lietuvos krikščionys demokratai",
+      "is_viso": "3146",
+      "proc_nuo_gal_biul": "34.99",
+      "rknd_id": "2399846",
+      "rpg_id": "19590"
+    }
+  ],
+  "biuleteniai": [
+    {
+      "apylinkiu_sk": "40",
+      "apylinkiu_pateike_sk": "40",
+      "viso_rinkeju": "31076",
+      "viso_dalyvavo": "9289",
+      "viso_dalyvavo_proc": "29.89",
+      "negaliojanciu": "299",
+      "negaliojanciu_proc": "3.22",
+      "galiojanciu": "8990",
+      "galiojanciu_proc": "96.78",
+      "rt_id": "1466",
+      "rpg_id": "19590"
+    },
+    {
+      "apygarda": "Iš viso:",
+      "apylinkiu_sk": "40",
+      "apylinkiu_pateike_sk": "40",
+      "viso_rinkeju": "31076",
+      "viso_dalyvavo": "9289",
+      "viso_dalyvavo_proc": "29.89",
+      "negaliojanciu": "299",
+      "negaliojanciu_proc": "3.22",
+      "galiojanciu": "8990",
+      "galiojanciu_proc": "96.78",
+      "rt_id": "1466"
+    }
+  ]
+}
+}

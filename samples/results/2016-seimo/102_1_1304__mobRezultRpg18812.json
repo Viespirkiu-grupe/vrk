@@ -1,0 +1,207 @@
+{
+"header": {
+  "resource": "mobRezultRpg18812",
+  "date": "2016-10-31 14:24:45+0200",
+  "hash": "-85017301"
+},
+"data": [
+  {
+    "rpg_id": "18812",
+    "id": "26124",
+    "balsadezeje_taip": "265",
+    "pastu_taip": "49",
+    "viso_taip": "314",
+    "proc_taip": "1.87",
+    "tipas": "D"
+  },
+  {
+    "rpg_id": "18812",
+    "id": "26090",
+    "balsadezeje_taip": "31",
+    "pastu_taip": "7",
+    "viso_taip": "38",
+    "proc_taip": "0.23",
+    "tipas": "D"
+  },
+  {
+    "rpg_id": "18812",
+    "id": "26092",
+    "balsadezeje_taip": "1350",
+    "pastu_taip": "300",
+    "viso_taip": "1650",
+    "proc_taip": "9.82",
+    "tipas": "D"
+  },
+  {
+    "rpg_id": "18812",
+    "id": "26096",
+    "balsadezeje_taip": "3118",
+    "pastu_taip": "542",
+    "viso_taip": "3660",
+    "proc_taip": "21.79",
+    "tipas": "D"
+  },
+  {
+    "rpg_id": "18812",
+    "id": "26098",
+    "balsadezeje_taip": "1016",
+    "pastu_taip": "248",
+    "viso_taip": "1264",
+    "proc_taip": "7.52",
+    "tipas": "D"
+  },
+  {
+    "rpg_id": "18812",
+    "id": "26208",
+    "balsadezeje_taip": "355",
+    "pastu_taip": "163",
+    "viso_taip": "518",
+    "proc_taip": "3.08",
+    "tipas": "D"
+  },
+  {
+    "rpg_id": "18812",
+    "id": "26644",
+    "balsadezeje_taip": "859",
+    "pastu_taip": "165",
+    "viso_taip": "1024",
+    "proc_taip": "6.1",
+    "tipas": "D"
+  },
+  {
+    "rpg_id": "18812",
+    "id": "26086",
+    "balsadezeje_taip": "2429",
+    "pastu_taip": "760",
+    "viso_taip": "3189",
+    "proc_taip": "18.98",
+    "tipas": "D"
+  },
+  {
+    "rpg_id": "18812",
+    "id": "26324",
+    "balsadezeje_taip": "130",
+    "pastu_taip": "21",
+    "viso_taip": "151",
+    "proc_taip": "0.9",
+    "tipas": "D"
+  },
+  {
+    "rpg_id": "18812",
+    "id": "26406",
+    "balsadezeje_taip": "153",
+    "pastu_taip": "28",
+    "viso_taip": "181",
+    "proc_taip": "1.08",
+    "tipas": "D"
+  },
+  {
+    "rpg_id": "18812",
+    "id": "26088",
+    "balsadezeje_taip": "31",
+    "pastu_taip": "7",
+    "viso_taip": "38",
+    "proc_taip": "0.23",
+    "tipas": "D"
+  },
+  {
+    "rpg_id": "18812",
+    "id": "26648",
+    "balsadezeje_taip": "73",
+    "pastu_taip": "18",
+    "viso_taip": "91",
+    "proc_taip": "0.54",
+    "tipas": "D"
+  },
+  {
+    "rpg_id": "18812",
+    "id": "26094",
+    "balsadezeje_taip": "2573",
+    "pastu_taip": "591",
+    "viso_taip": "3164",
+    "proc_taip": "18.84",
+    "tipas": "D"
+  },
+  {
+    "rpg_id": "18812",
+    "id": "26084",
+    "balsadezeje_taip": "590",
+    "pastu_taip": "185",
+    "viso_taip": "775",
+    "proc_taip": "4.61",
+    "tipas": "D"
+  },
+  {
+    "rpg_id": "18812",
+    "id": "1103506",
+    "balsadezeje_taip": "416",
+    "pastu_taip": "168",
+    "viso_taip": "584",
+    "proc_taip": "3.48",
+    "tipas": "V"
+  },
+  {
+    "rpg_id": "18812",
+    "id": "1098520",
+    "balsadezeje_taip": "2652",
+    "pastu_taip": "520",
+    "viso_taip": "3172",
+    "proc_taip": "18.89",
+    "tipas": "V"
+  },
+  {
+    "rpg_id": "18812",
+    "id": "1102508",
+    "balsadezeje_taip": "2092",
+    "pastu_taip": "441",
+    "viso_taip": "2533",
+    "proc_taip": "15.09",
+    "tipas": "V"
+  },
+  {
+    "rpg_id": "18812",
+    "id": "1103782",
+    "balsadezeje_taip": "2828",
+    "pastu_taip": "603",
+    "viso_taip": "3431",
+    "proc_taip": "20.44",
+    "tipas": "V"
+  },
+  {
+    "rpg_id": "18812",
+    "id": "1104570",
+    "balsadezeje_taip": "400",
+    "pastu_taip": "77",
+    "viso_taip": "477",
+    "proc_taip": "2.84",
+    "tipas": "V"
+  },
+  {
+    "rpg_id": "18812",
+    "id": "1100652",
+    "balsadezeje_taip": "1794",
+    "pastu_taip": "371",
+    "viso_taip": "2165",
+    "proc_taip": "12.9",
+    "tipas": "V"
+  },
+  {
+    "rpg_id": "18812",
+    "id": "1104160",
+    "balsadezeje_taip": "1917",
+    "pastu_taip": "656",
+    "viso_taip": "2573",
+    "proc_taip": "15.33",
+    "tipas": "V"
+  },
+  {
+    "rpg_id": "18812",
+    "id": "1102802",
+    "balsadezeje_taip": "838",
+    "pastu_taip": "237",
+    "viso_taip": "1075",
+    "proc_taip": "6.4",
+    "tipas": "V"
+  }
+]
+}

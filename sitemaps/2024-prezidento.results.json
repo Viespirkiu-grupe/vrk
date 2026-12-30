@@ -1,0 +1,149 @@
+{
+  "electionId": "2024-prezidento",
+  "generatedAt": "2026-12-30T00:03:05+00:00",
+  "sources": [
+    "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1504/1/2070/rezultatai/rezultataiVienmVrt.json",
+    "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1504/1/2070/rezultatai/mobRezultVrt.json",
+    "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1504/2/2068/rezultatai/rezultataiVienmVrt.json",
+    "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1504/2/2068/rezultatai/mobRezultVrt.json"
+  ],
+  "stats": {
+    "candidates": 8,
+    "races": 2,
+    "lists": 0,
+    "candidatesWithVotes": 8,
+    "candidatesWithoutVotes": 0,
+    "votesUnresolved": 0,
+    "racesNotHeld": 0,
+    "mismatches": 0
+  },
+  "elected": {},
+  "votesOnly": true,
+  "details": {
+    "votes": {
+      "2435325": {
+        "vienmandate": [
+          {
+            "turas": 1,
+            "balsadezese": 90256,
+            "pastu": 14999,
+            "isViso": 105255,
+            "procentai": 7.37,
+            "vieta": 5,
+            "saltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1504/1/2070/rezultatai/mobRezultVrt.json"
+          }
+        ]
+      },
+      "2435326": {
+        "vienmandate": [
+          {
+            "turas": 1,
+            "balsadezese": 495505,
+            "pastu": 137306,
+            "isViso": 632811,
+            "procentai": 44.3,
+            "vieta": 1,
+            "saltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1504/1/2070/rezultatai/mobRezultVrt.json"
+          },
+          {
+            "turas": 2,
+            "balsadezese": 687529,
+            "pastu": 199345,
+            "isViso": 886874,
+            "procentai": 75.29,
+            "vieta": 1,
+            "saltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1504/2/2068/rezultatai/mobRezultVrt.json"
+          }
+        ]
+      },
+      "2435327": {
+        "vienmandate": [
+          {
+            "turas": 1,
+            "balsadezese": 112582,
+            "pastu": 20017,
+            "isViso": 132599,
+            "procentai": 9.28,
+            "vieta": 4,
+            "saltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1504/1/2070/rezultatai/mobRezultVrt.json"
+          }
+        ]
+      },
+      "2435328": {
+        "vienmandate": [
+          {
+            "turas": 1,
+            "balsadezese": 14228,
+            "pastu": 5538,
+            "isViso": 19766,
+            "procentai": 1.38,
+            "vieta": 8,
+            "saltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1504/1/2070/rezultatai/mobRezultVrt.json"
+          }
+        ]
+      },
+      "2435329": {
+        "vienmandate": [
+          {
+            "turas": 1,
+            "balsadezese": 15114,
+            "pastu": 4791,
+            "isViso": 19905,
+            "procentai": 1.39,
+            "vieta": 7,
+            "saltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1504/1/2070/rezultatai/mobRezultVrt.json"
+          }
+        ]
+      },
+      "2435331": {
+        "vienmandate": [
+          {
+            "turas": 1,
+            "balsadezese": 210563,
+            "pastu": 78211,
+            "isViso": 288774,
+            "procentai": 20.22,
+            "vieta": 2,
+            "saltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1504/1/2070/rezultatai/mobRezultVrt.json"
+          },
+          {
+            "turas": 2,
+            "balsadezese": 207908,
+            "pastu": 83146,
+            "isViso": 291054,
+            "procentai": 24.71,
+            "vieta": 2,
+            "saltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1504/2/2068/rezultatai/mobRezultVrt.json"
+          }
+        ]
+      },
+      "2435333": {
+        "vienmandate": [
+          {
+            "turas": 1,
+            "balsadezese": 37848,
+            "pastu": 13569,
+            "isViso": 51417,
+            "procentai": 3.6,
+            "vieta": 6,
+            "saltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1504/1/2070/rezultatai/mobRezultVrt.json"
+          }
+        ]
+      },
+      "2435334": {
+        "vienmandate": [
+          {
+            "turas": 1,
+            "balsadezese": 146804,
+            "pastu": 31059,
+            "isViso": 177863,
+            "procentai": 12.45,
+            "vieta": 3,
+            "saltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1504/1/2070/rezultatai/mobRezultVrt.json"
+          }
+        ]
+      }
+    },
+    "withoutVotes": []
+  }
+}

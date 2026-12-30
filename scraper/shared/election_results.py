@@ -48,6 +48,10 @@ election that the parse stage joins on. Four page families:
   composition page (``lt/savivaldybes/rapg_<ID>``, a 2010 snapshot) are
   the cross-checks.
 
+The elections from 2016 on need no elected status from the results pages: the
+candidate page says it. Their results files add votes only and say so with
+``votesOnly`` (issue #232; the last section of this module).
+
 Every derivation carries its source URL and method, and every builder
 reports reconciliation stats; a result set with unresolved winners or a
 seat-count mismatch is a finding, not a shippable file.
@@ -57,11 +61,12 @@ from __future__ import annotations
 
 from collections import Counter
 from datetime import datetime, timezone
+from functools import lru_cache
 import json
 from pathlib import Path
 import re
 import time
-from typing import Any
+from typing import Any, Callable, NamedTuple
 import unicodedata
 from urllib.parse import urljoin
 
@@ -96,8 +101,8 @@ COMPOSITION_PATTERN = re.compile(r"rapg_(\d+)\.html$")
 SELF_NOMINATED_RESULT_PATTERN = re.compile(r"savkand(\d+)_gauti_balsai_apygardoje\d+\.html$")
 MAYOR_ELECT_MARKER = "išrinktas(-a) meru(-e)"
 
-# The 2016-2025 candidate pages publish no results tree the scraper walks;
-# their only elected signal is the profile's prose note ("Išrinktas pagal
+# The 2016-2025 results files give votes only (see "Votes only" below); the
+# only elected signal of those years is the profile's prose note ("Išrinktas pagal
 # sąrašą", "Išrinkta vienmandatėje Zanavykų (Nr.64) apygardoje II ture",
 # "Išrinktas Kupiškio rajono (Nr.23) savivaldybėje II ture", "Išrinktas II
 # ture"). Measured across the corpus, the notes name the complete winner
@@ -113,19 +118,28 @@ ELECTED_NOTE_SEAT_PATTERNS: tuple[tuple[re.Pattern[str], str], ...] = (
 )
 
 
-def candidacy_from_elected_note(pastaba: Any) -> dict[str, Any]:
+def candidacy_from_elected_note(
+    pastaba: Any,
+    election_id: str | None = None,
+    candidate_source_url: str | None = None,
+) -> dict[str, Any]:
     """A minimal `kandidatavimas` block — `isrinktas` and `isrinktasKaip` —
     derived from `profilis.pastaba` for the elections whose pages carry
     elected status only as that prose (docs/OUTPUT_SCHEMA.md). A note the
     seat table does not recognise still counts the winner, with the seat
-    left unknown rather than guessed."""
+    left unknown rather than guessed.
+
+    Given the election and the candidate's page, the block also takes the
+    candidate's votes from the election's votes-only results file (issue
+    #232). The note alone decides `isrinktas`; the file never does."""
+    candidacy: dict[str, Any] = {"isrinktas": False}
     note = normalize_space(str(pastaba or ""))
-    if not note.startswith("Išrink"):
-        return {"isrinktas": False}
-    for pattern, seat in ELECTED_NOTE_SEAT_PATTERNS:
-        if pattern.search(note):
-            return {"isrinktas": True, "isrinktasKaip": seat}
-    return {"isrinktas": True, "isrinktasKaip": None}
+    if note.startswith("Išrink"):
+        seat = next((seat for pattern, seat in ELECTED_NOTE_SEAT_PATTERNS if pattern.search(note)), None)
+        candidacy = {"isrinktas": True, "isrinktasKaip": seat}
+    if election_id is not None:
+        apply_votes(candidacy, votes_for_candidate(election_id, candidate_source_url))
+    return candidacy
 
 
 def utc_now_iso() -> str:
@@ -157,8 +171,20 @@ def resolve_url(href: str, base: str) -> str:
 # ---------------------------------------------------------------------------
 
 
+#: The results folder of one round since 2016: `rinkimai/<vr>/<round>/<rt_id>/`.
+ROUND_FOLDER_PATTERN = re.compile(r"/rinkimai/(\d+)/(\d+)/(\d+)/rezultatai/(.+)$")
+
+
 def page_path(results_dir: Path, url: str) -> Path:
-    """One file per fetched results page, named by its path under output_lt."""
+    """One file per fetched results page, named by its path under output_lt.
+
+    The trees from 2016 on name the same file the same way in every round, so
+    there the round's folder leads the name: both rounds share one directory.
+    """
+    round_folder = ROUND_FOLDER_PATTERN.search(url)
+    if round_folder is not None:
+        folder = "_".join(round_folder.groups()[:3])
+        return results_dir / f"{folder}__{round_folder.group(4).replace('/', '__')}"
     tail = url.split("/output_lt/", 1)[-1] if "/output_lt/" in url else "/".join(url.rsplit("/", 2)[-2:])
     tail = tail.replace("../", "").replace("/", "__")
     return results_dir / tail
@@ -1117,6 +1143,10 @@ def municipal_winners(
 #: `elected` map is not a result at all (see `write_results`).
 NOBODY_ELECTED_KEY = "nobodyElected"
 
+#: `write_results`' statement that a file holds votes and no elected status:
+#: the elections from 2016 on, whose candidate pages name the winners.
+VOTES_ONLY_KEY = "votesOnly"
+
 
 def write_results(
     output_path: Path,
@@ -1127,6 +1157,7 @@ def write_results(
     details: dict[str, Any] | None = None,
     *,
     nobody_elected: bool = False,
+    votes_only: bool = False,
 ) -> Path:
     """Write the results file the parse stage joins `isrinktas` from.
 
@@ -1137,8 +1168,17 @@ def write_results(
     must not leave one behind (issue #134): the four elections in which
     nobody *was* elected carry `nobodyElected: true`, and
     `load_results_lookup` treats an empty map without it as no results.
+
+    `votes_only` is the third case (issue #232): the file says nothing about
+    who was elected, and carries `votesOnly: true` with `details.votes`. It
+    must hold votes, and it can hold no winner.
     """
-    if not elected and not nobody_elected:
+    if votes_only:
+        if elected or nobody_elected:
+            raise ValueError(f"{election_id}: a votes-only file says nothing about who was elected")
+        if not (details or {}).get("votes"):
+            raise ValueError(f"{election_id}: no votes read; refusing to write an empty votes-only file")
+    elif not elected and not nobody_elected:
         raise ValueError(
             f"{election_id}: no winner resolved and the builder did not say nobody was"
             " elected; refusing to write a results file that would mark every"
@@ -1155,6 +1195,8 @@ def write_results(
     }
     if nobody_elected:
         payload[NOBODY_ELECTED_KEY] = True
+    if votes_only:
+        payload[VOTES_ONLY_KEY] = True
     if details:
         payload["details"] = details
     write_json(output_path, payload)
@@ -1170,12 +1212,15 @@ def load_results_lookup(results_path: Path | None) -> dict[str, dict[str, Any]] 
     map is empty without the builder's `nobodyElected` statement: an empty
     join used to read as "everyone lost", which is worse than no file at all
     (issue #134). The four elections in which nobody was elected carry the
-    key, and their candidates stay a known `false`.
+    key, and their candidates stay a known `false`. A `votesOnly` file is
+    "no results" here as well: `load_votes` reads it.
     """
     if results_path is None or not results_path.exists():
         return None
     payload = json.loads(results_path.read_text(encoding="utf-8"))
     if not isinstance(payload, dict):
+        return None
+    if payload.get(VOTES_ONLY_KEY):
         return None
     elected = payload.get("elected")
     if not isinstance(elected, dict):
@@ -1948,3 +1993,414 @@ def _municipality_matches(sitemap_municipality: Any, results_label: str) -> bool
     left = normalize_person_name(re.sub(r"^\d+\.\s*", "", results_label))
     right = normalize_person_name(str(sitemap_municipality))
     return left in right or right in left
+
+
+# ---------------------------------------------------------------------------
+# Votes only: the elections from 2016 on (issue #232)
+# ---------------------------------------------------------------------------
+#
+# The candidate pages of these years name the winners, so the results trees
+# add votes and nothing else. Every row is keyed by the same `rkndId` the
+# candidate's page is, so nothing is joined by name.
+#
+# One round of one election is one folder, `rinkimai/<vr>/<round>/<rt_id>/
+# rezultatai/`. The files read from it:
+#
+# - `rezultataiVienmVrt.json`: the races of the round (`rpg_id`) with their
+#   valid ballots (`galiojanciu`) and precincts counted. A row without an
+#   `rpg_id` is the total.
+# - `mobRezultVrt.json`: every candidate's votes, `tipas` "V" for a
+#   single-winner race and "D" for a list. Several first rounds have no "V"
+#   rows, and there each race has a file of its own.
+# - `rezultataiDaugmVrt.json`: the lists' totals, and `lt/rezultatai(Ep)Daugm
+#   PartPirmVrt_rorgId-<list>.html`: one list's preference votes.
+#
+# `rpg.json` beside them holds the phone numbers and e-mails of the election
+# staff and is never fetched.
+#
+# Three things that look like votes and are not: `proc_taip` is a share of
+# everyone who came to vote, not of the valid ballots; "Reitingo balai" are
+# points; and a presidential row's `detalizacija` repeats the national total by
+# municipality, so only the row itself counts.
+
+RKND_ID_PATTERN = re.compile(r"rkndId-(\d+)")
+
+
+def rknd_id(url: Any) -> str | None:
+    """VRK's candidate id since 2016, from a candidate page's address."""
+    match = RKND_ID_PATTERN.search(str(url or ""))
+    return match.group(1) if match else None
+
+
+@lru_cache(maxsize=4)
+def _read_votes(path: str, _version: tuple[int, ...]) -> dict[str, dict[str, Any]]:
+    payload = json.loads(Path(path).read_text(encoding="utf-8"))
+    if not isinstance(payload, dict) or not payload.get(VOTES_ONLY_KEY):
+        raise ValueError(f"{path}: not a votes-only results file")
+    return payload["details"]["votes"]
+
+
+def load_votes(results_path: Path) -> dict[str, dict[str, Any]]:
+    """The votes of a votes-only results file by `rkndId`; empty without the
+    file. Read once per version of the file: every candidate asks. The path is
+    opened as given, not resolved: `scripts/fixture_record_hashes.py` notes
+    what a parse reads by its path in the checkout."""
+    try:
+        stat = results_path.stat()
+    except FileNotFoundError:
+        return {}
+    return _read_votes(str(results_path), (stat.st_dev, stat.st_ino, stat.st_mtime_ns))
+
+
+def votes_for_candidate(election_id: str, candidate_source_url: Any) -> dict[str, Any] | None:
+    """One candidate's votes from `sitemaps/<election-id>.results.json`."""
+    candidate = rknd_id(candidate_source_url)
+    if candidate is None:
+        return None
+    return load_votes(Path("sitemaps") / f"{election_id}.results.json").get(candidate)
+
+
+class ResultsRound(NamedTuple):
+    """One round's results folder. `race_file` is the stem of the files that
+    hold one race each, read where `mobRezultVrt.json` has no "V" rows."""
+
+    number: int
+    folder: str
+    race_file: str = "rezultataiVienmRpg"
+
+    def url(self, name: str) -> str:
+        return f"{STATIC_BASE}rinkimai/{self.folder}/rezultatai/{name}"
+
+
+class VotesOnlyElection(NamedTuple):
+    rounds: tuple[ResultsRound, ...]
+    #: Whether the ballot had single-winner races.
+    races: bool = True
+    #: The stem of one list's preference page; None where there were no lists.
+    list_page: str | None = None
+
+
+def _rounds(*folders: str) -> tuple[ResultsRound, ...]:
+    return tuple(ResultsRound(int(folder.split("/")[1]), folder) for folder in folders)
+
+
+_SEIMO_LIST_PAGE = "rezultataiDaugmPartPirmVrt"
+_EP_LIST_PAGE = "rezultataiEpDaugmPartPirmVrt"
+
+#: The folders are `rinkimai/rt.json`'s `dir` and `rt_id`. (`rt_no` in the same
+#: file is not the folder.)
+VOTES_ONLY_ELECTIONS: dict[str, VotesOnlyElection] = {
+    "2016-seimo": VotesOnlyElection(
+        (
+            # `rezultataiVienmRpg<id>.json` in this first-round folder holds
+            # the *second* round, and nothing in the file says so.
+            ResultsRound(1, "102/1/1304", race_file="mobRezultRpg"),
+            ResultsRound(2, "102/2/1306"),
+        ),
+        list_page=_SEIMO_LIST_PAGE,
+    ),
+    "2017-balandzio-23-meru": VotesOnlyElection(_rounds("748/1/1350", "748/2/1348")),
+    "2017-balandzio-23-seimo-anyksciai-panevezys": VotesOnlyElection(_rounds("748/1/1386", "748/2/1384")),
+    "2017-rugsejo-10-marijampoles-mero": VotesOnlyElection(_rounds("784/1/1426", "784/2/1424")),
+    "2018-rugsejo-16-seimo-zanavykai": VotesOnlyElection(_rounds("826/1/1466", "826/2/1464")),
+    "2019-prezidento": VotesOnlyElection(_rounds("904/1/1546", "904/2/1544")),
+    # The EP vote of 2019 was held with the presidential runoff, hence the "2".
+    "2019-ep": VotesOnlyElection((ResultsRound(1, "904/2/1548"),), races=False, list_page=_EP_LIST_PAGE),
+    "2019-rugsejo-8-seimo": VotesOnlyElection(_rounds("1066/1/1710", "1066/2/1708")),
+    "2020-seimo": VotesOnlyElection(_rounds("1104/1/1746", "1104/2/1744"), list_page=_SEIMO_LIST_PAGE),
+    "2021-balandzio-11-radviliskio-mero": VotesOnlyElection(_rounds("1144/1/1792", "1144/2/1790")),
+    "2021-spalio-10-meru": VotesOnlyElection(_rounds("1184/1/1830", "1184/2/1828")),
+    # Decided in the first round: the second has no folder.
+    "2023-geguzes-7-visagino-mero": VotesOnlyElection(_rounds("1344/1/1946")),
+    "2023-rugsejo-3-seimo-raseiniai-kedainiai": VotesOnlyElection(_rounds("1384/1/1986", "1384/2/1984")),
+    "2023-spalio-8-kupiskio-mero": VotesOnlyElection(_rounds("1426/1/2030", "1426/2/2028")),
+    "2024-prezidento": VotesOnlyElection(_rounds("1504/1/2070", "1504/2/2068")),
+    "2024-ep": VotesOnlyElection(_rounds("1546/1/2146"), races=False, list_page=_EP_LIST_PAGE),
+    "2024-seimo": VotesOnlyElection(_rounds("1544/1/2150", "1544/2/2148"), list_page=_SEIMO_LIST_PAGE),
+    "2025-kovo-16-meru": VotesOnlyElection(_rounds("1586/1/2186", "1586/2/2184")),
+}
+
+
+class VoteCollection:
+    """What the page readers of one election found, by `rkndId`."""
+
+    def __init__(self, results_dir: Path) -> None:
+        self.results_dir = results_dir
+        self.votes: dict[str, dict[str, Any]] = {}
+        self.sources: list[str] = []
+        self.races = 0
+        self.lists = 0
+        #: Races in which no precinct reported: their zeros are not votes.
+        self.not_held: list[dict[str, Any]] = []
+        #: Where VRK's own figures disagree with one another. Both are kept as
+        #: printed: in four first-round races of 2016 the candidates' votes are
+        #: up to 21 off the valid ballots on VRK's HTML pages too.
+        self.mismatches: list[dict[str, Any]] = []
+
+    def page(self, url: str) -> str:
+        text = fetch_page(self.results_dir, url)
+        self.sources.append(url)
+        return text
+
+    def data(self, url: str) -> Any:
+        return json.loads(self.page(url))["data"]
+
+    def check(self, what: str, expected: Any, found: Any, url: str) -> None:
+        if expected != found:
+            self.mismatches.append({"what": what, "expected": expected, "found": found, "source": url})
+
+    def add_race(self, round_number: int, rows: list[dict[str, Any]], valid_ballots: int, url: str) -> None:
+        """One single-winner race of one round. `rows` carry `id`,
+        `balsadezese`, `pastu`, `isViso` and the printed `procentai` or None."""
+        self.races += 1
+        totals = [row["isViso"] for row in rows]
+        self.check("race-votes-vs-valid-ballots", valid_ballots, sum(totals), url)
+        for row in rows:
+            share = row["procentai"]
+            if share is None and valid_ballots:
+                share = round(100 * row["isViso"] / valid_ballots, 2)
+            candidate = self.votes.setdefault(row["id"], {})
+            candidate.setdefault("vienmandate", []).append(
+                {
+                    "turas": round_number,
+                    "balsadezese": row["balsadezese"],
+                    "pastu": row["pastu"],
+                    "isViso": row["isViso"],
+                    "procentai": share,
+                    # Competition ranking: a tie shares a place.
+                    "vieta": 1 + sum(total > row["isViso"] for total in totals),
+                    "saltinis": url,
+                }
+            )
+
+    def add_list(
+        self,
+        rows: list[dict[str, Any]],
+        printed_sum: int | None,
+        list_votes: int,
+        url: str,
+        list_url: str,
+    ) -> None:
+        """One list: its candidates' preference votes and its own total."""
+        self.lists += 1
+        if printed_sum is not None:
+            self.check("preference-votes-vs-printed-sum", printed_sum, sum(row["votes"] for row in rows), url)
+        for row in rows:
+            if row["votes"] > list_votes:
+                self.check("preference-votes-over-list-total", list_votes, row["votes"], url)
+            self.votes.setdefault(row["id"], {}).update(
+                pirmumoBalsai=row["votes"],
+                pirmumoBalsuSaltinis=url,
+                sarasoBalsai=list_votes,
+                sarasoRezultatuSaltinis=list_url,
+            )
+
+
+def _count(value: Any) -> int:
+    """A count as the JSON files print it: digits in a string. Anything else
+    raises, because a missing count is not a zero."""
+    return int(str(value))
+
+
+def _share(value: Any) -> float | None:
+    """`"44.3"`, `".94"`, or None where the file does not print the share."""
+    return None if value in (None, "") else float(value)
+
+
+def _race_of(row: dict[str, Any]) -> str | None:
+    """The race (`rpg_id`) of a `mobRezultVrt.json` row. A president's row has
+    none: the race is the country, and its `detalizacija` lists municipalities."""
+    if row.get("rpg_id"):
+        return str(row["rpg_id"])
+    parts = row.get("detalizacija") or []
+    return str(parts[0]["rpg_id"]) if len(parts) == 1 else None
+
+
+def _mob_rows(data: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    return [
+        {
+            "id": str(row["id"]),
+            "race": _race_of(row),
+            "balsadezese": _count(row["balsadezeje_taip"]),
+            "pastu": _count(row["pastu_taip"]),
+            "isViso": _count(row["viso_taip"]),
+            "procentai": _share(row.get("proc_galiojanciu_taip")),
+        }
+        for row in data
+        if row.get("tipas") == "V"
+    ]
+
+
+def _race_rows(data: dict[str, Any], race: str) -> list[dict[str, Any]]:
+    """`rezultataiVienmRpg<id>.json`; its last row, without an id, is the sum."""
+    return [
+        {
+            "id": str(row["rknd_id"]),
+            "race": race,
+            "balsadezese": _count(row["balsadezese"]),
+            "pastu": _count(row["pastu"]),
+            "isViso": _count(row["is_viso"]),
+            "procentai": _share(row.get("proc_nuo_gal_biul")),
+        }
+        for row in data["balsai"]
+        if row.get("rknd_id")
+    ]
+
+
+def read_races(collection: VoteCollection, results_round: ResultsRound) -> None:
+    """The single-winner races of one round."""
+    overview = collection.data(results_round.url("rezultataiVienmVrt.json"))
+    ballots = {str(row["rpg_id"]): row for row in overview["biuleteniai"] if row.get("rpg_id")}
+    common_url = results_round.url("mobRezultVrt.json")
+    rows = [(row, common_url) for row in _mob_rows(collection.data(common_url))]
+    if not rows:
+        for race in ballots:
+            url = results_round.url(f"{results_round.race_file}{race}.json")
+            data = collection.data(url)
+            found = _mob_rows(data) if isinstance(data, list) else _race_rows(data, race)
+            rows += [(row, url) for row in found]
+    by_race: dict[str | None, list[tuple[dict[str, Any], str]]] = {}
+    for row, url in rows:
+        by_race.setdefault(row["race"], []).append((row, url))
+    # A president's race is the country: its ballots are the overview's total.
+    ballots_of = {None: overview["bendraInfo"]} if None in by_race else ballots
+    if set(by_race) != set(ballots_of):
+        raise ValueError(
+            f"{results_round.folder}: races with votes {sorted(map(str, by_race))}"
+            f" are not the races of the round {sorted(map(str, ballots_of))}"
+        )
+    for race, entries in by_race.items():
+        total = ballots_of[race]
+        url = entries[0][1]
+        valid = _count(total["galiojanciu"])
+        if str(total.get("apylinkiu_pateike_sk", "")) == "0" and valid == 0:
+            collection.not_held.append(
+                {
+                    "race": race,
+                    "turas": results_round.number,
+                    "candidates": sorted(row["id"] for row, _ in entries),
+                    "source": url,
+                }
+            )
+            continue
+        candidates = [row for row, _ in entries]
+        if race and url == common_url and sum(row["isViso"] for row in candidates) != valid:
+            # The file of all races was not always written last: in the 2016
+            # runoff it gives one winner a vote more than the race's own file,
+            # and only the latter adds up to the ballots.
+            own_url = results_round.url(f"{results_round.race_file}{race}.json")
+            own = _race_rows(collection.data(own_url), race)
+            if sum(row["isViso"] for row in own) == valid:
+                candidates, url = own, own_url
+        collection.add_race(results_round.number, candidates, valid, url)
+
+
+def parse_preference_votes_page(html: str) -> tuple[list[dict[str, Any]], int | None]:
+    """One list's page: (`{id, votes}` per candidate, the printed sum or None).
+
+    The column is found by its heading, "Pirmumo balsai": the points,
+    "Reitingo balai", stand beside it and are usually the same number."""
+    table = BeautifulSoup(html, "lxml").find("table", class_="partydata")
+    if table is None:
+        raise ValueError("no preference-votes table")
+    headings = [normalize_space(cell.get_text(" ", strip=True)) for cell in table.find_all("th")]
+    column = headings.index("Pirmumo balsai")
+    rows: list[dict[str, Any]] = []
+    printed_sum = None
+    for tr in table.find_all("tr"):
+        cells = tr.find_all("td")
+        if not cells:
+            continue
+        texts = [normalize_space(cell.get_text(" ", strip=True)) for cell in cells]
+        votes = _count(texts[column].replace(" ", ""))
+        anchor = tr.find("a", href=RKND_ID_PATTERN)
+        if anchor is not None:
+            rows.append({"id": rknd_id(anchor["href"]), "votes": votes})
+        elif "Iš viso" in texts:
+            printed_sum = votes
+        else:
+            raise ValueError(f"a preference-votes row names no candidate: {texts}")
+    return rows, printed_sum
+
+
+def read_lists(collection: VoteCollection, results_round: ResultsRound, list_page: str) -> None:
+    """The nationwide lists of a Seimas or EP election."""
+    list_url = results_round.url("rezultataiDaugmVrt.json")
+    lists = collection.data(list_url)["balsai"]
+    total = 0
+    for row in lists:
+        if not row.get("rorg_id"):
+            collection.check("list-votes-vs-printed-sum", _count(row["is_viso"]), total, list_url)
+            continue
+        list_votes = _count(row["is_viso"])
+        total += list_votes
+        url = results_round.url(f"lt/{list_page}_rorgId-{row['rorg_id']}.html")
+        candidates, printed_sum = parse_preference_votes_page(collection.page(url))
+        if not candidates:
+            raise ValueError(f"{url}: a list without candidates")
+        collection.add_list(candidates, printed_sum, list_votes, url, list_url)
+
+
+def read_election_votes(collection: VoteCollection, election: VotesOnlyElection) -> None:
+    """Every race and list of an election without municipal lists. A council
+    election keeps both on its municipality pages and needs a reader of its
+    own: it fills the same collection and is passed to the builder."""
+    if election.races:
+        for results_round in election.rounds:
+            read_races(collection, results_round)
+    if election.list_page:
+        read_lists(collection, election.rounds[0], election.list_page)
+
+
+def build_votes_only_results(
+    election_id: str,
+    sitemap_path: Path | None = None,
+    results_dir: Path | None = None,
+    output_path: Path | None = None,
+    reader: Callable[[VoteCollection, VotesOnlyElection], None] = read_election_votes,
+) -> tuple[Path, dict[str, Any]]:
+    """`sitemaps/<election-id>.results.json` for an election from 2016 on:
+    votes, their shares and places, and no elected status."""
+    sitemap_path = sitemap_path or Path("sitemaps") / f"{election_id}.json"
+    results_dir = results_dir or Path("samples/results") / election_id
+    output_path = output_path or Path("sitemaps") / f"{election_id}.results.json"
+    entries = {rknd_id(entry.get("url")): entry for entry in load_sitemap_entries(sitemap_path)}
+    if None in entries:
+        raise ValueError(f"{sitemap_path}: an entry's address has no rkndId")
+
+    collection = VoteCollection(results_dir)
+    reader(collection, VOTES_ONLY_ELECTIONS[election_id])
+
+    unknown = sorted(set(collection.votes) - set(entries))
+    without = [
+        {
+            "vrkCandidateId": candidate,
+            "candidateId": entry.get("candidateId"),
+            **({"note": entry["candidateNote"]} if entry.get("candidateNote") else {}),
+        }
+        for candidate, entry in entries.items()
+        if candidate not in collection.votes
+    ]
+    stats = {
+        "candidates": len(entries),
+        "races": collection.races,
+        "lists": collection.lists,
+        "candidatesWithVotes": len(collection.votes),
+        "candidatesWithoutVotes": len(without),
+        "votesUnresolved": len(unknown),
+        "racesNotHeld": len(collection.not_held),
+        "mismatches": len(collection.mismatches),
+    }
+    details: dict[str, Any] = {
+        "votes": dict(sorted(collection.votes.items(), key=lambda item: int(item[0]))),
+        "withoutVotes": without,
+    }
+    for key, value in (
+        ("votesUnresolved", unknown),
+        ("racesNotHeld", collection.not_held),
+        ("mismatches", collection.mismatches),
+    ):
+        if value:
+            details[key] = value
+    write_results(output_path, election_id, {}, stats, collection.sources, details, votes_only=True)
+    return output_path, stats

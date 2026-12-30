@@ -36,6 +36,8 @@ kandidatavimas.rezultataiPanaikinti	48	1	candidate	public-record	ship	the candid
 kandidatavimas.rezultatuSaltinis	8255	26	none	technical	ship	
 kandidatavimas.rezultatuTuras	146	16	candidate	public-record	ship	the candidacy: office, constituency, list position, votes, outcome
 kandidatavimas.roles[]	100015	22	candidate	public-record	ship	the candidacy: office, constituency, list position, votes, outcome
+kandidatavimas.sarasoBalsai	5451	5	candidate	public-record	ship	the candidacy: office, constituency, list position, votes, outcome
+kandidatavimas.sarasoRezultatuSaltinis	5451	5	none	technical	ship	
 kandidatavimas.savarankiskasKampanijosDalyvis.nuoroda	459	2	candidate	public-record	ship	the candidacy: office, constituency, list position, votes, outcome
 kandidatavimas.savarankiskasKampanijosDalyvis.sprendimas	459	2	candidate	public-record	ship	the candidacy: office, constituency, list position, votes, outcome
 kandidatavimas.savivaldybe	65678	7	candidate	public-record	ship	the candidacy: office, constituency, list position, votes, outcome

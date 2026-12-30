@@ -85,10 +85,10 @@ entry, the rating system's `teigiami-balsai` / `neigiami-balsai` /
 candidates they favoured and those they did not, and the order followed the
 points; `pirmumo-balsai` carries the positive votes there with
 `pirmumo-balsu-matas` saying so, because that is the era's preference vote,
-and the three figures ride verbatim beside it. The 2016-2025 records hold
-no votes at all (their results live on pages the corpus does not read), so
-every vote key is None there, and `apygarda` is the one thing those eras
-do publish about the race.
+and the three figures ride verbatim beside it. The 2016-2025 records take
+the same names from the results trees of those years (issue #232), with the
+list's total at the block's root, `sarasoBalsai`: a Seimas or EP list has one
+total for the country and no `tarybosNarys` to hold it.
 
 The constituency is canonicalised through `scraper/shared/apygardos.py`:
 the label eras -- "Akmenės - Joniškio", "Akmenės Joniškio", "Aukštaitijos

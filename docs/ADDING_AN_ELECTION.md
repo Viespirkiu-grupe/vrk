@@ -162,6 +162,11 @@ join:
 Read the reconciliation stats: every winner resolves to a sitemap candidate id,
 and seat counts match VRK's, or the difference is a named annulment.
 
+From 2016 on the pages do name the winner and the results tree adds only votes:
+add the rounds' folders to `VOTES_ONLY_ELECTIONS` in
+`scraper/shared/election_results.py`, and pass the election and the page's
+address to `candidacy_from_elected_note`. No `results.py` is needed.
+
 `null` means the results were never read; `false` means they were and this
 candidate did not win.
 

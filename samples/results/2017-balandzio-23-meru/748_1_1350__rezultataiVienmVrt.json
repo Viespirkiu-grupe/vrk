@@ -1,0 +1,102 @@
+{
+"header": {
+  "resource": "rezultataiVienmVrt",
+  "date": "2017-04-28 13:38:36+0300",
+  "hash": "-1783506199"
+},
+"data": {
+  "bendraInfo": {
+    "apygardu_viso": "2",
+    "apylinkiu_viso": "60",
+    "apygardu_sk_pateike": "2",
+    "apylinkiu_sk_pateike": "60",
+    "viso_rinkeju": "63110",
+    "viso_dalyvavo": "20254",
+    "viso_dalyvavo_proc": "32.09",
+    "negaliojanciu": "152",
+    "negaliojanciu_proc": "0.75",
+    "galiojanciu": "20102",
+    "galiojanciu_proc": "99.25"
+  },
+  "isrinkti": [],
+  "dalyvausPakartotiniame": [
+    {
+      "kandidatas": "VIDAS CIKANA",
+      "apygarda": "42. Šakių rajono",
+      "iskele": "Lietuvos centro partija",
+      "is_viso": "3438",
+      "proc_nuo_gal_biul": "33.13",
+      "rknd_id": "1106682",
+      "rpg_id": "19202"
+    },
+    {
+      "kandidatas": "REMIGIJUS OSAUSKAS",
+      "apygarda": "10. Jonavos rajono",
+      "iskele": "Lietuvos Respublikos liberalų sąjūdis",
+      "is_viso": "1569",
+      "proc_nuo_gal_biul": "16.13",
+      "rknd_id": "1200001",
+      "rpg_id": "19156"
+    },
+    {
+      "kandidatas": "EDGARAS PILYPAITIS",
+      "apygarda": "42. Šakių rajono",
+      "iskele": "Tėvynės sąjunga - Lietuvos krikščionys demokratai",
+      "is_viso": "4267",
+      "proc_nuo_gal_biul": "41.12",
+      "rknd_id": "1106680",
+      "rpg_id": "19202"
+    },
+    {
+      "kandidatas": "EUGENIJUS SABUTIS",
+      "apygarda": "10. Jonavos rajono",
+      "iskele": "Lietuvos socialdemokratų partija",
+      "is_viso": "6004",
+      "proc_nuo_gal_biul": "61.73",
+      "rknd_id": "1106692",
+      "rpg_id": "19156"
+    }
+  ],
+  "biuleteniai": [
+    {
+      "apylinkiu_sk": "26",
+      "apylinkiu_pateike_sk": "26",
+      "viso_rinkeju": "36681",
+      "viso_dalyvavo": "9791",
+      "viso_dalyvavo_proc": "26.69",
+      "negaliojanciu": "65",
+      "negaliojanciu_proc": "0.66",
+      "galiojanciu": "9726",
+      "galiojanciu_proc": "99.34",
+      "rt_id": "1350",
+      "rpg_id": "19156"
+    },
+    {
+      "apylinkiu_sk": "34",
+      "apylinkiu_pateike_sk": "34",
+      "viso_rinkeju": "26429",
+      "viso_dalyvavo": "10463",
+      "viso_dalyvavo_proc": "39.59",
+      "negaliojanciu": "87",
+      "negaliojanciu_proc": "0.83",
+      "galiojanciu": "10376",
+      "galiojanciu_proc": "99.17",
+      "rt_id": "1350",
+      "rpg_id": "19202"
+    },
+    {
+      "apygarda": "Iš viso:",
+      "apylinkiu_sk": "60",
+      "apylinkiu_pateike_sk": "60",
+      "viso_rinkeju": "63110",
+      "viso_dalyvavo": "20254",
+      "viso_dalyvavo_proc": "32.09",
+      "negaliojanciu": "152",
+      "negaliojanciu_proc": "0.75",
+      "galiojanciu": "20102",
+      "galiojanciu_proc": "99.25",
+      "rt_id": "1350"
+    }
+  ]
+}
+}

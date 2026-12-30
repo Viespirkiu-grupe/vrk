@@ -1,0 +1,60 @@
+{
+"header": {
+  "resource": "rezultataiVienmVrt",
+  "date": "2018-10-04 16:15:50+0300",
+  "hash": "1123111368"
+},
+"data": {
+  "bendraInfo": {
+    "apygardu_viso": "1",
+    "apylinkiu_viso": "40",
+    "apygardu_sk_pateike": "1",
+    "apylinkiu_sk_pateike": "40",
+    "viso_rinkeju": "31062",
+    "viso_dalyvavo": "8413",
+    "viso_dalyvavo_proc": "27.08",
+    "negaliojanciu": "306",
+    "negaliojanciu_proc": "3.64",
+    "galiojanciu": "8107",
+    "galiojanciu_proc": "96.36"
+  },
+  "isrinkti": [
+    {
+      "kandidatas": "IRENA HAASE",
+      "apygarda": "64. Zanavykų",
+      "iskele": "Tėvynės sąjunga-Lietuvos krikščionys demokratai",
+      "rknd_id": "2399846",
+      "rpg_id": "19590",
+      "rpg_numeris": "64"
+    }
+  ],
+  "biuleteniai": [
+    {
+      "apylinkiu_sk": "40",
+      "apylinkiu_pateike_sk": "40",
+      "viso_rinkeju": "31062",
+      "viso_dalyvavo": "8413",
+      "viso_dalyvavo_proc": "27.08",
+      "negaliojanciu": "306",
+      "negaliojanciu_proc": "3.64",
+      "galiojanciu": "8107",
+      "galiojanciu_proc": "96.36",
+      "rt_id": "1464",
+      "rpg_id": "19590"
+    },
+    {
+      "apygarda": "Iš viso:",
+      "apylinkiu_sk": "40",
+      "apylinkiu_pateike_sk": "40",
+      "viso_rinkeju": "31062",
+      "viso_dalyvavo": "8413",
+      "viso_dalyvavo_proc": "27.08",
+      "negaliojanciu": "306",
+      "negaliojanciu_proc": "3.64",
+      "galiojanciu": "8107",
+      "galiojanciu_proc": "96.36",
+      "rt_id": "1464"
+    }
+  ]
+}
+}

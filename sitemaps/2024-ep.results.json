@@ -1,0 +1,1953 @@
+{
+  "electionId": "2024-ep",
+  "generatedAt": "2026-12-30T00:03:39+00:00",
+  "sources": [
+    "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json",
+    "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34436.html",
+    "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34422.html",
+    "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34414.html",
+    "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34440.html",
+    "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34456.html",
+    "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34424.html",
+    "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34452.html",
+    "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34430.html",
+    "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34450.html",
+    "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34434.html",
+    "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34442.html",
+    "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34604.html",
+    "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34412.html",
+    "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34444.html",
+    "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34448.html"
+  ],
+  "stats": {
+    "candidates": 319,
+    "races": 0,
+    "lists": 15,
+    "candidatesWithVotes": 319,
+    "candidatesWithoutVotes": 0,
+    "votesUnresolved": 0,
+    "racesNotHeld": 0,
+    "mismatches": 0
+  },
+  "elected": {},
+  "votesOnly": true,
+  "details": {
+    "votes": {
+      "2435385": {
+        "pirmumoBalsai": 1217,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34456.html",
+        "sarasoBalsai": 40365,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435386": {
+        "pirmumoBalsai": 18086,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34456.html",
+        "sarasoBalsai": 40365,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435387": {
+        "pirmumoBalsai": 14015,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34456.html",
+        "sarasoBalsai": 40365,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435388": {
+        "pirmumoBalsai": 11759,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34456.html",
+        "sarasoBalsai": 40365,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435389": {
+        "pirmumoBalsai": 1501,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34456.html",
+        "sarasoBalsai": 40365,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435390": {
+        "pirmumoBalsai": 2353,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34456.html",
+        "sarasoBalsai": 40365,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435391": {
+        "pirmumoBalsai": 1053,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34456.html",
+        "sarasoBalsai": 40365,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435392": {
+        "pirmumoBalsai": 2263,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34456.html",
+        "sarasoBalsai": 40365,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435393": {
+        "pirmumoBalsai": 27155,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34456.html",
+        "sarasoBalsai": 40365,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435394": {
+        "pirmumoBalsai": 946,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34456.html",
+        "sarasoBalsai": 40365,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435395": {
+        "pirmumoBalsai": 6877,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34456.html",
+        "sarasoBalsai": 40365,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435396": {
+        "pirmumoBalsai": 7307,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34456.html",
+        "sarasoBalsai": 40365,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435397": {
+        "pirmumoBalsai": 1624,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34456.html",
+        "sarasoBalsai": 40365,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435398": {
+        "pirmumoBalsai": 7520,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34456.html",
+        "sarasoBalsai": 40365,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435399": {
+        "pirmumoBalsai": 2007,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34456.html",
+        "sarasoBalsai": 40365,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435400": {
+        "pirmumoBalsai": 1729,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34456.html",
+        "sarasoBalsai": 40365,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435401": {
+        "pirmumoBalsai": 7729,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34456.html",
+        "sarasoBalsai": 40365,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435402": {
+        "pirmumoBalsai": 1338,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34456.html",
+        "sarasoBalsai": 40365,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435403": {
+        "pirmumoBalsai": 2144,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34456.html",
+        "sarasoBalsai": 40365,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435404": {
+        "pirmumoBalsai": 2423,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34456.html",
+        "sarasoBalsai": 40365,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435405": {
+        "pirmumoBalsai": 8560,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34456.html",
+        "sarasoBalsai": 40365,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435406": {
+        "pirmumoBalsai": 1656,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34456.html",
+        "sarasoBalsai": 40365,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435407": {
+        "pirmumoBalsai": 17250,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34440.html",
+        "sarasoBalsai": 54916,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435408": {
+        "pirmumoBalsai": 1556,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34440.html",
+        "sarasoBalsai": 54916,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435409": {
+        "pirmumoBalsai": 2043,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34440.html",
+        "sarasoBalsai": 54916,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435410": {
+        "pirmumoBalsai": 3413,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34440.html",
+        "sarasoBalsai": 54916,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435411": {
+        "pirmumoBalsai": 2669,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34440.html",
+        "sarasoBalsai": 54916,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435412": {
+        "pirmumoBalsai": 4868,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34440.html",
+        "sarasoBalsai": 54916,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435413": {
+        "pirmumoBalsai": 5334,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34440.html",
+        "sarasoBalsai": 54916,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435414": {
+        "pirmumoBalsai": 2975,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34440.html",
+        "sarasoBalsai": 54916,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435415": {
+        "pirmumoBalsai": 3494,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34440.html",
+        "sarasoBalsai": 54916,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435416": {
+        "pirmumoBalsai": 1361,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34440.html",
+        "sarasoBalsai": 54916,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435417": {
+        "pirmumoBalsai": 1645,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34440.html",
+        "sarasoBalsai": 54916,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435418": {
+        "pirmumoBalsai": 18526,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34440.html",
+        "sarasoBalsai": 54916,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435419": {
+        "pirmumoBalsai": 4884,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34440.html",
+        "sarasoBalsai": 54916,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435420": {
+        "pirmumoBalsai": 36283,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34440.html",
+        "sarasoBalsai": 54916,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435421": {
+        "pirmumoBalsai": 21648,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34440.html",
+        "sarasoBalsai": 54916,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435422": {
+        "pirmumoBalsai": 4049,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34440.html",
+        "sarasoBalsai": 54916,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435423": {
+        "pirmumoBalsai": 1490,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34440.html",
+        "sarasoBalsai": 54916,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435424": {
+        "pirmumoBalsai": 2005,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34440.html",
+        "sarasoBalsai": 54916,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435425": {
+        "pirmumoBalsai": 1363,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34440.html",
+        "sarasoBalsai": 54916,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435426": {
+        "pirmumoBalsai": 2168,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34440.html",
+        "sarasoBalsai": 54916,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435427": {
+        "pirmumoBalsai": 27586,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34440.html",
+        "sarasoBalsai": 54916,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435428": {
+        "pirmumoBalsai": 8191,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34440.html",
+        "sarasoBalsai": 54916,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435429": {
+        "pirmumoBalsai": 21316,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34430.html",
+        "sarasoBalsai": 36739,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435430": {
+        "pirmumoBalsai": 22056,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34430.html",
+        "sarasoBalsai": 36739,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435431": {
+        "pirmumoBalsai": 8659,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34430.html",
+        "sarasoBalsai": 36739,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435432": {
+        "pirmumoBalsai": 14474,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34430.html",
+        "sarasoBalsai": 36739,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435433": {
+        "pirmumoBalsai": 5750,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34430.html",
+        "sarasoBalsai": 36739,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435434": {
+        "pirmumoBalsai": 5313,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34430.html",
+        "sarasoBalsai": 36739,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435435": {
+        "pirmumoBalsai": 7111,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34430.html",
+        "sarasoBalsai": 36739,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435436": {
+        "pirmumoBalsai": 8553,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34430.html",
+        "sarasoBalsai": 36739,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435437": {
+        "pirmumoBalsai": 7802,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34430.html",
+        "sarasoBalsai": 36739,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435438": {
+        "pirmumoBalsai": 2590,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34430.html",
+        "sarasoBalsai": 36739,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435439": {
+        "pirmumoBalsai": 3727,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34430.html",
+        "sarasoBalsai": 36739,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435440": {
+        "pirmumoBalsai": 2625,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34430.html",
+        "sarasoBalsai": 36739,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435441": {
+        "pirmumoBalsai": 1312,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34430.html",
+        "sarasoBalsai": 36739,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435442": {
+        "pirmumoBalsai": 1366,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34430.html",
+        "sarasoBalsai": 36739,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435443": {
+        "pirmumoBalsai": 1145,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34430.html",
+        "sarasoBalsai": 36739,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435444": {
+        "pirmumoBalsai": 1426,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34430.html",
+        "sarasoBalsai": 36739,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435445": {
+        "pirmumoBalsai": 1000,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34430.html",
+        "sarasoBalsai": 36739,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435446": {
+        "pirmumoBalsai": 759,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34430.html",
+        "sarasoBalsai": 36739,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435447": {
+        "pirmumoBalsai": 1165,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34430.html",
+        "sarasoBalsai": 36739,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435448": {
+        "pirmumoBalsai": 764,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34430.html",
+        "sarasoBalsai": 36739,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435449": {
+        "pirmumoBalsai": 2006,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34430.html",
+        "sarasoBalsai": 36739,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435450": {
+        "pirmumoBalsai": 2094,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34430.html",
+        "sarasoBalsai": 36739,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435465": {
+        "pirmumoBalsai": 12093,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34604.html",
+        "sarasoBalsai": 23777,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435466": {
+        "pirmumoBalsai": 1879,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34604.html",
+        "sarasoBalsai": 23777,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435467": {
+        "pirmumoBalsai": 6984,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34604.html",
+        "sarasoBalsai": 23777,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435468": {
+        "pirmumoBalsai": 2891,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34604.html",
+        "sarasoBalsai": 23777,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435469": {
+        "pirmumoBalsai": 1105,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34604.html",
+        "sarasoBalsai": 23777,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435470": {
+        "pirmumoBalsai": 1660,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34604.html",
+        "sarasoBalsai": 23777,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435471": {
+        "pirmumoBalsai": 967,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34604.html",
+        "sarasoBalsai": 23777,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435472": {
+        "pirmumoBalsai": 7605,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34604.html",
+        "sarasoBalsai": 23777,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435473": {
+        "pirmumoBalsai": 15190,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34604.html",
+        "sarasoBalsai": 23777,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435474": {
+        "pirmumoBalsai": 3054,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34604.html",
+        "sarasoBalsai": 23777,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435475": {
+        "pirmumoBalsai": 937,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34604.html",
+        "sarasoBalsai": 23777,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435476": {
+        "pirmumoBalsai": 1462,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34604.html",
+        "sarasoBalsai": 23777,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435477": {
+        "pirmumoBalsai": 1576,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34604.html",
+        "sarasoBalsai": 23777,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435478": {
+        "pirmumoBalsai": 551,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34604.html",
+        "sarasoBalsai": 23777,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435479": {
+        "pirmumoBalsai": 1097,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34604.html",
+        "sarasoBalsai": 23777,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435480": {
+        "pirmumoBalsai": 760,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34604.html",
+        "sarasoBalsai": 23777,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435481": {
+        "pirmumoBalsai": 450,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34604.html",
+        "sarasoBalsai": 23777,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435482": {
+        "pirmumoBalsai": 421,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34604.html",
+        "sarasoBalsai": 23777,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435483": {
+        "pirmumoBalsai": 434,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34604.html",
+        "sarasoBalsai": 23777,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435485": {
+        "pirmumoBalsai": 827,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34604.html",
+        "sarasoBalsai": 23777,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435486": {
+        "pirmumoBalsai": 710,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34604.html",
+        "sarasoBalsai": 23777,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435487": {
+        "pirmumoBalsai": 11923,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34604.html",
+        "sarasoBalsai": 23777,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435488": {
+        "pirmumoBalsai": 480,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34444.html",
+        "sarasoBalsai": 9310,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435489": {
+        "pirmumoBalsai": 457,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34444.html",
+        "sarasoBalsai": 9310,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435490": {
+        "pirmumoBalsai": 1550,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34444.html",
+        "sarasoBalsai": 9310,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435491": {
+        "pirmumoBalsai": 506,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34444.html",
+        "sarasoBalsai": 9310,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435492": {
+        "pirmumoBalsai": 2231,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34444.html",
+        "sarasoBalsai": 9310,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435493": {
+        "pirmumoBalsai": 3596,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34444.html",
+        "sarasoBalsai": 9310,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435494": {
+        "pirmumoBalsai": 2181,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34444.html",
+        "sarasoBalsai": 9310,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435495": {
+        "pirmumoBalsai": 1064,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34444.html",
+        "sarasoBalsai": 9310,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435496": {
+        "pirmumoBalsai": 268,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34444.html",
+        "sarasoBalsai": 9310,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435497": {
+        "pirmumoBalsai": 4496,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34444.html",
+        "sarasoBalsai": 9310,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435498": {
+        "pirmumoBalsai": 694,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34444.html",
+        "sarasoBalsai": 9310,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435499": {
+        "pirmumoBalsai": 259,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34444.html",
+        "sarasoBalsai": 9310,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435500": {
+        "pirmumoBalsai": 779,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34444.html",
+        "sarasoBalsai": 9310,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435501": {
+        "pirmumoBalsai": 845,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34444.html",
+        "sarasoBalsai": 9310,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435502": {
+        "pirmumoBalsai": 4800,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34444.html",
+        "sarasoBalsai": 9310,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435503": {
+        "pirmumoBalsai": 839,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34444.html",
+        "sarasoBalsai": 9310,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435504": {
+        "pirmumoBalsai": 377,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34444.html",
+        "sarasoBalsai": 9310,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435505": {
+        "pirmumoBalsai": 563,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34444.html",
+        "sarasoBalsai": 9310,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435506": {
+        "pirmumoBalsai": 893,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34444.html",
+        "sarasoBalsai": 9310,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435507": {
+        "pirmumoBalsai": 182,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34444.html",
+        "sarasoBalsai": 9310,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435525": {
+        "pirmumoBalsai": 1384,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34442.html",
+        "sarasoBalsai": 25726,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435526": {
+        "pirmumoBalsai": 10026,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34442.html",
+        "sarasoBalsai": 25726,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435527": {
+        "pirmumoBalsai": 7299,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34442.html",
+        "sarasoBalsai": 25726,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435528": {
+        "pirmumoBalsai": 2475,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34442.html",
+        "sarasoBalsai": 25726,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435529": {
+        "pirmumoBalsai": 1283,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34442.html",
+        "sarasoBalsai": 25726,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435530": {
+        "pirmumoBalsai": 2148,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34442.html",
+        "sarasoBalsai": 25726,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435531": {
+        "pirmumoBalsai": 1693,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34442.html",
+        "sarasoBalsai": 25726,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435532": {
+        "pirmumoBalsai": 601,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34442.html",
+        "sarasoBalsai": 25726,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435533": {
+        "pirmumoBalsai": 799,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34442.html",
+        "sarasoBalsai": 25726,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435534": {
+        "pirmumoBalsai": 801,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34442.html",
+        "sarasoBalsai": 25726,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435535": {
+        "pirmumoBalsai": 312,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34442.html",
+        "sarasoBalsai": 25726,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435536": {
+        "pirmumoBalsai": 830,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34442.html",
+        "sarasoBalsai": 25726,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435537": {
+        "pirmumoBalsai": 596,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34442.html",
+        "sarasoBalsai": 25726,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435538": {
+        "pirmumoBalsai": 834,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34442.html",
+        "sarasoBalsai": 25726,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435539": {
+        "pirmumoBalsai": 1335,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34442.html",
+        "sarasoBalsai": 25726,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435540": {
+        "pirmumoBalsai": 4401,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34442.html",
+        "sarasoBalsai": 25726,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435541": {
+        "pirmumoBalsai": 15882,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34442.html",
+        "sarasoBalsai": 25726,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435542": {
+        "pirmumoBalsai": 16116,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34442.html",
+        "sarasoBalsai": 25726,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435543": {
+        "pirmumoBalsai": 10231,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34442.html",
+        "sarasoBalsai": 25726,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435544": {
+        "pirmumoBalsai": 1092,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34442.html",
+        "sarasoBalsai": 25726,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435545": {
+        "pirmumoBalsai": 2085,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34442.html",
+        "sarasoBalsai": 25726,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435546": {
+        "pirmumoBalsai": 855,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34442.html",
+        "sarasoBalsai": 25726,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435585": {
+        "pirmumoBalsai": 3723,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34424.html",
+        "sarasoBalsai": 39202,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435586": {
+        "pirmumoBalsai": 2735,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34424.html",
+        "sarasoBalsai": 39202,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435587": {
+        "pirmumoBalsai": 1690,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34424.html",
+        "sarasoBalsai": 39202,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435588": {
+        "pirmumoBalsai": 2722,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34424.html",
+        "sarasoBalsai": 39202,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435589": {
+        "pirmumoBalsai": 1851,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34424.html",
+        "sarasoBalsai": 39202,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435590": {
+        "pirmumoBalsai": 9620,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34424.html",
+        "sarasoBalsai": 39202,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435591": {
+        "pirmumoBalsai": 13570,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34424.html",
+        "sarasoBalsai": 39202,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435592": {
+        "pirmumoBalsai": 6189,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34424.html",
+        "sarasoBalsai": 39202,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435593": {
+        "pirmumoBalsai": 1531,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34424.html",
+        "sarasoBalsai": 39202,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435594": {
+        "pirmumoBalsai": 1655,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34424.html",
+        "sarasoBalsai": 39202,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435595": {
+        "pirmumoBalsai": 1158,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34424.html",
+        "sarasoBalsai": 39202,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435596": {
+        "pirmumoBalsai": 1271,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34424.html",
+        "sarasoBalsai": 39202,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435597": {
+        "pirmumoBalsai": 1983,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34424.html",
+        "sarasoBalsai": 39202,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435598": {
+        "pirmumoBalsai": 21291,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34424.html",
+        "sarasoBalsai": 39202,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435599": {
+        "pirmumoBalsai": 2408,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34424.html",
+        "sarasoBalsai": 39202,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435600": {
+        "pirmumoBalsai": 8141,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34424.html",
+        "sarasoBalsai": 39202,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435601": {
+        "pirmumoBalsai": 11175,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34424.html",
+        "sarasoBalsai": 39202,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435602": {
+        "pirmumoBalsai": 1173,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34424.html",
+        "sarasoBalsai": 39202,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435603": {
+        "pirmumoBalsai": 6124,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34424.html",
+        "sarasoBalsai": 39202,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435604": {
+        "pirmumoBalsai": 3070,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34424.html",
+        "sarasoBalsai": 39202,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435605": {
+        "pirmumoBalsai": 5185,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34424.html",
+        "sarasoBalsai": 39202,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435606": {
+        "pirmumoBalsai": 5369,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34424.html",
+        "sarasoBalsai": 39202,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435625": {
+        "pirmumoBalsai": 45695,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34422.html",
+        "sarasoBalsai": 121929,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435626": {
+        "pirmumoBalsai": 28595,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34422.html",
+        "sarasoBalsai": 121929,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435627": {
+        "pirmumoBalsai": 27242,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34422.html",
+        "sarasoBalsai": 121929,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435628": {
+        "pirmumoBalsai": 5246,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34422.html",
+        "sarasoBalsai": 121929,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435629": {
+        "pirmumoBalsai": 18684,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34422.html",
+        "sarasoBalsai": 121929,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435630": {
+        "pirmumoBalsai": 3767,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34422.html",
+        "sarasoBalsai": 121929,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435631": {
+        "pirmumoBalsai": 17325,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34422.html",
+        "sarasoBalsai": 121929,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435632": {
+        "pirmumoBalsai": 3369,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34422.html",
+        "sarasoBalsai": 121929,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435633": {
+        "pirmumoBalsai": 7779,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34422.html",
+        "sarasoBalsai": 121929,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435634": {
+        "pirmumoBalsai": 59695,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34422.html",
+        "sarasoBalsai": 121929,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435635": {
+        "pirmumoBalsai": 43861,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34422.html",
+        "sarasoBalsai": 121929,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435636": {
+        "pirmumoBalsai": 17421,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34422.html",
+        "sarasoBalsai": 121929,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435637": {
+        "pirmumoBalsai": 5353,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34422.html",
+        "sarasoBalsai": 121929,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435638": {
+        "pirmumoBalsai": 7506,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34422.html",
+        "sarasoBalsai": 121929,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435639": {
+        "pirmumoBalsai": 5897,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34422.html",
+        "sarasoBalsai": 121929,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435640": {
+        "pirmumoBalsai": 19874,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34422.html",
+        "sarasoBalsai": 121929,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435641": {
+        "pirmumoBalsai": 3496,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34422.html",
+        "sarasoBalsai": 121929,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435642": {
+        "pirmumoBalsai": 3006,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34422.html",
+        "sarasoBalsai": 121929,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435643": {
+        "pirmumoBalsai": 5091,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34422.html",
+        "sarasoBalsai": 121929,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435644": {
+        "pirmumoBalsai": 2663,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34422.html",
+        "sarasoBalsai": 121929,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435645": {
+        "pirmumoBalsai": 3292,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34422.html",
+        "sarasoBalsai": 121929,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435646": {
+        "pirmumoBalsai": 15068,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34422.html",
+        "sarasoBalsai": 121929,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435665": {
+        "pirmumoBalsai": 20731,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34450.html",
+        "sarasoBalsai": 35614,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435666": {
+        "pirmumoBalsai": 2400,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34450.html",
+        "sarasoBalsai": 35614,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435667": {
+        "pirmumoBalsai": 1194,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34450.html",
+        "sarasoBalsai": 35614,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435668": {
+        "pirmumoBalsai": 2899,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34450.html",
+        "sarasoBalsai": 35614,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435669": {
+        "pirmumoBalsai": 2005,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34450.html",
+        "sarasoBalsai": 35614,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435670": {
+        "pirmumoBalsai": 9362,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34450.html",
+        "sarasoBalsai": 35614,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435671": {
+        "pirmumoBalsai": 3879,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34450.html",
+        "sarasoBalsai": 35614,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435672": {
+        "pirmumoBalsai": 1440,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34450.html",
+        "sarasoBalsai": 35614,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435673": {
+        "pirmumoBalsai": 10553,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34450.html",
+        "sarasoBalsai": 35614,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435674": {
+        "pirmumoBalsai": 2503,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34450.html",
+        "sarasoBalsai": 35614,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435675": {
+        "pirmumoBalsai": 1665,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34450.html",
+        "sarasoBalsai": 35614,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435676": {
+        "pirmumoBalsai": 1617,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34450.html",
+        "sarasoBalsai": 35614,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435677": {
+        "pirmumoBalsai": 2873,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34450.html",
+        "sarasoBalsai": 35614,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435678": {
+        "pirmumoBalsai": 945,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34450.html",
+        "sarasoBalsai": 35614,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435679": {
+        "pirmumoBalsai": 1648,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34450.html",
+        "sarasoBalsai": 35614,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435680": {
+        "pirmumoBalsai": 2331,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34450.html",
+        "sarasoBalsai": 35614,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435681": {
+        "pirmumoBalsai": 6671,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34450.html",
+        "sarasoBalsai": 35614,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435682": {
+        "pirmumoBalsai": 1722,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34450.html",
+        "sarasoBalsai": 35614,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435683": {
+        "pirmumoBalsai": 1313,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34450.html",
+        "sarasoBalsai": 35614,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435684": {
+        "pirmumoBalsai": 2217,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34450.html",
+        "sarasoBalsai": 35614,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435685": {
+        "pirmumoBalsai": 4672,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34450.html",
+        "sarasoBalsai": 35614,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435686": {
+        "pirmumoBalsai": 9132,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34450.html",
+        "sarasoBalsai": 35614,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435705": {
+        "pirmumoBalsai": 81465,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34436.html",
+        "sarasoBalsai": 144689,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435706": {
+        "pirmumoBalsai": 29081,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34436.html",
+        "sarasoBalsai": 144689,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435707": {
+        "pirmumoBalsai": 30930,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34436.html",
+        "sarasoBalsai": 144689,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435708": {
+        "pirmumoBalsai": 34970,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34436.html",
+        "sarasoBalsai": 144689,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435709": {
+        "pirmumoBalsai": 18274,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34436.html",
+        "sarasoBalsai": 144689,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435710": {
+        "pirmumoBalsai": 4063,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34436.html",
+        "sarasoBalsai": 144689,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435711": {
+        "pirmumoBalsai": 6499,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34436.html",
+        "sarasoBalsai": 144689,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435712": {
+        "pirmumoBalsai": 70306,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34436.html",
+        "sarasoBalsai": 144689,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435713": {
+        "pirmumoBalsai": 56477,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34436.html",
+        "sarasoBalsai": 144689,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435714": {
+        "pirmumoBalsai": 48979,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34436.html",
+        "sarasoBalsai": 144689,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435715": {
+        "pirmumoBalsai": 47131,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34436.html",
+        "sarasoBalsai": 144689,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435716": {
+        "pirmumoBalsai": 22100,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34436.html",
+        "sarasoBalsai": 144689,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435717": {
+        "pirmumoBalsai": 28882,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34436.html",
+        "sarasoBalsai": 144689,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435718": {
+        "pirmumoBalsai": 5916,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34436.html",
+        "sarasoBalsai": 144689,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435719": {
+        "pirmumoBalsai": 3359,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34436.html",
+        "sarasoBalsai": 144689,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435720": {
+        "pirmumoBalsai": 8525,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34436.html",
+        "sarasoBalsai": 144689,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435721": {
+        "pirmumoBalsai": 10588,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34436.html",
+        "sarasoBalsai": 144689,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435722": {
+        "pirmumoBalsai": 3020,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34436.html",
+        "sarasoBalsai": 144689,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435723": {
+        "pirmumoBalsai": 3038,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34436.html",
+        "sarasoBalsai": 144689,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435724": {
+        "pirmumoBalsai": 3630,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34436.html",
+        "sarasoBalsai": 144689,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435725": {
+        "pirmumoBalsai": 7216,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34436.html",
+        "sarasoBalsai": 144689,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435726": {
+        "pirmumoBalsai": 13934,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34436.html",
+        "sarasoBalsai": 144689,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435727": {
+        "pirmumoBalsai": 4481,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34414.html",
+        "sarasoBalsai": 61907,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435728": {
+        "pirmumoBalsai": 19198,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34414.html",
+        "sarasoBalsai": 61907,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435729": {
+        "pirmumoBalsai": 6575,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34414.html",
+        "sarasoBalsai": 61907,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435730": {
+        "pirmumoBalsai": 14955,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34414.html",
+        "sarasoBalsai": 61907,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435731": {
+        "pirmumoBalsai": 4337,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34414.html",
+        "sarasoBalsai": 61907,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435732": {
+        "pirmumoBalsai": 4346,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34414.html",
+        "sarasoBalsai": 61907,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435733": {
+        "pirmumoBalsai": 1394,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34414.html",
+        "sarasoBalsai": 61907,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435734": {
+        "pirmumoBalsai": 4475,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34414.html",
+        "sarasoBalsai": 61907,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435735": {
+        "pirmumoBalsai": 9109,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34414.html",
+        "sarasoBalsai": 61907,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435736": {
+        "pirmumoBalsai": 2709,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34414.html",
+        "sarasoBalsai": 61907,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435737": {
+        "pirmumoBalsai": 925,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34414.html",
+        "sarasoBalsai": 61907,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435738": {
+        "pirmumoBalsai": 1398,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34414.html",
+        "sarasoBalsai": 61907,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435739": {
+        "pirmumoBalsai": 6797,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34414.html",
+        "sarasoBalsai": 61907,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435740": {
+        "pirmumoBalsai": 16589,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34414.html",
+        "sarasoBalsai": 61907,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435741": {
+        "pirmumoBalsai": 34518,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34414.html",
+        "sarasoBalsai": 61907,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435742": {
+        "pirmumoBalsai": 11810,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34414.html",
+        "sarasoBalsai": 61907,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435743": {
+        "pirmumoBalsai": 23251,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34414.html",
+        "sarasoBalsai": 61907,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435744": {
+        "pirmumoBalsai": 13341,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34414.html",
+        "sarasoBalsai": 61907,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435745": {
+        "pirmumoBalsai": 2384,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34414.html",
+        "sarasoBalsai": 61907,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435746": {
+        "pirmumoBalsai": 6793,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34414.html",
+        "sarasoBalsai": 61907,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435747": {
+        "pirmumoBalsai": 1396,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34414.html",
+        "sarasoBalsai": 61907,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435748": {
+        "pirmumoBalsai": 2081,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34414.html",
+        "sarasoBalsai": 61907,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435756": {
+        "pirmumoBalsai": 2568,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34412.html",
+        "sarasoBalsai": 11238,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435757": {
+        "pirmumoBalsai": 2289,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34412.html",
+        "sarasoBalsai": 11238,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435758": {
+        "pirmumoBalsai": 1690,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34412.html",
+        "sarasoBalsai": 11238,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435759": {
+        "pirmumoBalsai": 1395,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34412.html",
+        "sarasoBalsai": 11238,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435760": {
+        "pirmumoBalsai": 1662,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34412.html",
+        "sarasoBalsai": 11238,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435761": {
+        "pirmumoBalsai": 812,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34412.html",
+        "sarasoBalsai": 11238,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435762": {
+        "pirmumoBalsai": 961,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34412.html",
+        "sarasoBalsai": 11238,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435763": {
+        "pirmumoBalsai": 1160,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34412.html",
+        "sarasoBalsai": 11238,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435764": {
+        "pirmumoBalsai": 601,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34412.html",
+        "sarasoBalsai": 11238,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435765": {
+        "pirmumoBalsai": 752,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34412.html",
+        "sarasoBalsai": 11238,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435766": {
+        "pirmumoBalsai": 669,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34412.html",
+        "sarasoBalsai": 11238,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435767": {
+        "pirmumoBalsai": 513,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34412.html",
+        "sarasoBalsai": 11238,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435768": {
+        "pirmumoBalsai": 596,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34412.html",
+        "sarasoBalsai": 11238,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435769": {
+        "pirmumoBalsai": 502,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34412.html",
+        "sarasoBalsai": 11238,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435770": {
+        "pirmumoBalsai": 619,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34412.html",
+        "sarasoBalsai": 11238,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435771": {
+        "pirmumoBalsai": 1141,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34412.html",
+        "sarasoBalsai": 11238,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435772": {
+        "pirmumoBalsai": 858,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34434.html",
+        "sarasoBalsai": 27491,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435773": {
+        "pirmumoBalsai": 1702,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34434.html",
+        "sarasoBalsai": 27491,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435774": {
+        "pirmumoBalsai": 1626,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34434.html",
+        "sarasoBalsai": 27491,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435775": {
+        "pirmumoBalsai": 585,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34434.html",
+        "sarasoBalsai": 27491,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435776": {
+        "pirmumoBalsai": 15698,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34434.html",
+        "sarasoBalsai": 27491,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435777": {
+        "pirmumoBalsai": 1226,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34434.html",
+        "sarasoBalsai": 27491,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435778": {
+        "pirmumoBalsai": 2103,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34434.html",
+        "sarasoBalsai": 27491,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435779": {
+        "pirmumoBalsai": 2100,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34434.html",
+        "sarasoBalsai": 27491,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435780": {
+        "pirmumoBalsai": 1339,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34434.html",
+        "sarasoBalsai": 27491,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435781": {
+        "pirmumoBalsai": 11429,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34434.html",
+        "sarasoBalsai": 27491,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435782": {
+        "pirmumoBalsai": 1895,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34434.html",
+        "sarasoBalsai": 27491,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435783": {
+        "pirmumoBalsai": 1496,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34434.html",
+        "sarasoBalsai": 27491,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435784": {
+        "pirmumoBalsai": 9897,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34434.html",
+        "sarasoBalsai": 27491,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435785": {
+        "pirmumoBalsai": 628,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34434.html",
+        "sarasoBalsai": 27491,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435786": {
+        "pirmumoBalsai": 2623,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34434.html",
+        "sarasoBalsai": 27491,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435787": {
+        "pirmumoBalsai": 1097,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34434.html",
+        "sarasoBalsai": 27491,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435788": {
+        "pirmumoBalsai": 874,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34434.html",
+        "sarasoBalsai": 27491,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435789": {
+        "pirmumoBalsai": 2214,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34434.html",
+        "sarasoBalsai": 27491,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435790": {
+        "pirmumoBalsai": 1208,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34434.html",
+        "sarasoBalsai": 27491,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435791": {
+        "pirmumoBalsai": 11975,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34434.html",
+        "sarasoBalsai": 27491,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435792": {
+        "pirmumoBalsai": 1484,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34434.html",
+        "sarasoBalsai": 27491,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435793": {
+        "pirmumoBalsai": 11164,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34434.html",
+        "sarasoBalsai": 27491,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435794": {
+        "pirmumoBalsai": 3328,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34452.html",
+        "sarasoBalsai": 36958,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435795": {
+        "pirmumoBalsai": 1063,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34452.html",
+        "sarasoBalsai": 36958,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435796": {
+        "pirmumoBalsai": 1292,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34452.html",
+        "sarasoBalsai": 36958,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435797": {
+        "pirmumoBalsai": 1290,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34452.html",
+        "sarasoBalsai": 36958,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435798": {
+        "pirmumoBalsai": 907,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34452.html",
+        "sarasoBalsai": 36958,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435799": {
+        "pirmumoBalsai": 3989,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34452.html",
+        "sarasoBalsai": 36958,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435800": {
+        "pirmumoBalsai": 3471,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34452.html",
+        "sarasoBalsai": 36958,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435801": {
+        "pirmumoBalsai": 877,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34452.html",
+        "sarasoBalsai": 36958,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435802": {
+        "pirmumoBalsai": 1086,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34452.html",
+        "sarasoBalsai": 36958,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435803": {
+        "pirmumoBalsai": 2146,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34452.html",
+        "sarasoBalsai": 36958,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435804": {
+        "pirmumoBalsai": 1280,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34452.html",
+        "sarasoBalsai": 36958,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435805": {
+        "pirmumoBalsai": 2069,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34452.html",
+        "sarasoBalsai": 36958,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435806": {
+        "pirmumoBalsai": 12427,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34452.html",
+        "sarasoBalsai": 36958,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435807": {
+        "pirmumoBalsai": 8034,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34452.html",
+        "sarasoBalsai": 36958,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435808": {
+        "pirmumoBalsai": 7087,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34452.html",
+        "sarasoBalsai": 36958,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435809": {
+        "pirmumoBalsai": 1324,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34452.html",
+        "sarasoBalsai": 36958,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435810": {
+        "pirmumoBalsai": 1278,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34452.html",
+        "sarasoBalsai": 36958,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435811": {
+        "pirmumoBalsai": 1409,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34452.html",
+        "sarasoBalsai": 36958,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435812": {
+        "pirmumoBalsai": 914,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34452.html",
+        "sarasoBalsai": 36958,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435813": {
+        "pirmumoBalsai": 1677,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34452.html",
+        "sarasoBalsai": 36958,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435814": {
+        "pirmumoBalsai": 7067,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34452.html",
+        "sarasoBalsai": 36958,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435815": {
+        "pirmumoBalsai": 19780,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34452.html",
+        "sarasoBalsai": 36958,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435816": {
+        "pirmumoBalsai": 4161,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34448.html",
+        "sarasoBalsai": 8458,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435817": {
+        "pirmumoBalsai": 4157,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34448.html",
+        "sarasoBalsai": 8458,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435818": {
+        "pirmumoBalsai": 1793,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34448.html",
+        "sarasoBalsai": 8458,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435819": {
+        "pirmumoBalsai": 1732,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34448.html",
+        "sarasoBalsai": 8458,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435820": {
+        "pirmumoBalsai": 1340,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34448.html",
+        "sarasoBalsai": 8458,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435821": {
+        "pirmumoBalsai": 954,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34448.html",
+        "sarasoBalsai": 8458,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435822": {
+        "pirmumoBalsai": 745,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34448.html",
+        "sarasoBalsai": 8458,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435823": {
+        "pirmumoBalsai": 963,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34448.html",
+        "sarasoBalsai": 8458,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435824": {
+        "pirmumoBalsai": 690,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34448.html",
+        "sarasoBalsai": 8458,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435825": {
+        "pirmumoBalsai": 853,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34448.html",
+        "sarasoBalsai": 8458,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435826": {
+        "pirmumoBalsai": 1137,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34448.html",
+        "sarasoBalsai": 8458,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435827": {
+        "pirmumoBalsai": 281,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34448.html",
+        "sarasoBalsai": 8458,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435828": {
+        "pirmumoBalsai": 257,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34448.html",
+        "sarasoBalsai": 8458,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435829": {
+        "pirmumoBalsai": 593,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34448.html",
+        "sarasoBalsai": 8458,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435831": {
+        "pirmumoBalsai": 449,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34448.html",
+        "sarasoBalsai": 8458,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435832": {
+        "pirmumoBalsai": 205,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34448.html",
+        "sarasoBalsai": 8458,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435833": {
+        "pirmumoBalsai": 383,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34448.html",
+        "sarasoBalsai": 8458,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435834": {
+        "pirmumoBalsai": 1230,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34448.html",
+        "sarasoBalsai": 8458,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      },
+      "2435835": {
+        "pirmumoBalsai": 526,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/lt/rezultataiEpDaugmPartPirmVrt_rorgId-34448.html",
+        "sarasoBalsai": 8458,
+        "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1546/1/2146/rezultatai/rezultataiDaugmVrt.json"
+      }
+    },
+    "withoutVotes": []
+  }
+}

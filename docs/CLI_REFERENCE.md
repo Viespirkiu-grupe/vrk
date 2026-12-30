@@ -147,6 +147,9 @@ For elections whose candidate pages mark no winner (every static-page family,
 `sitemaps/<election-id>.results.json`. `parse-anketa-samples` joins it into
 `kandidatavimas.isrinktas`.
 
+From 2016 on the candidate page names the winner, and the file holds votes only
+(`"votesOnly": true`).
+
 ```bash
 python -m scraper build-results 2012-seimo
 python -m scraper parse-anketa-samples 2012-seimo --samples-root samples-full/2012-seimo
@@ -252,6 +255,7 @@ re-parse processes.
 | elections | what differs |
 |---|---|
 | the 35 results-joined elections (1996–2015) | run `build-results` before parsing |
+| the 18 votes-only elections (2016–2025, without the council generals) | the same; without the file the records have no votes, and `isrinktas` is unaffected |
 | `2019-kovo-3-savivaldybiu-tarybu`, `2023-kovo-5-savivaldybiu-tarybu-ir-meru` | `fetch-sample` also saves 465 / 467 party-list pages under `lists/`; the sitemap merges mayoral and council candidacies on VRK's candidate id |
 | `2015-kovo-1-savivaldybiu`, `2011-vasario-27-savivaldybiu`, `2007-vasario-25-savivaldybiu`, `2002-gruodzio-22-savivaldybiu-tarybu`, `2000-kovo-19-savivaldybiu-tarybu`, `1997-kovo-23-savivaldybiu-tarybu`, the 2015 repeats | `fetch-sample` walks every district and list page |
 | the municipal generals | candidate ids are `<name-slug>-<vrkCandidateId>`, because many candidates share a name |

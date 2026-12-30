@@ -1,0 +1,91 @@
+{
+"header": {
+  "resource": "rezultataiVienmVrt",
+  "date": "2025-04-03 10:36:27+0300",
+  "hash": "1640503547"
+},
+"data": {
+  "bendraInfo": {
+    "apygardu_viso": "2",
+    "apylinkiu_viso": "64",
+    "apygardu_sk_pateike": "2",
+    "apylinkiu_sk_pateike": "64",
+    "viso_rinkeju": "90413",
+    "viso_rinkeju_d": "0",
+    "viso_dalyvavo": "24136",
+    "viso_dalyvavo_proc": "26.7",
+    "negaliojanciu": "236",
+    "negaliojanciu_proc": "0.98",
+    "galiojanciu": "23900",
+    "galiojanciu_proc": "99.02",
+    "viso_dalyvavo_d": "0",
+    "viso_dalyvavo_proc_d": "0",
+    "negaliojanciu_d": "0",
+    "negaliojanciu_proc_d": "0",
+    "galiojanciu_d": "0",
+    "galiojanciu_proc_d": "0",
+    "ar_rodyti_daugiamand": "N"
+  },
+  "isrinkti": [
+    {
+      "kandidatas": "Loreta MASILIŪNIENĖ",
+      "iskele": "Politinis komitetas „Atsinaujinančiam Panevėžiui“",
+      "rknd_id": "2437785"
+    },
+    {
+      "kandidatas": "Gediminas ČEPULIS",
+      "iskele": "Liberalų sąjūdis",
+      "rknd_id": "2437791"
+    }
+  ],
+  "biuleteniai": [
+    {
+      "apygarda_en": "11. Joniškis district",
+      "apylinkiu_sk": "36",
+      "apylinkiu_pateike_sk": "36",
+      "viso_rinkeju": "17767",
+      "viso_dalyvavo": "6176",
+      "viso_dalyvavo_proc": "34.76",
+      "negaliojanciu": "99",
+      "negaliojanciu_proc": "1.6",
+      "galiojanciu": "6077",
+      "galiojanciu_proc": "98.4",
+      "rt_id": "2184",
+      "rpg_id": "24486",
+      "db_proc_rikiavimui": "6077",
+      "db_numeris_rikiavimui": "11",
+      "ar_uzsienio": "N"
+    },
+    {
+      "apygarda_en": "32. Panevėžys city",
+      "apylinkiu_sk": "28",
+      "apylinkiu_pateike_sk": "28",
+      "viso_rinkeju": "72646",
+      "viso_dalyvavo": "17960",
+      "viso_dalyvavo_proc": "24.72",
+      "negaliojanciu": "137",
+      "negaliojanciu_proc": "0.76",
+      "galiojanciu": "17823",
+      "galiojanciu_proc": "99.24",
+      "rt_id": "2184",
+      "rpg_id": "24468",
+      "db_proc_rikiavimui": "17823",
+      "db_numeris_rikiavimui": "32",
+      "ar_uzsienio": "N"
+    },
+    {
+      "apygarda": "Iš viso",
+      "apygarda_en": "Total",
+      "apylinkiu_sk": "64",
+      "apylinkiu_pateike_sk": "64",
+      "viso_rinkeju": "90413",
+      "viso_dalyvavo": "24136",
+      "viso_dalyvavo_proc": "26.7",
+      "negaliojanciu": "236",
+      "negaliojanciu_proc": "0.98",
+      "galiojanciu": "23900",
+      "galiojanciu_proc": "99.02"
+    }
+  ]
+}
+}

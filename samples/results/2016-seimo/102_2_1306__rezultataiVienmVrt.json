@@ -1,0 +1,1395 @@
+{
+"header": {
+  "resource": "rezultataiVienmVrt",
+  "date": "2016-10-31 15:28:12+0200",
+  "hash": "-915920775"
+},
+"data": {
+  "bendraInfo": {
+    "apygardu_viso": "68",
+    "apylinkiu_viso": "1922",
+    "apygardu_sk_pateike": "68",
+    "apylinkiu_sk_pateike": "1922",
+    "viso_rinkeju": "2405143",
+    "viso_dalyvavo": "916419",
+    "viso_dalyvavo_proc": "38.1",
+    "negaliojanciu": "32937",
+    "negaliojanciu_proc": "3.59",
+    "galiojanciu": "883482",
+    "galiojanciu_proc": "96.41"
+  },
+  "isrinkti": [
+    {
+      "kandidatas": "ŽYGIMANTAS PAVILIONIS",
+      "apygarda": "1. Naujamiesčio",
+      "iskele": "Tėvynės sąjunga - Lietuvos krikščionys demokratai",
+      "rknd_id": "1104062",
+      "rpg_id": "18756"
+    },
+    {
+      "kandidatas": "MYKOLAS MAJAUSKAS",
+      "apygarda": "2. Senamiesčio",
+      "iskele": "Tėvynės sąjunga - Lietuvos krikščionys demokratai",
+      "rknd_id": "1104064",
+      "rpg_id": "18992"
+    },
+    {
+      "kandidatas": "AUŠRA MALDEIKIENĖ",
+      "apygarda": "4. Žirmūnų",
+      "iskele": "Politinė partija „Lietuvos sąrašas“",
+      "rknd_id": "1104380",
+      "rpg_id": "18950"
+    },
+    {
+      "kandidatas": "VYTAUTAS KERNAGIS",
+      "apygarda": "5. Fabijoniškių",
+      "iskele": "Tėvynės sąjunga - Lietuvos krikščionys demokratai",
+      "rknd_id": "1104118",
+      "rpg_id": "18776"
+    },
+    {
+      "kandidatas": "VIRGINIJUS SINKEVIČIUS",
+      "apygarda": "6. Šeškinės",
+      "iskele": "Lietuvos valstiečių ir žaliųjų sąjunga",
+      "rknd_id": "1102434",
+      "rpg_id": "18952"
+    },
+    {
+      "kandidatas": "PAULIUS SAUDARGAS",
+      "apygarda": "7. Justiniškių",
+      "iskele": "Tėvynės sąjunga - Lietuvos krikščionys demokratai",
+      "rknd_id": "1104092",
+      "rpg_id": "18954"
+    },
+    {
+      "kandidatas": "SAULIUS SKVERNELIS",
+      "apygarda": "8. Karoliniškių",
+      "iskele": "Lietuvos valstiečių ir žaliųjų sąjunga",
+      "rknd_id": "1102436",
+      "rpg_id": "18956"
+    },
+    {
+      "kandidatas": "ALGIS STRELČIŪNAS",
+      "apygarda": "9. Lazdynų",
+      "iskele": "Tėvynės sąjunga - Lietuvos krikščionys demokratai",
+      "rknd_id": "1104096",
+      "rpg_id": "18958"
+    },
+    {
+      "kandidatas": "MONIKA NAVICKIENĖ",
+      "apygarda": "10. Naujosios Vilnios",
+      "iskele": "Tėvynės sąjunga - Lietuvos krikščionys demokratai",
+      "rknd_id": "1104098",
+      "rpg_id": "18960"
+    },
+    {
+      "kandidatas": "LINAS BALSYS",
+      "apygarda": "11. Panerių",
+      "iskele": "Lietuvos žaliųjų partija",
+      "rknd_id": "1103978",
+      "rpg_id": "18730"
+    },
+    {
+      "kandidatas": "DAINIUS KREIVYS",
+      "apygarda": "12. Verkių",
+      "iskele": "Tėvynės sąjunga - Lietuvos krikščionys demokratai",
+      "rknd_id": "1104072",
+      "rpg_id": "18728"
+    },
+    {
+      "kandidatas": "GABRIELIUS LANDSBERGIS",
+      "apygarda": "13. Centro-Žaliakalnio",
+      "iskele": "Tėvynės sąjunga - Lietuvos krikščionys demokratai",
+      "rknd_id": "1104070",
+      "rpg_id": "18964"
+    },
+    {
+      "kandidatas": "RAMŪNAS KARBAUSKIS",
+      "apygarda": "14. Šilainių",
+      "iskele": "Lietuvos valstiečių ir žaliųjų sąjunga",
+      "rknd_id": "1102480",
+      "rpg_id": "18778"
+    },
+    {
+      "kandidatas": "AUŠRA PAPIRTIENĖ",
+      "apygarda": "15. Kalniečių",
+      "iskele": "Lietuvos valstiečių ir žaliųjų sąjunga",
+      "rknd_id": "1102440",
+      "rpg_id": "18990"
+    },
+    {
+      "kandidatas": "LAURAS STACEVIČIUS",
+      "apygarda": "16. Dainavos",
+      "iskele": "Lietuvos valstiečių ir žaliųjų sąjunga",
+      "rknd_id": "1102482",
+      "rpg_id": "18966"
+    },
+    {
+      "kandidatas": "GEDIMINAS VASILIAUSKAS",
+      "apygarda": "17. Petrašiūnų",
+      "iskele": "Lietuvos valstiečių ir žaliųjų sąjunga",
+      "rknd_id": "1102442",
+      "rpg_id": "18780"
+    },
+    {
+      "kandidatas": "AURELIJUS VERYGA",
+      "apygarda": "18. Panemunės",
+      "iskele": "Lietuvos valstiečių ir žaliųjų sąjunga",
+      "rknd_id": "1102444",
+      "rpg_id": "18968"
+    },
+    {
+      "kandidatas": "MINDAUGAS PUIDOKAS",
+      "apygarda": "19. Aleksoto-Vilijampolės",
+      "iskele": "Lietuvos valstiečių ir žaliųjų sąjunga",
+      "rknd_id": "1102446",
+      "rpg_id": "18962"
+    },
+    {
+      "kandidatas": "ALGIMANTAS KIRKUTIS",
+      "apygarda": "20. Baltijos",
+      "iskele": "Lietuvos valstiečių ir žaliųjų sąjunga",
+      "rknd_id": "1102426",
+      "rpg_id": "18740"
+    },
+    {
+      "kandidatas": "DAINIUS KEPENIS",
+      "apygarda": "21. Marių",
+      "iskele": "Lietuvos valstiečių ir žaliųjų sąjunga",
+      "rknd_id": "1102548",
+      "rpg_id": "18970"
+    },
+    {
+      "kandidatas": "GINTARAS VAIČEKAUSKAS",
+      "apygarda": "22. Pajūrio",
+      "iskele": "Lietuvos Respublikos liberalų sąjūdis",
+      "rknd_id": "1103542",
+      "rpg_id": "18972"
+    },
+    {
+      "kandidatas": "NAGLIS PUTEIKIS",
+      "apygarda": "23. Danės",
+      "iskele": "Lietuvos centro partija",
+      "rknd_id": "1098942",
+      "rpg_id": "18762"
+    },
+    {
+      "kandidatas": "VALERIJUS SIMULIK",
+      "apygarda": "24. Saulės",
+      "iskele": "Lietuvos valstiečių ir žaliųjų sąjunga",
+      "rknd_id": "1102448",
+      "rpg_id": "18976"
+    },
+    {
+      "kandidatas": "STASYS TUMĖNAS",
+      "apygarda": "25. Aušros",
+      "iskele": "Lietuvos valstiečių ir žaliųjų sąjunga",
+      "rknd_id": "1102458",
+      "rpg_id": "18974"
+    },
+    {
+      "kandidatas": "BRONISLOVAS MATELIS",
+      "apygarda": "26. Nevėžio",
+      "rknd_id": "1098656",
+      "rpg_id": "18978"
+    },
+    {
+      "kandidatas": "POVILAS URBŠYS",
+      "apygarda": "27. Vakarinė",
+      "rknd_id": "1098394",
+      "rpg_id": "18774"
+    },
+    {
+      "kandidatas": "GUODA BUROKIENĖ",
+      "apygarda": "28. Aukštaitijos",
+      "iskele": "Lietuvos valstiečių ir žaliųjų sąjunga",
+      "rknd_id": "1102454",
+      "rpg_id": "18980"
+    },
+    {
+      "kandidatas": "DAINIUS GAIŽAUSKAS",
+      "apygarda": "29. Marijampolės",
+      "iskele": "Lietuvos valstiečių ir žaliųjų sąjunga",
+      "rknd_id": "1102536",
+      "rpg_id": "18754"
+    },
+    {
+      "kandidatas": "ROBERTAS ŠARKNICKAS",
+      "apygarda": "30. Alytaus",
+      "iskele": "Lietuvos valstiečių ir žaliųjų sąjunga",
+      "rknd_id": "1102450",
+      "rpg_id": "18982"
+    },
+    {
+      "kandidatas": "BRONIUS MARKAUSKAS",
+      "apygarda": "31. Gargždų",
+      "iskele": "Lietuvos valstiečių ir žaliųjų sąjunga",
+      "rknd_id": "1102484",
+      "rpg_id": "18984"
+    },
+    {
+      "kandidatas": "ALFREDAS STASYS NAUSĖDA",
+      "apygarda": "32. Šilutės",
+      "iskele": "Lietuvos valstiečių ir žaliųjų sąjunga",
+      "rknd_id": "1102452",
+      "rpg_id": "18986"
+    },
+    {
+      "kandidatas": "REMIGIJUS ŽEMAITAITIS",
+      "apygarda": "33. Pietų Žemaitijos",
+      "iskele": "Partija Tvarka ir teisingumas",
+      "rknd_id": "1102194",
+      "rpg_id": "18988"
+    },
+    {
+      "kandidatas": "AUŠRINĖ NORKIENĖ",
+      "apygarda": "34. Tauragės",
+      "iskele": "Lietuvos valstiečių ir žaliųjų sąjunga",
+      "rknd_id": "1102486",
+      "rpg_id": "18766"
+    },
+    {
+      "kandidatas": "JONAS VARKALYS",
+      "apygarda": "35. Plungės",
+      "iskele": "Lietuvos Respublikos liberalų sąjūdis",
+      "rknd_id": "1103452",
+      "rpg_id": "18734"
+    },
+    {
+      "kandidatas": "ANTANAS VINKUS",
+      "apygarda": "36. Kretingos-Palangos",
+      "iskele": "Lietuvos socialdemokratų partija",
+      "rknd_id": "1103722",
+      "rpg_id": "18788"
+    },
+    {
+      "kandidatas": "LEVUTĖ STANIUVIENĖ",
+      "apygarda": "37. Kuršo",
+      "iskele": "Lietuvos valstiečių ir žaliųjų sąjunga",
+      "rknd_id": "1102534",
+      "rpg_id": "18790"
+    },
+    {
+      "kandidatas": "KĘSTUTIS BARTKEVIČIUS",
+      "apygarda": "38. Mažeikių",
+      "iskele": "Partija Tvarka ir teisingumas",
+      "rknd_id": "1102202",
+      "rpg_id": "18792"
+    },
+    {
+      "kandidatas": "VALIUS ĄŽUOLAS",
+      "apygarda": "39. Akmenės-Mažeikių",
+      "iskele": "Lietuvos valstiečių ir žaliųjų sąjunga",
+      "rknd_id": "1102492",
+      "rpg_id": "18764"
+    },
+    {
+      "kandidatas": "VALENTINAS BUKAUSKAS",
+      "apygarda": "40. Telšių",
+      "iskele": "Darbo partija",
+      "rknd_id": "1100662",
+      "rpg_id": "18794"
+    },
+    {
+      "kandidatas": "JUOZAS RIMKUS",
+      "apygarda": "41. Kelmės-Šiaulių",
+      "iskele": "Lietuvos valstiečių ir žaliųjų sąjunga",
+      "rknd_id": "1102496",
+      "rpg_id": "18796"
+    },
+    {
+      "kandidatas": "ARVYDAS NEKROŠIUS",
+      "apygarda": "42. Raseinių-Kėdainių",
+      "iskele": "Lietuvos valstiečių ir žaliųjų sąjunga",
+      "rknd_id": "1102498",
+      "rpg_id": "18798"
+    },
+    {
+      "kandidatas": "DARIUS KAMINSKAS",
+      "apygarda": "43. Kėdainių",
+      "rknd_id": "1098396",
+      "rpg_id": "18800"
+    },
+    {
+      "kandidatas": "AURIMAS GAIDŽIŪNAS",
+      "apygarda": "44. Radviliškio",
+      "iskele": "Lietuvos valstiečių ir žaliųjų sąjunga",
+      "rknd_id": "1102500",
+      "rpg_id": "18802"
+    },
+    {
+      "kandidatas": "RIMA BAŠKIENĖ",
+      "apygarda": "45. Kuršėnų-Dainų",
+      "iskele": "Lietuvos valstiečių ir žaliųjų sąjunga",
+      "rknd_id": "1102502",
+      "rpg_id": "18804"
+    },
+    {
+      "kandidatas": "VITALIJUS GAILIUS",
+      "apygarda": "46. Žiemgalos",
+      "iskele": "Lietuvos Respublikos liberalų sąjūdis",
+      "rknd_id": "1103470",
+      "rpg_id": "18752"
+    },
+    {
+      "kandidatas": "ANTANAS MATULAS",
+      "apygarda": "47. Pasvalio-Pakruojo",
+      "iskele": "Tėvynės sąjunga - Lietuvos krikščionys demokratai",
+      "rknd_id": "1104136",
+      "rpg_id": "18806"
+    },
+    {
+      "kandidatas": "AUDRYS ŠIMAS",
+      "apygarda": "48. Biržų-Kupiškio",
+      "iskele": "Lietuvos valstiečių ir žaliųjų sąjunga",
+      "rknd_id": "1102504",
+      "rpg_id": "18808"
+    },
+    {
+      "kandidatas": "GRETA KILDIŠIENĖ",
+      "apygarda": "49. Anykščių-Panevėžio",
+      "iskele": "Lietuvos valstiečių ir žaliųjų sąjunga",
+      "rknd_id": "1102506",
+      "rpg_id": "18810"
+    },
+    {
+      "kandidatas": "RAIMUNDAS MARTINĖLIS",
+      "apygarda": "50. Sėlos",
+      "rknd_id": "1098520",
+      "rpg_id": "18812"
+    },
+    {
+      "kandidatas": "EDMUNDAS PUPINIS",
+      "apygarda": "51. Utenos",
+      "iskele": "Tėvynės sąjunga - Lietuvos krikščionys demokratai",
+      "rknd_id": "1104056",
+      "rpg_id": "18814"
+    },
+    {
+      "kandidatas": "ALGIMANTAS DUMBRAVA",
+      "apygarda": "52. Visagino-Zarasų",
+      "iskele": "Partija Tvarka ir teisingumas",
+      "rknd_id": "1102220",
+      "rpg_id": "18816"
+    },
+    {
+      "kandidatas": "GINTAUTAS KINDURYS",
+      "apygarda": "53. Nalšios",
+      "iskele": "Lietuvos valstiečių ir žaliųjų sąjunga",
+      "rknd_id": "1102510",
+      "rpg_id": "18782"
+    },
+    {
+      "kandidatas": "PETRAS ČIMBARAS",
+      "apygarda": "54. Molėtų-Širvintų",
+      "iskele": "Darbo partija",
+      "rknd_id": "1100538",
+      "rpg_id": "18818"
+    },
+    {
+      "kandidatas": "RITA TAMAŠUNIENĖ",
+      "apygarda": "55. Nemenčinės",
+      "iskele": "Lietuvos lenkų rinkimų akcija-Krikščioniškų šeimų sąjunga",
+      "rknd_id": "1103012",
+      "rpg_id": "18820"
+    },
+    {
+      "kandidatas": "JONAS LIESYS",
+      "apygarda": "58. Trakų-Vievio",
+      "iskele": "Lietuvos Respublikos liberalų sąjūdis",
+      "rknd_id": "1103522",
+      "rpg_id": "18824"
+    },
+    {
+      "kandidatas": "LAIMUTĖ MATKEVIČIENĖ",
+      "apygarda": "59. Kaišiadorių-Elektrėnų",
+      "iskele": "Lietuvos valstiečių ir žaliųjų sąjunga",
+      "rknd_id": "1102558",
+      "rpg_id": "18826"
+    },
+    {
+      "kandidatas": "RIMANTAS SINKEVIČIUS",
+      "apygarda": "60. Jonavos",
+      "iskele": "Lietuvos socialdemokratų partija",
+      "rknd_id": "1103824",
+      "rpg_id": "18828"
+    },
+    {
+      "kandidatas": "JUOZAS VARŽGALYS",
+      "apygarda": "61. Ukmergės",
+      "iskele": "Lietuvos valstiečių ir žaliųjų sąjunga",
+      "rknd_id": "1102518",
+      "rpg_id": "18830"
+    },
+    {
+      "kandidatas": "RIČARDAS JUŠKA",
+      "apygarda": "62. Jurbarko-Pagėgių",
+      "iskele": "Lietuvos Respublikos liberalų sąjūdis",
+      "rknd_id": "1103530",
+      "rpg_id": "18832"
+    },
+    {
+      "kandidatas": "KĘSTUTIS MAŽEIKA",
+      "apygarda": "63. Sūduvos",
+      "iskele": "Lietuvos valstiečių ir žaliųjų sąjunga",
+      "rknd_id": "1102520",
+      "rpg_id": "18738"
+    },
+    {
+      "kandidatas": "MINDAUGAS BASTYS",
+      "apygarda": "64. Zanavykų",
+      "iskele": "Lietuvos socialdemokratų partija",
+      "rknd_id": "1103830",
+      "rpg_id": "18736"
+    },
+    {
+      "kandidatas": "VIKTORAS PRANCKIETIS",
+      "apygarda": "65. Raudondvario",
+      "iskele": "Lietuvos valstiečių ir žaliųjų sąjunga",
+      "rknd_id": "1102524",
+      "rpg_id": "18732"
+    },
+    {
+      "kandidatas": "KĘSTUTIS BACVINKA",
+      "apygarda": "66. Garliavos",
+      "iskele": "Lietuvos valstiečių ir žaliųjų sąjunga",
+      "rknd_id": "1102432",
+      "rpg_id": "18784"
+    },
+    {
+      "kandidatas": "ANDRIUS PALIONIS",
+      "apygarda": "67. Prienų-Birštono",
+      "iskele": "Lietuvos socialdemokratų partija",
+      "rknd_id": "1103728",
+      "rpg_id": "18834"
+    },
+    {
+      "kandidatas": "KĘSTUTIS SMIRNOVAS",
+      "apygarda": "68. Vilkaviškio",
+      "iskele": "Lietuvos valstiečių ir žaliųjų sąjunga",
+      "rknd_id": "1102530",
+      "rpg_id": "18836"
+    },
+    {
+      "kandidatas": "PETRAS VALIŪNAS",
+      "apygarda": "69. Dzūkijos",
+      "iskele": "Lietuvos valstiečių ir žaliųjų sąjunga",
+      "rknd_id": "1102526",
+      "rpg_id": "18786"
+    },
+    {
+      "kandidatas": "JUOZAS BAUBLYS",
+      "apygarda": "70. Varėnos-Trakų",
+      "iskele": "Lietuvos Respublikos liberalų sąjūdis",
+      "rknd_id": "1103540",
+      "rpg_id": "18744"
+    },
+    {
+      "kandidatas": "ZENONAS STREIKUS",
+      "apygarda": "71. Lazdijų-Druskininkų",
+      "iskele": "Lietuvos valstiečių ir žaliųjų sąjunga",
+      "rknd_id": "1102528",
+      "rpg_id": "18838"
+    }
+  ],
+  "biuleteniai": [
+    {
+      "apylinkiu_sk": "8",
+      "apylinkiu_pateike_sk": "8",
+      "viso_rinkeju": "41929",
+      "viso_dalyvavo": "20901",
+      "viso_dalyvavo_proc": "49.85",
+      "negaliojanciu": "612",
+      "negaliojanciu_proc": "2.93",
+      "galiojanciu": "20289",
+      "galiojanciu_proc": "97.07",
+      "rt_id": "1306",
+      "rpg_id": "18756"
+    },
+    {
+      "apylinkiu_sk": "15",
+      "apylinkiu_pateike_sk": "15",
+      "viso_rinkeju": "38124",
+      "viso_dalyvavo": "15941",
+      "viso_dalyvavo_proc": "41.81",
+      "negaliojanciu": "529",
+      "negaliojanciu_proc": "3.32",
+      "galiojanciu": "15412",
+      "galiojanciu_proc": "96.68",
+      "rt_id": "1306",
+      "rpg_id": "18992"
+    },
+    {
+      "apylinkiu_sk": "16",
+      "apylinkiu_pateike_sk": "16",
+      "viso_rinkeju": "35743",
+      "viso_dalyvavo": "14753",
+      "viso_dalyvavo_proc": "41.28",
+      "negaliojanciu": "487",
+      "negaliojanciu_proc": "3.3",
+      "galiojanciu": "14266",
+      "galiojanciu_proc": "96.7",
+      "rt_id": "1306",
+      "rpg_id": "18950"
+    },
+    {
+      "apylinkiu_sk": "11",
+      "apylinkiu_pateike_sk": "11",
+      "viso_rinkeju": "37912",
+      "viso_dalyvavo": "13293",
+      "viso_dalyvavo_proc": "35.06",
+      "negaliojanciu": "1064",
+      "negaliojanciu_proc": "8",
+      "galiojanciu": "12229",
+      "galiojanciu_proc": "92",
+      "rt_id": "1306",
+      "rpg_id": "18776"
+    },
+    {
+      "apylinkiu_sk": "11",
+      "apylinkiu_pateike_sk": "11",
+      "viso_rinkeju": "33377",
+      "viso_dalyvavo": "12886",
+      "viso_dalyvavo_proc": "38.61",
+      "negaliojanciu": "348",
+      "negaliojanciu_proc": "2.7",
+      "galiojanciu": "12538",
+      "galiojanciu_proc": "97.3",
+      "rt_id": "1306",
+      "rpg_id": "18952"
+    },
+    {
+      "apylinkiu_sk": "9",
+      "apylinkiu_pateike_sk": "9",
+      "viso_rinkeju": "33457",
+      "viso_dalyvavo": "12583",
+      "viso_dalyvavo_proc": "37.61",
+      "negaliojanciu": "662",
+      "negaliojanciu_proc": "5.26",
+      "galiojanciu": "11921",
+      "galiojanciu_proc": "94.74",
+      "rt_id": "1306",
+      "rpg_id": "18954"
+    },
+    {
+      "apylinkiu_sk": "14",
+      "apylinkiu_pateike_sk": "14",
+      "viso_rinkeju": "38712",
+      "viso_dalyvavo": "15561",
+      "viso_dalyvavo_proc": "40.2",
+      "negaliojanciu": "403",
+      "negaliojanciu_proc": "2.59",
+      "galiojanciu": "15158",
+      "galiojanciu_proc": "97.41",
+      "rt_id": "1306",
+      "rpg_id": "18956"
+    },
+    {
+      "apylinkiu_sk": "12",
+      "apylinkiu_pateike_sk": "12",
+      "viso_rinkeju": "36292",
+      "viso_dalyvavo": "13211",
+      "viso_dalyvavo_proc": "36.4",
+      "negaliojanciu": "922",
+      "negaliojanciu_proc": "6.98",
+      "galiojanciu": "12289",
+      "galiojanciu_proc": "93.02",
+      "rt_id": "1306",
+      "rpg_id": "18958"
+    },
+    {
+      "apylinkiu_sk": "13",
+      "apylinkiu_pateike_sk": "13",
+      "viso_rinkeju": "36591",
+      "viso_dalyvavo": "14301",
+      "viso_dalyvavo_proc": "39.08",
+      "negaliojanciu": "391",
+      "negaliojanciu_proc": "2.73",
+      "galiojanciu": "13910",
+      "galiojanciu_proc": "97.27",
+      "rt_id": "1306",
+      "rpg_id": "18960"
+    },
+    {
+      "apylinkiu_sk": "17",
+      "apylinkiu_pateike_sk": "17",
+      "viso_rinkeju": "36564",
+      "viso_dalyvavo": "10090",
+      "viso_dalyvavo_proc": "27.6",
+      "negaliojanciu": "287",
+      "negaliojanciu_proc": "2.84",
+      "galiojanciu": "9803",
+      "galiojanciu_proc": "97.16",
+      "rt_id": "1306",
+      "rpg_id": "18730"
+    },
+    {
+      "apylinkiu_sk": "10",
+      "apylinkiu_pateike_sk": "10",
+      "viso_rinkeju": "36859",
+      "viso_dalyvavo": "15009",
+      "viso_dalyvavo_proc": "40.72",
+      "negaliojanciu": "1151",
+      "negaliojanciu_proc": "7.67",
+      "galiojanciu": "13858",
+      "galiojanciu_proc": "92.33",
+      "rt_id": "1306",
+      "rpg_id": "18728"
+    },
+    {
+      "apylinkiu_sk": "16",
+      "apylinkiu_pateike_sk": "16",
+      "viso_rinkeju": "34761",
+      "viso_dalyvavo": "16536",
+      "viso_dalyvavo_proc": "47.57",
+      "negaliojanciu": "319",
+      "negaliojanciu_proc": "1.93",
+      "galiojanciu": "16217",
+      "galiojanciu_proc": "98.07",
+      "rt_id": "1306",
+      "rpg_id": "18964"
+    },
+    {
+      "apylinkiu_sk": "10",
+      "apylinkiu_pateike_sk": "10",
+      "viso_rinkeju": "35957",
+      "viso_dalyvavo": "15954",
+      "viso_dalyvavo_proc": "44.37",
+      "negaliojanciu": "348",
+      "negaliojanciu_proc": "2.18",
+      "galiojanciu": "15606",
+      "galiojanciu_proc": "97.82",
+      "rt_id": "1306",
+      "rpg_id": "18778"
+    },
+    {
+      "apylinkiu_sk": "11",
+      "apylinkiu_pateike_sk": "11",
+      "viso_rinkeju": "37261",
+      "viso_dalyvavo": "16410",
+      "viso_dalyvavo_proc": "44.04",
+      "negaliojanciu": "464",
+      "negaliojanciu_proc": "2.83",
+      "galiojanciu": "15946",
+      "galiojanciu_proc": "97.17",
+      "rt_id": "1306",
+      "rpg_id": "18990"
+    },
+    {
+      "apylinkiu_sk": "12",
+      "apylinkiu_pateike_sk": "12",
+      "viso_rinkeju": "37084",
+      "viso_dalyvavo": "14729",
+      "viso_dalyvavo_proc": "39.72",
+      "negaliojanciu": "783",
+      "negaliojanciu_proc": "5.32",
+      "galiojanciu": "13946",
+      "galiojanciu_proc": "94.68",
+      "rt_id": "1306",
+      "rpg_id": "18966"
+    },
+    {
+      "apylinkiu_sk": "13",
+      "apylinkiu_pateike_sk": "13",
+      "viso_rinkeju": "35660",
+      "viso_dalyvavo": "14395",
+      "viso_dalyvavo_proc": "40.37",
+      "negaliojanciu": "282",
+      "negaliojanciu_proc": "1.96",
+      "galiojanciu": "14113",
+      "galiojanciu_proc": "98.04",
+      "rt_id": "1306",
+      "rpg_id": "18780"
+    },
+    {
+      "apylinkiu_sk": "14",
+      "apylinkiu_pateike_sk": "14",
+      "viso_rinkeju": "37722",
+      "viso_dalyvavo": "15578",
+      "viso_dalyvavo_proc": "41.3",
+      "negaliojanciu": "345",
+      "negaliojanciu_proc": "2.21",
+      "galiojanciu": "15233",
+      "galiojanciu_proc": "97.79",
+      "rt_id": "1306",
+      "rpg_id": "18968"
+    },
+    {
+      "apylinkiu_sk": "15",
+      "apylinkiu_pateike_sk": "15",
+      "viso_rinkeju": "37818",
+      "viso_dalyvavo": "15931",
+      "viso_dalyvavo_proc": "42.13",
+      "negaliojanciu": "281",
+      "negaliojanciu_proc": "1.76",
+      "galiojanciu": "15650",
+      "galiojanciu_proc": "98.24",
+      "rt_id": "1306",
+      "rpg_id": "18962"
+    },
+    {
+      "apylinkiu_sk": "15",
+      "apylinkiu_pateike_sk": "15",
+      "viso_rinkeju": "33454",
+      "viso_dalyvavo": "10301",
+      "viso_dalyvavo_proc": "30.79",
+      "negaliojanciu": "453",
+      "negaliojanciu_proc": "4.4",
+      "galiojanciu": "9848",
+      "galiojanciu_proc": "95.6",
+      "rt_id": "1306",
+      "rpg_id": "18740"
+    },
+    {
+      "apylinkiu_sk": "10",
+      "apylinkiu_pateike_sk": "10",
+      "viso_rinkeju": "35190",
+      "viso_dalyvavo": "9639",
+      "viso_dalyvavo_proc": "27.39",
+      "negaliojanciu": "468",
+      "negaliojanciu_proc": "4.86",
+      "galiojanciu": "9171",
+      "galiojanciu_proc": "95.14",
+      "rt_id": "1306",
+      "rpg_id": "18970"
+    },
+    {
+      "apylinkiu_sk": "17",
+      "apylinkiu_pateike_sk": "17",
+      "viso_rinkeju": "36691",
+      "viso_dalyvavo": "10817",
+      "viso_dalyvavo_proc": "29.48",
+      "negaliojanciu": "1504",
+      "negaliojanciu_proc": "13.9",
+      "galiojanciu": "9313",
+      "galiojanciu_proc": "86.1",
+      "rt_id": "1306",
+      "rpg_id": "18972"
+    },
+    {
+      "apylinkiu_sk": "19",
+      "apylinkiu_pateike_sk": "19",
+      "viso_rinkeju": "35607",
+      "viso_dalyvavo": "13467",
+      "viso_dalyvavo_proc": "37.82",
+      "negaliojanciu": "460",
+      "negaliojanciu_proc": "3.42",
+      "galiojanciu": "13007",
+      "galiojanciu_proc": "96.58",
+      "rt_id": "1306",
+      "rpg_id": "18762"
+    },
+    {
+      "apylinkiu_sk": "13",
+      "apylinkiu_pateike_sk": "13",
+      "viso_rinkeju": "34437",
+      "viso_dalyvavo": "12834",
+      "viso_dalyvavo_proc": "37.27",
+      "negaliojanciu": "687",
+      "negaliojanciu_proc": "5.35",
+      "galiojanciu": "12147",
+      "galiojanciu_proc": "94.65",
+      "rt_id": "1306",
+      "rpg_id": "18976"
+    },
+    {
+      "apylinkiu_sk": "14",
+      "apylinkiu_pateike_sk": "14",
+      "viso_rinkeju": "32817",
+      "viso_dalyvavo": "12747",
+      "viso_dalyvavo_proc": "38.84",
+      "negaliojanciu": "663",
+      "negaliojanciu_proc": "5.2",
+      "galiojanciu": "12084",
+      "galiojanciu_proc": "94.8",
+      "rt_id": "1306",
+      "rpg_id": "18974"
+    },
+    {
+      "apylinkiu_sk": "13",
+      "apylinkiu_pateike_sk": "13",
+      "viso_rinkeju": "34005",
+      "viso_dalyvavo": "13399",
+      "viso_dalyvavo_proc": "39.4",
+      "negaliojanciu": "461",
+      "negaliojanciu_proc": "3.44",
+      "galiojanciu": "12938",
+      "galiojanciu_proc": "96.56",
+      "rt_id": "1306",
+      "rpg_id": "18978"
+    },
+    {
+      "apylinkiu_sk": "11",
+      "apylinkiu_pateike_sk": "11",
+      "viso_rinkeju": "35810",
+      "viso_dalyvavo": "13482",
+      "viso_dalyvavo_proc": "37.65",
+      "negaliojanciu": "393",
+      "negaliojanciu_proc": "2.91",
+      "galiojanciu": "13089",
+      "galiojanciu_proc": "97.09",
+      "rt_id": "1306",
+      "rpg_id": "18774"
+    },
+    {
+      "apylinkiu_sk": "35",
+      "apylinkiu_pateike_sk": "35",
+      "viso_rinkeju": "37652",
+      "viso_dalyvavo": "13717",
+      "viso_dalyvavo_proc": "36.43",
+      "negaliojanciu": "344",
+      "negaliojanciu_proc": "2.51",
+      "galiojanciu": "13373",
+      "galiojanciu_proc": "97.49",
+      "rt_id": "1306",
+      "rpg_id": "18980"
+    },
+    {
+      "apylinkiu_sk": "15",
+      "apylinkiu_pateike_sk": "15",
+      "viso_rinkeju": "35061",
+      "viso_dalyvavo": "13910",
+      "viso_dalyvavo_proc": "39.67",
+      "negaliojanciu": "408",
+      "negaliojanciu_proc": "2.93",
+      "galiojanciu": "13502",
+      "galiojanciu_proc": "97.07",
+      "rt_id": "1306",
+      "rpg_id": "18754"
+    },
+    {
+      "apylinkiu_sk": "16",
+      "apylinkiu_pateike_sk": "16",
+      "viso_rinkeju": "35659",
+      "viso_dalyvavo": "12233",
+      "viso_dalyvavo_proc": "34.31",
+      "negaliojanciu": "539",
+      "negaliojanciu_proc": "4.41",
+      "galiojanciu": "11694",
+      "galiojanciu_proc": "95.59",
+      "rt_id": "1306",
+      "rpg_id": "18982"
+    },
+    {
+      "apylinkiu_sk": "29",
+      "apylinkiu_pateike_sk": "29",
+      "viso_rinkeju": "38472",
+      "viso_dalyvavo": "14059",
+      "viso_dalyvavo_proc": "36.54",
+      "negaliojanciu": "419",
+      "negaliojanciu_proc": "2.98",
+      "galiojanciu": "13640",
+      "galiojanciu_proc": "97.02",
+      "rt_id": "1306",
+      "rpg_id": "18984"
+    },
+    {
+      "apylinkiu_sk": "28",
+      "apylinkiu_pateike_sk": "28",
+      "viso_rinkeju": "32526",
+      "viso_dalyvavo": "11778",
+      "viso_dalyvavo_proc": "36.21",
+      "negaliojanciu": "290",
+      "negaliojanciu_proc": "2.46",
+      "galiojanciu": "11488",
+      "galiojanciu_proc": "97.54",
+      "rt_id": "1306",
+      "rpg_id": "18986"
+    },
+    {
+      "apylinkiu_sk": "43",
+      "apylinkiu_pateike_sk": "43",
+      "viso_rinkeju": "33491",
+      "viso_dalyvavo": "13886",
+      "viso_dalyvavo_proc": "41.46",
+      "negaliojanciu": "355",
+      "negaliojanciu_proc": "2.56",
+      "galiojanciu": "13531",
+      "galiojanciu_proc": "97.44",
+      "rt_id": "1306",
+      "rpg_id": "18988"
+    },
+    {
+      "apylinkiu_sk": "34",
+      "apylinkiu_pateike_sk": "34",
+      "viso_rinkeju": "36970",
+      "viso_dalyvavo": "13926",
+      "viso_dalyvavo_proc": "37.67",
+      "negaliojanciu": "410",
+      "negaliojanciu_proc": "2.94",
+      "galiojanciu": "13516",
+      "galiojanciu_proc": "97.06",
+      "rt_id": "1306",
+      "rpg_id": "18766"
+    },
+    {
+      "apylinkiu_sk": "30",
+      "apylinkiu_pateike_sk": "30",
+      "viso_rinkeju": "32336",
+      "viso_dalyvavo": "11319",
+      "viso_dalyvavo_proc": "35",
+      "negaliojanciu": "522",
+      "negaliojanciu_proc": "4.61",
+      "galiojanciu": "10797",
+      "galiojanciu_proc": "95.39",
+      "rt_id": "1306",
+      "rpg_id": "18734"
+    },
+    {
+      "apylinkiu_sk": "17",
+      "apylinkiu_pateike_sk": "17",
+      "viso_rinkeju": "32323",
+      "viso_dalyvavo": "12541",
+      "viso_dalyvavo_proc": "38.8",
+      "negaliojanciu": "446",
+      "negaliojanciu_proc": "3.56",
+      "galiojanciu": "12095",
+      "galiojanciu_proc": "96.44",
+      "rt_id": "1306",
+      "rpg_id": "18788"
+    },
+    {
+      "apylinkiu_sk": "53",
+      "apylinkiu_pateike_sk": "53",
+      "viso_rinkeju": "32221",
+      "viso_dalyvavo": "11755",
+      "viso_dalyvavo_proc": "36.48",
+      "negaliojanciu": "346",
+      "negaliojanciu_proc": "2.94",
+      "galiojanciu": "11409",
+      "galiojanciu_proc": "97.06",
+      "rt_id": "1306",
+      "rpg_id": "18790"
+    },
+    {
+      "apylinkiu_sk": "18",
+      "apylinkiu_pateike_sk": "18",
+      "viso_rinkeju": "32125",
+      "viso_dalyvavo": "11142",
+      "viso_dalyvavo_proc": "34.68",
+      "negaliojanciu": "380",
+      "negaliojanciu_proc": "3.41",
+      "galiojanciu": "10762",
+      "galiojanciu_proc": "96.59",
+      "rt_id": "1306",
+      "rpg_id": "18792"
+    },
+    {
+      "apylinkiu_sk": "43",
+      "apylinkiu_pateike_sk": "43",
+      "viso_rinkeju": "33634",
+      "viso_dalyvavo": "12451",
+      "viso_dalyvavo_proc": "37.02",
+      "negaliojanciu": "392",
+      "negaliojanciu_proc": "3.15",
+      "galiojanciu": "12059",
+      "galiojanciu_proc": "96.85",
+      "rt_id": "1306",
+      "rpg_id": "18764"
+    },
+    {
+      "apylinkiu_sk": "33",
+      "apylinkiu_pateike_sk": "33",
+      "viso_rinkeju": "38215",
+      "viso_dalyvavo": "13364",
+      "viso_dalyvavo_proc": "34.97",
+      "negaliojanciu": "316",
+      "negaliojanciu_proc": "2.36",
+      "galiojanciu": "13048",
+      "galiojanciu_proc": "97.64",
+      "rt_id": "1306",
+      "rpg_id": "18794"
+    },
+    {
+      "apylinkiu_sk": "50",
+      "apylinkiu_pateike_sk": "50",
+      "viso_rinkeju": "32880",
+      "viso_dalyvavo": "12623",
+      "viso_dalyvavo_proc": "38.39",
+      "negaliojanciu": "341",
+      "negaliojanciu_proc": "2.7",
+      "galiojanciu": "12282",
+      "galiojanciu_proc": "97.3",
+      "rt_id": "1306",
+      "rpg_id": "18796"
+    },
+    {
+      "apylinkiu_sk": "60",
+      "apylinkiu_pateike_sk": "60",
+      "viso_rinkeju": "36752",
+      "viso_dalyvavo": "15745",
+      "viso_dalyvavo_proc": "42.84",
+      "negaliojanciu": "412",
+      "negaliojanciu_proc": "2.62",
+      "galiojanciu": "15333",
+      "galiojanciu_proc": "97.38",
+      "rt_id": "1306",
+      "rpg_id": "18798"
+    },
+    {
+      "apylinkiu_sk": "38",
+      "apylinkiu_pateike_sk": "38",
+      "viso_rinkeju": "37072",
+      "viso_dalyvavo": "13381",
+      "viso_dalyvavo_proc": "36.09",
+      "negaliojanciu": "672",
+      "negaliojanciu_proc": "5.02",
+      "galiojanciu": "12709",
+      "galiojanciu_proc": "94.98",
+      "rt_id": "1306",
+      "rpg_id": "18800"
+    },
+    {
+      "apylinkiu_sk": "38",
+      "apylinkiu_pateike_sk": "38",
+      "viso_rinkeju": "33500",
+      "viso_dalyvavo": "12494",
+      "viso_dalyvavo_proc": "37.3",
+      "negaliojanciu": "390",
+      "negaliojanciu_proc": "3.12",
+      "galiojanciu": "12104",
+      "galiojanciu_proc": "96.88",
+      "rt_id": "1306",
+      "rpg_id": "18802"
+    },
+    {
+      "apylinkiu_sk": "27",
+      "apylinkiu_pateike_sk": "27",
+      "viso_rinkeju": "38120",
+      "viso_dalyvavo": "13444",
+      "viso_dalyvavo_proc": "35.27",
+      "negaliojanciu": "530",
+      "negaliojanciu_proc": "3.94",
+      "galiojanciu": "12914",
+      "galiojanciu_proc": "96.06",
+      "rt_id": "1306",
+      "rpg_id": "18804"
+    },
+    {
+      "apylinkiu_sk": "60",
+      "apylinkiu_pateike_sk": "60",
+      "viso_rinkeju": "37940",
+      "viso_dalyvavo": "14388",
+      "viso_dalyvavo_proc": "37.92",
+      "negaliojanciu": "304",
+      "negaliojanciu_proc": "2.11",
+      "galiojanciu": "14084",
+      "galiojanciu_proc": "97.89",
+      "rt_id": "1306",
+      "rpg_id": "18752"
+    },
+    {
+      "apylinkiu_sk": "58",
+      "apylinkiu_pateike_sk": "58",
+      "viso_rinkeju": "36130",
+      "viso_dalyvavo": "14035",
+      "viso_dalyvavo_proc": "38.85",
+      "negaliojanciu": "405",
+      "negaliojanciu_proc": "2.89",
+      "galiojanciu": "13630",
+      "galiojanciu_proc": "97.11",
+      "rt_id": "1306",
+      "rpg_id": "18806"
+    },
+    {
+      "apylinkiu_sk": "46",
+      "apylinkiu_pateike_sk": "46",
+      "viso_rinkeju": "36548",
+      "viso_dalyvavo": "13717",
+      "viso_dalyvavo_proc": "37.53",
+      "negaliojanciu": "538",
+      "negaliojanciu_proc": "3.92",
+      "galiojanciu": "13179",
+      "galiojanciu_proc": "96.08",
+      "rt_id": "1306",
+      "rpg_id": "18808"
+    },
+    {
+      "apylinkiu_sk": "46",
+      "apylinkiu_pateike_sk": "46",
+      "viso_rinkeju": "32571",
+      "viso_dalyvavo": "12887",
+      "viso_dalyvavo_proc": "39.57",
+      "negaliojanciu": "338",
+      "negaliojanciu_proc": "2.62",
+      "galiojanciu": "12549",
+      "galiojanciu_proc": "97.38",
+      "rt_id": "1306",
+      "rpg_id": "18810"
+    },
+    {
+      "apylinkiu_sk": "48",
+      "apylinkiu_pateike_sk": "48",
+      "viso_rinkeju": "32594",
+      "viso_dalyvavo": "12842",
+      "viso_dalyvavo_proc": "39.4",
+      "negaliojanciu": "358",
+      "negaliojanciu_proc": "2.79",
+      "galiojanciu": "12484",
+      "galiojanciu_proc": "97.21",
+      "rt_id": "1306",
+      "rpg_id": "18812"
+    },
+    {
+      "apylinkiu_sk": "30",
+      "apylinkiu_pateike_sk": "30",
+      "viso_rinkeju": "35790",
+      "viso_dalyvavo": "14912",
+      "viso_dalyvavo_proc": "41.67",
+      "negaliojanciu": "504",
+      "negaliojanciu_proc": "3.38",
+      "galiojanciu": "14408",
+      "galiojanciu_proc": "96.62",
+      "rt_id": "1306",
+      "rpg_id": "18814"
+    },
+    {
+      "apylinkiu_sk": "39",
+      "apylinkiu_pateike_sk": "39",
+      "viso_rinkeju": "33089",
+      "viso_dalyvavo": "9450",
+      "viso_dalyvavo_proc": "28.56",
+      "negaliojanciu": "369",
+      "negaliojanciu_proc": "3.9",
+      "galiojanciu": "9081",
+      "galiojanciu_proc": "96.1",
+      "rt_id": "1306",
+      "rpg_id": "18816"
+    },
+    {
+      "apylinkiu_sk": "53",
+      "apylinkiu_pateike_sk": "53",
+      "viso_rinkeju": "37627",
+      "viso_dalyvavo": "15367",
+      "viso_dalyvavo_proc": "40.84",
+      "negaliojanciu": "343",
+      "negaliojanciu_proc": "2.23",
+      "galiojanciu": "15024",
+      "galiojanciu_proc": "97.77",
+      "rt_id": "1306",
+      "rpg_id": "18782"
+    },
+    {
+      "apylinkiu_sk": "48",
+      "apylinkiu_pateike_sk": "48",
+      "viso_rinkeju": "32096",
+      "viso_dalyvavo": "13221",
+      "viso_dalyvavo_proc": "41.19",
+      "negaliojanciu": "399",
+      "negaliojanciu_proc": "3.02",
+      "galiojanciu": "12822",
+      "galiojanciu_proc": "96.98",
+      "rt_id": "1306",
+      "rpg_id": "18818"
+    },
+    {
+      "apylinkiu_sk": "26",
+      "apylinkiu_pateike_sk": "26",
+      "viso_rinkeju": "36227",
+      "viso_dalyvavo": "16309",
+      "viso_dalyvavo_proc": "45.02",
+      "negaliojanciu": "388",
+      "negaliojanciu_proc": "2.38",
+      "galiojanciu": "15921",
+      "galiojanciu_proc": "97.62",
+      "rt_id": "1306",
+      "rpg_id": "18820"
+    },
+    {
+      "apylinkiu_sk": "22",
+      "apylinkiu_pateike_sk": "22",
+      "viso_rinkeju": "34889",
+      "viso_dalyvavo": "10437",
+      "viso_dalyvavo_proc": "29.91",
+      "negaliojanciu": "559",
+      "negaliojanciu_proc": "5.36",
+      "galiojanciu": "9878",
+      "galiojanciu_proc": "94.64",
+      "rt_id": "1306",
+      "rpg_id": "18824"
+    },
+    {
+      "apylinkiu_sk": "35",
+      "apylinkiu_pateike_sk": "35",
+      "viso_rinkeju": "38328",
+      "viso_dalyvavo": "14368",
+      "viso_dalyvavo_proc": "37.49",
+      "negaliojanciu": "370",
+      "negaliojanciu_proc": "2.58",
+      "galiojanciu": "13998",
+      "galiojanciu_proc": "97.42",
+      "rt_id": "1306",
+      "rpg_id": "18826"
+    },
+    {
+      "apylinkiu_sk": "26",
+      "apylinkiu_pateike_sk": "26",
+      "viso_rinkeju": "36846",
+      "viso_dalyvavo": "12285",
+      "viso_dalyvavo_proc": "33.34",
+      "negaliojanciu": "364",
+      "negaliojanciu_proc": "2.96",
+      "galiojanciu": "11921",
+      "galiojanciu_proc": "97.04",
+      "rt_id": "1306",
+      "rpg_id": "18828"
+    },
+    {
+      "apylinkiu_sk": "39",
+      "apylinkiu_pateike_sk": "39",
+      "viso_rinkeju": "32437",
+      "viso_dalyvavo": "13098",
+      "viso_dalyvavo_proc": "40.38",
+      "negaliojanciu": "420",
+      "negaliojanciu_proc": "3.21",
+      "galiojanciu": "12678",
+      "galiojanciu_proc": "96.79",
+      "rt_id": "1306",
+      "rpg_id": "18830"
+    },
+    {
+      "apylinkiu_sk": "42",
+      "apylinkiu_pateike_sk": "42",
+      "viso_rinkeju": "33274",
+      "viso_dalyvavo": "11813",
+      "viso_dalyvavo_proc": "35.5",
+      "negaliojanciu": "647",
+      "negaliojanciu_proc": "5.48",
+      "galiojanciu": "11166",
+      "galiojanciu_proc": "94.52",
+      "rt_id": "1306",
+      "rpg_id": "18832"
+    },
+    {
+      "apylinkiu_sk": "53",
+      "apylinkiu_pateike_sk": "53",
+      "viso_rinkeju": "35602",
+      "viso_dalyvavo": "11513",
+      "viso_dalyvavo_proc": "32.34",
+      "negaliojanciu": "479",
+      "negaliojanciu_proc": "4.16",
+      "galiojanciu": "11034",
+      "galiojanciu_proc": "95.84",
+      "rt_id": "1306",
+      "rpg_id": "18738"
+    },
+    {
+      "apylinkiu_sk": "40",
+      "apylinkiu_pateike_sk": "40",
+      "viso_rinkeju": "32370",
+      "viso_dalyvavo": "12119",
+      "viso_dalyvavo_proc": "37.44",
+      "negaliojanciu": "622",
+      "negaliojanciu_proc": "5.13",
+      "galiojanciu": "11497",
+      "galiojanciu_proc": "94.87",
+      "rt_id": "1306",
+      "rpg_id": "18736"
+    },
+    {
+      "apylinkiu_sk": "25",
+      "apylinkiu_pateike_sk": "25",
+      "viso_rinkeju": "39060",
+      "viso_dalyvavo": "15278",
+      "viso_dalyvavo_proc": "39.11",
+      "negaliojanciu": "673",
+      "negaliojanciu_proc": "4.41",
+      "galiojanciu": "14605",
+      "galiojanciu_proc": "95.59",
+      "rt_id": "1306",
+      "rpg_id": "18732"
+    },
+    {
+      "apylinkiu_sk": "20",
+      "apylinkiu_pateike_sk": "20",
+      "viso_rinkeju": "32739",
+      "viso_dalyvavo": "13387",
+      "viso_dalyvavo_proc": "40.89",
+      "negaliojanciu": "319",
+      "negaliojanciu_proc": "2.38",
+      "galiojanciu": "13068",
+      "galiojanciu_proc": "97.62",
+      "rt_id": "1306",
+      "rpg_id": "18784"
+    },
+    {
+      "apylinkiu_sk": "38",
+      "apylinkiu_pateike_sk": "38",
+      "viso_rinkeju": "32263",
+      "viso_dalyvavo": "12173",
+      "viso_dalyvavo_proc": "37.73",
+      "negaliojanciu": "451",
+      "negaliojanciu_proc": "3.7",
+      "galiojanciu": "11722",
+      "galiojanciu_proc": "96.3",
+      "rt_id": "1306",
+      "rpg_id": "18834"
+    },
+    {
+      "apylinkiu_sk": "40",
+      "apylinkiu_pateike_sk": "40",
+      "viso_rinkeju": "33016",
+      "viso_dalyvavo": "12907",
+      "viso_dalyvavo_proc": "39.09",
+      "negaliojanciu": "405",
+      "negaliojanciu_proc": "3.14",
+      "galiojanciu": "12502",
+      "galiojanciu_proc": "96.86",
+      "rt_id": "1306",
+      "rpg_id": "18836"
+    },
+    {
+      "apylinkiu_sk": "48",
+      "apylinkiu_pateike_sk": "48",
+      "viso_rinkeju": "34759",
+      "viso_dalyvavo": "13912",
+      "viso_dalyvavo_proc": "40.02",
+      "negaliojanciu": "384",
+      "negaliojanciu_proc": "2.76",
+      "galiojanciu": "13528",
+      "galiojanciu_proc": "97.24",
+      "rt_id": "1306",
+      "rpg_id": "18786"
+    },
+    {
+      "apylinkiu_sk": "50",
+      "apylinkiu_pateike_sk": "50",
+      "viso_rinkeju": "32965",
+      "viso_dalyvavo": "12991",
+      "viso_dalyvavo_proc": "39.41",
+      "negaliojanciu": "394",
+      "negaliojanciu_proc": "3.03",
+      "galiojanciu": "12597",
+      "galiojanciu_proc": "96.97",
+      "rt_id": "1306",
+      "rpg_id": "18744"
+    },
+    {
+      "apylinkiu_sk": "44",
+      "apylinkiu_pateike_sk": "44",
+      "viso_rinkeju": "37140",
+      "viso_dalyvavo": "14494",
+      "viso_dalyvavo_proc": "39.03",
+      "negaliojanciu": "625",
+      "negaliojanciu_proc": "4.31",
+      "galiojanciu": "13869",
+      "galiojanciu_proc": "95.69",
+      "rt_id": "1306",
+      "rpg_id": "18838"
+    },
+    {
+      "apygarda": "Iš viso:",
+      "apylinkiu_sk": "1922",
+      "apylinkiu_pateike_sk": "1922",
+      "viso_rinkeju": "2405143",
+      "viso_dalyvavo": "916419",
+      "viso_dalyvavo_proc": "38.1",
+      "negaliojanciu": "32937",
+      "negaliojanciu_proc": "3.59",
+      "galiojanciu": "883482",
+      "galiojanciu_proc": "96.41",
+      "rt_id": "1306"
+    }
+  ]
+}
+}

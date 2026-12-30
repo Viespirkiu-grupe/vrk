@@ -1,0 +1,116 @@
+{
+"header": {
+  "resource": "rezultataiVienmVrt",
+  "date": "2021-10-11 01:30:04+0300",
+  "hash": "789516255"
+},
+"data": {
+  "bendraInfo": {
+    "apygardu_viso": "2",
+    "apylinkiu_viso": "67",
+    "apygardu_sk_pateike": "2",
+    "apylinkiu_sk_pateike": "67",
+    "viso_rinkeju": "51789",
+    "viso_rinkeju_d": "0",
+    "viso_dalyvavo": "17772",
+    "viso_dalyvavo_proc": "34.32",
+    "negaliojanciu": "176",
+    "negaliojanciu_proc": "0.99",
+    "galiojanciu": "17596",
+    "galiojanciu_proc": "99.01",
+    "viso_dalyvavo_d": "0",
+    "viso_dalyvavo_proc_d": "0",
+    "negaliojanciu_d": "0",
+    "negaliojanciu_proc_d": "0",
+    "galiojanciu_d": "0",
+    "galiojanciu_proc_d": "0",
+    "ar_rodyti_daugiamand": "N"
+  },
+  "isrinkti": [],
+  "dalyvausPakartotiniame": [
+    {
+      "kandidatas": "Stasys JOKUBAUSKAS",
+      "apygarda": "18. Kelmės rajono",
+      "iskele": "Lietuvos socialdemokratų partija",
+      "is_viso": "1432",
+      "proc_nuo_gal_biul": "17.65",
+      "rknd_id": "2420406",
+      "rpg_id": "21404"
+    },
+    {
+      "kandidatas": "Jaroslav NARKEVIČ",
+      "apygarda": "52. Trakų rajono",
+      "iskele": "Lietuvos lenkų rinkimų akcija-Krikščioniškų šeimų sąjunga",
+      "is_viso": "2830",
+      "proc_nuo_gal_biul": "29.84",
+      "rknd_id": "2420410",
+      "rpg_id": "21434"
+    },
+    {
+      "kandidatas": "Ildefonsas PETKEVIČIUS",
+      "apygarda": "18. Kelmės rajono",
+      "is_viso": "2968",
+      "proc_nuo_gal_biul": "36.59",
+      "rknd_id": "2420413",
+      "rpg_id": "21404"
+    },
+    {
+      "kandidatas": "Andrius ŠATEVIČIUS",
+      "apygarda": "52. Trakų rajono",
+      "iskele": "Lietuvos Respublikos liberalų sąjūdis",
+      "is_viso": "3061",
+      "proc_nuo_gal_biul": "32.28",
+      "rknd_id": "2420412",
+      "rpg_id": "21434"
+    }
+  ],
+  "biuleteniai": [
+    {
+      "apygarda_en": "18. Kelmės rajono",
+      "apylinkiu_sk": "40",
+      "apylinkiu_pateike_sk": "40",
+      "viso_rinkeju": "23793",
+      "viso_dalyvavo": "8153",
+      "viso_dalyvavo_proc": "34.27",
+      "negaliojanciu": "41",
+      "negaliojanciu_proc": "0.5",
+      "galiojanciu": "8112",
+      "galiojanciu_proc": "99.5",
+      "rt_id": "1830",
+      "rpg_id": "21404",
+      "db_proc_rikiavimui": "8112",
+      "db_numeris_rikiavimui": "18",
+      "ar_uzsienio": "N"
+    },
+    {
+      "apygarda_en": "52. Trakų rajono",
+      "apylinkiu_sk": "27",
+      "apylinkiu_pateike_sk": "27",
+      "viso_rinkeju": "27996",
+      "viso_dalyvavo": "9619",
+      "viso_dalyvavo_proc": "34.36",
+      "negaliojanciu": "135",
+      "negaliojanciu_proc": "1.4",
+      "galiojanciu": "9484",
+      "galiojanciu_proc": "98.6",
+      "rt_id": "1830",
+      "rpg_id": "21434",
+      "db_proc_rikiavimui": "9484",
+      "db_numeris_rikiavimui": "52",
+      "ar_uzsienio": "N"
+    },
+    {
+      "apylinkiu_sk": "67",
+      "apylinkiu_pateike_sk": "67",
+      "viso_rinkeju": "51789",
+      "viso_dalyvavo": "17772",
+      "viso_dalyvavo_proc": "34.32",
+      "negaliojanciu": "176",
+      "negaliojanciu_proc": "0.99",
+      "galiojanciu": "17596",
+      "galiojanciu_proc": "99.01",
+      "db_proc_rikiavimui": "17596"
+    }
+  ]
+}
+}

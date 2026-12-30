@@ -1,0 +1,149 @@
+{
+  "electionId": "2023-rugsejo-3-seimo-raseiniai-kedainiai",
+  "generatedAt": "2026-12-30T00:03:25+00:00",
+  "sources": [
+    "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1384/1/1986/rezultatai/rezultataiVienmVrt.json",
+    "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1384/1/1986/rezultatai/mobRezultVrt.json",
+    "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1384/2/1984/rezultatai/rezultataiVienmVrt.json",
+    "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1384/2/1984/rezultatai/mobRezultVrt.json"
+  ],
+  "stats": {
+    "candidates": 8,
+    "races": 2,
+    "lists": 0,
+    "candidatesWithVotes": 8,
+    "candidatesWithoutVotes": 0,
+    "votesUnresolved": 0,
+    "racesNotHeld": 0,
+    "mismatches": 0
+  },
+  "elected": {},
+  "votesOnly": true,
+  "details": {
+    "votes": {
+      "2435265": {
+        "vienmandate": [
+          {
+            "turas": 1,
+            "balsadezese": 1305,
+            "pastu": 619,
+            "isViso": 1924,
+            "procentai": 20.73,
+            "vieta": 2,
+            "saltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1384/1/1986/rezultatai/mobRezultVrt.json"
+          },
+          {
+            "turas": 2,
+            "balsadezese": 3395,
+            "pastu": 1598,
+            "isViso": 4993,
+            "procentai": 56.65,
+            "vieta": 1,
+            "saltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1384/2/1984/rezultatai/mobRezultVrt.json"
+          }
+        ]
+      },
+      "2435266": {
+        "vienmandate": [
+          {
+            "turas": 1,
+            "balsadezese": 1092,
+            "pastu": 528,
+            "isViso": 1620,
+            "procentai": 17.46,
+            "vieta": 3,
+            "saltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1384/1/1986/rezultatai/mobRezultVrt.json"
+          }
+        ]
+      },
+      "2435267": {
+        "vienmandate": [
+          {
+            "turas": 1,
+            "balsadezese": 507,
+            "pastu": 258,
+            "isViso": 765,
+            "procentai": 8.24,
+            "vieta": 5,
+            "saltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1384/1/1986/rezultatai/mobRezultVrt.json"
+          }
+        ]
+      },
+      "2435268": {
+        "vienmandate": [
+          {
+            "turas": 1,
+            "balsadezese": 1812,
+            "pastu": 1059,
+            "isViso": 2871,
+            "procentai": 30.94,
+            "vieta": 1,
+            "saltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1384/1/1986/rezultatai/mobRezultVrt.json"
+          },
+          {
+            "turas": 2,
+            "balsadezese": 2333,
+            "pastu": 1488,
+            "isViso": 3821,
+            "procentai": 43.35,
+            "vieta": 2,
+            "saltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1384/2/1984/rezultatai/mobRezultVrt.json"
+          }
+        ]
+      },
+      "2435269": {
+        "vienmandate": [
+          {
+            "turas": 1,
+            "balsadezese": 287,
+            "pastu": 138,
+            "isViso": 425,
+            "procentai": 4.58,
+            "vieta": 6,
+            "saltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1384/1/1986/rezultatai/mobRezultVrt.json"
+          }
+        ]
+      },
+      "2435270": {
+        "vienmandate": [
+          {
+            "turas": 1,
+            "balsadezese": 122,
+            "pastu": 108,
+            "isViso": 230,
+            "procentai": 2.48,
+            "vieta": 8,
+            "saltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1384/1/1986/rezultatai/mobRezultVrt.json"
+          }
+        ]
+      },
+      "2435271": {
+        "vienmandate": [
+          {
+            "turas": 1,
+            "balsadezese": 150,
+            "pastu": 113,
+            "isViso": 263,
+            "procentai": 2.83,
+            "vieta": 7,
+            "saltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1384/1/1986/rezultatai/mobRezultVrt.json"
+          }
+        ]
+      },
+      "2435273": {
+        "vienmandate": [
+          {
+            "turas": 1,
+            "balsadezese": 778,
+            "pastu": 404,
+            "isViso": 1182,
+            "procentai": 12.74,
+            "vieta": 4,
+            "saltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1384/1/1986/rezultatai/mobRezultVrt.json"
+          }
+        ]
+      }
+    },
+    "withoutVotes": []
+  }
+}
