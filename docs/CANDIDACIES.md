@@ -100,7 +100,7 @@ sqlite3 dist/vrk.sqlite "SELECT election_id, AVG(education_higher)
 | `tik-saraso-balsai` | the councils of 1997: VRK published the lists' votes only |
 | `nepaskelbta` | five municipalities of 2000 whose results per candidate are not in VRK's archive |
 | `sarasas-nereitinguotas` | the list asked not to be ranked, so no preference votes were counted (Centro sąjunga in 2000, LLRA in 2004) |
-| `tuscias-langelis` | the results page gives the final place and leaves the votes blank (2000 and 2002) |
+| `tuscias-langelis` | the results page gives the final place and leaves the votes blank (2000 and 2002) or prints a dash (2007) |
 | `balsai-negaliojantys` | VRK voided the candidate's votes (2015) |
 | `rinkimai-neivyko` | the election did not take place |
 

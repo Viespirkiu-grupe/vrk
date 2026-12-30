@@ -1,13 +1,18 @@
 {
   "electionId": "2014-prezidento",
-  "generatedAt": "2026-08-21T14:15:00+00:00",
+  "generatedAt": "2026-12-30T00:25:38+00:00",
   "sources": [
-    "https://www.vrk.lt/statiniai/puslapiai/2014_prezidento_rinkimai/output_lt/rinkimu_diena/rezultatai_isankstiniai2.html"
+    "https://www.vrk.lt/statiniai/puslapiai/2014_prezidento_rinkimai/output_lt/rinkimu_diena/rezultatai_isankstiniai2.html",
+    "https://www.vrk.lt/statiniai/puslapiai/2014_prezidento_rinkimai/output_lt/rezultatai_vienmand_apygardose/rezultatai_vienmand_apygardose1turas.html",
+    "https://www.vrk.lt/statiniai/puslapiai/2014_prezidento_rinkimai/output_lt/rezultatai_vienmand_apygardose2/rezultatai_vienmand_apygardose2turas.html"
   ],
   "stats": {
     "winnerName": "Dalia GRYBAUSKAITĖ",
     "winnersResolved": 1,
-    "unresolved": 0
+    "unresolved": 0,
+    "candidatesWithVotes": 7,
+    "voteRowsUnresolved": 0,
+    "voteSumMismatches": 0
   },
   "elected": {
     "70873": {
@@ -16,5 +21,120 @@
       "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/2014_prezidento_rinkimai/output_lt/rinkimu_diena/rezultatai_isankstiniai2.html",
       "round": 2
     }
+  },
+  "details": {
+    "votes": {
+      "70873": {
+        "vienmandate": [
+          {
+            "turas": 1,
+            "balsadezese": 531106,
+            "pastu": 81379,
+            "isViso": 612485,
+            "procentai": 46.64,
+            "vieta": 1,
+            "saltinis": "https://www.vrk.lt/statiniai/puslapiai/2014_prezidento_rinkimai/output_lt/rezultatai_vienmand_apygardose/rezultatai_vienmand_apygardose1turas.html"
+          },
+          {
+            "turas": 2,
+            "balsadezese": 591042,
+            "pastu": 110957,
+            "isViso": 701999,
+            "procentai": 59.08,
+            "vieta": 1,
+            "saltinis": "https://www.vrk.lt/statiniai/puslapiai/2014_prezidento_rinkimai/output_lt/rezultatai_vienmand_apygardose2/rezultatai_vienmand_apygardose2turas.html"
+          }
+        ]
+      },
+      "70874": {
+        "vienmandate": [
+          {
+            "turas": 1,
+            "balsadezese": 158822,
+            "pastu": 22837,
+            "isViso": 181659,
+            "procentai": 13.83,
+            "vieta": 2,
+            "saltinis": "https://www.vrk.lt/statiniai/puslapiai/2014_prezidento_rinkimai/output_lt/rezultatai_vienmand_apygardose/rezultatai_vienmand_apygardose1turas.html"
+          },
+          {
+            "turas": 2,
+            "balsadezese": 421008,
+            "pastu": 65206,
+            "isViso": 486214,
+            "procentai": 40.92,
+            "vieta": 2,
+            "saltinis": "https://www.vrk.lt/statiniai/puslapiai/2014_prezidento_rinkimai/output_lt/rezultatai_vienmand_apygardose2/rezultatai_vienmand_apygardose2turas.html"
+          }
+        ]
+      },
+      "70875": {
+        "vienmandate": [
+          {
+            "turas": 1,
+            "balsadezese": 140116,
+            "pastu": 20023,
+            "isViso": 160139,
+            "procentai": 12.19,
+            "vieta": 3,
+            "saltinis": "https://www.vrk.lt/statiniai/puslapiai/2014_prezidento_rinkimai/output_lt/rezultatai_vienmand_apygardose/rezultatai_vienmand_apygardose1turas.html"
+          }
+        ]
+      },
+      "70872": {
+        "vienmandate": [
+          {
+            "turas": 1,
+            "balsadezese": 114474,
+            "pastu": 9859,
+            "isViso": 124333,
+            "procentai": 9.47,
+            "vieta": 4,
+            "saltinis": "https://www.vrk.lt/statiniai/puslapiai/2014_prezidento_rinkimai/output_lt/rezultatai_vienmand_apygardose/rezultatai_vienmand_apygardose1turas.html"
+          }
+        ]
+      },
+      "70870": {
+        "vienmandate": [
+          {
+            "turas": 1,
+            "balsadezese": 98645,
+            "pastu": 11014,
+            "isViso": 109659,
+            "procentai": 8.35,
+            "vieta": 5,
+            "saltinis": "https://www.vrk.lt/statiniai/puslapiai/2014_prezidento_rinkimai/output_lt/rezultatai_vienmand_apygardose/rezultatai_vienmand_apygardose1turas.html"
+          }
+        ]
+      },
+      "70871": {
+        "vienmandate": [
+          {
+            "turas": 1,
+            "balsadezese": 62786,
+            "pastu": 6891,
+            "isViso": 69677,
+            "procentai": 5.31,
+            "vieta": 6,
+            "saltinis": "https://www.vrk.lt/statiniai/puslapiai/2014_prezidento_rinkimai/output_lt/rezultatai_vienmand_apygardose/rezultatai_vienmand_apygardose1turas.html"
+          }
+        ]
+      },
+      "70855": {
+        "vienmandate": [
+          {
+            "turas": 1,
+            "balsadezese": 48808,
+            "pastu": 6455,
+            "isViso": 55263,
+            "procentai": 4.21,
+            "vieta": 7,
+            "saltinis": "https://www.vrk.lt/statiniai/puslapiai/2014_prezidento_rinkimai/output_lt/rezultatai_vienmand_apygardose/rezultatai_vienmand_apygardose1turas.html"
+          }
+        ]
+      }
+    },
+    "voteRowsUnresolved": [],
+    "voteSumMismatches": []
   }
 }

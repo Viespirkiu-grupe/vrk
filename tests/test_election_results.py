@@ -453,7 +453,11 @@ class BuiltResultsPins(unittest.TestCase):
         self.assertEqual(_results("2013-kovo-3-seimo-birzai-zarasai-ukmerge")["stats"]["constituencies"], 3)
 
     def test_2014_ep_and_presidential(self):
-        self.assertEqual(_results("2014-ep")["stats"], {"membersListed": 11, "membersInSitemap": 11, "membersNotInSitemap": 0})
+        self.assertEqual(
+            _results("2014-ep")["stats"],
+            {"membersListed": 11, "membersInSitemap": 11, "membersNotInSitemap": 0,
+             "preferencePages": 10, "candidatesWithVotes": 215, "votesNotInSitemap": 0, "voteSumMismatches": 0},
+        )
         stats = _results("2014-prezidento")["stats"]
         self.assertEqual(stats["winnerName"], "Dalia GRYBAUSKAITĖ")
         self.assertEqual(stats["winnersResolved"], 1)

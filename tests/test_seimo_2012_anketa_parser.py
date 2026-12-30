@@ -162,6 +162,8 @@ class Seimo2012AnketaParserTests(unittest.TestCase):
                     "sarasoNumeris": 8,
                     "sarasoId": "4136-1",
                     "numerisSarase": 1,
+                    "sarasoBalsai": 251610,
+                    "sarasoRezultatuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/2012_seimo_rinkimai/output_lt/rezultatai_daugiamand_apygardose/rezultatai_daugiamand_apygardose1turas.html",
                 },
                 "isrinktas": True,
                 "isrinktasKaip": "vienmandate",

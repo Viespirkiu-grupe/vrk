@@ -1,13 +1,18 @@
 {
   "electionId": "2014-ep",
-  "generatedAt": "2026-08-21T14:15:00+00:00",
+  "generatedAt": "2026-12-30T00:30:26+00:00",
   "sources": [
-    "https://www.vrk.lt/statiniai/puslapiai/2014_ep_rinkimai/output_lt/rezultatai/rezultatai.html"
+    "https://www.vrk.lt/statiniai/puslapiai/2014_ep_rinkimai/output_lt/rezultatai/rezultatai.html",
+    "https://www.vrk.lt/statiniai/puslapiai/2014_ep_rinkimai/output_lt/rezultatai_daugiamand_apygardose/rezultatai_daugiamand_apygardose1turas.html"
   ],
   "stats": {
     "membersListed": 11,
     "membersInSitemap": 11,
-    "membersNotInSitemap": 0
+    "membersNotInSitemap": 0,
+    "preferencePages": 10,
+    "candidatesWithVotes": 215,
+    "votesNotInSitemap": 0,
+    "voteSumMismatches": 0
   },
   "elected": {
     "70600": {
@@ -78,6 +83,1530 @@
     }
   },
   "details": {
-    "notInSitemap": []
+    "notInSitemap": [],
+    "votes": {
+      "70657": {
+        "porinkiminisNumerisSarase": 1,
+        "pirmumoBalsai": 10554,
+        "reitingoBalai": 10554,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/2014_ep_rinkimai/output_lt/rezultatai_daugiamand_apygardose/partijos_pirmumo_balsai4870.html",
+        "listId": "4870"
+      },
+      "70658": {
+        "porinkiminisNumerisSarase": 2,
+        "pirmumoBalsai": 9325,
+        "reitingoBalai": 9325,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/2014_ep_rinkimai/output_lt/rezultatai_daugiamand_apygardose/partijos_pirmumo_balsai4870.html",
+        "listId": "4870"
+      },
+      "70659": {
+        "porinkiminisNumerisSarase": 3,
+        "pirmumoBalsai": 6013,
+        "reitingoBalai": 6013,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/2014_ep_rinkimai/output_lt/rezultatai_daugiamand_apygardose/partijos_pirmumo_balsai4870.html",
+        "listId": "4870"
+      },
+      "70660": {
+        "porinkiminisNumerisSarase": 4,
+        "pirmumoBalsai": 5938,
+        "reitingoBalai": 5938,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/2014_ep_rinkimai/output_lt/rezultatai_daugiamand_apygardose/partijos_pirmumo_balsai4870.html",
+        "listId": "4870"
+      },
+      "70666": {
+        "porinkiminisNumerisSarase": 5,
+        "pirmumoBalsai": 5227,
+        "reitingoBalai": 5227,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/2014_ep_rinkimai/output_lt/rezultatai_daugiamand_apygardose/partijos_pirmumo_balsai4870.html",
+        "listId": "4870"
+      },
+      "70661": {
+        "porinkiminisNumerisSarase": 6,
+        "pirmumoBalsai": 4202,
+        "reitingoBalai": 4202,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/2014_ep_rinkimai/output_lt/rezultatai_daugiamand_apygardose/partijos_pirmumo_balsai4870.html",
+        "listId": "4870"
+      },
+      "70675": {
+        "porinkiminisNumerisSarase": 7,
+        "pirmumoBalsai": 3924,
+        "reitingoBalai": 3924,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/2014_ep_rinkimai/output_lt/rezultatai_daugiamand_apygardose/partijos_pirmumo_balsai4870.html",
+        "listId": "4870"
+      },
+      "70664": {
+        "porinkiminisNumerisSarase": 8,
+        "pirmumoBalsai": 1914,
+        "reitingoBalai": 1914,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/2014_ep_rinkimai/output_lt/rezultatai_daugiamand_apygardose/partijos_pirmumo_balsai4870.html",
+        "listId": "4870"
+      },
+      "70665": {
+        "porinkiminisNumerisSarase": 9,
+        "pirmumoBalsai": 1522,
+        "reitingoBalai": 1522,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/2014_ep_rinkimai/output_lt/rezultatai_daugiamand_apygardose/partijos_pirmumo_balsai4870.html",
+        "listId": "4870"
+      },
+      "70667": {
+        "porinkiminisNumerisSarase": 10,
+        "pirmumoBalsai": 1438,
+        "reitingoBalai": 1438,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/2014_ep_rinkimai/output_lt/rezultatai_daugiamand_apygardose/partijos_pirmumo_balsai4870.html",
+        "listId": "4870"
+      },
+      "70671": {
+        "porinkiminisNumerisSarase": 11,
+        "pirmumoBalsai": 1412,
+        "reitingoBalai": 1412,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/2014_ep_rinkimai/output_lt/rezultatai_daugiamand_apygardose/partijos_pirmumo_balsai4870.html",
+        "listId": "4870"
+      },
+      "70668": {
+        "porinkiminisNumerisSarase": 12,
+        "pirmumoBalsai": 1337,
+        "reitingoBalai": 1337,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/2014_ep_rinkimai/output_lt/rezultatai_daugiamand_apygardose/partijos_pirmumo_balsai4870.html",
+        "listId": "4870"
+      },
+      "70663": {
+        "porinkiminisNumerisSarase": 13,
+        "pirmumoBalsai": 1084,
+        "reitingoBalai": 1084,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/2014_ep_rinkimai/output_lt/rezultatai_daugiamand_apygardose/partijos_pirmumo_balsai4870.html",
+        "listId": "4870"
+      },
+      "70670": {
+        "porinkiminisNumerisSarase": 14,
+        "pirmumoBalsai": 1032,
+        "reitingoBalai": 1032,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/2014_ep_rinkimai/output_lt/rezultatai_daugiamand_apygardose/partijos_pirmumo_balsai4870.html",
+        "listId": "4870"
+      },
+      "70669": {
+        "porinkiminisNumerisSarase": 15,
+        "pirmumoBalsai": 920,
+        "reitingoBalai": 920,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/2014_ep_rinkimai/output_lt/rezultatai_daugiamand_apygardose/partijos_pirmumo_balsai4870.html",
+        "listId": "4870"
+      },
+      "70672": {
+        "porinkiminisNumerisSarase": 16,
+        "pirmumoBalsai": 890,
+        "reitingoBalai": 890,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/2014_ep_rinkimai/output_lt/rezultatai_daugiamand_apygardose/partijos_pirmumo_balsai4870.html",
+        "listId": "4870"
+      },
+      "70673": {
+        "porinkiminisNumerisSarase": 17,
+        "pirmumoBalsai": 833,
+        "reitingoBalai": 833,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/2014_ep_rinkimai/output_lt/rezultatai_daugiamand_apygardose/partijos_pirmumo_balsai4870.html",
+        "listId": "4870"
+      },
+      "70662": {
+        "porinkiminisNumerisSarase": 18,
+        "pirmumoBalsai": 779,
+        "reitingoBalai": 779,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/2014_ep_rinkimai/output_lt/rezultatai_daugiamand_apygardose/partijos_pirmumo_balsai4870.html",
+        "listId": "4870"
+      },
+      "70674": {
+        "porinkiminisNumerisSarase": 19,
+        "pirmumoBalsai": 663,
+        "reitingoBalai": 663,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/2014_ep_rinkimai/output_lt/rezultatai_daugiamand_apygardose/partijos_pirmumo_balsai4870.html",
+        "listId": "4870"
+      },
+      "70636": {
+        "porinkiminisNumerisSarase": 1,
+        "pirmumoBalsai": 98166,
+        "reitingoBalai": 98166,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/2014_ep_rinkimai/output_lt/rezultatai_daugiamand_apygardose/partijos_pirmumo_balsai4895.html",
+        "listId": "4895"
+      },
+      "70635": {
+        "porinkiminisNumerisSarase": 2,
+        "pirmumoBalsai": 73581,
+        "reitingoBalai": 73581,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/2014_ep_rinkimai/output_lt/rezultatai_daugiamand_apygardose/partijos_pirmumo_balsai4895.html",
+        "listId": "4895"
+      },
+      "70638": {
+        "porinkiminisNumerisSarase": 3,
+        "pirmumoBalsai": 56797,
+        "reitingoBalai": 56797,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/2014_ep_rinkimai/output_lt/rezultatai_daugiamand_apygardose/partijos_pirmumo_balsai4895.html",
+        "listId": "4895"
+      },
+      "70637": {
+        "porinkiminisNumerisSarase": 4,
+        "pirmumoBalsai": 52686,
+        "reitingoBalai": 52686,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/2014_ep_rinkimai/output_lt/rezultatai_daugiamand_apygardose/partijos_pirmumo_balsai4895.html",
+        "listId": "4895"
+      },
+      "70639": {
+        "porinkiminisNumerisSarase": 5,
+        "pirmumoBalsai": 30984,
+        "reitingoBalai": 30984,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/2014_ep_rinkimai/output_lt/rezultatai_daugiamand_apygardose/partijos_pirmumo_balsai4895.html",
+        "listId": "4895"
+      },
+      "70645": {
+        "porinkiminisNumerisSarase": 6,
+        "pirmumoBalsai": 26859,
+        "reitingoBalai": 26859,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/2014_ep_rinkimai/output_lt/rezultatai_daugiamand_apygardose/partijos_pirmumo_balsai4895.html",
+        "listId": "4895"
+      },
+      "70644": {
+        "porinkiminisNumerisSarase": 7,
+        "pirmumoBalsai": 26695,
+        "reitingoBalai": 26695,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/2014_ep_rinkimai/output_lt/rezultatai_daugiamand_apygardose/partijos_pirmumo_balsai4895.html",
+        "listId": "4895"
+      },
+      "70651": {
+        "porinkiminisNumerisSarase": 8,
+        "pirmumoBalsai": 26415,
+        "reitingoBalai": 26415,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/2014_ep_rinkimai/output_lt/rezultatai_daugiamand_apygardose/partijos_pirmumo_balsai4895.html",
+        "listId": "4895"
+      },
+      "70647": {
+        "porinkiminisNumerisSarase": 9,
+        "pirmumoBalsai": 26031,
+        "reitingoBalai": 26031,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/2014_ep_rinkimai/output_lt/rezultatai_daugiamand_apygardose/partijos_pirmumo_balsai4895.html",
+        "listId": "4895"
+      },
+      "70649": {
+        "porinkiminisNumerisSarase": 10,
+        "pirmumoBalsai": 24576,
+        "reitingoBalai": 24576,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/2014_ep_rinkimai/output_lt/rezultatai_daugiamand_apygardose/partijos_pirmumo_balsai4895.html",
+        "listId": "4895"
+      },
+      "70640": {
+        "porinkiminisNumerisSarase": 11,
+        "pirmumoBalsai": 21583,
+        "reitingoBalai": 21583,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/2014_ep_rinkimai/output_lt/rezultatai_daugiamand_apygardose/partijos_pirmumo_balsai4895.html",
+        "listId": "4895"
+      },
+      "70642": {
+        "porinkiminisNumerisSarase": 12,
+        "pirmumoBalsai": 17947,
+        "reitingoBalai": 17947,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/2014_ep_rinkimai/output_lt/rezultatai_daugiamand_apygardose/partijos_pirmumo_balsai4895.html",
+        "listId": "4895"
+      },
+      "70652": {
+        "porinkiminisNumerisSarase": 13,
+        "pirmumoBalsai": 16757,
+        "reitingoBalai": 16757,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/2014_ep_rinkimai/output_lt/rezultatai_daugiamand_apygardose/partijos_pirmumo_balsai4895.html",
+        "listId": "4895"
+      },
+      "70643": {
+        "porinkiminisNumerisSarase": 14,
+        "pirmumoBalsai": 14144,
+        "reitingoBalai": 14144,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/2014_ep_rinkimai/output_lt/rezultatai_daugiamand_apygardose/partijos_pirmumo_balsai4895.html",
+        "listId": "4895"
+      },
+      "70641": {
+        "porinkiminisNumerisSarase": 15,
+        "pirmumoBalsai": 12542,
+        "reitingoBalai": 12542,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/2014_ep_rinkimai/output_lt/rezultatai_daugiamand_apygardose/partijos_pirmumo_balsai4895.html",
+        "listId": "4895"
+      },
+      "70650": {
+        "porinkiminisNumerisSarase": 16,
+        "pirmumoBalsai": 11506,
+        "reitingoBalai": 11506,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/2014_ep_rinkimai/output_lt/rezultatai_daugiamand_apygardose/partijos_pirmumo_balsai4895.html",
+        "listId": "4895"
+      },
+      "70656": {
+        "porinkiminisNumerisSarase": 17,
+        "pirmumoBalsai": 11159,
+        "reitingoBalai": 11159,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/2014_ep_rinkimai/output_lt/rezultatai_daugiamand_apygardose/partijos_pirmumo_balsai4895.html",
+        "listId": "4895"
+      },
+      "70655": {
+        "porinkiminisNumerisSarase": 18,
+        "pirmumoBalsai": 9002,
+        "reitingoBalai": 9002,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/2014_ep_rinkimai/output_lt/rezultatai_daugiamand_apygardose/partijos_pirmumo_balsai4895.html",
+        "listId": "4895"
+      },
+      "70653": {
+        "porinkiminisNumerisSarase": 19,
+        "pirmumoBalsai": 5772,
+        "reitingoBalai": 5772,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/2014_ep_rinkimai/output_lt/rezultatai_daugiamand_apygardose/partijos_pirmumo_balsai4895.html",
+        "listId": "4895"
+      },
+      "70646": {
+        "porinkiminisNumerisSarase": 20,
+        "pirmumoBalsai": 5403,
+        "reitingoBalai": 5403,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/2014_ep_rinkimai/output_lt/rezultatai_daugiamand_apygardose/partijos_pirmumo_balsai4895.html",
+        "listId": "4895"
+      },
+      "70648": {
+        "porinkiminisNumerisSarase": 21,
+        "pirmumoBalsai": 4892,
+        "reitingoBalai": 4892,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/2014_ep_rinkimai/output_lt/rezultatai_daugiamand_apygardose/partijos_pirmumo_balsai4895.html",
+        "listId": "4895"
+      },
+      "70654": {
+        "porinkiminisNumerisSarase": 22,
+        "pirmumoBalsai": 4589,
+        "reitingoBalai": 4589,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/2014_ep_rinkimai/output_lt/rezultatai_daugiamand_apygardose/partijos_pirmumo_balsai4895.html",
+        "listId": "4895"
+      },
+      "70767": {
+        "porinkiminisNumerisSarase": 1,
+        "pirmumoBalsai": 35509,
+        "reitingoBalai": 35509,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/2014_ep_rinkimai/output_lt/rezultatai_daugiamand_apygardose/partijos_pirmumo_balsai4938.html",
+        "listId": "4938"
+      },
+      "70768": {
+        "porinkiminisNumerisSarase": 2,
+        "pirmumoBalsai": 32467,
+        "reitingoBalai": 32467,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/2014_ep_rinkimai/output_lt/rezultatai_daugiamand_apygardose/partijos_pirmumo_balsai4938.html",
+        "listId": "4938"
+      },
+      "70770": {
+        "porinkiminisNumerisSarase": 3,
+        "pirmumoBalsai": 19881,
+        "reitingoBalai": 19881,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/2014_ep_rinkimai/output_lt/rezultatai_daugiamand_apygardose/partijos_pirmumo_balsai4938.html",
+        "listId": "4938"
+      },
+      "70769": {
+        "porinkiminisNumerisSarase": 4,
+        "pirmumoBalsai": 16600,
+        "reitingoBalai": 16600,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/2014_ep_rinkimai/output_lt/rezultatai_daugiamand_apygardose/partijos_pirmumo_balsai4938.html",
+        "listId": "4938"
+      },
+      "70771": {
+        "porinkiminisNumerisSarase": 5,
+        "pirmumoBalsai": 15617,
+        "reitingoBalai": 15617,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/2014_ep_rinkimai/output_lt/rezultatai_daugiamand_apygardose/partijos_pirmumo_balsai4938.html",
+        "listId": "4938"
+      },
+      "70773": {
+        "porinkiminisNumerisSarase": 6,
+        "pirmumoBalsai": 6049,
+        "reitingoBalai": 6049,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/2014_ep_rinkimai/output_lt/rezultatai_daugiamand_apygardose/partijos_pirmumo_balsai4938.html",
+        "listId": "4938"
+      },
+      "70775": {
+        "porinkiminisNumerisSarase": 7,
+        "pirmumoBalsai": 5880,
+        "reitingoBalai": 5880,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/2014_ep_rinkimai/output_lt/rezultatai_daugiamand_apygardose/partijos_pirmumo_balsai4938.html",
+        "listId": "4938"
+      },
+      "70772": {
+        "porinkiminisNumerisSarase": 8,
+        "pirmumoBalsai": 5733,
+        "reitingoBalai": 5733,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/2014_ep_rinkimai/output_lt/rezultatai_daugiamand_apygardose/partijos_pirmumo_balsai4938.html",
+        "listId": "4938"
+      },
+      "70785": {
+        "porinkiminisNumerisSarase": 9,
+        "pirmumoBalsai": 5011,
+        "reitingoBalai": 5011,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/2014_ep_rinkimai/output_lt/rezultatai_daugiamand_apygardose/partijos_pirmumo_balsai4938.html",
+        "listId": "4938"
+      },
+      "70777": {
+        "porinkiminisNumerisSarase": 10,
+        "pirmumoBalsai": 4798,
+        "reitingoBalai": 4798,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/2014_ep_rinkimai/output_lt/rezultatai_daugiamand_apygardose/partijos_pirmumo_balsai4938.html",
+        "listId": "4938"
+      },
+      "70774": {
+        "porinkiminisNumerisSarase": 11,
+        "pirmumoBalsai": 4609,
+        "reitingoBalai": 4609,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/2014_ep_rinkimai/output_lt/rezultatai_daugiamand_apygardose/partijos_pirmumo_balsai4938.html",
+        "listId": "4938"
+      },
+      "70788": {
+        "porinkiminisNumerisSarase": 12,
+        "pirmumoBalsai": 4604,
+        "reitingoBalai": 4604,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/2014_ep_rinkimai/output_lt/rezultatai_daugiamand_apygardose/partijos_pirmumo_balsai4938.html",
+        "listId": "4938"
+      },
+      "70784": {
+        "porinkiminisNumerisSarase": 13,
+        "pirmumoBalsai": 3919,
+        "reitingoBalai": 3919,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/2014_ep_rinkimai/output_lt/rezultatai_daugiamand_apygardose/partijos_pirmumo_balsai4938.html",
+        "listId": "4938"
+      },
+      "70776": {
+        "porinkiminisNumerisSarase": 14,
+        "pirmumoBalsai": 3569,
+        "reitingoBalai": 3569,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/2014_ep_rinkimai/output_lt/rezultatai_daugiamand_apygardose/partijos_pirmumo_balsai4938.html",
+        "listId": "4938"
+      },
+      "70787": {
+        "porinkiminisNumerisSarase": 15,
+        "pirmumoBalsai": 3539,
+        "reitingoBalai": 3539,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/2014_ep_rinkimai/output_lt/rezultatai_daugiamand_apygardose/partijos_pirmumo_balsai4938.html",
+        "listId": "4938"
+      },
+      "70783": {
+        "porinkiminisNumerisSarase": 16,
+        "pirmumoBalsai": 3141,
+        "reitingoBalai": 3141,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/2014_ep_rinkimai/output_lt/rezultatai_daugiamand_apygardose/partijos_pirmumo_balsai4938.html",
+        "listId": "4938"
+      },
+      "70786": {
+        "porinkiminisNumerisSarase": 17,
+        "pirmumoBalsai": 3102,
+        "reitingoBalai": 3102,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/2014_ep_rinkimai/output_lt/rezultatai_daugiamand_apygardose/partijos_pirmumo_balsai4938.html",
+        "listId": "4938"
+      },
+      "70781": {
+        "porinkiminisNumerisSarase": 18,
+        "pirmumoBalsai": 2735,
+        "reitingoBalai": 2735,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/2014_ep_rinkimai/output_lt/rezultatai_daugiamand_apygardose/partijos_pirmumo_balsai4938.html",
+        "listId": "4938"
+      },
+      "70779": {
+        "porinkiminisNumerisSarase": 19,
+        "pirmumoBalsai": 2546,
+        "reitingoBalai": 2546,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/2014_ep_rinkimai/output_lt/rezultatai_daugiamand_apygardose/partijos_pirmumo_balsai4938.html",
+        "listId": "4938"
+      },
+      "70778": {
+        "porinkiminisNumerisSarase": 20,
+        "pirmumoBalsai": 2159,
+        "reitingoBalai": 2159,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/2014_ep_rinkimai/output_lt/rezultatai_daugiamand_apygardose/partijos_pirmumo_balsai4938.html",
+        "listId": "4938"
+      },
+      "70780": {
+        "porinkiminisNumerisSarase": 21,
+        "pirmumoBalsai": 1819,
+        "reitingoBalai": 1819,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/2014_ep_rinkimai/output_lt/rezultatai_daugiamand_apygardose/partijos_pirmumo_balsai4938.html",
+        "listId": "4938"
+      },
+      "70782": {
+        "porinkiminisNumerisSarase": 22,
+        "pirmumoBalsai": 1679,
+        "reitingoBalai": 1679,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/2014_ep_rinkimai/output_lt/rezultatai_daugiamand_apygardose/partijos_pirmumo_balsai4938.html",
+        "listId": "4938"
+      },
+      "70828": {
+        "porinkiminisNumerisSarase": 1,
+        "pirmumoBalsai": 56651,
+        "reitingoBalai": 56651,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/2014_ep_rinkimai/output_lt/rezultatai_daugiamand_apygardose/partijos_pirmumo_balsai4947.html",
+        "listId": "4947"
+      },
+      "70829": {
+        "porinkiminisNumerisSarase": 2,
+        "pirmumoBalsai": 36892,
+        "reitingoBalai": 36892,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/2014_ep_rinkimai/output_lt/rezultatai_daugiamand_apygardose/partijos_pirmumo_balsai4947.html",
+        "listId": "4947"
+      },
+      "70830": {
+        "porinkiminisNumerisSarase": 3,
+        "pirmumoBalsai": 31390,
+        "reitingoBalai": 31390,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/2014_ep_rinkimai/output_lt/rezultatai_daugiamand_apygardose/partijos_pirmumo_balsai4947.html",
+        "listId": "4947"
+      },
+      "70849": {
+        "porinkiminisNumerisSarase": 4,
+        "pirmumoBalsai": 25129,
+        "reitingoBalai": 25129,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/2014_ep_rinkimai/output_lt/rezultatai_daugiamand_apygardose/partijos_pirmumo_balsai4947.html",
+        "listId": "4947"
+      },
+      "70831": {
+        "porinkiminisNumerisSarase": 5,
+        "pirmumoBalsai": 22495,
+        "reitingoBalai": 22495,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/2014_ep_rinkimai/output_lt/rezultatai_daugiamand_apygardose/partijos_pirmumo_balsai4947.html",
+        "listId": "4947"
+      },
+      "70832": {
+        "porinkiminisNumerisSarase": 6,
+        "pirmumoBalsai": 18263,
+        "reitingoBalai": 18263,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/2014_ep_rinkimai/output_lt/rezultatai_daugiamand_apygardose/partijos_pirmumo_balsai4947.html",
+        "listId": "4947"
+      },
+      "70833": {
+        "porinkiminisNumerisSarase": 7,
+        "pirmumoBalsai": 11475,
+        "reitingoBalai": 11475,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/2014_ep_rinkimai/output_lt/rezultatai_daugiamand_apygardose/partijos_pirmumo_balsai4947.html",
+        "listId": "4947"
+      },
+      "70836": {
+        "porinkiminisNumerisSarase": 8,
+        "pirmumoBalsai": 10764,
+        "reitingoBalai": 10764,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/2014_ep_rinkimai/output_lt/rezultatai_daugiamand_apygardose/partijos_pirmumo_balsai4947.html",
+        "listId": "4947"
+      },
+      "70848": {
+        "porinkiminisNumerisSarase": 9,
+        "pirmumoBalsai": 7197,
+        "reitingoBalai": 7197,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/2014_ep_rinkimai/output_lt/rezultatai_daugiamand_apygardose/partijos_pirmumo_balsai4947.html",
+        "listId": "4947"
+      },
+      "70835": {
+        "porinkiminisNumerisSarase": 10,
+        "pirmumoBalsai": 6483,
+        "reitingoBalai": 6483,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/2014_ep_rinkimai/output_lt/rezultatai_daugiamand_apygardose/partijos_pirmumo_balsai4947.html",
+        "listId": "4947"
+      },
+      "70838": {
+        "porinkiminisNumerisSarase": 11,
+        "pirmumoBalsai": 5342,
+        "reitingoBalai": 5342,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/2014_ep_rinkimai/output_lt/rezultatai_daugiamand_apygardose/partijos_pirmumo_balsai4947.html",
+        "listId": "4947"
+      },
+      "70834": {
+        "porinkiminisNumerisSarase": 12,
+        "pirmumoBalsai": 4938,
+        "reitingoBalai": 4938,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/2014_ep_rinkimai/output_lt/rezultatai_daugiamand_apygardose/partijos_pirmumo_balsai4947.html",
+        "listId": "4947"
+      },
+      "70837": {
+        "porinkiminisNumerisSarase": 13,
+        "pirmumoBalsai": 4699,
+        "reitingoBalai": 4699,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/2014_ep_rinkimai/output_lt/rezultatai_daugiamand_apygardose/partijos_pirmumo_balsai4947.html",
+        "listId": "4947"
+      },
+      "70839": {
+        "porinkiminisNumerisSarase": 14,
+        "pirmumoBalsai": 3852,
+        "reitingoBalai": 3852,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/2014_ep_rinkimai/output_lt/rezultatai_daugiamand_apygardose/partijos_pirmumo_balsai4947.html",
+        "listId": "4947"
+      },
+      "70846": {
+        "porinkiminisNumerisSarase": 15,
+        "pirmumoBalsai": 3842,
+        "reitingoBalai": 3842,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/2014_ep_rinkimai/output_lt/rezultatai_daugiamand_apygardose/partijos_pirmumo_balsai4947.html",
+        "listId": "4947"
+      },
+      "70847": {
+        "porinkiminisNumerisSarase": 16,
+        "pirmumoBalsai": 3708,
+        "reitingoBalai": 3708,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/2014_ep_rinkimai/output_lt/rezultatai_daugiamand_apygardose/partijos_pirmumo_balsai4947.html",
+        "listId": "4947"
+      },
+      "70843": {
+        "porinkiminisNumerisSarase": 17,
+        "pirmumoBalsai": 3250,
+        "reitingoBalai": 3250,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/2014_ep_rinkimai/output_lt/rezultatai_daugiamand_apygardose/partijos_pirmumo_balsai4947.html",
+        "listId": "4947"
+      },
+      "70842": {
+        "porinkiminisNumerisSarase": 18,
+        "pirmumoBalsai": 2928,
+        "reitingoBalai": 2928,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/2014_ep_rinkimai/output_lt/rezultatai_daugiamand_apygardose/partijos_pirmumo_balsai4947.html",
+        "listId": "4947"
+      },
+      "70840": {
+        "porinkiminisNumerisSarase": 19,
+        "pirmumoBalsai": 2914,
+        "reitingoBalai": 2914,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/2014_ep_rinkimai/output_lt/rezultatai_daugiamand_apygardose/partijos_pirmumo_balsai4947.html",
+        "listId": "4947"
+      },
+      "70841": {
+        "porinkiminisNumerisSarase": 20,
+        "pirmumoBalsai": 2491,
+        "reitingoBalai": 2491,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/2014_ep_rinkimai/output_lt/rezultatai_daugiamand_apygardose/partijos_pirmumo_balsai4947.html",
+        "listId": "4947"
+      },
+      "70845": {
+        "porinkiminisNumerisSarase": 21,
+        "pirmumoBalsai": 2171,
+        "reitingoBalai": 2171,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/2014_ep_rinkimai/output_lt/rezultatai_daugiamand_apygardose/partijos_pirmumo_balsai4947.html",
+        "listId": "4947"
+      },
+      "70844": {
+        "porinkiminisNumerisSarase": 22,
+        "pirmumoBalsai": 2054,
+        "reitingoBalai": 2054,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/2014_ep_rinkimai/output_lt/rezultatai_daugiamand_apygardose/partijos_pirmumo_balsai4947.html",
+        "listId": "4947"
+      },
+      "70599": {
+        "porinkiminisNumerisSarase": 1,
+        "pirmumoBalsai": 97907,
+        "reitingoBalai": 97907,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/2014_ep_rinkimai/output_lt/rezultatai_daugiamand_apygardose/partijos_pirmumo_balsai4953.html",
+        "listId": "4953"
+      },
+      "70600": {
+        "porinkiminisNumerisSarase": 2,
+        "pirmumoBalsai": 93591,
+        "reitingoBalai": 93591,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/2014_ep_rinkimai/output_lt/rezultatai_daugiamand_apygardose/partijos_pirmumo_balsai4953.html",
+        "listId": "4953"
+      },
+      "70602": {
+        "porinkiminisNumerisSarase": 3,
+        "pirmumoBalsai": 83014,
+        "reitingoBalai": 83014,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/2014_ep_rinkimai/output_lt/rezultatai_daugiamand_apygardose/partijos_pirmumo_balsai4953.html",
+        "listId": "4953"
+      },
+      "70598": {
+        "porinkiminisNumerisSarase": 4,
+        "pirmumoBalsai": 78068,
+        "reitingoBalai": 78068,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/2014_ep_rinkimai/output_lt/rezultatai_daugiamand_apygardose/partijos_pirmumo_balsai4953.html",
+        "listId": "4953"
+      },
+      "70601": {
+        "porinkiminisNumerisSarase": 5,
+        "pirmumoBalsai": 56063,
+        "reitingoBalai": 56063,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/2014_ep_rinkimai/output_lt/rezultatai_daugiamand_apygardose/partijos_pirmumo_balsai4953.html",
+        "listId": "4953"
+      },
+      "70604": {
+        "porinkiminisNumerisSarase": 6,
+        "pirmumoBalsai": 44021,
+        "reitingoBalai": 44021,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/2014_ep_rinkimai/output_lt/rezultatai_daugiamand_apygardose/partijos_pirmumo_balsai4953.html",
+        "listId": "4953"
+      },
+      "70619": {
+        "porinkiminisNumerisSarase": 7,
+        "pirmumoBalsai": 36052,
+        "reitingoBalai": 36052,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/2014_ep_rinkimai/output_lt/rezultatai_daugiamand_apygardose/partijos_pirmumo_balsai4953.html",
+        "listId": "4953"
+      },
+      "70605": {
+        "porinkiminisNumerisSarase": 8,
+        "pirmumoBalsai": 14695,
+        "reitingoBalai": 14695,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/2014_ep_rinkimai/output_lt/rezultatai_daugiamand_apygardose/partijos_pirmumo_balsai4953.html",
+        "listId": "4953"
+      },
+      "70603": {
+        "porinkiminisNumerisSarase": 9,
+        "pirmumoBalsai": 12343,
+        "reitingoBalai": 12343,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/2014_ep_rinkimai/output_lt/rezultatai_daugiamand_apygardose/partijos_pirmumo_balsai4953.html",
+        "listId": "4953"
+      },
+      "70609": {
+        "porinkiminisNumerisSarase": 10,
+        "pirmumoBalsai": 11933,
+        "reitingoBalai": 11933,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/2014_ep_rinkimai/output_lt/rezultatai_daugiamand_apygardose/partijos_pirmumo_balsai4953.html",
+        "listId": "4953"
+      },
+      "70611": {
+        "porinkiminisNumerisSarase": 11,
+        "pirmumoBalsai": 9137,
+        "reitingoBalai": 9137,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/2014_ep_rinkimai/output_lt/rezultatai_daugiamand_apygardose/partijos_pirmumo_balsai4953.html",
+        "listId": "4953"
+      },
+      "70607": {
+        "porinkiminisNumerisSarase": 12,
+        "pirmumoBalsai": 8142,
+        "reitingoBalai": 8142,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/2014_ep_rinkimai/output_lt/rezultatai_daugiamand_apygardose/partijos_pirmumo_balsai4953.html",
+        "listId": "4953"
+      },
+      "70608": {
+        "porinkiminisNumerisSarase": 13,
+        "pirmumoBalsai": 5939,
+        "reitingoBalai": 5939,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/2014_ep_rinkimai/output_lt/rezultatai_daugiamand_apygardose/partijos_pirmumo_balsai4953.html",
+        "listId": "4953"
+      },
+      "70616": {
+        "porinkiminisNumerisSarase": 14,
+        "pirmumoBalsai": 5875,
+        "reitingoBalai": 5875,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/2014_ep_rinkimai/output_lt/rezultatai_daugiamand_apygardose/partijos_pirmumo_balsai4953.html",
+        "listId": "4953"
+      },
+      "70606": {
+        "porinkiminisNumerisSarase": 15,
+        "pirmumoBalsai": 5767,
+        "reitingoBalai": 5767,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/2014_ep_rinkimai/output_lt/rezultatai_daugiamand_apygardose/partijos_pirmumo_balsai4953.html",
+        "listId": "4953"
+      },
+      "70617": {
+        "porinkiminisNumerisSarase": 16,
+        "pirmumoBalsai": 5675,
+        "reitingoBalai": 5675,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/2014_ep_rinkimai/output_lt/rezultatai_daugiamand_apygardose/partijos_pirmumo_balsai4953.html",
+        "listId": "4953"
+      },
+      "70613": {
+        "porinkiminisNumerisSarase": 17,
+        "pirmumoBalsai": 4247,
+        "reitingoBalai": 4247,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/2014_ep_rinkimai/output_lt/rezultatai_daugiamand_apygardose/partijos_pirmumo_balsai4953.html",
+        "listId": "4953"
+      },
+      "70614": {
+        "porinkiminisNumerisSarase": 18,
+        "pirmumoBalsai": 4223,
+        "reitingoBalai": 4223,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/2014_ep_rinkimai/output_lt/rezultatai_daugiamand_apygardose/partijos_pirmumo_balsai4953.html",
+        "listId": "4953"
+      },
+      "70610": {
+        "porinkiminisNumerisSarase": 19,
+        "pirmumoBalsai": 4148,
+        "reitingoBalai": 4148,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/2014_ep_rinkimai/output_lt/rezultatai_daugiamand_apygardose/partijos_pirmumo_balsai4953.html",
+        "listId": "4953"
+      },
+      "70618": {
+        "porinkiminisNumerisSarase": 20,
+        "pirmumoBalsai": 4136,
+        "reitingoBalai": 4136,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/2014_ep_rinkimai/output_lt/rezultatai_daugiamand_apygardose/partijos_pirmumo_balsai4953.html",
+        "listId": "4953"
+      },
+      "70612": {
+        "porinkiminisNumerisSarase": 21,
+        "pirmumoBalsai": 3381,
+        "reitingoBalai": 3381,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/2014_ep_rinkimai/output_lt/rezultatai_daugiamand_apygardose/partijos_pirmumo_balsai4953.html",
+        "listId": "4953"
+      },
+      "70615": {
+        "porinkiminisNumerisSarase": 22,
+        "pirmumoBalsai": 3145,
+        "reitingoBalai": 3145,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/2014_ep_rinkimai/output_lt/rezultatai_daugiamand_apygardose/partijos_pirmumo_balsai4953.html",
+        "listId": "4953"
+      },
+      "70741": {
+        "porinkiminisNumerisSarase": 1,
+        "pirmumoBalsai": 5215,
+        "reitingoBalai": 5215,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/2014_ep_rinkimai/output_lt/rezultatai_daugiamand_apygardose/partijos_pirmumo_balsai5041.html",
+        "listId": "5041"
+      },
+      "70722": {
+        "porinkiminisNumerisSarase": 2,
+        "pirmumoBalsai": 3996,
+        "reitingoBalai": 3996,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/2014_ep_rinkimai/output_lt/rezultatai_daugiamand_apygardose/partijos_pirmumo_balsai5041.html",
+        "listId": "5041"
+      },
+      "70720": {
+        "porinkiminisNumerisSarase": 3,
+        "pirmumoBalsai": 3957,
+        "reitingoBalai": 3957,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/2014_ep_rinkimai/output_lt/rezultatai_daugiamand_apygardose/partijos_pirmumo_balsai5041.html",
+        "listId": "5041"
+      },
+      "70740": {
+        "porinkiminisNumerisSarase": 4,
+        "pirmumoBalsai": 3147,
+        "reitingoBalai": 3147,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/2014_ep_rinkimai/output_lt/rezultatai_daugiamand_apygardose/partijos_pirmumo_balsai5041.html",
+        "listId": "5041"
+      },
+      "70721": {
+        "porinkiminisNumerisSarase": 5,
+        "pirmumoBalsai": 2927,
+        "reitingoBalai": 2927,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/2014_ep_rinkimai/output_lt/rezultatai_daugiamand_apygardose/partijos_pirmumo_balsai5041.html",
+        "listId": "5041"
+      },
+      "70739": {
+        "porinkiminisNumerisSarase": 6,
+        "pirmumoBalsai": 2066,
+        "reitingoBalai": 2066,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/2014_ep_rinkimai/output_lt/rezultatai_daugiamand_apygardose/partijos_pirmumo_balsai5041.html",
+        "listId": "5041"
+      },
+      "70726": {
+        "porinkiminisNumerisSarase": 7,
+        "pirmumoBalsai": 1918,
+        "reitingoBalai": 1918,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/2014_ep_rinkimai/output_lt/rezultatai_daugiamand_apygardose/partijos_pirmumo_balsai5041.html",
+        "listId": "5041"
+      },
+      "70723": {
+        "porinkiminisNumerisSarase": 8,
+        "pirmumoBalsai": 1887,
+        "reitingoBalai": 1887,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/2014_ep_rinkimai/output_lt/rezultatai_daugiamand_apygardose/partijos_pirmumo_balsai5041.html",
+        "listId": "5041"
+      },
+      "70724": {
+        "porinkiminisNumerisSarase": 9,
+        "pirmumoBalsai": 1801,
+        "reitingoBalai": 1801,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/2014_ep_rinkimai/output_lt/rezultatai_daugiamand_apygardose/partijos_pirmumo_balsai5041.html",
+        "listId": "5041"
+      },
+      "70734": {
+        "porinkiminisNumerisSarase": 10,
+        "pirmumoBalsai": 1512,
+        "reitingoBalai": 1512,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/2014_ep_rinkimai/output_lt/rezultatai_daugiamand_apygardose/partijos_pirmumo_balsai5041.html",
+        "listId": "5041"
+      },
+      "70737": {
+        "porinkiminisNumerisSarase": 11,
+        "pirmumoBalsai": 1499,
+        "reitingoBalai": 1499,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/2014_ep_rinkimai/output_lt/rezultatai_daugiamand_apygardose/partijos_pirmumo_balsai5041.html",
+        "listId": "5041"
+      },
+      "70727": {
+        "porinkiminisNumerisSarase": 12,
+        "pirmumoBalsai": 1429,
+        "reitingoBalai": 1429,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/2014_ep_rinkimai/output_lt/rezultatai_daugiamand_apygardose/partijos_pirmumo_balsai5041.html",
+        "listId": "5041"
+      },
+      "70736": {
+        "porinkiminisNumerisSarase": 13,
+        "pirmumoBalsai": 1144,
+        "reitingoBalai": 1144,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/2014_ep_rinkimai/output_lt/rezultatai_daugiamand_apygardose/partijos_pirmumo_balsai5041.html",
+        "listId": "5041"
+      },
+      "70728": {
+        "porinkiminisNumerisSarase": 14,
+        "pirmumoBalsai": 1040,
+        "reitingoBalai": 1040,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/2014_ep_rinkimai/output_lt/rezultatai_daugiamand_apygardose/partijos_pirmumo_balsai5041.html",
+        "listId": "5041"
+      },
+      "70738": {
+        "porinkiminisNumerisSarase": 15,
+        "pirmumoBalsai": 870,
+        "reitingoBalai": 870,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/2014_ep_rinkimai/output_lt/rezultatai_daugiamand_apygardose/partijos_pirmumo_balsai5041.html",
+        "listId": "5041"
+      },
+      "70725": {
+        "porinkiminisNumerisSarase": 16,
+        "pirmumoBalsai": 837,
+        "reitingoBalai": 837,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/2014_ep_rinkimai/output_lt/rezultatai_daugiamand_apygardose/partijos_pirmumo_balsai5041.html",
+        "listId": "5041"
+      },
+      "70729": {
+        "porinkiminisNumerisSarase": 17,
+        "pirmumoBalsai": 764,
+        "reitingoBalai": 764,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/2014_ep_rinkimai/output_lt/rezultatai_daugiamand_apygardose/partijos_pirmumo_balsai5041.html",
+        "listId": "5041"
+      },
+      "70732": {
+        "porinkiminisNumerisSarase": 18,
+        "pirmumoBalsai": 675,
+        "reitingoBalai": 675,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/2014_ep_rinkimai/output_lt/rezultatai_daugiamand_apygardose/partijos_pirmumo_balsai5041.html",
+        "listId": "5041"
+      },
+      "70735": {
+        "porinkiminisNumerisSarase": 19,
+        "pirmumoBalsai": 661,
+        "reitingoBalai": 661,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/2014_ep_rinkimai/output_lt/rezultatai_daugiamand_apygardose/partijos_pirmumo_balsai5041.html",
+        "listId": "5041"
+      },
+      "70731": {
+        "porinkiminisNumerisSarase": 20,
+        "pirmumoBalsai": 619,
+        "reitingoBalai": 619,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/2014_ep_rinkimai/output_lt/rezultatai_daugiamand_apygardose/partijos_pirmumo_balsai5041.html",
+        "listId": "5041"
+      },
+      "70733": {
+        "porinkiminisNumerisSarase": 21,
+        "pirmumoBalsai": 588,
+        "reitingoBalai": 588,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/2014_ep_rinkimai/output_lt/rezultatai_daugiamand_apygardose/partijos_pirmumo_balsai5041.html",
+        "listId": "5041"
+      },
+      "70730": {
+        "porinkiminisNumerisSarase": 22,
+        "pirmumoBalsai": 469,
+        "reitingoBalai": 469,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/2014_ep_rinkimai/output_lt/rezultatai_daugiamand_apygardose/partijos_pirmumo_balsai5041.html",
+        "listId": "5041"
+      },
+      "70744": {
+        "porinkiminisNumerisSarase": 1,
+        "pirmumoBalsai": 95990,
+        "reitingoBalai": 95990,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/2014_ep_rinkimai/output_lt/rezultatai_daugiamand_apygardose/partijos_pirmumo_balsai5046.html",
+        "listId": "5046"
+      },
+      "70742": {
+        "porinkiminisNumerisSarase": 2,
+        "pirmumoBalsai": 80290,
+        "reitingoBalai": 80290,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/2014_ep_rinkimai/output_lt/rezultatai_daugiamand_apygardose/partijos_pirmumo_balsai5046.html",
+        "listId": "5046"
+      },
+      "70745": {
+        "porinkiminisNumerisSarase": 3,
+        "pirmumoBalsai": 80157,
+        "reitingoBalai": 80157,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/2014_ep_rinkimai/output_lt/rezultatai_daugiamand_apygardose/partijos_pirmumo_balsai5046.html",
+        "listId": "5046"
+      },
+      "70743": {
+        "porinkiminisNumerisSarase": 4,
+        "pirmumoBalsai": 63112,
+        "reitingoBalai": 63112,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/2014_ep_rinkimai/output_lt/rezultatai_daugiamand_apygardose/partijos_pirmumo_balsai5046.html",
+        "listId": "5046"
+      },
+      "70747": {
+        "porinkiminisNumerisSarase": 5,
+        "pirmumoBalsai": 59959,
+        "reitingoBalai": 59959,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/2014_ep_rinkimai/output_lt/rezultatai_daugiamand_apygardose/partijos_pirmumo_balsai5046.html",
+        "listId": "5046"
+      },
+      "70748": {
+        "porinkiminisNumerisSarase": 6,
+        "pirmumoBalsai": 56494,
+        "reitingoBalai": 56494,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/2014_ep_rinkimai/output_lt/rezultatai_daugiamand_apygardose/partijos_pirmumo_balsai5046.html",
+        "listId": "5046"
+      },
+      "70746": {
+        "porinkiminisNumerisSarase": 7,
+        "pirmumoBalsai": 53946,
+        "reitingoBalai": 53946,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/2014_ep_rinkimai/output_lt/rezultatai_daugiamand_apygardose/partijos_pirmumo_balsai5046.html",
+        "listId": "5046"
+      },
+      "70751": {
+        "porinkiminisNumerisSarase": 8,
+        "pirmumoBalsai": 25192,
+        "reitingoBalai": 25192,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/2014_ep_rinkimai/output_lt/rezultatai_daugiamand_apygardose/partijos_pirmumo_balsai5046.html",
+        "listId": "5046"
+      },
+      "70749": {
+        "porinkiminisNumerisSarase": 9,
+        "pirmumoBalsai": 18492,
+        "reitingoBalai": 18492,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/2014_ep_rinkimai/output_lt/rezultatai_daugiamand_apygardose/partijos_pirmumo_balsai5046.html",
+        "listId": "5046"
+      },
+      "70759": {
+        "porinkiminisNumerisSarase": 10,
+        "pirmumoBalsai": 17611,
+        "reitingoBalai": 17611,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/2014_ep_rinkimai/output_lt/rezultatai_daugiamand_apygardose/partijos_pirmumo_balsai5046.html",
+        "listId": "5046"
+      },
+      "70760": {
+        "porinkiminisNumerisSarase": 11,
+        "pirmumoBalsai": 14373,
+        "reitingoBalai": 14373,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/2014_ep_rinkimai/output_lt/rezultatai_daugiamand_apygardose/partijos_pirmumo_balsai5046.html",
+        "listId": "5046"
+      },
+      "70756": {
+        "porinkiminisNumerisSarase": 12,
+        "pirmumoBalsai": 8544,
+        "reitingoBalai": 8544,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/2014_ep_rinkimai/output_lt/rezultatai_daugiamand_apygardose/partijos_pirmumo_balsai5046.html",
+        "listId": "5046"
+      },
+      "70750": {
+        "porinkiminisNumerisSarase": 13,
+        "pirmumoBalsai": 7194,
+        "reitingoBalai": 7194,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/2014_ep_rinkimai/output_lt/rezultatai_daugiamand_apygardose/partijos_pirmumo_balsai5046.html",
+        "listId": "5046"
+      },
+      "70755": {
+        "porinkiminisNumerisSarase": 14,
+        "pirmumoBalsai": 6594,
+        "reitingoBalai": 6594,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/2014_ep_rinkimai/output_lt/rezultatai_daugiamand_apygardose/partijos_pirmumo_balsai5046.html",
+        "listId": "5046"
+      },
+      "70761": {
+        "porinkiminisNumerisSarase": 15,
+        "pirmumoBalsai": 5730,
+        "reitingoBalai": 5730,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/2014_ep_rinkimai/output_lt/rezultatai_daugiamand_apygardose/partijos_pirmumo_balsai5046.html",
+        "listId": "5046"
+      },
+      "70752": {
+        "porinkiminisNumerisSarase": 16,
+        "pirmumoBalsai": 3825,
+        "reitingoBalai": 3825,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/2014_ep_rinkimai/output_lt/rezultatai_daugiamand_apygardose/partijos_pirmumo_balsai5046.html",
+        "listId": "5046"
+      },
+      "70757": {
+        "porinkiminisNumerisSarase": 17,
+        "pirmumoBalsai": 3570,
+        "reitingoBalai": 3570,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/2014_ep_rinkimai/output_lt/rezultatai_daugiamand_apygardose/partijos_pirmumo_balsai5046.html",
+        "listId": "5046"
+      },
+      "70753": {
+        "porinkiminisNumerisSarase": 18,
+        "pirmumoBalsai": 2941,
+        "reitingoBalai": 2941,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/2014_ep_rinkimai/output_lt/rezultatai_daugiamand_apygardose/partijos_pirmumo_balsai5046.html",
+        "listId": "5046"
+      },
+      "70754": {
+        "porinkiminisNumerisSarase": 19,
+        "pirmumoBalsai": 2652,
+        "reitingoBalai": 2652,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/2014_ep_rinkimai/output_lt/rezultatai_daugiamand_apygardose/partijos_pirmumo_balsai5046.html",
+        "listId": "5046"
+      },
+      "70758": {
+        "porinkiminisNumerisSarase": 20,
+        "pirmumoBalsai": 2576,
+        "reitingoBalai": 2576,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/2014_ep_rinkimai/output_lt/rezultatai_daugiamand_apygardose/partijos_pirmumo_balsai5046.html",
+        "listId": "5046"
+      },
+      "70676": {
+        "porinkiminisNumerisSarase": 1,
+        "pirmumoBalsai": 76065,
+        "reitingoBalai": 76065,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/2014_ep_rinkimai/output_lt/rezultatai_daugiamand_apygardose/partijos_pirmumo_balsai5055.html",
+        "listId": "5055"
+      },
+      "70678": {
+        "porinkiminisNumerisSarase": 2,
+        "pirmumoBalsai": 47132,
+        "reitingoBalai": 47132,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/2014_ep_rinkimai/output_lt/rezultatai_daugiamand_apygardose/partijos_pirmumo_balsai5055.html",
+        "listId": "5055"
+      },
+      "70684": {
+        "porinkiminisNumerisSarase": 3,
+        "pirmumoBalsai": 42450,
+        "reitingoBalai": 42450,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/2014_ep_rinkimai/output_lt/rezultatai_daugiamand_apygardose/partijos_pirmumo_balsai5055.html",
+        "listId": "5055"
+      },
+      "70677": {
+        "porinkiminisNumerisSarase": 4,
+        "pirmumoBalsai": 38485,
+        "reitingoBalai": 38485,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/2014_ep_rinkimai/output_lt/rezultatai_daugiamand_apygardose/partijos_pirmumo_balsai5055.html",
+        "listId": "5055"
+      },
+      "70685": {
+        "porinkiminisNumerisSarase": 5,
+        "pirmumoBalsai": 29160,
+        "reitingoBalai": 29160,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/2014_ep_rinkimai/output_lt/rezultatai_daugiamand_apygardose/partijos_pirmumo_balsai5055.html",
+        "listId": "5055"
+      },
+      "70681": {
+        "porinkiminisNumerisSarase": 6,
+        "pirmumoBalsai": 29112,
+        "reitingoBalai": 29112,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/2014_ep_rinkimai/output_lt/rezultatai_daugiamand_apygardose/partijos_pirmumo_balsai5055.html",
+        "listId": "5055"
+      },
+      "70679": {
+        "porinkiminisNumerisSarase": 7,
+        "pirmumoBalsai": 19487,
+        "reitingoBalai": 19487,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/2014_ep_rinkimai/output_lt/rezultatai_daugiamand_apygardose/partijos_pirmumo_balsai5055.html",
+        "listId": "5055"
+      },
+      "70680": {
+        "porinkiminisNumerisSarase": 8,
+        "pirmumoBalsai": 14495,
+        "reitingoBalai": 14495,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/2014_ep_rinkimai/output_lt/rezultatai_daugiamand_apygardose/partijos_pirmumo_balsai5055.html",
+        "listId": "5055"
+      },
+      "70697": {
+        "porinkiminisNumerisSarase": 9,
+        "pirmumoBalsai": 7901,
+        "reitingoBalai": 7901,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/2014_ep_rinkimai/output_lt/rezultatai_daugiamand_apygardose/partijos_pirmumo_balsai5055.html",
+        "listId": "5055"
+      },
+      "70690": {
+        "porinkiminisNumerisSarase": 10,
+        "pirmumoBalsai": 7608,
+        "reitingoBalai": 7608,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/2014_ep_rinkimai/output_lt/rezultatai_daugiamand_apygardose/partijos_pirmumo_balsai5055.html",
+        "listId": "5055"
+      },
+      "70683": {
+        "porinkiminisNumerisSarase": 11,
+        "pirmumoBalsai": 7108,
+        "reitingoBalai": 7108,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/2014_ep_rinkimai/output_lt/rezultatai_daugiamand_apygardose/partijos_pirmumo_balsai5055.html",
+        "listId": "5055"
+      },
+      "70682": {
+        "porinkiminisNumerisSarase": 12,
+        "pirmumoBalsai": 5646,
+        "reitingoBalai": 5646,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/2014_ep_rinkimai/output_lt/rezultatai_daugiamand_apygardose/partijos_pirmumo_balsai5055.html",
+        "listId": "5055"
+      },
+      "70694": {
+        "porinkiminisNumerisSarase": 13,
+        "pirmumoBalsai": 5048,
+        "reitingoBalai": 5048,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/2014_ep_rinkimai/output_lt/rezultatai_daugiamand_apygardose/partijos_pirmumo_balsai5055.html",
+        "listId": "5055"
+      },
+      "70686": {
+        "porinkiminisNumerisSarase": 14,
+        "pirmumoBalsai": 4937,
+        "reitingoBalai": 4937,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/2014_ep_rinkimai/output_lt/rezultatai_daugiamand_apygardose/partijos_pirmumo_balsai5055.html",
+        "listId": "5055"
+      },
+      "70695": {
+        "porinkiminisNumerisSarase": 15,
+        "pirmumoBalsai": 4492,
+        "reitingoBalai": 4492,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/2014_ep_rinkimai/output_lt/rezultatai_daugiamand_apygardose/partijos_pirmumo_balsai5055.html",
+        "listId": "5055"
+      },
+      "70689": {
+        "porinkiminisNumerisSarase": 16,
+        "pirmumoBalsai": 4345,
+        "reitingoBalai": 4345,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/2014_ep_rinkimai/output_lt/rezultatai_daugiamand_apygardose/partijos_pirmumo_balsai5055.html",
+        "listId": "5055"
+      },
+      "70696": {
+        "porinkiminisNumerisSarase": 17,
+        "pirmumoBalsai": 3956,
+        "reitingoBalai": 3956,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/2014_ep_rinkimai/output_lt/rezultatai_daugiamand_apygardose/partijos_pirmumo_balsai5055.html",
+        "listId": "5055"
+      },
+      "70687": {
+        "porinkiminisNumerisSarase": 18,
+        "pirmumoBalsai": 3694,
+        "reitingoBalai": 3694,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/2014_ep_rinkimai/output_lt/rezultatai_daugiamand_apygardose/partijos_pirmumo_balsai5055.html",
+        "listId": "5055"
+      },
+      "70693": {
+        "porinkiminisNumerisSarase": 19,
+        "pirmumoBalsai": 3610,
+        "reitingoBalai": 3610,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/2014_ep_rinkimai/output_lt/rezultatai_daugiamand_apygardose/partijos_pirmumo_balsai5055.html",
+        "listId": "5055"
+      },
+      "70688": {
+        "porinkiminisNumerisSarase": 20,
+        "pirmumoBalsai": 3540,
+        "reitingoBalai": 3540,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/2014_ep_rinkimai/output_lt/rezultatai_daugiamand_apygardose/partijos_pirmumo_balsai5055.html",
+        "listId": "5055"
+      },
+      "70692": {
+        "porinkiminisNumerisSarase": 21,
+        "pirmumoBalsai": 2897,
+        "reitingoBalai": 2897,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/2014_ep_rinkimai/output_lt/rezultatai_daugiamand_apygardose/partijos_pirmumo_balsai5055.html",
+        "listId": "5055"
+      },
+      "70691": {
+        "porinkiminisNumerisSarase": 22,
+        "pirmumoBalsai": 2272,
+        "reitingoBalai": 2272,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/2014_ep_rinkimai/output_lt/rezultatai_daugiamand_apygardose/partijos_pirmumo_balsai5055.html",
+        "listId": "5055"
+      },
+      "70698": {
+        "porinkiminisNumerisSarase": 1,
+        "pirmumoBalsai": 17337,
+        "reitingoBalai": 17337,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/2014_ep_rinkimai/output_lt/rezultatai_daugiamand_apygardose/partijos_pirmumo_balsai5084.html",
+        "listId": "5084"
+      },
+      "70700": {
+        "porinkiminisNumerisSarase": 2,
+        "pirmumoBalsai": 9120,
+        "reitingoBalai": 9120,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/2014_ep_rinkimai/output_lt/rezultatai_daugiamand_apygardose/partijos_pirmumo_balsai5084.html",
+        "listId": "5084"
+      },
+      "70699": {
+        "porinkiminisNumerisSarase": 3,
+        "pirmumoBalsai": 8830,
+        "reitingoBalai": 8830,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/2014_ep_rinkimai/output_lt/rezultatai_daugiamand_apygardose/partijos_pirmumo_balsai5084.html",
+        "listId": "5084"
+      },
+      "70701": {
+        "porinkiminisNumerisSarase": 4,
+        "pirmumoBalsai": 7105,
+        "reitingoBalai": 7105,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/2014_ep_rinkimai/output_lt/rezultatai_daugiamand_apygardose/partijos_pirmumo_balsai5084.html",
+        "listId": "5084"
+      },
+      "70702": {
+        "porinkiminisNumerisSarase": 5,
+        "pirmumoBalsai": 6731,
+        "reitingoBalai": 6731,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/2014_ep_rinkimai/output_lt/rezultatai_daugiamand_apygardose/partijos_pirmumo_balsai5084.html",
+        "listId": "5084"
+      },
+      "70719": {
+        "porinkiminisNumerisSarase": 6,
+        "pirmumoBalsai": 3928,
+        "reitingoBalai": 3928,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/2014_ep_rinkimai/output_lt/rezultatai_daugiamand_apygardose/partijos_pirmumo_balsai5084.html",
+        "listId": "5084"
+      },
+      "70709": {
+        "porinkiminisNumerisSarase": 7,
+        "pirmumoBalsai": 2997,
+        "reitingoBalai": 2997,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/2014_ep_rinkimai/output_lt/rezultatai_daugiamand_apygardose/partijos_pirmumo_balsai5084.html",
+        "listId": "5084"
+      },
+      "70703": {
+        "porinkiminisNumerisSarase": 8,
+        "pirmumoBalsai": 2830,
+        "reitingoBalai": 2830,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/2014_ep_rinkimai/output_lt/rezultatai_daugiamand_apygardose/partijos_pirmumo_balsai5084.html",
+        "listId": "5084"
+      },
+      "70705": {
+        "porinkiminisNumerisSarase": 9,
+        "pirmumoBalsai": 2711,
+        "reitingoBalai": 2711,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/2014_ep_rinkimai/output_lt/rezultatai_daugiamand_apygardose/partijos_pirmumo_balsai5084.html",
+        "listId": "5084"
+      },
+      "70707": {
+        "porinkiminisNumerisSarase": 10,
+        "pirmumoBalsai": 2608,
+        "reitingoBalai": 2608,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/2014_ep_rinkimai/output_lt/rezultatai_daugiamand_apygardose/partijos_pirmumo_balsai5084.html",
+        "listId": "5084"
+      },
+      "70704": {
+        "porinkiminisNumerisSarase": 11,
+        "pirmumoBalsai": 2565,
+        "reitingoBalai": 2565,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/2014_ep_rinkimai/output_lt/rezultatai_daugiamand_apygardose/partijos_pirmumo_balsai5084.html",
+        "listId": "5084"
+      },
+      "70718": {
+        "porinkiminisNumerisSarase": 12,
+        "pirmumoBalsai": 2477,
+        "reitingoBalai": 2477,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/2014_ep_rinkimai/output_lt/rezultatai_daugiamand_apygardose/partijos_pirmumo_balsai5084.html",
+        "listId": "5084"
+      },
+      "70711": {
+        "porinkiminisNumerisSarase": 13,
+        "pirmumoBalsai": 2021,
+        "reitingoBalai": 2021,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/2014_ep_rinkimai/output_lt/rezultatai_daugiamand_apygardose/partijos_pirmumo_balsai5084.html",
+        "listId": "5084"
+      },
+      "70712": {
+        "porinkiminisNumerisSarase": 14,
+        "pirmumoBalsai": 1861,
+        "reitingoBalai": 1861,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/2014_ep_rinkimai/output_lt/rezultatai_daugiamand_apygardose/partijos_pirmumo_balsai5084.html",
+        "listId": "5084"
+      },
+      "70708": {
+        "porinkiminisNumerisSarase": 15,
+        "pirmumoBalsai": 1752,
+        "reitingoBalai": 1752,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/2014_ep_rinkimai/output_lt/rezultatai_daugiamand_apygardose/partijos_pirmumo_balsai5084.html",
+        "listId": "5084"
+      },
+      "70710": {
+        "porinkiminisNumerisSarase": 16,
+        "pirmumoBalsai": 1684,
+        "reitingoBalai": 1684,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/2014_ep_rinkimai/output_lt/rezultatai_daugiamand_apygardose/partijos_pirmumo_balsai5084.html",
+        "listId": "5084"
+      },
+      "70713": {
+        "porinkiminisNumerisSarase": 17,
+        "pirmumoBalsai": 1522,
+        "reitingoBalai": 1522,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/2014_ep_rinkimai/output_lt/rezultatai_daugiamand_apygardose/partijos_pirmumo_balsai5084.html",
+        "listId": "5084"
+      },
+      "70717": {
+        "porinkiminisNumerisSarase": 18,
+        "pirmumoBalsai": 1360,
+        "reitingoBalai": 1360,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/2014_ep_rinkimai/output_lt/rezultatai_daugiamand_apygardose/partijos_pirmumo_balsai5084.html",
+        "listId": "5084"
+      },
+      "70715": {
+        "porinkiminisNumerisSarase": 19,
+        "pirmumoBalsai": 1343,
+        "reitingoBalai": 1343,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/2014_ep_rinkimai/output_lt/rezultatai_daugiamand_apygardose/partijos_pirmumo_balsai5084.html",
+        "listId": "5084"
+      },
+      "70714": {
+        "porinkiminisNumerisSarase": 20,
+        "pirmumoBalsai": 1203,
+        "reitingoBalai": 1203,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/2014_ep_rinkimai/output_lt/rezultatai_daugiamand_apygardose/partijos_pirmumo_balsai5084.html",
+        "listId": "5084"
+      },
+      "70706": {
+        "porinkiminisNumerisSarase": 21,
+        "pirmumoBalsai": 1201,
+        "reitingoBalai": 1201,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/2014_ep_rinkimai/output_lt/rezultatai_daugiamand_apygardose/partijos_pirmumo_balsai5084.html",
+        "listId": "5084"
+      },
+      "70716": {
+        "porinkiminisNumerisSarase": 22,
+        "pirmumoBalsai": 1131,
+        "reitingoBalai": 1131,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/2014_ep_rinkimai/output_lt/rezultatai_daugiamand_apygardose/partijos_pirmumo_balsai5084.html",
+        "listId": "5084"
+      },
+      "70789": {
+        "porinkiminisNumerisSarase": 1,
+        "pirmumoBalsai": 44272,
+        "reitingoBalai": 44272,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/2014_ep_rinkimai/output_lt/rezultatai_daugiamand_apygardose/partijos_pirmumo_balsai5087.html",
+        "listId": "5087"
+      },
+      "70790": {
+        "porinkiminisNumerisSarase": 2,
+        "pirmumoBalsai": 22734,
+        "reitingoBalai": 22734,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/2014_ep_rinkimai/output_lt/rezultatai_daugiamand_apygardose/partijos_pirmumo_balsai5087.html",
+        "listId": "5087"
+      },
+      "70850": {
+        "porinkiminisNumerisSarase": 3,
+        "pirmumoBalsai": 20818,
+        "reitingoBalai": 20818,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/2014_ep_rinkimai/output_lt/rezultatai_daugiamand_apygardose/partijos_pirmumo_balsai5087.html",
+        "listId": "5087"
+      },
+      "70791": {
+        "porinkiminisNumerisSarase": 4,
+        "pirmumoBalsai": 14429,
+        "reitingoBalai": 14429,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/2014_ep_rinkimai/output_lt/rezultatai_daugiamand_apygardose/partijos_pirmumo_balsai5087.html",
+        "listId": "5087"
+      },
+      "70792": {
+        "porinkiminisNumerisSarase": 5,
+        "pirmumoBalsai": 14005,
+        "reitingoBalai": 14005,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/2014_ep_rinkimai/output_lt/rezultatai_daugiamand_apygardose/partijos_pirmumo_balsai5087.html",
+        "listId": "5087"
+      },
+      "70851": {
+        "porinkiminisNumerisSarase": 6,
+        "pirmumoBalsai": 13699,
+        "reitingoBalai": 13699,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/2014_ep_rinkimai/output_lt/rezultatai_daugiamand_apygardose/partijos_pirmumo_balsai5087.html",
+        "listId": "5087"
+      },
+      "70793": {
+        "porinkiminisNumerisSarase": 7,
+        "pirmumoBalsai": 11127,
+        "reitingoBalai": 11127,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/2014_ep_rinkimai/output_lt/rezultatai_daugiamand_apygardose/partijos_pirmumo_balsai5087.html",
+        "listId": "5087"
+      },
+      "70794": {
+        "porinkiminisNumerisSarase": 8,
+        "pirmumoBalsai": 8262,
+        "reitingoBalai": 8262,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/2014_ep_rinkimai/output_lt/rezultatai_daugiamand_apygardose/partijos_pirmumo_balsai5087.html",
+        "listId": "5087"
+      },
+      "70853": {
+        "porinkiminisNumerisSarase": 9,
+        "pirmumoBalsai": 7266,
+        "reitingoBalai": 7266,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/2014_ep_rinkimai/output_lt/rezultatai_daugiamand_apygardose/partijos_pirmumo_balsai5087.html",
+        "listId": "5087"
+      },
+      "70800": {
+        "porinkiminisNumerisSarase": 10,
+        "pirmumoBalsai": 7261,
+        "reitingoBalai": 7261,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/2014_ep_rinkimai/output_lt/rezultatai_daugiamand_apygardose/partijos_pirmumo_balsai5087.html",
+        "listId": "5087"
+      },
+      "70795": {
+        "porinkiminisNumerisSarase": 11,
+        "pirmumoBalsai": 6941,
+        "reitingoBalai": 6941,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/2014_ep_rinkimai/output_lt/rezultatai_daugiamand_apygardose/partijos_pirmumo_balsai5087.html",
+        "listId": "5087"
+      },
+      "70796": {
+        "porinkiminisNumerisSarase": 12,
+        "pirmumoBalsai": 6931,
+        "reitingoBalai": 6931,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/2014_ep_rinkimai/output_lt/rezultatai_daugiamand_apygardose/partijos_pirmumo_balsai5087.html",
+        "listId": "5087"
+      },
+      "70804": {
+        "porinkiminisNumerisSarase": 13,
+        "pirmumoBalsai": 6596,
+        "reitingoBalai": 6596,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/2014_ep_rinkimai/output_lt/rezultatai_daugiamand_apygardose/partijos_pirmumo_balsai5087.html",
+        "listId": "5087"
+      },
+      "70852": {
+        "porinkiminisNumerisSarase": 14,
+        "pirmumoBalsai": 6556,
+        "reitingoBalai": 6556,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/2014_ep_rinkimai/output_lt/rezultatai_daugiamand_apygardose/partijos_pirmumo_balsai5087.html",
+        "listId": "5087"
+      },
+      "70806": {
+        "porinkiminisNumerisSarase": 15,
+        "pirmumoBalsai": 5133,
+        "reitingoBalai": 5133,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/2014_ep_rinkimai/output_lt/rezultatai_daugiamand_apygardose/partijos_pirmumo_balsai5087.html",
+        "listId": "5087"
+      },
+      "70803": {
+        "porinkiminisNumerisSarase": 16,
+        "pirmumoBalsai": 4001,
+        "reitingoBalai": 4001,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/2014_ep_rinkimai/output_lt/rezultatai_daugiamand_apygardose/partijos_pirmumo_balsai5087.html",
+        "listId": "5087"
+      },
+      "70797": {
+        "porinkiminisNumerisSarase": 17,
+        "pirmumoBalsai": 3229,
+        "reitingoBalai": 3229,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/2014_ep_rinkimai/output_lt/rezultatai_daugiamand_apygardose/partijos_pirmumo_balsai5087.html",
+        "listId": "5087"
+      },
+      "70802": {
+        "porinkiminisNumerisSarase": 18,
+        "pirmumoBalsai": 3195,
+        "reitingoBalai": 3195,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/2014_ep_rinkimai/output_lt/rezultatai_daugiamand_apygardose/partijos_pirmumo_balsai5087.html",
+        "listId": "5087"
+      },
+      "70805": {
+        "porinkiminisNumerisSarase": 19,
+        "pirmumoBalsai": 3161,
+        "reitingoBalai": 3161,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/2014_ep_rinkimai/output_lt/rezultatai_daugiamand_apygardose/partijos_pirmumo_balsai5087.html",
+        "listId": "5087"
+      },
+      "70798": {
+        "porinkiminisNumerisSarase": 20,
+        "pirmumoBalsai": 2303,
+        "reitingoBalai": 2303,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/2014_ep_rinkimai/output_lt/rezultatai_daugiamand_apygardose/partijos_pirmumo_balsai5087.html",
+        "listId": "5087"
+      },
+      "70799": {
+        "porinkiminisNumerisSarase": 21,
+        "pirmumoBalsai": 1318,
+        "reitingoBalai": 1318,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/2014_ep_rinkimai/output_lt/rezultatai_daugiamand_apygardose/partijos_pirmumo_balsai5087.html",
+        "listId": "5087"
+      },
+      "70854": {
+        "porinkiminisNumerisSarase": 22,
+        "pirmumoBalsai": 810,
+        "reitingoBalai": 810,
+        "pirmumoBalsuSaltinis": "https://www.vrk.lt/statiniai/puslapiai/2014_ep_rinkimai/output_lt/rezultatai_daugiamand_apygardose/partijos_pirmumo_balsai5087.html",
+        "listId": "5087"
+      }
+    },
+    "listTotals": {
+      "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/2014_ep_rinkimai/output_lt/rezultatai_daugiamand_apygardose/rezultatai_daugiamand_apygardose1turas.html",
+      "lists": {
+        "5046": 199393,
+        "4895": 197477,
+        "4953": 189373,
+        "5055": 163049,
+        "4947": 146607,
+        "5087": 92108,
+        "4938": 75643,
+        "5084": 40696,
+        "4870": 22858,
+        "5041": 16927
+      }
+    },
+    "preferencePagesMissing": [],
+    "voteSumMismatches": []
   }
 }

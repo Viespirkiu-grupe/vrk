@@ -177,6 +177,11 @@ class Seimo2004ResultsTests(unittest.TestCase):
                 "listPositionMismatches": 0,
                 "unrankedLists": 1,
                 "candidatesOnUnrankedLists": 128,
+                "constituencyPages": 137,
+                "constituencyCandidatesWithVotes": 602,
+                "constituencyCandidatesWithoutVotes": 0,
+                "voteRowsUnresolved": 0,
+                "voteSumMismatches": 0,
             },
         )
         self.assertEqual(payload["details"]["unrankedLists"], ["1832"])
@@ -189,6 +194,9 @@ class Seimo2004ResultsTests(unittest.TestCase):
         self.assertEqual(payload["elected"]["294429"]["seat"], "daugiamandate")
 
     def test_builder_rebuilds_the_file_from_the_cached_pages(self) -> None:
+        # With both rounds' constituency pages the tree is over the
+        # tracked-fixture limit, so a clone lacks it.
+        require(RESULTS_DIR)
         with tempfile.TemporaryDirectory() as tmp:
             output_path, stats = build_results(
                 sitemap_path=SITEMAPS / f"{ELECTION_ID}.json",
@@ -204,6 +212,7 @@ class Seimo2004ResultsTests(unittest.TestCase):
         self.assertEqual(payload["details"]["ranking"]["295380"], {"rank": 1, "listPosition": None, "preferenceVotes": None, "ranked": False, "listId": "1832", "sourceUrl": REZULTATAI + "rez_pirm_l_1832.htm", "listVotes": 45302, "listVotesSourceUrl": REZULTATAI + "rez_l_20.htm"})
 
     def test_members_page_rows(self) -> None:
+        require(RESULTS_DIR)
         html = (RESULTS_DIR / "rezultatai__rez_isrinkti_l_20_1.htm").read_text(encoding="utf-8")
         members = parse_members_page(html, RESULTS_ROOT + MEMBERS_PAGE)
         self.assertEqual(len(members), 141)
@@ -248,6 +257,10 @@ class Seimo2004AnketaParserTests(unittest.TestCase):
                 "isrinktas": True,
                 "isrinktasKaip": "daugiamandate",
                 "rezultatuSaltinis": REZULTATAI + "rez_isrinkti_l_20_1.htm",
+                "vienmandatesBalsai": {
+                    "balsadezese": 1836, "pastu": 129, "isViso": 1965, "procentai": 14.02, "vieta": 4,
+                    "saltinis": REZULTATAI + "rezv_apg_l_1627_1.htm",
+                },
                 "porinkiminisNumerisSarase": 3,
                 "pirmumoBalsai": 52095,
                 "pirmumoBalsuSaltinis": REZULTATAI + "rez_pirm_l_1874.htm",

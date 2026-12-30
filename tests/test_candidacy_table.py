@@ -349,10 +349,10 @@ class KnownZeros(unittest.TestCase):
         by_election = {"id": "2015-kovo-1-seimo-zirmunai", "kind": "seimo", "date": "2015-03-01"}
         self.assertEqual(table._known_zero_note("preference_votes", by_election).status, "upstream-absent")
         self.assertIsNone(table._known_zero_note("constituency_votes", by_election))
-        # The 2004 tree: preference votes joined, constituency rounds not.
+        # Both joined, so neither has an excuse.
         seimas_2004 = {"id": "2004-seimo", "kind": "seimo", "date": "2004-10-10"}
         self.assertIsNone(table._known_zero_note("preference_votes", seimas_2004))
-        self.assertEqual(table._known_zero_note("constituency_votes", seimas_2004).status, "parser-gap")
+        self.assertIsNone(table._known_zero_note("constituency_votes", seimas_2004))
         # 1997 published the lists' votes and no candidate's (issue #232).
         councils_1997 = {"id": "1997-kovo-23-savivaldybiu-tarybu", "kind": "savivaldybiu", "date": "1997-03-23"}
         self.assertEqual(table._known_zero_note("preference_votes", councils_1997).status, "upstream-absent")
@@ -371,7 +371,7 @@ class ClassificationsAgreeWithTheBaseline(unittest.TestCase):
     `_known_zero_note`'s rules are hand-written lists of elections, and a
     list written against one corpus goes stale under the next: issue #99's
     results join recovered the post-election ranking for six of the eleven
-    elections `POST_RANKING_ABSENT` says never printed one, and six rows of
+    elections `POST_RANKING_ABSENT` said never printed one, and six rows of
     `docs/candidacy-baseline.tsv` went on saying "VRK publishes no
     post-election list ranking for this election" over 35,507 values. Nothing
     could tell, because a rule is only consulted when a cell reads zero.

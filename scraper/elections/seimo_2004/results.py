@@ -18,9 +18,11 @@ tree (``rinkimai/2004/seimas/rezultatai/``) does, by anketa id:
   ranking pages, which give every list candidate's post-preference rank
   and preference votes, joined into the record as for the 2004 EP election.
 
-The per-constituency results pages row candidates under a results-system
-id of their own (``rezv_kand_apg_l_<id>_…``), not the anketa id, so
-constituency vote counts are not joined here.
+- ``rezv_l_20_<round>.htm`` — the 71 constituencies of round one and the 66
+  of the runoff, each linking its ``rezv_apg_l_<district>_<round>.htm`` vote
+  table. Those tables row candidates under a results-system id of their own
+  (``rezv_kand_apg_l_<id>_…``), issued anew for the runoff, so the join is by
+  name among the constituency's own candidates.
 """
 from __future__ import annotations
 
@@ -42,9 +44,12 @@ from scraper.elections.ep_2004.results import (
 )
 from scraper.elections.seimo_2004.sitemap import ELECTION_ID
 from scraper.shared.election_results import (
+    collect_race_votes,
     fetch_page,
+    find_links,
     load_sitemap_entries,
     normalize_space,
+    parse_race_table,
     resolve_url,
     write_results,
 )
@@ -54,6 +59,7 @@ MEMBERS_PAGE = "rez_isrinkti_l_20_1.htm"
 LIST_RESULTS_PAGE = "rez_l_20.htm"
 LIST_WINNERS_PAGE = "rezd_isrinkti_l_20_1.htm"
 CONSTITUENCY_WINNERS_PAGES = {1: "rezv_isrinkti_l_20_1_1.htm", 2: "rezv_isrinkti_l_20_2_1.htm"}
+ROUND_PAGES = ("rezv_l_20_1.htm", "rezv_l_20_2.htm")
 CONSTITUENCY_RESULT_PATTERN = re.compile(r"rezv_apg_l_(\d+)_(\d)\.htm$")
 LIST_SEATS = 70
 CONSTITUENCY_SEATS = 71
@@ -112,6 +118,21 @@ def parse_members_page(html: str, base_url: str) -> list[dict[str, Any]]:
             member["seat"] = "daugiamandate"
         members.append(member)
     return members
+
+
+def collect_constituency_votes(
+    results_dir: Path, entries: list[dict[str, Any]], pages: list[tuple[str, str, int]]
+) -> tuple[dict[str, dict[str, Any]], dict[str, list[Any]]]:
+    """Each candidate's rounds, from `(url, district id, round)` pages."""
+    votes: dict[str, dict[str, Any]] = {}
+    problems: dict[str, list[Any]] = {"voteRowsUnresolved": [], "voteSumMismatches": []}
+    for url, district_id, round_number in sorted(pages, key=lambda page: page[2]):
+        field = [e for e in entries if (e.get("vienmandateCandidacy") or {}).get("apygardosId") == district_id]
+        race = parse_race_table(fetch_page(results_dir, url))
+        found = collect_race_votes(votes, race, field, round_number, url)
+        problems["voteRowsUnresolved"].extend(found["unresolved"])
+        problems["voteSumMismatches"].extend(found["mismatches"])
+    return votes, problems
 
 
 def _anketa_ids(html: str) -> set[str]:
@@ -233,6 +254,16 @@ def build_results(
     ]
     unranked_lists = sorted({row["listId"] for row in ranking.values() if not row["ranked"]})
 
+    # Both rounds of every constituency.
+    round_urls = [RESULTS_ROOT + page for page in ROUND_PAGES]
+    constituency_pages = [
+        (url, match.group(1), int(match.group(2)))
+        for round_url in round_urls
+        for url, _, match in find_links(fetch_page(results_dir, round_url), round_url, CONSTITUENCY_RESULT_PATTERN)
+    ]
+    votes, vote_problems = collect_constituency_votes(results_dir, entries, constituency_pages)
+    constituency_candidates = {vrk_id for vrk_id, entry in by_id.items() if "vienmandate" in entry.get("roles", [])}
+
     stats = {
         "seats": LIST_SEATS + CONSTITUENCY_SEATS,
         "membersListed": len(members),
@@ -258,6 +289,10 @@ def build_results(
         "listPositionMismatches": len(position_mismatches),
         "unrankedLists": len(unranked_lists),
         "candidatesOnUnrankedLists": sum(1 for row in ranking.values() if not row["ranked"]),
+        "constituencyPages": len(constituency_pages),
+        "constituencyCandidatesWithVotes": len(votes),
+        "constituencyCandidatesWithoutVotes": len(constituency_candidates - set(votes)),
+        **{key: len(rows) for key, rows in vote_problems.items()},
     }
     details = {
         "unrankedLists": unranked_lists,
@@ -267,6 +302,8 @@ def build_results(
         "mandatesByList": list_rows,
         "listMandateMismatches": list_mandate_mismatches,
         "ranking": ranking,
+        "votes": votes,
+        **vote_problems,
         "listPositionMismatches": position_mismatches,
     }
     write_results(
@@ -274,7 +311,7 @@ def build_results(
         ELECTION_ID,
         elected,
         stats,
-        [members_url, list_winners_url, *constituency_urls, list_results_url, *preference_urls],
+        [members_url, list_winners_url, *constituency_urls, list_results_url, *preference_urls, *round_urls],
         details,
     )
     return output_path, stats
