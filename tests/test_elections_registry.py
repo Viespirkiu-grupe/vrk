@@ -468,9 +468,11 @@ class DashboardCarriesNoElectionListTests(unittest.TestCase):
     def test_no_election_id_is_hardcoded_in_the_dashboard(self):
         source = script_source()
         found = sorted(set(re.findall(r"\b(?:19|20)\d{2}-[a-z0-9-]{3,}\b", source)))
-        # Comments may name an id as an example; code may not key off one.
+        # Comments may name an id as an example; code may not key off one. A
+        # plain date is not an id.
         offenders = [
-            eid for eid in found if f'"{eid}"' in source or f"'{eid}'" in source
+            eid for eid in found
+            if (f'"{eid}"' in source or f"'{eid}'" in source) and not re.fullmatch(r"\d{4}-\d\d-\d\d", eid)
         ]
         self.assertEqual(offenders, [])
 

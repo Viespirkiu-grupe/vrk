@@ -97,6 +97,14 @@ function organisationRoots(parties) {
   return new Map([...up.keys()].map(id => [id, find(id)]));
 }
 
+// Whether a move between two nominators is a switch, by the rules above.
+function isSwitch(from, to, parties, roots) {
+  const org = id => roots.get(id) || id;
+  const covers = (coalition, other) =>
+    ((parties[coalition] && parties[coalition].nr) || []).some(m => org(m) === org(other));
+  return org(from) !== org(to) && !covers(to, from) && !covers(from, to);
+}
+
 // {switches, organisations, elections} for one person's candidacies, in the
 // chronological order nominatorRuns gives them. `organisations` counts the
 // distinct ones (a coalition is its own), leaving out self-nomination, which
@@ -105,14 +113,10 @@ function organisationRoots(parties) {
 // organisationRoots to rank many people without rebuilding it each time.
 function partySwitches(candidacies, elections, parties, roots = organisationRoots(parties)) {
   const org = id => roots.get(id) || id;
-  const covers = (coalition, other) =>
-    ((parties[coalition] && parties[coalition].nr) || []).some(m => org(m) === org(other));
   const runs = nominatorRuns(candidacies, elections);
   let switches = 0;
   for (let i = 1; i < runs.length; i++) {
-    const from = runs[i - 1].id, to = runs[i].id;
-    if (org(from) === org(to) || covers(to, from) || covers(from, to)) continue;
-    switches += 1;
+    if (isSwitch(runs[i - 1].id, runs[i].id, parties, roots)) switches += 1;
   }
   const own = runs.filter(r => !(parties[r.id] && parties[r.id].t === "issikelimas"));
   return {
@@ -122,4 +126,4 @@ function partySwitches(candidacies, elections, parties, roots = organisationRoot
   };
 }
 
-export { COLLAPSE_OVER, COLLAPSE_KEEP, electionYear, electionKinds, nominatorRuns, runYears, collapseRuns, organisationRoots, partySwitches };
+export { COLLAPSE_OVER, COLLAPSE_KEEP, electionYear, electionKinds, nominatorRuns, runYears, collapseRuns, organisationRoots, isSwitch, partySwitches };

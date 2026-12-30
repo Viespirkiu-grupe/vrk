@@ -256,6 +256,8 @@ records two people. The builder fails if any override key stops matching.
   `rinkimu_pavadinimas` beside `rinkimai`.
 - **Palyginti** compares checked people side by side, each cell the newest
   answer tagged with its election.
+- **Votes over the years:** a closed row on a person's page
+  ([below](#votes-over-the-years)).
 - **📊 Rinkimų suvestinė** summarizes one election: party mix, votes,
   campaign finance, nationality, education, money medians, each figure with
   its denominator. **🏛 Iškėlėjai** is the same per nominator. **▦ Aprėptis**
@@ -394,6 +396,46 @@ muted `koalicija` before its label unless the label says so; the CSV omits
 it. `pr` lists predecessors (lineages), `nr` a coalition's member ids. The
 comparison's *Iškėlė / sąrašas* row shows the raw per-election string.
 
+## Votes over the years
+
+`frontend/src/lib/votes.js` decides which results share a line, and
+`votes-chart.js` draws them, on the frame the money chart uses
+(`chartFrame` in `chart.js`). A person's page takes the votes from the
+records it loads anyway.
+
+| Line | Elections | Votes | Share of |
+|---|---|---|---|
+| `Seimas` | general, from 2000 | preference votes | the list's voters |
+| `Europos Parlamentas` | all | preference votes | the list's voters |
+| `Taryba: <municipality>` | councils of that municipality, from 2000 | preference votes | the list's voters |
+| `Prezidentas` | all | first round | valid ballots |
+
+- **Two results make a line.** Without one there is no row.
+- **By-elections stay out**, with one exception: in Trakai and Šilutė the
+  repeat of June 2015 stands in for the void vote of March, also for people
+  who did not stand again (`REPEATED_COUNCILS`; no record says so).
+- **1996 stays out:** its list votes were marks for and against.
+- **Presidents:** round one, read from the record. The index's `cv` is the
+  last round.
+- **A missing result is a gap**, never a zero, and the table says why:
+  `nekandidatavo`, `kandidatavo kitur` (another municipality), `kandidatavo ne
+  sąraše` (only in a constituency, for mayor or on their own), `balsai
+  nepaskelbti`, `įrašas neįkeltas`. A record without a list total is of
+  somebody who stood on no list. The line is dashed across a gap.
+- **A hollow point** is a party switch since the previous result of the same
+  line, by the test of `partySwitches`: a rename or a coalition with the
+  person's own party is none. A result without a party in the data
+  (presidents before 2024) marks nothing.
+- The closed row shows the line with the most results, the newest if tied,
+  and names the last result and the best one.
+- With a record that failed to load, the closed row names that election
+  instead of a best result, and there is no sentence about the largest change.
+- Votes VRK never published stay on the line as a gap, also at its end, and
+  the best result is then `geriausias iš paskelbtų`.
+
+On the 2026-12-30 corpus 19,581 people have a row, among them 535 of the 633
+ever elected to the Seimas, the European Parliament or as president.
+
 ## Photos
 
 The page shows one **web portrait** per person, built by
@@ -487,6 +529,7 @@ rule.
 Tests: `test_person_index.py`, `test_person_index_files.py`,
 `test_identity_merge_review.py`, `test_elections_registry.py`,
 `test_serve_dashboard.py`, `test_web_portraits.py`,
-`test_dashboard_ui.py`, `test_dashboard_money_rendering.py`,
+`test_dashboard_ui.py`, `test_dashboard_votes.py`,
+`test_dashboard_money_rendering.py`,
 `test_dashboard_field_labels.py`, `test_dashboard_concept_rows.py`,
 `test_pareiskimai.py`, `test_tautybe.py`.
