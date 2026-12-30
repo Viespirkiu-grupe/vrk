@@ -2134,10 +2134,21 @@
     "sarasas-balsai": {
       "label-lt": "Sąrašo balsai",
       "paths": {
+        "1996-spalio-20-seimo": "kandidatavimas.saraso-balsai",
+        "1997-kovo-23-savivaldybiu-tarybu": "kandidatavimas.saraso-balsai",
+        "1997-birzelio-29-svenciniu-tarybos-pakartotiniai": "kandidatavimas.saraso-balsai",
         "2000-kovo-19-savivaldybiu-tarybu": "kandidatavimas.tarybosNarys.sarasoBalsai",
-        "2002-gruodzio-22-savivaldybiu-tarybu": "kandidatavimas.tarybosNarys.sarasoBalsai"
+        "2000-seimo": "kandidatavimas.daugiamandate.sarasoBalsai",
+        "2002-gruodzio-22-savivaldybiu-tarybu": "kandidatavimas.tarybosNarys.sarasoBalsai",
+        "2004-ep": "kandidatavimas.daugiamandate.sarasoBalsai",
+        "2004-seimo": "kandidatavimas.daugiamandate.sarasoBalsai",
+        "2007-vasario-25-savivaldybiu": "kandidatavimas.tarybosNarys.sarasoBalsai",
+        "2011-vasario-27-savivaldybiu": "kandidatavimas.tarybosNarys.sarasoBalsai",
+        "2015-kovo-1-savivaldybiu": "kandidatavimas.tarybosNarys.sarasoBalsai",
+        "2015-birzelio-7-pakartotiniai-sirvintos-trakai": "kandidatavimas.tarybosNarys.sarasoBalsai",
+        "2015-birzelio-21-pakartotiniai-silutes": "kandidatavimas.tarybosNarys.sarasoBalsai"
       },
-      "note": "The LIST's votes in the municipality -- not the candidate's, hence the name kept apart from pirmumo-balsai (issue #133). Only the 2000 and 2002 municipal trees carry it beside the candidate's preference votes; every other list election's list totals are on results pages the corpus does not read."
+      "note": "The LIST's votes -- in the municipality, or in the whole country for a Seimas or EP list -- and not the candidate's, hence the name kept apart from pirmumo-balsai (issues #133 and #232). It sits in the block that names the list: tarybosNarys for a council, daugiamandate for the Seimas and the EP, and the kebab-case saraso-balsai on the 1996 list entry and the 1997 records. In 1997 it is the only vote figure VRK published."
     },
     "apygardos-balsai": {
       "label-lt": "Balsai apygardoje (I turas)",
@@ -2159,9 +2170,15 @@
         "1997-gruodzio-21-seimo-pakartotiniai": "kandidatavimas.turai.balsai",
         "1998-kovo-22-seimo-pakartotiniai": "kandidatavimas.turai.balsai",
         "1998-lapkricio-15-seimo-pakartotiniai": "kandidatavimas.turai.balsai",
-        "1999-kovo-21-seimo-pakartotiniai": "kandidatavimas.turai.balsai"
+        "1999-kovo-21-seimo-pakartotiniai": "kandidatavimas.turai.balsai",
+        "2009-prezidento": "kandidatavimas.vienmandatesBalsai.isViso",
+        "2011-vasario-27-savivaldybiu": "kandidatavimas.vienmandatesBalsai.isViso",
+        "2015-kovo-1-savivaldybiu": "kandidatavimas.vienmandatesBalsai.isViso",
+        "2015-birzelio-7-pakartotiniai-sirvintos-trakai": "kandidatavimas.vienmandatesBalsai.isViso",
+        "2015-birzelio-21-pakartotiniai-silutes": "kandidatavimas.vienmandatesBalsai.isViso",
+        "2015-lapkricio-8-telsiu-mero": "kandidatavimas.vienmandatesBalsai.isViso"
       },
-      "note": "The candidate's first-round votes in the single-winner race: a Seimas constituency, or the whole country for a presidential candidate (issue #133). Three shapes: the 2000-2015 root block's vienmandatesBalsai.isViso (vienmandatesBalsai2 is the runoff, which no dotted path can address in isolation), the presidential and 2003 pages' turai[] list (the fan-out resolves the first entry, round one), and the 1996-1999 archive family's per-candidacy turai inside the kandidatavimas list. 2004-seimo stays unmapped: its constituency round pages were not joined (OUTPUT_SCHEMA). The 2016-2025 elections publish no vote counts the records carry. scraper/shared/kandidatura.py returns every round as apygardos-turai and the last round contested flattened as apygardos-balsai / -turas / -vieta / -procentai; the dashboard's row reads the rounds off the record."
+      "note": "The candidate's first-round votes in the single-winner race: a Seimas constituency, a municipality for a mayor, or the whole country for a presidential candidate (issue #133). In 2011 it is the votes of the individuals who stood for a council on their own, beside the lists. Three shapes: the 2000-2015 root block's vienmandatesBalsai.isViso (vienmandatesBalsai2 is the runoff, which no dotted path can address in isolation), the presidential and 2003 pages' turai[] list (the fan-out resolves the first entry, round one), and the 1996-1999 archive family's per-candidacy turai inside the kandidatavimas list. 2004-seimo stays unmapped: its constituency round pages were not joined (OUTPUT_SCHEMA). The 2016-2025 elections publish no vote counts the records carry. scraper/shared/kandidatura.py returns every round as apygardos-turai and the last round contested flattened as apygardos-balsai / -turas / -vieta / -procentai; the dashboard's row reads the rounds off the record."
     }
   },
   "derived": {
@@ -2340,6 +2357,8 @@
         "kandidatavimas.reitingoBalai",
         "kandidatavimas.pirmumoBalsuSaltinis",
         "kandidatavimas.tarybosNarys.sarasoBalsai",
+        "kandidatavimas.daugiamandate.sarasoBalsai",
+        "kandidatavimas.saraso-balsai",
         "kandidatavimas.vienmandatesBalsai",
         "kandidatavimas.vienmandatesBalsai2",
         "kandidatavimas.turai",

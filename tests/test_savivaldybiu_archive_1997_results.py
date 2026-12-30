@@ -295,6 +295,21 @@ class ApplyResultsTests(unittest.TestCase):
         # The disagreement does not unmake the win — the join keys on id.
         self.assertIs(candidacy["isrinktas"], True)
 
+    def test_the_lists_votes_join_by_municipality_and_party(self):
+        url = ARCHIVE + "rapgpl.htm-190.htm"
+        rows = [{**row, "sourceUrl": url} for row in parse_list_votes_page(VOTES_HTML, url)["lists"]]
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "r.json"
+            path.write_text(json.dumps({"elected": {"43469": WINNER}, "details": {"listResults": {"47": rows}}}), encoding="utf-8")
+            results = load_municipal_results(path)
+        candidacy = _candidacy()
+        apply_municipal_results(candidacy, "99999", results)
+        self.assertEqual(candidacy["saraso-balsai"], 4813)
+        self.assertEqual(candidacy["saraso-rezultatu-saltinis"], ARCHIVE + "rapgpl.htm-190.htm")
+        elsewhere = {**_candidacy(), "savivaldybes-numeris": 46}
+        apply_municipal_results(elsewhere, "99999", results)
+        self.assertNotIn("saraso-balsai", elsewhere)
+
     def test_load_returns_empty_for_a_missing_file(self):
         self.assertEqual(load_municipal_results(None), {})
         self.assertEqual(load_municipal_results(Path("no/such/file.json")), {})

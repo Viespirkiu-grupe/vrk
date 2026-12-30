@@ -319,6 +319,7 @@ def build_results(
     ]
 
     # Every list candidate's rank, preference votes and ratings.
+    list_votes = {row["listId"]: row["votes"] for row in list_rows}
     ranking: dict[str, dict[str, Any]] = {}
     preference_urls: list[str] = []
     for url, list_id in _links(list_results_html, list_results_url, PREFERENCE_PAGE_PATTERN):
@@ -332,6 +333,8 @@ def build_results(
                 "ratingPoints": row["ratingPoints"],
                 "listId": list_id,
                 "sourceUrl": url,
+                "listVotes": list_votes[list_id],
+                "listVotesSourceUrl": list_results_url,
             }
     list_candidates = {vrk_id for vrk_id, entry in by_id.items() if "daugiamandate" in entry.get("roles", [])}
     position_mismatches = [

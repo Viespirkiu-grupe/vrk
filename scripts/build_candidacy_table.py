@@ -156,6 +156,8 @@ COLUMNS = (
     "constituency_place",
     "constituency_votes_pct",
     "votes_source",
+    # Why a candidacy has no votes of its own (VOTES_MISSING_REASONS).
+    "votes_missing",
     "education_status",
     "education_level",
     "education_level_rank",
@@ -212,16 +214,25 @@ COLUMNS = (
 #: `declarations_flagged` and `prior_office` are the same shape -- filled for
 #: the minority with something to declare or a previous seat -- and are
 #: answered for by `declarations_status` and the anksciau-isrinktas concept.
-UNGATED_COLUMNS = frozenset({"quality_flags", "conviction_details", "declarations_flagged", "prior_office"})
+#: `votes_missing` is filled exactly where the votes are not; `votes_unexplained`
+#: answers for it.
+UNGATED_COLUMNS = frozenset(
+    {"quality_flags", "conviction_details", "declarations_flagged", "prior_office", "votes_missing"}
+)
 
-#: The 26 elections whose records carry a vote or rating figure (issue
-#: #133, measured 2026-09-08): the 2000-2004 static sites print them on the
+#: The elections whose records carry a vote figure, a candidate's or a
+#: list's (issues #133 and #232): the 2000-2004 static sites print them on the
 #: candidate's own pages, the 2007-2015 trees were joined by issue #99, the
 #: 1996-1999 archive family carries them in its candidacy list. Every other
 #: election publishes its results on pages the corpus does not read, so its
 #: vote columns are a parser gap, not an upstream absence.
 VOTES_JOINED = frozenset(
     {
+        "1997-kovo-23-savivaldybiu-tarybu",
+        "1997-birzelio-29-svenciniu-tarybos-pakartotiniai",
+        "2007-vasario-25-savivaldybiu",
+        "2009-prezidento",
+        "2015-lapkricio-8-telsiu-mero",
         "1996-spalio-20-seimo",
         "1997-kovo-23-seimo-pakartotiniai",
         "1997-gruodzio-21-seimo-pakartotiniai",
@@ -251,22 +262,39 @@ VOTES_JOINED = frozenset(
     }
 )
 
-#: Of those, the two whose results tree carries the list's own total beside
-#: the candidate's preference votes.
-LIST_VOTES_JOINED = frozenset({"2000-kovo-19-savivaldybiu-tarybu", "2002-gruodzio-22-savivaldybiu-tarybu"})
+#: Of those, the elections with party lists whose lists' own totals were not
+#: joined.
+LIST_VOTES_NOT_JOINED = frozenset({"2008-seimo", "2012-seimo"})
+
+#: The council elections in which VRK published the lists' votes and never a
+#: candidate's own.
+LIST_VOTES_ONLY = frozenset(
+    {"1997-kovo-23-savivaldybiu-tarybu", "1997-birzelio-29-svenciniu-tarybos-pakartotiniai"}
+)
+
+#: The lists VRK did not rank, at the parties' own request, by election: their
+#: candidates have a place on the list and no preference votes.
+UNRANKED_LISTS = {
+    "2000-seimo": "Lietuvos centro sąjunga",
+    "2004-seimo": "Lietuvos lenkų rinkimų akcija",
+}
+
+#: `votes_missing`: why a candidacy has no votes of its own. Never a zero: a
+#: candidate nobody voted for has the vote count 0 (two are known, in
+#: Visaginas in 2011 and in Šilutė in June 2015).
+VOTES_MISSING_REASONS = {
+    "tik-saraso-balsai": "VRK published the lists' votes only",
+    "nepaskelbta": "VRK's archive has no per-candidate results for the municipality",
+    "sarasas-nereitinguotas": "the list asked not to be ranked, so no preference votes were counted",
+    "tuscias-langelis": "the results page names the candidate and their final place and leaves the votes blank",
+    "balsai-negaliojantys": "VRK voided the candidate's votes",
+    "rinkimai-neivyko": "the election did not take place",
+}
 
 #: Elections whose single-winner race was not joined, and why; their
 #: preference votes are.
 CONSTITUENCY_VOTES_NOT_JOINED = {
     "2004-seimo": "the constituency round pages of this tree row candidates under ids the candidate pages do not carry, and were not joined (OUTPUT_SCHEMA)",
-    **dict.fromkeys(
-        (
-            "2015-kovo-1-savivaldybiu",
-            "2015-birzelio-7-pakartotiniai-sirvintos-trakai",
-            "2015-birzelio-21-pakartotiniai-silutes",
-        ),
-        "the votes for mayor are on the municipality results pages and were not joined",
-    ),
 }
 
 #: The Seimas by-elections whose 2016-era cards name the constituency
@@ -439,6 +467,37 @@ def _eur(value: Any, rate: float | None) -> float | None:
 # for the callers that knew them.
 
 
+def votes_missing(row: dict[str, Any], record: dict[str, Any]) -> str | None:
+    """Why this candidacy has no votes of its own (a VOTES_MISSING_REASONS
+    key), or None where it has them -- and where the election's votes were not
+    read at all, which `votes_unexplained` counts."""
+    if row["preference_votes"] is not None or row["constituency_votes"] is not None:
+        return None
+    election_id = row["election_id"]
+    if election_id in LIST_VOTES_ONLY:
+        return "tik-saraso-balsai" if row["list_votes"] is not None else None
+    if row["list_name"] is not None and row["list_name"] == UNRANKED_LISTS.get(election_id):
+        return "sarasas-nereitinguotas"
+    candidacy = record.get("kandidatavimas")
+    candidacy = candidacy if isinstance(candidacy, dict) else {}
+    if candidacy.get("rezultataiNeskelbiami"):
+        return "nepaskelbta"
+    if candidacy.get("pirmumoBalsuSaltinis"):
+        # On the list's page without a number: with a final place the cell is
+        # blank, without one VRK took the candidate out of the ranking.
+        return "balsai-negaliojantys" if row["post_election_position"] is None else "tuscias-langelis"
+    return None
+
+
+def votes_unexplained(rows: Iterable[dict[str, Any]]) -> Counter:
+    """Candidacies per election with neither votes nor a reason."""
+    return Counter(
+        row["election_id"]
+        for row in rows
+        if row["preference_votes"] is None and row["constituency_votes"] is None and row["votes_missing"] is None
+    )
+
+
 def project_record(
     record: dict[str, Any],
     election: dict[str, Any],
@@ -515,6 +574,7 @@ def project_record(
     row["constituency_place"] = candidacy["apygardos-vieta"]
     row["constituency_votes_pct"] = candidacy["apygardos-procentai"]
     row["votes_source"] = candidacy["balsu-saltinis"]
+    row["votes_missing"] = votes_missing(row, record)
 
     party = partija(record, election_id)
     row["party_id"] = party["partija-id"]
@@ -1059,8 +1119,9 @@ def _known_zero_note(column: str, election: dict[str, Any]) -> field_coverage.Ba
     campaign_era = date >= "2007-10"  # campaign-finance pages exist from the 2007 Dzūkija by-election on
     seimas_by_election = kind == "seimo" and eid not in SEIMAS_GENERALS
     no_list = kind in {"prezidento", "mero"} or seimas_by_election
-    # A mayor is elected directly since the 2015 municipal general.
-    single_winner_race = kind != "ep" and not (kind == "savivaldybiu" and date < "2015")
+    # A mayor is elected directly since the 2015 municipal general; in 2011
+    # individuals stood for the councils on their own, beside the lists.
+    single_winner_race = kind != "ep" and not (kind == "savivaldybiu" and date < "2011")
     if column == "list_movement":
         # Empty exactly where the post-election ranking is.
         return _known_zero_note("post_election_position", election)
@@ -1069,16 +1130,19 @@ def _known_zero_note(column: str, election: dict[str, Any]) -> field_coverage.Ba
             0.0,
             "parser-gap",
             "no vote figures are joined for this election: VRK publishes its results on"
-            " pages the corpus does not read (issue #133; VOTES_JOINED lists the 26 that carry them)",
+            " pages the corpus does not read (issue #133; VOTES_JOINED lists those that carry them)",
         )
     rules: list[tuple[bool, str]] = [
         (column in {"preference_votes", "preference_votes_measure"} and no_list, "no list on the ballot, so no preference votes"),
         (column == "list_votes" and no_list, "no list on the ballot"),
-        (column == "list_votes" and eid not in LIST_VOTES_JOINED, "PARSER-GAP: the list's own total is on the results pages and was not joined; only the 2000 and 2002 municipal trees carry it beside the candidate's preference votes"),
+        (column in {"preference_votes", "preference_votes_measure"} and eid in LIST_VOTES_ONLY, "VRK published the lists' votes only (votes_missing: tik-saraso-balsai)"),
+        (column in {"preference_votes", "preference_votes_measure"} and eid == "2007-vasario-25-savivaldybiu", "PARSER-GAP: the preference votes are on the lists' pages and were not joined"),
+        (column == "list_votes" and eid in LIST_VOTES_NOT_JOINED, "PARSER-GAP: the lists' own totals are on the results pages and were not joined"),
         (column in {"constituency_votes", "constituency_round", "constituency_place", "constituency_votes_pct"} and not single_winner_race, "no single-winner race on this ballot"),
         (column in {"constituency_votes", "constituency_round", "constituency_place", "constituency_votes_pct"} and eid in CONSTITUENCY_VOTES_NOT_JOINED, f"PARSER-GAP: {CONSTITUENCY_VOTES_NOT_JOINED.get(eid)}"),
         (column == "constituency_votes_pct" and date < "2000", "the archive's round pages print votes and place, never a share"),
-        (column == "constituency_place" and kind == "prezidento", "the presidential results pages print votes and shares, never a place"),
+        (column == "constituency_place" and eid in {"2002-prezidento", "2004-prezidento"}, "the presidential results pages print votes and shares, never a place"),
+        (column == "constituency_place" and eid == "2011-vasario-27-savivaldybiu", "the self-nominated individuals competed with the lists, not with one another, so they have no place"),
         (column == "constituency_number" and eid in CONSTITUENCY_NUMBER_NOT_PRINTED, "the 2017-2019 by-election cards print the constituency's name without its number"),
         (column in {"constituency", "constituency_number"} and kind != "seimo", "not a Seimas election; no single-mandate constituency"),
         (column in {"municipality", "municipality_id"} and kind not in {"savivaldybiu", "mero"}, "not a municipal or mayoral election"),
@@ -1343,6 +1407,9 @@ def main() -> int:
         coverage=coverage,
     )
 
+    unexplained = votes_unexplained(rows)
+    print(f"votes:        {sum(1 for r in rows if r['preference_votes'] is not None or r['constituency_votes'] is not None)} candidacies with votes, "
+          f"{sum(1 for r in rows if r['votes_missing'])} with a reason for none, {sum(unexplained.values())} with neither")
     naive = sum(stats["donations_naive_eur"].values())
     print(f"candidacies:  {stats['records']} rows / {stats['elections']} elections")
     print(f"persons:      {stats['persons']}")

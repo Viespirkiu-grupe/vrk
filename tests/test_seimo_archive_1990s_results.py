@@ -433,6 +433,23 @@ class ApplyResultsTests(unittest.TestCase):
         self.assertEqual(candidacies[1]["isrinktas-kaip"], "daugiamandate")
         self.assertNotIn("rezultatu-turas", candidacies[1])
 
+    def test_the_lists_votes_join_by_id_or_by_name(self):
+        lists = [
+            {"listId": "7", "name": "Lietuvos socialdemokratų partija", "votes": 90756, "sourceUrl": "s"},
+            {"listId": None, "name": "Lietuvos rusų sąjunga", "votes": 22395, "sourceUrl": "s"},
+        ]
+        results = {"elected": {"1": {"seat": "daugiamandate", "sourceUrl": "s"}}, "constituencyVotes": {}, "ranking": {}, "lists": lists}
+        candidacies = _candidacies()
+        apply_results(candidacies, "2", results)
+        self.assertNotIn("saraso-balsai", candidacies[0])
+        self.assertEqual(candidacies[1]["saraso-balsai"], 90756)
+        self.assertEqual(candidacies[1]["saraso-rezultatu-saltinis"], "s")
+        # VRK ranked 19 of the 24 lists and links an id for those only.
+        candidacies = _candidacies()
+        candidacies[1].update({"iskele": "Lietuvos rusų sąjunga", "iskele-nuoroda": ARCHIVE + "seim96/partr2l.htm-13.htm"})
+        apply_results(candidacies, "2", results)
+        self.assertEqual(candidacies[1]["saraso-balsai"], 22395)
+
     def test_a_double_nomination_marks_both_rows_of_the_won_seat(self):
         # 51 of the 879 1996 candidates were nominated by a coalition *and*
         # one of its member parties, so the card prints the same constituency

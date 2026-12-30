@@ -1,6 +1,6 @@
 {
   "electionId": "2004-ep",
-  "generatedAt": "2026-08-23T08:24:09+00:00",
+  "generatedAt": "2026-12-30T00:12:53+00:00",
   "sources": [
     "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_isrinkti_l_18_1.htm",
     "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_l_18.htm",
@@ -170,72 +170,84 @@
     ],
     "mandatesByList": [
       {
+        "listId": "1781",
         "listNumber": 11,
         "name": "Darbo partija",
         "votes": 363996,
         "mandates": 5
       },
       {
+        "listId": "1698",
         "listNumber": 2,
         "name": "Lietuvos socialdemokratų partija",
         "votes": 174124,
         "mandates": 2
       },
       {
+        "listId": "1739",
         "listNumber": 9,
         "name": "Tėvynės sąjunga (konservatoriai, politiniai kaliniai ir tremtiniai, krikščioniškieji demokratai)",
         "votes": 151833,
         "mandates": 2
       },
       {
+        "listId": "1738",
         "listNumber": 3,
         "name": "Liberalų ir centro sąjunga",
         "votes": 135601,
         "mandates": 2
       },
       {
+        "listId": "1730",
         "listNumber": 1,
         "name": "Valstiečių ir Naujosios demokratijos partijų sąjunga",
         "votes": 89452,
         "mandates": 1
       },
       {
+        "listId": "1737",
         "listNumber": 12,
         "name": "Liberalų demokratų partija",
         "votes": 82420,
         "mandates": 1
       },
       {
+        "listId": "1785",
         "listNumber": 6,
         "name": "Lietuvos lenkų rinkimų akcijos ir Lietuvos rusų sąjungos koalicija „Kartu mes jėga!“",
         "votes": 68937,
         "mandates": 0
       },
       {
+        "listId": "1734",
         "listNumber": 5,
         "name": "Naujoji sąjunga (socialliberalai)",
         "votes": 58527,
         "mandates": 0
       },
       {
+        "listId": "1727",
         "listNumber": 4,
         "name": "Lietuvos krikščionys demokratai",
         "votes": 33162,
         "mandates": 0
       },
       {
+        "listId": "1783",
         "listNumber": 10,
         "name": "Krikščionių konservatorių socialinė sąjunga",
         "votes": 31061,
         "mandates": 0
       },
       {
+        "listId": "1714",
         "listNumber": 7,
         "name": "Tautos pažangos partija",
         "votes": 14294,
         "mandates": 0
       },
       {
+        "listId": "1784",
         "listNumber": 8,
         "name": "Nacionalinė centro partija",
         "votes": 3663,
@@ -250,7 +262,9 @@
         "preferenceVotes": 196413,
         "ranked": true,
         "listId": "1781",
-        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1781.htm"
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1781.htm",
+        "listVotes": 363996,
+        "listVotesSourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_l_18.htm"
       },
       "260799": {
         "rank": 2,
@@ -258,7 +272,9 @@
         "preferenceVotes": 116891,
         "ranked": true,
         "listId": "1781",
-        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1781.htm"
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1781.htm",
+        "listVotes": 363996,
+        "listVotesSourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_l_18.htm"
       },
       "260800": {
         "rank": 3,
@@ -266,7 +282,9 @@
         "preferenceVotes": 108898,
         "ranked": true,
         "listId": "1781",
-        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1781.htm"
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1781.htm",
+        "listVotes": 363996,
+        "listVotesSourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_l_18.htm"
       },
       "260802": {
         "rank": 4,
@@ -274,7 +292,9 @@
         "preferenceVotes": 96592,
         "ranked": true,
         "listId": "1781",
-        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1781.htm"
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1781.htm",
+        "listVotes": 363996,
+        "listVotesSourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_l_18.htm"
       },
       "260801": {
         "rank": 5,
@@ -282,7 +302,9 @@
         "preferenceVotes": 75808,
         "ranked": true,
         "listId": "1781",
-        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1781.htm"
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1781.htm",
+        "listVotes": 363996,
+        "listVotesSourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_l_18.htm"
       },
       "260809": {
         "rank": 6,
@@ -290,7 +312,9 @@
         "preferenceVotes": 74962,
         "ranked": true,
         "listId": "1781",
-        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1781.htm"
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1781.htm",
+        "listVotes": 363996,
+        "listVotesSourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_l_18.htm"
       },
       "260803": {
         "rank": 7,
@@ -298,7 +322,9 @@
         "preferenceVotes": 59902,
         "ranked": true,
         "listId": "1781",
-        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1781.htm"
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1781.htm",
+        "listVotes": 363996,
+        "listVotesSourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_l_18.htm"
       },
       "260806": {
         "rank": 8,
@@ -306,7 +332,9 @@
         "preferenceVotes": 59161,
         "ranked": true,
         "listId": "1781",
-        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1781.htm"
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1781.htm",
+        "listVotes": 363996,
+        "listVotesSourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_l_18.htm"
       },
       "260805": {
         "rank": 9,
@@ -314,7 +342,9 @@
         "preferenceVotes": 54866,
         "ranked": true,
         "listId": "1781",
-        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1781.htm"
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1781.htm",
+        "listVotes": 363996,
+        "listVotesSourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_l_18.htm"
       },
       "260807": {
         "rank": 10,
@@ -322,7 +352,9 @@
         "preferenceVotes": 50838,
         "ranked": true,
         "listId": "1781",
-        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1781.htm"
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1781.htm",
+        "listVotes": 363996,
+        "listVotesSourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_l_18.htm"
       },
       "260804": {
         "rank": 11,
@@ -330,7 +362,9 @@
         "preferenceVotes": 50717,
         "ranked": true,
         "listId": "1781",
-        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1781.htm"
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1781.htm",
+        "listVotes": 363996,
+        "listVotesSourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_l_18.htm"
       },
       "260810": {
         "rank": 12,
@@ -338,7 +372,9 @@
         "preferenceVotes": 45225,
         "ranked": true,
         "listId": "1781",
-        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1781.htm"
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1781.htm",
+        "listVotes": 363996,
+        "listVotesSourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_l_18.htm"
       },
       "260808": {
         "rank": 13,
@@ -346,7 +382,9 @@
         "preferenceVotes": 40405,
         "ranked": true,
         "listId": "1781",
-        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1781.htm"
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1781.htm",
+        "listVotes": 363996,
+        "listVotesSourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_l_18.htm"
       },
       "260848": {
         "rank": 1,
@@ -354,7 +392,9 @@
         "preferenceVotes": 101882,
         "ranked": true,
         "listId": "1698",
-        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1698.htm"
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1698.htm",
+        "listVotes": 174124,
+        "listVotesSourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_l_18.htm"
       },
       "260852": {
         "rank": 2,
@@ -362,7 +402,9 @@
         "preferenceVotes": 84822,
         "ranked": true,
         "listId": "1698",
-        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1698.htm"
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1698.htm",
+        "listVotes": 174124,
+        "listVotesSourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_l_18.htm"
       },
       "260851": {
         "rank": 3,
@@ -370,7 +412,9 @@
         "preferenceVotes": 83453,
         "ranked": true,
         "listId": "1698",
-        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1698.htm"
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1698.htm",
+        "listVotes": 174124,
+        "listVotesSourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_l_18.htm"
       },
       "260849": {
         "rank": 4,
@@ -378,7 +422,9 @@
         "preferenceVotes": 78892,
         "ranked": true,
         "listId": "1698",
-        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1698.htm"
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1698.htm",
+        "listVotes": 174124,
+        "listVotesSourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_l_18.htm"
       },
       "260854": {
         "rank": 5,
@@ -386,7 +432,9 @@
         "preferenceVotes": 44118,
         "ranked": true,
         "listId": "1698",
-        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1698.htm"
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1698.htm",
+        "listVotes": 174124,
+        "listVotesSourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_l_18.htm"
       },
       "260850": {
         "rank": 6,
@@ -394,7 +442,9 @@
         "preferenceVotes": 39366,
         "ranked": true,
         "listId": "1698",
-        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1698.htm"
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1698.htm",
+        "listVotes": 174124,
+        "listVotesSourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_l_18.htm"
       },
       "260867": {
         "rank": 7,
@@ -402,7 +452,9 @@
         "preferenceVotes": 31447,
         "ranked": true,
         "listId": "1698",
-        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1698.htm"
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1698.htm",
+        "listVotes": 174124,
+        "listVotesSourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_l_18.htm"
       },
       "260870": {
         "rank": 8,
@@ -410,7 +462,9 @@
         "preferenceVotes": 26230,
         "ranked": true,
         "listId": "1698",
-        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1698.htm"
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1698.htm",
+        "listVotes": 174124,
+        "listVotesSourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_l_18.htm"
       },
       "260858": {
         "rank": 9,
@@ -418,7 +472,9 @@
         "preferenceVotes": 19194,
         "ranked": true,
         "listId": "1698",
-        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1698.htm"
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1698.htm",
+        "listVotes": 174124,
+        "listVotesSourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_l_18.htm"
       },
       "260853": {
         "rank": 10,
@@ -426,7 +482,9 @@
         "preferenceVotes": 13638,
         "ranked": true,
         "listId": "1698",
-        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1698.htm"
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1698.htm",
+        "listVotes": 174124,
+        "listVotesSourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_l_18.htm"
       },
       "260871": {
         "rank": 11,
@@ -434,7 +492,9 @@
         "preferenceVotes": 10833,
         "ranked": true,
         "listId": "1698",
-        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1698.htm"
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1698.htm",
+        "listVotes": 174124,
+        "listVotesSourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_l_18.htm"
       },
       "260856": {
         "rank": 12,
@@ -442,7 +502,9 @@
         "preferenceVotes": 10150,
         "ranked": true,
         "listId": "1698",
-        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1698.htm"
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1698.htm",
+        "listVotes": 174124,
+        "listVotesSourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_l_18.htm"
       },
       "260859": {
         "rank": 13,
@@ -450,7 +512,9 @@
         "preferenceVotes": 7490,
         "ranked": true,
         "listId": "1698",
-        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1698.htm"
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1698.htm",
+        "listVotes": 174124,
+        "listVotesSourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_l_18.htm"
       },
       "260857": {
         "rank": 14,
@@ -458,7 +522,9 @@
         "preferenceVotes": 7022,
         "ranked": true,
         "listId": "1698",
-        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1698.htm"
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1698.htm",
+        "listVotes": 174124,
+        "listVotesSourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_l_18.htm"
       },
       "260855": {
         "rank": 15,
@@ -466,7 +532,9 @@
         "preferenceVotes": 6485,
         "ranked": true,
         "listId": "1698",
-        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1698.htm"
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1698.htm",
+        "listVotes": 174124,
+        "listVotesSourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_l_18.htm"
       },
       "260861": {
         "rank": 16,
@@ -474,7 +542,9 @@
         "preferenceVotes": 6358,
         "ranked": true,
         "listId": "1698",
-        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1698.htm"
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1698.htm",
+        "listVotes": 174124,
+        "listVotesSourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_l_18.htm"
       },
       "260862": {
         "rank": 17,
@@ -482,7 +552,9 @@
         "preferenceVotes": 5712,
         "ranked": true,
         "listId": "1698",
-        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1698.htm"
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1698.htm",
+        "listVotes": 174124,
+        "listVotesSourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_l_18.htm"
       },
       "260864": {
         "rank": 18,
@@ -490,7 +562,9 @@
         "preferenceVotes": 5454,
         "ranked": true,
         "listId": "1698",
-        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1698.htm"
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1698.htm",
+        "listVotes": 174124,
+        "listVotesSourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_l_18.htm"
       },
       "260860": {
         "rank": 19,
@@ -498,7 +572,9 @@
         "preferenceVotes": 5086,
         "ranked": true,
         "listId": "1698",
-        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1698.htm"
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1698.htm",
+        "listVotes": 174124,
+        "listVotesSourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_l_18.htm"
       },
       "260873": {
         "rank": 20,
@@ -506,7 +582,9 @@
         "preferenceVotes": 4480,
         "ranked": true,
         "listId": "1698",
-        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1698.htm"
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1698.htm",
+        "listVotes": 174124,
+        "listVotesSourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_l_18.htm"
       },
       "260865": {
         "rank": 21,
@@ -514,7 +592,9 @@
         "preferenceVotes": 3779,
         "ranked": true,
         "listId": "1698",
-        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1698.htm"
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1698.htm",
+        "listVotes": 174124,
+        "listVotesSourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_l_18.htm"
       },
       "260872": {
         "rank": 22,
@@ -522,7 +602,9 @@
         "preferenceVotes": 3604,
         "ranked": true,
         "listId": "1698",
-        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1698.htm"
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1698.htm",
+        "listVotes": 174124,
+        "listVotesSourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_l_18.htm"
       },
       "260868": {
         "rank": 23,
@@ -530,7 +612,9 @@
         "preferenceVotes": 3473,
         "ranked": true,
         "listId": "1698",
-        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1698.htm"
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1698.htm",
+        "listVotes": 174124,
+        "listVotesSourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_l_18.htm"
       },
       "260869": {
         "rank": 24,
@@ -538,7 +622,9 @@
         "preferenceVotes": 2776,
         "ranked": true,
         "listId": "1698",
-        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1698.htm"
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1698.htm",
+        "listVotes": 174124,
+        "listVotesSourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_l_18.htm"
       },
       "260866": {
         "rank": 25,
@@ -546,7 +632,9 @@
         "preferenceVotes": 2547,
         "ranked": true,
         "listId": "1698",
-        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1698.htm"
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1698.htm",
+        "listVotes": 174124,
+        "listVotesSourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_l_18.htm"
       },
       "260863": {
         "rank": 26,
@@ -554,7 +642,9 @@
         "preferenceVotes": 2178,
         "ranked": true,
         "listId": "1698",
-        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1698.htm"
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1698.htm",
+        "listVotes": 174124,
+        "listVotesSourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_l_18.htm"
       },
       "260811": {
         "rank": 1,
@@ -562,7 +652,9 @@
         "preferenceVotes": 100701,
         "ranked": true,
         "listId": "1739",
-        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1739.htm"
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1739.htm",
+        "listVotes": 151833,
+        "listVotesSourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_l_18.htm"
       },
       "260815": {
         "rank": 2,
@@ -570,7 +662,9 @@
         "preferenceVotes": 70284,
         "ranked": true,
         "listId": "1739",
-        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1739.htm"
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1739.htm",
+        "listVotes": 151833,
+        "listVotesSourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_l_18.htm"
       },
       "260812": {
         "rank": 3,
@@ -578,7 +672,9 @@
         "preferenceVotes": 62102,
         "ranked": true,
         "listId": "1739",
-        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1739.htm"
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1739.htm",
+        "listVotes": 151833,
+        "listVotesSourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_l_18.htm"
       },
       "260813": {
         "rank": 4,
@@ -586,7 +682,9 @@
         "preferenceVotes": 43324,
         "ranked": true,
         "listId": "1739",
-        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1739.htm"
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1739.htm",
+        "listVotes": 151833,
+        "listVotesSourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_l_18.htm"
       },
       "260817": {
         "rank": 5,
@@ -594,7 +692,9 @@
         "preferenceVotes": 37390,
         "ranked": true,
         "listId": "1739",
-        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1739.htm"
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1739.htm",
+        "listVotes": 151833,
+        "listVotesSourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_l_18.htm"
       },
       "260814": {
         "rank": 6,
@@ -602,7 +702,9 @@
         "preferenceVotes": 36800,
         "ranked": true,
         "listId": "1739",
-        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1739.htm"
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1739.htm",
+        "listVotes": 151833,
+        "listVotesSourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_l_18.htm"
       },
       "260820": {
         "rank": 7,
@@ -610,7 +712,9 @@
         "preferenceVotes": 24129,
         "ranked": true,
         "listId": "1739",
-        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1739.htm"
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1739.htm",
+        "listVotes": 151833,
+        "listVotesSourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_l_18.htm"
       },
       "260819": {
         "rank": 8,
@@ -618,7 +722,9 @@
         "preferenceVotes": 24061,
         "ranked": true,
         "listId": "1739",
-        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1739.htm"
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1739.htm",
+        "listVotes": 151833,
+        "listVotesSourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_l_18.htm"
       },
       "260818": {
         "rank": 9,
@@ -626,7 +732,9 @@
         "preferenceVotes": 23717,
         "ranked": true,
         "listId": "1739",
-        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1739.htm"
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1739.htm",
+        "listVotes": 151833,
+        "listVotesSourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_l_18.htm"
       },
       "260827": {
         "rank": 10,
@@ -634,7 +742,9 @@
         "preferenceVotes": 10853,
         "ranked": true,
         "listId": "1739",
-        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1739.htm"
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1739.htm",
+        "listVotes": 151833,
+        "listVotesSourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_l_18.htm"
       },
       "260833": {
         "rank": 11,
@@ -642,7 +752,9 @@
         "preferenceVotes": 10207,
         "ranked": true,
         "listId": "1739",
-        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1739.htm"
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1739.htm",
+        "listVotes": 151833,
+        "listVotesSourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_l_18.htm"
       },
       "260816": {
         "rank": 12,
@@ -650,7 +762,9 @@
         "preferenceVotes": 9855,
         "ranked": true,
         "listId": "1739",
-        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1739.htm"
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1739.htm",
+        "listVotes": 151833,
+        "listVotesSourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_l_18.htm"
       },
       "260834": {
         "rank": 13,
@@ -658,7 +772,9 @@
         "preferenceVotes": 9041,
         "ranked": true,
         "listId": "1739",
-        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1739.htm"
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1739.htm",
+        "listVotes": 151833,
+        "listVotesSourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_l_18.htm"
       },
       "260824": {
         "rank": 14,
@@ -666,7 +782,9 @@
         "preferenceVotes": 8426,
         "ranked": true,
         "listId": "1739",
-        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1739.htm"
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1739.htm",
+        "listVotes": 151833,
+        "listVotesSourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_l_18.htm"
       },
       "260830": {
         "rank": 15,
@@ -674,7 +792,9 @@
         "preferenceVotes": 7293,
         "ranked": true,
         "listId": "1739",
-        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1739.htm"
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1739.htm",
+        "listVotes": 151833,
+        "listVotesSourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_l_18.htm"
       },
       "260829": {
         "rank": 16,
@@ -682,7 +802,9 @@
         "preferenceVotes": 5780,
         "ranked": true,
         "listId": "1739",
-        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1739.htm"
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1739.htm",
+        "listVotes": 151833,
+        "listVotesSourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_l_18.htm"
       },
       "260831": {
         "rank": 17,
@@ -690,7 +812,9 @@
         "preferenceVotes": 5184,
         "ranked": true,
         "listId": "1739",
-        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1739.htm"
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1739.htm",
+        "listVotes": 151833,
+        "listVotesSourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_l_18.htm"
       },
       "260821": {
         "rank": 18,
@@ -698,7 +822,9 @@
         "preferenceVotes": 5137,
         "ranked": true,
         "listId": "1739",
-        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1739.htm"
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1739.htm",
+        "listVotes": 151833,
+        "listVotesSourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_l_18.htm"
       },
       "260823": {
         "rank": 19,
@@ -706,7 +832,9 @@
         "preferenceVotes": 4788,
         "ranked": true,
         "listId": "1739",
-        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1739.htm"
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1739.htm",
+        "listVotes": 151833,
+        "listVotesSourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_l_18.htm"
       },
       "260822": {
         "rank": 20,
@@ -714,7 +842,9 @@
         "preferenceVotes": 3884,
         "ranked": true,
         "listId": "1739",
-        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1739.htm"
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1739.htm",
+        "listVotes": 151833,
+        "listVotesSourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_l_18.htm"
       },
       "260825": {
         "rank": 21,
@@ -722,7 +852,9 @@
         "preferenceVotes": 3280,
         "ranked": true,
         "listId": "1739",
-        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1739.htm"
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1739.htm",
+        "listVotes": 151833,
+        "listVotesSourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_l_18.htm"
       },
       "260832": {
         "rank": 22,
@@ -730,7 +862,9 @@
         "preferenceVotes": 2402,
         "ranked": true,
         "listId": "1739",
-        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1739.htm"
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1739.htm",
+        "listVotes": 151833,
+        "listVotesSourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_l_18.htm"
       },
       "260826": {
         "rank": 23,
@@ -738,7 +872,9 @@
         "preferenceVotes": 2129,
         "ranked": true,
         "listId": "1739",
-        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1739.htm"
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1739.htm",
+        "listVotes": 151833,
+        "listVotesSourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_l_18.htm"
       },
       "260828": {
         "rank": 24,
@@ -746,7 +882,9 @@
         "preferenceVotes": 2125,
         "ranked": true,
         "listId": "1739",
-        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1739.htm"
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1739.htm",
+        "listVotes": 151833,
+        "listVotesSourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_l_18.htm"
       },
       "260952": {
         "rank": 1,
@@ -754,7 +892,9 @@
         "preferenceVotes": 93796,
         "ranked": true,
         "listId": "1738",
-        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1738.htm"
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1738.htm",
+        "listVotes": 135601,
+        "listVotesSourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_l_18.htm"
       },
       "260953": {
         "rank": 2,
@@ -762,7 +902,9 @@
         "preferenceVotes": 61486,
         "ranked": true,
         "listId": "1738",
-        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1738.htm"
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1738.htm",
+        "listVotes": 135601,
+        "listVotesSourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_l_18.htm"
       },
       "260958": {
         "rank": 3,
@@ -770,7 +912,9 @@
         "preferenceVotes": 40905,
         "ranked": true,
         "listId": "1738",
-        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1738.htm"
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1738.htm",
+        "listVotes": 135601,
+        "listVotesSourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_l_18.htm"
       },
       "260954": {
         "rank": 4,
@@ -778,7 +922,9 @@
         "preferenceVotes": 33962,
         "ranked": true,
         "listId": "1738",
-        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1738.htm"
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1738.htm",
+        "listVotes": 135601,
+        "listVotesSourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_l_18.htm"
       },
       "260977": {
         "rank": 5,
@@ -786,7 +932,9 @@
         "preferenceVotes": 28930,
         "ranked": true,
         "listId": "1738",
-        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1738.htm"
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1738.htm",
+        "listVotes": 135601,
+        "listVotesSourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_l_18.htm"
       },
       "260955": {
         "rank": 6,
@@ -794,7 +942,9 @@
         "preferenceVotes": 27319,
         "ranked": true,
         "listId": "1738",
-        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1738.htm"
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1738.htm",
+        "listVotes": 135601,
+        "listVotesSourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_l_18.htm"
       },
       "260964": {
         "rank": 7,
@@ -802,7 +952,9 @@
         "preferenceVotes": 23168,
         "ranked": true,
         "listId": "1738",
-        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1738.htm"
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1738.htm",
+        "listVotes": 135601,
+        "listVotesSourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_l_18.htm"
       },
       "260962": {
         "rank": 8,
@@ -810,7 +962,9 @@
         "preferenceVotes": 20522,
         "ranked": true,
         "listId": "1738",
-        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1738.htm"
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1738.htm",
+        "listVotes": 135601,
+        "listVotesSourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_l_18.htm"
       },
       "260960": {
         "rank": 9,
@@ -818,7 +972,9 @@
         "preferenceVotes": 19263,
         "ranked": true,
         "listId": "1738",
-        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1738.htm"
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1738.htm",
+        "listVotes": 135601,
+        "listVotesSourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_l_18.htm"
       },
       "260972": {
         "rank": 10,
@@ -826,7 +982,9 @@
         "preferenceVotes": 13175,
         "ranked": true,
         "listId": "1738",
-        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1738.htm"
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1738.htm",
+        "listVotes": 135601,
+        "listVotesSourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_l_18.htm"
       },
       "260967": {
         "rank": 11,
@@ -834,7 +992,9 @@
         "preferenceVotes": 13125,
         "ranked": true,
         "listId": "1738",
-        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1738.htm"
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1738.htm",
+        "listVotes": 135601,
+        "listVotesSourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_l_18.htm"
       },
       "260957": {
         "rank": 12,
@@ -842,7 +1002,9 @@
         "preferenceVotes": 11107,
         "ranked": true,
         "listId": "1738",
-        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1738.htm"
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1738.htm",
+        "listVotes": 135601,
+        "listVotesSourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_l_18.htm"
       },
       "260976": {
         "rank": 13,
@@ -850,7 +1012,9 @@
         "preferenceVotes": 9118,
         "ranked": true,
         "listId": "1738",
-        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1738.htm"
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1738.htm",
+        "listVotes": 135601,
+        "listVotesSourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_l_18.htm"
       },
       "260971": {
         "rank": 14,
@@ -858,7 +1022,9 @@
         "preferenceVotes": 8734,
         "ranked": true,
         "listId": "1738",
-        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1738.htm"
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1738.htm",
+        "listVotes": 135601,
+        "listVotesSourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_l_18.htm"
       },
       "260961": {
         "rank": 15,
@@ -866,7 +1032,9 @@
         "preferenceVotes": 7970,
         "ranked": true,
         "listId": "1738",
-        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1738.htm"
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1738.htm",
+        "listVotes": 135601,
+        "listVotesSourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_l_18.htm"
       },
       "260975": {
         "rank": 16,
@@ -874,7 +1042,9 @@
         "preferenceVotes": 7393,
         "ranked": true,
         "listId": "1738",
-        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1738.htm"
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1738.htm",
+        "listVotes": 135601,
+        "listVotesSourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_l_18.htm"
       },
       "260965": {
         "rank": 17,
@@ -882,7 +1052,9 @@
         "preferenceVotes": 7236,
         "ranked": true,
         "listId": "1738",
-        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1738.htm"
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1738.htm",
+        "listVotes": 135601,
+        "listVotesSourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_l_18.htm"
       },
       "260963": {
         "rank": 18,
@@ -890,7 +1062,9 @@
         "preferenceVotes": 5826,
         "ranked": true,
         "listId": "1738",
-        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1738.htm"
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1738.htm",
+        "listVotes": 135601,
+        "listVotesSourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_l_18.htm"
       },
       "260970": {
         "rank": 19,
@@ -898,7 +1072,9 @@
         "preferenceVotes": 4947,
         "ranked": true,
         "listId": "1738",
-        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1738.htm"
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1738.htm",
+        "listVotes": 135601,
+        "listVotesSourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_l_18.htm"
       },
       "260968": {
         "rank": 20,
@@ -906,7 +1082,9 @@
         "preferenceVotes": 4907,
         "ranked": true,
         "listId": "1738",
-        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1738.htm"
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1738.htm",
+        "listVotes": 135601,
+        "listVotesSourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_l_18.htm"
       },
       "260959": {
         "rank": 21,
@@ -914,7 +1092,9 @@
         "preferenceVotes": 4815,
         "ranked": true,
         "listId": "1738",
-        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1738.htm"
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1738.htm",
+        "listVotes": 135601,
+        "listVotesSourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_l_18.htm"
       },
       "260969": {
         "rank": 22,
@@ -922,7 +1102,9 @@
         "preferenceVotes": 3837,
         "ranked": true,
         "listId": "1738",
-        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1738.htm"
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1738.htm",
+        "listVotes": 135601,
+        "listVotesSourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_l_18.htm"
       },
       "260973": {
         "rank": 23,
@@ -930,7 +1112,9 @@
         "preferenceVotes": 3491,
         "ranked": true,
         "listId": "1738",
-        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1738.htm"
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1738.htm",
+        "listVotes": 135601,
+        "listVotesSourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_l_18.htm"
       },
       "260974": {
         "rank": 24,
@@ -938,7 +1122,9 @@
         "preferenceVotes": 3477,
         "ranked": true,
         "listId": "1738",
-        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1738.htm"
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1738.htm",
+        "listVotes": 135601,
+        "listVotesSourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_l_18.htm"
       },
       "260966": {
         "rank": 25,
@@ -946,7 +1132,9 @@
         "preferenceVotes": 1964,
         "ranked": true,
         "listId": "1738",
-        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1738.htm"
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1738.htm",
+        "listVotes": 135601,
+        "listVotesSourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_l_18.htm"
       },
       "260978": {
         "rank": 1,
@@ -954,7 +1142,9 @@
         "preferenceVotes": 48852,
         "ranked": true,
         "listId": "1730",
-        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1730.htm"
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1730.htm",
+        "listVotes": 89452,
+        "listVotesSourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_l_18.htm"
       },
       "260979": {
         "rank": 2,
@@ -962,7 +1152,9 @@
         "preferenceVotes": 26767,
         "ranked": true,
         "listId": "1730",
-        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1730.htm"
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1730.htm",
+        "listVotes": 89452,
+        "listVotesSourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_l_18.htm"
       },
       "260980": {
         "rank": 3,
@@ -970,7 +1162,9 @@
         "preferenceVotes": 21084,
         "ranked": true,
         "listId": "1730",
-        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1730.htm"
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1730.htm",
+        "listVotes": 89452,
+        "listVotesSourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_l_18.htm"
       },
       "260983": {
         "rank": 4,
@@ -978,7 +1172,9 @@
         "preferenceVotes": 20055,
         "ranked": true,
         "listId": "1730",
-        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1730.htm"
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1730.htm",
+        "listVotes": 89452,
+        "listVotesSourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_l_18.htm"
       },
       "260981": {
         "rank": 5,
@@ -986,7 +1182,9 @@
         "preferenceVotes": 17577,
         "ranked": true,
         "listId": "1730",
-        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1730.htm"
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1730.htm",
+        "listVotes": 89452,
+        "listVotesSourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_l_18.htm"
       },
       "260982": {
         "rank": 6,
@@ -994,7 +1192,9 @@
         "preferenceVotes": 16075,
         "ranked": true,
         "listId": "1730",
-        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1730.htm"
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1730.htm",
+        "listVotes": 89452,
+        "listVotesSourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_l_18.htm"
       },
       "260985": {
         "rank": 7,
@@ -1002,7 +1202,9 @@
         "preferenceVotes": 9304,
         "ranked": true,
         "listId": "1730",
-        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1730.htm"
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1730.htm",
+        "listVotes": 89452,
+        "listVotesSourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_l_18.htm"
       },
       "260984": {
         "rank": 8,
@@ -1010,7 +1212,9 @@
         "preferenceVotes": 8657,
         "ranked": true,
         "listId": "1730",
-        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1730.htm"
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1730.htm",
+        "listVotes": 89452,
+        "listVotesSourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_l_18.htm"
       },
       "260988": {
         "rank": 9,
@@ -1018,7 +1222,9 @@
         "preferenceVotes": 8108,
         "ranked": true,
         "listId": "1730",
-        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1730.htm"
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1730.htm",
+        "listVotes": 89452,
+        "listVotesSourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_l_18.htm"
       },
       "260989": {
         "rank": 10,
@@ -1026,7 +1232,9 @@
         "preferenceVotes": 6413,
         "ranked": true,
         "listId": "1730",
-        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1730.htm"
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1730.htm",
+        "listVotes": 89452,
+        "listVotesSourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_l_18.htm"
       },
       "260987": {
         "rank": 11,
@@ -1034,7 +1242,9 @@
         "preferenceVotes": 6324,
         "ranked": true,
         "listId": "1730",
-        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1730.htm"
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1730.htm",
+        "listVotes": 89452,
+        "listVotesSourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_l_18.htm"
       },
       "260999": {
         "rank": 12,
@@ -1042,7 +1252,9 @@
         "preferenceVotes": 5949,
         "ranked": true,
         "listId": "1730",
-        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1730.htm"
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1730.htm",
+        "listVotes": 89452,
+        "listVotesSourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_l_18.htm"
       },
       "255561": {
         "rank": 13,
@@ -1050,7 +1262,9 @@
         "preferenceVotes": 5346,
         "ranked": true,
         "listId": "1730",
-        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1730.htm"
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1730.htm",
+        "listVotes": 89452,
+        "listVotesSourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_l_18.htm"
       },
       "260991": {
         "rank": 14,
@@ -1058,7 +1272,9 @@
         "preferenceVotes": 4879,
         "ranked": true,
         "listId": "1730",
-        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1730.htm"
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1730.htm",
+        "listVotes": 89452,
+        "listVotesSourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_l_18.htm"
       },
       "260994": {
         "rank": 15,
@@ -1066,7 +1282,9 @@
         "preferenceVotes": 4635,
         "ranked": true,
         "listId": "1730",
-        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1730.htm"
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1730.htm",
+        "listVotes": 89452,
+        "listVotesSourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_l_18.htm"
       },
       "260986": {
         "rank": 16,
@@ -1074,7 +1292,9 @@
         "preferenceVotes": 4292,
         "ranked": true,
         "listId": "1730",
-        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1730.htm"
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1730.htm",
+        "listVotes": 89452,
+        "listVotesSourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_l_18.htm"
       },
       "260990": {
         "rank": 17,
@@ -1082,7 +1302,9 @@
         "preferenceVotes": 4235,
         "ranked": true,
         "listId": "1730",
-        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1730.htm"
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1730.htm",
+        "listVotes": 89452,
+        "listVotesSourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_l_18.htm"
       },
       "260998": {
         "rank": 18,
@@ -1090,7 +1312,9 @@
         "preferenceVotes": 4079,
         "ranked": true,
         "listId": "1730",
-        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1730.htm"
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1730.htm",
+        "listVotes": 89452,
+        "listVotesSourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_l_18.htm"
       },
       "260996": {
         "rank": 19,
@@ -1098,7 +1322,9 @@
         "preferenceVotes": 3985,
         "ranked": true,
         "listId": "1730",
-        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1730.htm"
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1730.htm",
+        "listVotes": 89452,
+        "listVotesSourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_l_18.htm"
       },
       "260992": {
         "rank": 20,
@@ -1106,7 +1332,9 @@
         "preferenceVotes": 3587,
         "ranked": true,
         "listId": "1730",
-        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1730.htm"
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1730.htm",
+        "listVotes": 89452,
+        "listVotesSourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_l_18.htm"
       },
       "260997": {
         "rank": 21,
@@ -1114,7 +1342,9 @@
         "preferenceVotes": 3408,
         "ranked": true,
         "listId": "1730",
-        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1730.htm"
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1730.htm",
+        "listVotes": 89452,
+        "listVotesSourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_l_18.htm"
       },
       "260993": {
         "rank": 22,
@@ -1122,7 +1352,9 @@
         "preferenceVotes": 3169,
         "ranked": true,
         "listId": "1730",
-        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1730.htm"
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1730.htm",
+        "listVotes": 89452,
+        "listVotesSourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_l_18.htm"
       },
       "261002": {
         "rank": 23,
@@ -1130,7 +1362,9 @@
         "preferenceVotes": 2853,
         "ranked": true,
         "listId": "1730",
-        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1730.htm"
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1730.htm",
+        "listVotes": 89452,
+        "listVotesSourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_l_18.htm"
       },
       "261001": {
         "rank": 24,
@@ -1138,7 +1372,9 @@
         "preferenceVotes": 2641,
         "ranked": true,
         "listId": "1730",
-        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1730.htm"
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1730.htm",
+        "listVotes": 89452,
+        "listVotesSourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_l_18.htm"
       },
       "260995": {
         "rank": 25,
@@ -1146,7 +1382,9 @@
         "preferenceVotes": 2416,
         "ranked": true,
         "listId": "1730",
-        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1730.htm"
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1730.htm",
+        "listVotes": 89452,
+        "listVotesSourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_l_18.htm"
       },
       "261000": {
         "rank": 26,
@@ -1154,7 +1392,9 @@
         "preferenceVotes": 1663,
         "ranked": true,
         "listId": "1730",
-        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1730.htm"
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1730.htm",
+        "listVotes": 89452,
+        "listVotesSourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_l_18.htm"
       },
       "260895": {
         "rank": 1,
@@ -1162,7 +1402,9 @@
         "preferenceVotes": 54676,
         "ranked": true,
         "listId": "1737",
-        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1737.htm"
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1737.htm",
+        "listVotes": 82420,
+        "listVotesSourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_l_18.htm"
       },
       "260894": {
         "rank": 2,
@@ -1170,7 +1412,9 @@
         "preferenceVotes": 48220,
         "ranked": true,
         "listId": "1737",
-        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1737.htm"
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1737.htm",
+        "listVotes": 82420,
+        "listVotesSourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_l_18.htm"
       },
       "260899": {
         "rank": 3,
@@ -1178,7 +1422,9 @@
         "preferenceVotes": 43562,
         "ranked": true,
         "listId": "1737",
-        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1737.htm"
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1737.htm",
+        "listVotes": 82420,
+        "listVotesSourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_l_18.htm"
       },
       "260896": {
         "rank": 4,
@@ -1186,7 +1432,9 @@
         "preferenceVotes": 37579,
         "ranked": true,
         "listId": "1737",
-        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1737.htm"
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1737.htm",
+        "listVotes": 82420,
+        "listVotesSourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_l_18.htm"
       },
       "260903": {
         "rank": 5,
@@ -1194,7 +1442,9 @@
         "preferenceVotes": 16461,
         "ranked": true,
         "listId": "1737",
-        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1737.htm"
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1737.htm",
+        "listVotes": 82420,
+        "listVotesSourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_l_18.htm"
       },
       "260900": {
         "rank": 6,
@@ -1202,7 +1452,9 @@
         "preferenceVotes": 15125,
         "ranked": true,
         "listId": "1737",
-        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1737.htm"
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1737.htm",
+        "listVotes": 82420,
+        "listVotesSourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_l_18.htm"
       },
       "260897": {
         "rank": 7,
@@ -1210,7 +1462,9 @@
         "preferenceVotes": 12960,
         "ranked": true,
         "listId": "1737",
-        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1737.htm"
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1737.htm",
+        "listVotes": 82420,
+        "listVotesSourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_l_18.htm"
       },
       "260904": {
         "rank": 8,
@@ -1218,7 +1472,9 @@
         "preferenceVotes": 8926,
         "ranked": true,
         "listId": "1737",
-        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1737.htm"
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1737.htm",
+        "listVotes": 82420,
+        "listVotesSourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_l_18.htm"
       },
       "260898": {
         "rank": 9,
@@ -1226,7 +1482,9 @@
         "preferenceVotes": 8378,
         "ranked": true,
         "listId": "1737",
-        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1737.htm"
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1737.htm",
+        "listVotes": 82420,
+        "listVotesSourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_l_18.htm"
       },
       "260901": {
         "rank": 10,
@@ -1234,7 +1492,9 @@
         "preferenceVotes": 7054,
         "ranked": true,
         "listId": "1737",
-        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1737.htm"
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1737.htm",
+        "listVotes": 82420,
+        "listVotesSourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_l_18.htm"
       },
       "260902": {
         "rank": 11,
@@ -1242,7 +1502,9 @@
         "preferenceVotes": 7035,
         "ranked": true,
         "listId": "1737",
-        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1737.htm"
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1737.htm",
+        "listVotes": 82420,
+        "listVotesSourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_l_18.htm"
       },
       "253164": {
         "rank": 12,
@@ -1250,7 +1512,9 @@
         "preferenceVotes": 5350,
         "ranked": true,
         "listId": "1737",
-        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1737.htm"
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1737.htm",
+        "listVotes": 82420,
+        "listVotesSourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_l_18.htm"
       },
       "260907": {
         "rank": 13,
@@ -1258,7 +1522,9 @@
         "preferenceVotes": 5121,
         "ranked": true,
         "listId": "1737",
-        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1737.htm"
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1737.htm",
+        "listVotes": 82420,
+        "listVotesSourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_l_18.htm"
       },
       "260905": {
         "rank": 14,
@@ -1266,7 +1532,9 @@
         "preferenceVotes": 4223,
         "ranked": true,
         "listId": "1737",
-        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1737.htm"
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1737.htm",
+        "listVotes": 82420,
+        "listVotesSourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_l_18.htm"
       },
       "260911": {
         "rank": 15,
@@ -1274,7 +1542,9 @@
         "preferenceVotes": 4084,
         "ranked": true,
         "listId": "1737",
-        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1737.htm"
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1737.htm",
+        "listVotes": 82420,
+        "listVotesSourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_l_18.htm"
       },
       "260910": {
         "rank": 16,
@@ -1282,7 +1552,9 @@
         "preferenceVotes": 3578,
         "ranked": true,
         "listId": "1737",
-        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1737.htm"
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1737.htm",
+        "listVotes": 82420,
+        "listVotesSourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_l_18.htm"
       },
       "260909": {
         "rank": 17,
@@ -1290,7 +1562,9 @@
         "preferenceVotes": 3125,
         "ranked": true,
         "listId": "1737",
-        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1737.htm"
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1737.htm",
+        "listVotes": 82420,
+        "listVotesSourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_l_18.htm"
       },
       "260906": {
         "rank": 18,
@@ -1298,7 +1572,9 @@
         "preferenceVotes": 1982,
         "ranked": true,
         "listId": "1737",
-        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1737.htm"
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1737.htm",
+        "listVotes": 82420,
+        "listVotesSourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_l_18.htm"
       },
       "260908": {
         "rank": 19,
@@ -1306,7 +1582,9 @@
         "preferenceVotes": 1324,
         "ranked": true,
         "listId": "1737",
-        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1737.htm"
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1737.htm",
+        "listVotes": 82420,
+        "listVotesSourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_l_18.htm"
       },
       "260835": {
         "rank": 1,
@@ -1314,7 +1592,9 @@
         "preferenceVotes": 28178,
         "ranked": true,
         "listId": "1785",
-        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1785.htm"
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1785.htm",
+        "listVotes": 68937,
+        "listVotesSourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_l_18.htm"
       },
       "260836": {
         "rank": 2,
@@ -1322,7 +1602,9 @@
         "preferenceVotes": 19006,
         "ranked": true,
         "listId": "1785",
-        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1785.htm"
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1785.htm",
+        "listVotes": 68937,
+        "listVotesSourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_l_18.htm"
       },
       "260691": {
         "rank": 3,
@@ -1330,7 +1612,9 @@
         "preferenceVotes": 17299,
         "ranked": true,
         "listId": "1785",
-        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1785.htm"
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1785.htm",
+        "listVotes": 68937,
+        "listVotesSourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_l_18.htm"
       },
       "260838": {
         "rank": 4,
@@ -1338,7 +1622,9 @@
         "preferenceVotes": 15420,
         "ranked": true,
         "listId": "1785",
-        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1785.htm"
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1785.htm",
+        "listVotes": 68937,
+        "listVotesSourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_l_18.htm"
       },
       "260837": {
         "rank": 5,
@@ -1346,7 +1632,9 @@
         "preferenceVotes": 14759,
         "ranked": true,
         "listId": "1785",
-        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1785.htm"
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1785.htm",
+        "listVotes": 68937,
+        "listVotesSourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_l_18.htm"
       },
       "260839": {
         "rank": 6,
@@ -1354,7 +1642,9 @@
         "preferenceVotes": 12924,
         "ranked": true,
         "listId": "1785",
-        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1785.htm"
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1785.htm",
+        "listVotes": 68937,
+        "listVotesSourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_l_18.htm"
       },
       "260692": {
         "rank": 7,
@@ -1362,7 +1652,9 @@
         "preferenceVotes": 12908,
         "ranked": true,
         "listId": "1785",
-        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1785.htm"
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1785.htm",
+        "listVotes": 68937,
+        "listVotesSourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_l_18.htm"
       },
       "260844": {
         "rank": 8,
@@ -1370,7 +1662,9 @@
         "preferenceVotes": 7811,
         "ranked": true,
         "listId": "1785",
-        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1785.htm"
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1785.htm",
+        "listVotes": 68937,
+        "listVotesSourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_l_18.htm"
       },
       "260693": {
         "rank": 9,
@@ -1378,7 +1672,9 @@
         "preferenceVotes": 7420,
         "ranked": true,
         "listId": "1785",
-        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1785.htm"
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1785.htm",
+        "listVotes": 68937,
+        "listVotesSourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_l_18.htm"
       },
       "260703": {
         "rank": 10,
@@ -1386,7 +1682,9 @@
         "preferenceVotes": 7042,
         "ranked": true,
         "listId": "1785",
-        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1785.htm"
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1785.htm",
+        "listVotes": 68937,
+        "listVotesSourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_l_18.htm"
       },
       "260841": {
         "rank": 11,
@@ -1394,7 +1692,9 @@
         "preferenceVotes": 4855,
         "ranked": true,
         "listId": "1785",
-        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1785.htm"
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1785.htm",
+        "listVotes": 68937,
+        "listVotesSourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_l_18.htm"
       },
       "260846": {
         "rank": 12,
@@ -1402,7 +1702,9 @@
         "preferenceVotes": 4041,
         "ranked": true,
         "listId": "1785",
-        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1785.htm"
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1785.htm",
+        "listVotes": 68937,
+        "listVotesSourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_l_18.htm"
       },
       "260847": {
         "rank": 13,
@@ -1410,7 +1712,9 @@
         "preferenceVotes": 3858,
         "ranked": true,
         "listId": "1785",
-        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1785.htm"
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1785.htm",
+        "listVotes": 68937,
+        "listVotesSourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_l_18.htm"
       },
       "260843": {
         "rank": 14,
@@ -1418,7 +1722,9 @@
         "preferenceVotes": 3273,
         "ranked": true,
         "listId": "1785",
-        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1785.htm"
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1785.htm",
+        "listVotes": 68937,
+        "listVotesSourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_l_18.htm"
       },
       "260840": {
         "rank": 15,
@@ -1426,7 +1732,9 @@
         "preferenceVotes": 3008,
         "ranked": true,
         "listId": "1785",
-        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1785.htm"
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1785.htm",
+        "listVotes": 68937,
+        "listVotesSourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_l_18.htm"
       },
       "257828": {
         "rank": 16,
@@ -1434,7 +1742,9 @@
         "preferenceVotes": 2766,
         "ranked": true,
         "listId": "1785",
-        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1785.htm"
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1785.htm",
+        "listVotes": 68937,
+        "listVotesSourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_l_18.htm"
       },
       "260704": {
         "rank": 17,
@@ -1442,7 +1752,9 @@
         "preferenceVotes": 2673,
         "ranked": true,
         "listId": "1785",
-        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1785.htm"
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1785.htm",
+        "listVotes": 68937,
+        "listVotesSourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_l_18.htm"
       },
       "260705": {
         "rank": 18,
@@ -1450,7 +1762,9 @@
         "preferenceVotes": 2569,
         "ranked": true,
         "listId": "1785",
-        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1785.htm"
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1785.htm",
+        "listVotes": 68937,
+        "listVotesSourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_l_18.htm"
       },
       "260706": {
         "rank": 19,
@@ -1458,7 +1772,9 @@
         "preferenceVotes": 2429,
         "ranked": true,
         "listId": "1785",
-        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1785.htm"
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1785.htm",
+        "listVotes": 68937,
+        "listVotesSourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_l_18.htm"
       },
       "260842": {
         "rank": 20,
@@ -1466,7 +1782,9 @@
         "preferenceVotes": 1768,
         "ranked": true,
         "listId": "1785",
-        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1785.htm"
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1785.htm",
+        "listVotes": 68937,
+        "listVotesSourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_l_18.htm"
       },
       "260845": {
         "rank": 21,
@@ -1474,7 +1792,9 @@
         "preferenceVotes": 1079,
         "ranked": true,
         "listId": "1785",
-        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1785.htm"
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1785.htm",
+        "listVotes": 68937,
+        "listVotesSourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_l_18.htm"
       },
       "260929": {
         "rank": 1,
@@ -1482,7 +1802,9 @@
         "preferenceVotes": 29828,
         "ranked": true,
         "listId": "1734",
-        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1734.htm"
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1734.htm",
+        "listVotes": 58527,
+        "listVotesSourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_l_18.htm"
       },
       "260930": {
         "rank": 2,
@@ -1490,7 +1812,9 @@
         "preferenceVotes": 20156,
         "ranked": true,
         "listId": "1734",
-        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1734.htm"
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1734.htm",
+        "listVotes": 58527,
+        "listVotesSourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_l_18.htm"
       },
       "260931": {
         "rank": 3,
@@ -1498,7 +1822,9 @@
         "preferenceVotes": 17661,
         "ranked": true,
         "listId": "1734",
-        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1734.htm"
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1734.htm",
+        "listVotes": 58527,
+        "listVotesSourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_l_18.htm"
       },
       "260934": {
         "rank": 4,
@@ -1506,7 +1832,9 @@
         "preferenceVotes": 15873,
         "ranked": true,
         "listId": "1734",
-        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1734.htm"
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1734.htm",
+        "listVotes": 58527,
+        "listVotesSourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_l_18.htm"
       },
       "260936": {
         "rank": 5,
@@ -1514,7 +1842,9 @@
         "preferenceVotes": 13931,
         "ranked": true,
         "listId": "1734",
-        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1734.htm"
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1734.htm",
+        "listVotes": 58527,
+        "listVotesSourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_l_18.htm"
       },
       "260932": {
         "rank": 6,
@@ -1522,7 +1852,9 @@
         "preferenceVotes": 11042,
         "ranked": true,
         "listId": "1734",
-        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1734.htm"
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1734.htm",
+        "listVotes": 58527,
+        "listVotesSourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_l_18.htm"
       },
       "260938": {
         "rank": 7,
@@ -1530,7 +1862,9 @@
         "preferenceVotes": 9701,
         "ranked": true,
         "listId": "1734",
-        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1734.htm"
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1734.htm",
+        "listVotes": 58527,
+        "listVotesSourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_l_18.htm"
       },
       "260946": {
         "rank": 8,
@@ -1538,7 +1872,9 @@
         "preferenceVotes": 9332,
         "ranked": true,
         "listId": "1734",
-        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1734.htm"
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1734.htm",
+        "listVotes": 58527,
+        "listVotesSourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_l_18.htm"
       },
       "260933": {
         "rank": 9,
@@ -1546,7 +1882,9 @@
         "preferenceVotes": 6779,
         "ranked": true,
         "listId": "1734",
-        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1734.htm"
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1734.htm",
+        "listVotes": 58527,
+        "listVotesSourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_l_18.htm"
       },
       "260941": {
         "rank": 10,
@@ -1554,7 +1892,9 @@
         "preferenceVotes": 6255,
         "ranked": true,
         "listId": "1734",
-        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1734.htm"
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1734.htm",
+        "listVotes": 58527,
+        "listVotesSourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_l_18.htm"
       },
       "260937": {
         "rank": 11,
@@ -1562,7 +1902,9 @@
         "preferenceVotes": 4585,
         "ranked": true,
         "listId": "1734",
-        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1734.htm"
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1734.htm",
+        "listVotes": 58527,
+        "listVotesSourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_l_18.htm"
       },
       "260950": {
         "rank": 12,
@@ -1570,7 +1912,9 @@
         "preferenceVotes": 3562,
         "ranked": true,
         "listId": "1734",
-        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1734.htm"
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1734.htm",
+        "listVotes": 58527,
+        "listVotesSourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_l_18.htm"
       },
       "260940": {
         "rank": 13,
@@ -1578,7 +1922,9 @@
         "preferenceVotes": 3469,
         "ranked": true,
         "listId": "1734",
-        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1734.htm"
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1734.htm",
+        "listVotes": 58527,
+        "listVotesSourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_l_18.htm"
       },
       "260939": {
         "rank": 14,
@@ -1586,7 +1932,9 @@
         "preferenceVotes": 3149,
         "ranked": true,
         "listId": "1734",
-        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1734.htm"
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1734.htm",
+        "listVotes": 58527,
+        "listVotesSourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_l_18.htm"
       },
       "260942": {
         "rank": 15,
@@ -1594,7 +1942,9 @@
         "preferenceVotes": 3069,
         "ranked": true,
         "listId": "1734",
-        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1734.htm"
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1734.htm",
+        "listVotes": 58527,
+        "listVotesSourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_l_18.htm"
       },
       "260945": {
         "rank": 16,
@@ -1602,7 +1952,9 @@
         "preferenceVotes": 3051,
         "ranked": true,
         "listId": "1734",
-        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1734.htm"
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1734.htm",
+        "listVotes": 58527,
+        "listVotesSourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_l_18.htm"
       },
       "260935": {
         "rank": 17,
@@ -1610,7 +1962,9 @@
         "preferenceVotes": 2916,
         "ranked": true,
         "listId": "1734",
-        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1734.htm"
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1734.htm",
+        "listVotes": 58527,
+        "listVotesSourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_l_18.htm"
       },
       "260951": {
         "rank": 18,
@@ -1618,7 +1972,9 @@
         "preferenceVotes": 2875,
         "ranked": true,
         "listId": "1734",
-        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1734.htm"
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1734.htm",
+        "listVotes": 58527,
+        "listVotesSourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_l_18.htm"
       },
       "260943": {
         "rank": 19,
@@ -1626,7 +1982,9 @@
         "preferenceVotes": 2541,
         "ranked": true,
         "listId": "1734",
-        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1734.htm"
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1734.htm",
+        "listVotes": 58527,
+        "listVotesSourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_l_18.htm"
       },
       "260944": {
         "rank": 20,
@@ -1634,7 +1992,9 @@
         "preferenceVotes": 2269,
         "ranked": true,
         "listId": "1734",
-        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1734.htm"
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1734.htm",
+        "listVotes": 58527,
+        "listVotesSourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_l_18.htm"
       },
       "260948": {
         "rank": 21,
@@ -1642,7 +2002,9 @@
         "preferenceVotes": 1802,
         "ranked": true,
         "listId": "1734",
-        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1734.htm"
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1734.htm",
+        "listVotes": 58527,
+        "listVotesSourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_l_18.htm"
       },
       "260947": {
         "rank": 22,
@@ -1650,7 +2012,9 @@
         "preferenceVotes": 1671,
         "ranked": true,
         "listId": "1734",
-        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1734.htm"
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1734.htm",
+        "listVotes": 58527,
+        "listVotesSourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_l_18.htm"
       },
       "260949": {
         "rank": 23,
@@ -1658,7 +2022,9 @@
         "preferenceVotes": 1501,
         "ranked": true,
         "listId": "1734",
-        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1734.htm"
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1734.htm",
+        "listVotes": 58527,
+        "listVotesSourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_l_18.htm"
       },
       "260879": {
         "rank": 1,
@@ -1666,7 +2032,9 @@
         "preferenceVotes": 13747,
         "ranked": true,
         "listId": "1727",
-        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1727.htm"
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1727.htm",
+        "listVotes": 33162,
+        "listVotesSourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_l_18.htm"
       },
       "260880": {
         "rank": 2,
@@ -1674,7 +2042,9 @@
         "preferenceVotes": 10581,
         "ranked": true,
         "listId": "1727",
-        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1727.htm"
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1727.htm",
+        "listVotes": 33162,
+        "listVotesSourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_l_18.htm"
       },
       "260885": {
         "rank": 3,
@@ -1682,7 +2052,9 @@
         "preferenceVotes": 6500,
         "ranked": true,
         "listId": "1727",
-        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1727.htm"
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1727.htm",
+        "listVotes": 33162,
+        "listVotesSourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_l_18.htm"
       },
       "260884": {
         "rank": 4,
@@ -1690,7 +2062,9 @@
         "preferenceVotes": 6287,
         "ranked": true,
         "listId": "1727",
-        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1727.htm"
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1727.htm",
+        "listVotes": 33162,
+        "listVotesSourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_l_18.htm"
       },
       "260883": {
         "rank": 5,
@@ -1698,7 +2072,9 @@
         "preferenceVotes": 5935,
         "ranked": true,
         "listId": "1727",
-        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1727.htm"
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1727.htm",
+        "listVotes": 33162,
+        "listVotesSourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_l_18.htm"
       },
       "260882": {
         "rank": 6,
@@ -1706,7 +2082,9 @@
         "preferenceVotes": 5701,
         "ranked": true,
         "listId": "1727",
-        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1727.htm"
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1727.htm",
+        "listVotes": 33162,
+        "listVotesSourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_l_18.htm"
       },
       "260881": {
         "rank": 7,
@@ -1714,7 +2092,9 @@
         "preferenceVotes": 5536,
         "ranked": true,
         "listId": "1727",
-        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1727.htm"
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1727.htm",
+        "listVotes": 33162,
+        "listVotesSourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_l_18.htm"
       },
       "260888": {
         "rank": 8,
@@ -1722,7 +2102,9 @@
         "preferenceVotes": 3184,
         "ranked": true,
         "listId": "1727",
-        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1727.htm"
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1727.htm",
+        "listVotes": 33162,
+        "listVotesSourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_l_18.htm"
       },
       "260886": {
         "rank": 9,
@@ -1730,7 +2112,9 @@
         "preferenceVotes": 2816,
         "ranked": true,
         "listId": "1727",
-        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1727.htm"
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1727.htm",
+        "listVotes": 33162,
+        "listVotesSourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_l_18.htm"
       },
       "260889": {
         "rank": 10,
@@ -1738,7 +2122,9 @@
         "preferenceVotes": 2362,
         "ranked": true,
         "listId": "1727",
-        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1727.htm"
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1727.htm",
+        "listVotes": 33162,
+        "listVotesSourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_l_18.htm"
       },
       "260893": {
         "rank": 11,
@@ -1746,7 +2132,9 @@
         "preferenceVotes": 2218,
         "ranked": true,
         "listId": "1727",
-        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1727.htm"
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1727.htm",
+        "listVotes": 33162,
+        "listVotesSourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_l_18.htm"
       },
       "260891": {
         "rank": 12,
@@ -1754,7 +2142,9 @@
         "preferenceVotes": 1933,
         "ranked": true,
         "listId": "1727",
-        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1727.htm"
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1727.htm",
+        "listVotes": 33162,
+        "listVotesSourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_l_18.htm"
       },
       "260890": {
         "rank": 13,
@@ -1762,7 +2152,9 @@
         "preferenceVotes": 1392,
         "ranked": true,
         "listId": "1727",
-        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1727.htm"
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1727.htm",
+        "listVotes": 33162,
+        "listVotesSourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_l_18.htm"
       },
       "260892": {
         "rank": 14,
@@ -1770,7 +2162,9 @@
         "preferenceVotes": 1303,
         "ranked": true,
         "listId": "1727",
-        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1727.htm"
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1727.htm",
+        "listVotes": 33162,
+        "listVotesSourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_l_18.htm"
       },
       "260887": {
         "rank": 15,
@@ -1778,7 +2172,9 @@
         "preferenceVotes": 1208,
         "ranked": true,
         "listId": "1727",
-        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1727.htm"
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1727.htm",
+        "listVotes": 33162,
+        "listVotesSourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_l_18.htm"
       },
       "260644": {
         "rank": 1,
@@ -1786,7 +2182,9 @@
         "preferenceVotes": 16369,
         "ranked": true,
         "listId": "1783",
-        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1783.htm"
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1783.htm",
+        "listVotes": 31061,
+        "listVotesSourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_l_18.htm"
       },
       "260645": {
         "rank": 2,
@@ -1794,7 +2192,9 @@
         "preferenceVotes": 11732,
         "ranked": true,
         "listId": "1783",
-        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1783.htm"
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1783.htm",
+        "listVotes": 31061,
+        "listVotesSourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_l_18.htm"
       },
       "260646": {
         "rank": 3,
@@ -1802,7 +2202,9 @@
         "preferenceVotes": 9212,
         "ranked": true,
         "listId": "1783",
-        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1783.htm"
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1783.htm",
+        "listVotes": 31061,
+        "listVotesSourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_l_18.htm"
       },
       "260648": {
         "rank": 4,
@@ -1810,7 +2212,9 @@
         "preferenceVotes": 8649,
         "ranked": true,
         "listId": "1783",
-        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1783.htm"
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1783.htm",
+        "listVotes": 31061,
+        "listVotesSourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_l_18.htm"
       },
       "260647": {
         "rank": 5,
@@ -1818,7 +2222,9 @@
         "preferenceVotes": 5687,
         "ranked": true,
         "listId": "1783",
-        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1783.htm"
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1783.htm",
+        "listVotes": 31061,
+        "listVotesSourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_l_18.htm"
       },
       "260651": {
         "rank": 6,
@@ -1826,7 +2232,9 @@
         "preferenceVotes": 2979,
         "ranked": true,
         "listId": "1783",
-        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1783.htm"
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1783.htm",
+        "listVotes": 31061,
+        "listVotesSourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_l_18.htm"
       },
       "260653": {
         "rank": 7,
@@ -1834,7 +2242,9 @@
         "preferenceVotes": 2501,
         "ranked": true,
         "listId": "1783",
-        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1783.htm"
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1783.htm",
+        "listVotes": 31061,
+        "listVotesSourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_l_18.htm"
       },
       "260664": {
         "rank": 8,
@@ -1842,7 +2252,9 @@
         "preferenceVotes": 2117,
         "ranked": true,
         "listId": "1783",
-        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1783.htm"
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1783.htm",
+        "listVotes": 31061,
+        "listVotesSourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_l_18.htm"
       },
       "260652": {
         "rank": 9,
@@ -1850,7 +2262,9 @@
         "preferenceVotes": 1780,
         "ranked": true,
         "listId": "1783",
-        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1783.htm"
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1783.htm",
+        "listVotes": 31061,
+        "listVotesSourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_l_18.htm"
       },
       "260667": {
         "rank": 10,
@@ -1858,7 +2272,9 @@
         "preferenceVotes": 1709,
         "ranked": true,
         "listId": "1783",
-        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1783.htm"
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1783.htm",
+        "listVotes": 31061,
+        "listVotesSourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_l_18.htm"
       },
       "260650": {
         "rank": 11,
@@ -1866,7 +2282,9 @@
         "preferenceVotes": 1623,
         "ranked": true,
         "listId": "1783",
-        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1783.htm"
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1783.htm",
+        "listVotes": 31061,
+        "listVotesSourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_l_18.htm"
       },
       "260669": {
         "rank": 12,
@@ -1874,7 +2292,9 @@
         "preferenceVotes": 1589,
         "ranked": true,
         "listId": "1783",
-        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1783.htm"
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1783.htm",
+        "listVotes": 31061,
+        "listVotesSourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_l_18.htm"
       },
       "260649": {
         "rank": 13,
@@ -1882,7 +2302,9 @@
         "preferenceVotes": 1554,
         "ranked": true,
         "listId": "1783",
-        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1783.htm"
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1783.htm",
+        "listVotes": 31061,
+        "listVotesSourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_l_18.htm"
       },
       "260656": {
         "rank": 14,
@@ -1890,7 +2312,9 @@
         "preferenceVotes": 1538,
         "ranked": true,
         "listId": "1783",
-        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1783.htm"
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1783.htm",
+        "listVotes": 31061,
+        "listVotesSourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_l_18.htm"
       },
       "260665": {
         "rank": 15,
@@ -1898,7 +2322,9 @@
         "preferenceVotes": 1093,
         "ranked": true,
         "listId": "1783",
-        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1783.htm"
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1783.htm",
+        "listVotes": 31061,
+        "listVotesSourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_l_18.htm"
       },
       "260660": {
         "rank": 16,
@@ -1906,7 +2332,9 @@
         "preferenceVotes": 1077,
         "ranked": true,
         "listId": "1783",
-        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1783.htm"
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1783.htm",
+        "listVotes": 31061,
+        "listVotesSourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_l_18.htm"
       },
       "260654": {
         "rank": 17,
@@ -1914,7 +2342,9 @@
         "preferenceVotes": 1042,
         "ranked": true,
         "listId": "1783",
-        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1783.htm"
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1783.htm",
+        "listVotes": 31061,
+        "listVotesSourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_l_18.htm"
       },
       "248493": {
         "rank": 18,
@@ -1922,7 +2352,9 @@
         "preferenceVotes": 1040,
         "ranked": true,
         "listId": "1783",
-        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1783.htm"
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1783.htm",
+        "listVotes": 31061,
+        "listVotesSourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_l_18.htm"
       },
       "260662": {
         "rank": 19,
@@ -1930,7 +2362,9 @@
         "preferenceVotes": 989,
         "ranked": true,
         "listId": "1783",
-        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1783.htm"
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1783.htm",
+        "listVotes": 31061,
+        "listVotesSourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_l_18.htm"
       },
       "260655": {
         "rank": 20,
@@ -1938,7 +2372,9 @@
         "preferenceVotes": 896,
         "ranked": true,
         "listId": "1783",
-        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1783.htm"
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1783.htm",
+        "listVotes": 31061,
+        "listVotesSourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_l_18.htm"
       },
       "260663": {
         "rank": 21,
@@ -1946,7 +2382,9 @@
         "preferenceVotes": 825,
         "ranked": true,
         "listId": "1783",
-        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1783.htm"
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1783.htm",
+        "listVotes": 31061,
+        "listVotesSourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_l_18.htm"
       },
       "260659": {
         "rank": 22,
@@ -1954,7 +2392,9 @@
         "preferenceVotes": 739,
         "ranked": true,
         "listId": "1783",
-        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1783.htm"
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1783.htm",
+        "listVotes": 31061,
+        "listVotesSourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_l_18.htm"
       },
       "260668": {
         "rank": 23,
@@ -1962,7 +2402,9 @@
         "preferenceVotes": 725,
         "ranked": true,
         "listId": "1783",
-        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1783.htm"
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1783.htm",
+        "listVotes": 31061,
+        "listVotesSourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_l_18.htm"
       },
       "260661": {
         "rank": 24,
@@ -1970,7 +2412,9 @@
         "preferenceVotes": 561,
         "ranked": true,
         "listId": "1783",
-        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1783.htm"
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1783.htm",
+        "listVotes": 31061,
+        "listVotesSourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_l_18.htm"
       },
       "260657": {
         "rank": 25,
@@ -1978,7 +2422,9 @@
         "preferenceVotes": 536,
         "ranked": true,
         "listId": "1783",
-        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1783.htm"
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1783.htm",
+        "listVotes": 31061,
+        "listVotesSourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_l_18.htm"
       },
       "260666": {
         "rank": 26,
@@ -1986,7 +2432,9 @@
         "preferenceVotes": 377,
         "ranked": true,
         "listId": "1783",
-        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1783.htm"
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1783.htm",
+        "listVotes": 31061,
+        "listVotesSourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_l_18.htm"
       },
       "260915": {
         "rank": 1,
@@ -1994,7 +2442,9 @@
         "preferenceVotes": 7112,
         "ranked": true,
         "listId": "1714",
-        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1714.htm"
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1714.htm",
+        "listVotes": 14294,
+        "listVotesSourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_l_18.htm"
       },
       "260914": {
         "rank": 2,
@@ -2002,7 +2452,9 @@
         "preferenceVotes": 6932,
         "ranked": true,
         "listId": "1714",
-        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1714.htm"
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1714.htm",
+        "listVotes": 14294,
+        "listVotesSourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_l_18.htm"
       },
       "260918": {
         "rank": 3,
@@ -2010,7 +2462,9 @@
         "preferenceVotes": 6047,
         "ranked": true,
         "listId": "1714",
-        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1714.htm"
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1714.htm",
+        "listVotes": 14294,
+        "listVotesSourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_l_18.htm"
       },
       "260916": {
         "rank": 4,
@@ -2018,7 +2472,9 @@
         "preferenceVotes": 4623,
         "ranked": true,
         "listId": "1714",
-        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1714.htm"
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1714.htm",
+        "listVotes": 14294,
+        "listVotesSourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_l_18.htm"
       },
       "260917": {
         "rank": 5,
@@ -2026,7 +2482,9 @@
         "preferenceVotes": 4136,
         "ranked": true,
         "listId": "1714",
-        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1714.htm"
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1714.htm",
+        "listVotes": 14294,
+        "listVotesSourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_l_18.htm"
       },
       "260920": {
         "rank": 6,
@@ -2034,7 +2492,9 @@
         "preferenceVotes": 2200,
         "ranked": true,
         "listId": "1714",
-        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1714.htm"
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1714.htm",
+        "listVotes": 14294,
+        "listVotesSourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_l_18.htm"
       },
       "260921": {
         "rank": 7,
@@ -2042,7 +2502,9 @@
         "preferenceVotes": 2076,
         "ranked": true,
         "listId": "1714",
-        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1714.htm"
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1714.htm",
+        "listVotes": 14294,
+        "listVotesSourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_l_18.htm"
       },
       "260925": {
         "rank": 8,
@@ -2050,7 +2512,9 @@
         "preferenceVotes": 1773,
         "ranked": true,
         "listId": "1714",
-        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1714.htm"
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1714.htm",
+        "listVotes": 14294,
+        "listVotesSourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_l_18.htm"
       },
       "260923": {
         "rank": 9,
@@ -2058,7 +2522,9 @@
         "preferenceVotes": 1667,
         "ranked": true,
         "listId": "1714",
-        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1714.htm"
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1714.htm",
+        "listVotes": 14294,
+        "listVotesSourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_l_18.htm"
       },
       "260922": {
         "rank": 10,
@@ -2066,7 +2532,9 @@
         "preferenceVotes": 1162,
         "ranked": true,
         "listId": "1714",
-        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1714.htm"
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1714.htm",
+        "listVotes": 14294,
+        "listVotesSourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_l_18.htm"
       },
       "260919": {
         "rank": 11,
@@ -2074,7 +2542,9 @@
         "preferenceVotes": 1134,
         "ranked": true,
         "listId": "1714",
-        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1714.htm"
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1714.htm",
+        "listVotes": 14294,
+        "listVotesSourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_l_18.htm"
       },
       "260927": {
         "rank": 12,
@@ -2082,7 +2552,9 @@
         "preferenceVotes": 1065,
         "ranked": true,
         "listId": "1714",
-        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1714.htm"
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1714.htm",
+        "listVotes": 14294,
+        "listVotesSourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_l_18.htm"
       },
       "260924": {
         "rank": 13,
@@ -2090,7 +2562,9 @@
         "preferenceVotes": 1014,
         "ranked": true,
         "listId": "1714",
-        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1714.htm"
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1714.htm",
+        "listVotes": 14294,
+        "listVotesSourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_l_18.htm"
       },
       "260926": {
         "rank": 14,
@@ -2098,7 +2572,9 @@
         "preferenceVotes": 925,
         "ranked": true,
         "listId": "1714",
-        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1714.htm"
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1714.htm",
+        "listVotes": 14294,
+        "listVotesSourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_l_18.htm"
       },
       "261011": {
         "rank": 1,
@@ -2106,7 +2582,9 @@
         "preferenceVotes": 1687,
         "ranked": true,
         "listId": "1784",
-        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1784.htm"
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1784.htm",
+        "listVotes": 3663,
+        "listVotesSourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_l_18.htm"
       },
       "261003": {
         "rank": 2,
@@ -2114,7 +2592,9 @@
         "preferenceVotes": 1473,
         "ranked": true,
         "listId": "1784",
-        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1784.htm"
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1784.htm",
+        "listVotes": 3663,
+        "listVotesSourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_l_18.htm"
       },
       "261004": {
         "rank": 3,
@@ -2122,7 +2602,9 @@
         "preferenceVotes": 1347,
         "ranked": true,
         "listId": "1784",
-        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1784.htm"
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1784.htm",
+        "listVotes": 3663,
+        "listVotesSourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_l_18.htm"
       },
       "261006": {
         "rank": 4,
@@ -2130,7 +2612,9 @@
         "preferenceVotes": 1150,
         "ranked": true,
         "listId": "1784",
-        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1784.htm"
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1784.htm",
+        "listVotes": 3663,
+        "listVotesSourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_l_18.htm"
       },
       "261007": {
         "rank": 5,
@@ -2138,7 +2622,9 @@
         "preferenceVotes": 1126,
         "ranked": true,
         "listId": "1784",
-        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1784.htm"
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1784.htm",
+        "listVotes": 3663,
+        "listVotesSourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_l_18.htm"
       },
       "261005": {
         "rank": 6,
@@ -2146,7 +2632,9 @@
         "preferenceVotes": 996,
         "ranked": true,
         "listId": "1784",
-        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1784.htm"
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1784.htm",
+        "listVotes": 3663,
+        "listVotesSourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_l_18.htm"
       },
       "261009": {
         "rank": 7,
@@ -2154,7 +2642,9 @@
         "preferenceVotes": 712,
         "ranked": true,
         "listId": "1784",
-        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1784.htm"
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1784.htm",
+        "listVotes": 3663,
+        "listVotesSourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_l_18.htm"
       },
       "261010": {
         "rank": 8,
@@ -2162,7 +2652,9 @@
         "preferenceVotes": 670,
         "ranked": true,
         "listId": "1784",
-        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1784.htm"
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1784.htm",
+        "listVotes": 3663,
+        "listVotesSourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_l_18.htm"
       },
       "261008": {
         "rank": 9,
@@ -2170,7 +2662,9 @@
         "preferenceVotes": 406,
         "ranked": true,
         "listId": "1784",
-        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1784.htm"
+        "sourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_pirm_l_1784.htm",
+        "listVotes": 3663,
+        "listVotesSourceUrl": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/2004/euro/rezultatai/rez_l_18.htm"
       }
     },
     "rankedNotInSitemap": [],

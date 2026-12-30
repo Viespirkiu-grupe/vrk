@@ -225,9 +225,9 @@ class CorpusTests(unittest.TestCase):
         self.assertEqual(missing, [], "labels for keys no record holds")
 
     def test_what_is_left_to_deslug_is_pinned(self):
-        """253 of the 442 keys are labelled here; the residue is pinned.
+        """256 of the 444 keys are labelled here; the residue is pinned.
 
-        The 189 that still de-slug were read one by one: `adresas`, `data`,
+        The 188 that still de-slug were read one by one: `adresas`, `data`,
         `forma`, `metai`, `pareigos`, `turas`, `koalicijosPartija` and the
         rest carry no diacritic, so de-slugging them is right and a label
         would be dead weight -- which is what
@@ -235,7 +235,7 @@ class CorpusTests(unittest.TestCase):
         election that adds a key of its own moves this count, which is the
         signal to look at its labels.
         """
-        self.assertEqual(len(self.KEYS), 442)
+        self.assertEqual(len(self.KEYS), 444)
         self.assertEqual(len(set(LABELS) & self.KEYS), len(LABELS))
         for key in ("darboviete", "pavarde", "numeris-sarase", "seimos-nariu-skaicius", "rowNumber"):
             self.assertIn(key, LABELS, f"{key} is the issue's own example")

@@ -353,12 +353,10 @@ class KnownZeros(unittest.TestCase):
         seimas_2004 = {"id": "2004-seimo", "kind": "seimo", "date": "2004-10-10"}
         self.assertIsNone(table._known_zero_note("preference_votes", seimas_2004))
         self.assertEqual(table._known_zero_note("constituency_votes", seimas_2004).status, "parser-gap")
-        # Mayors are elected directly since 2015 (issue #232): the race is not
-        # absent there, only unread; the councils of 2011 elected no mayor.
-        council_2015 = {"id": "2015-kovo-1-savivaldybiu", "kind": "savivaldybiu", "date": "2015-03-01"}
-        self.assertEqual(table._known_zero_note("constituency_votes", council_2015).status, "parser-gap")
-        council_2011 = {"id": "2011-vasario-27-savivaldybiu", "kind": "savivaldybiu", "date": "2011-02-27"}
-        self.assertEqual(table._known_zero_note("constituency_votes", council_2011).status, "upstream-absent")
+        # 1997 published the lists' votes and no candidate's (issue #232).
+        councils_1997 = {"id": "1997-kovo-23-savivaldybiu-tarybu", "kind": "savivaldybiu", "date": "1997-03-23"}
+        self.assertEqual(table._known_zero_note("preference_votes", councils_1997).status, "upstream-absent")
+        self.assertIsNone(table._known_zero_note("list_votes", councils_1997))
         # The list movement is empty exactly where the ranking is.
         self.assertEqual(
             table._known_zero_note("list_movement", by_election).note,
@@ -505,6 +503,38 @@ class ClassificationsAgreeWithTheBaseline(unittest.TestCase):
                 if known is not None and known.note not in notes:
                     unused.append((column, election["id"], known.note))
         self.assertEqual(unused, [], "rule text on no baseline row")
+
+
+class VotesMissing(unittest.TestCase):
+    """`votes_missing`: a reason, and only where there are no votes."""
+
+    def _reason(self, election_id, candidacy=None, **row):
+        base = dict.fromkeys(("preference_votes", "constituency_votes", "list_votes", "list_name", "post_election_position"))
+        return table.votes_missing({**base, "election_id": election_id, **row}, {"kandidatavimas": candidacy or {}})
+
+    def test_votes_leave_no_reason_and_zero_is_a_vote_count(self):
+        self.assertIsNone(self._reason("2011-vasario-27-savivaldybiu", preference_votes=0))
+        # An unranked list's candidate who stood in a constituency has votes.
+        self.assertIsNone(self._reason("2004-seimo", constituency_votes=812, list_name="Lietuvos lenkų rinkimų akcija"))
+
+    def test_each_reason(self):
+        source = {"pirmumoBalsuSaltinis": "https://www.vrk.lt/x"}
+        cases = {
+            "tik-saraso-balsai": self._reason("1997-kovo-23-savivaldybiu-tarybu", list_votes=4813),
+            "nepaskelbta": self._reason("2000-kovo-19-savivaldybiu-tarybu", {"rezultataiNeskelbiami": True}),
+            "sarasas-nereitinguotas": self._reason("2000-seimo", source, list_name="Lietuvos centro sąjunga", post_election_position=5),
+            "tuscias-langelis": self._reason("2002-gruodzio-22-savivaldybiu-tarybu", source, post_election_position=22),
+            "balsai-negaliojantys": self._reason("2015-kovo-1-savivaldybiu", source),
+        }
+        for code, reason in cases.items():
+            with self.subTest(code):
+                self.assertEqual(reason, code)
+                self.assertIn(code, table.VOTES_MISSING_REASONS)
+
+    def test_votes_nobody_read_have_no_reason(self):
+        self.assertIsNone(self._reason("2020-seimo"))
+        row = {"election_id": "2020-seimo", "preference_votes": None, "constituency_votes": None, "votes_missing": None}
+        self.assertEqual(table.votes_unexplained([row, {**row, "constituency_votes": 0}]), {"2020-seimo": 1})
 
 
 class KnownLows(unittest.TestCase):

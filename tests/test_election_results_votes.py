@@ -13,8 +13,11 @@ from scraper.elections.seimo_zirmunu_2015.anketa_parser import (
     load_results,
 )
 from scraper.shared.election_results import (
+    apply_votes,
+    collect_race_votes,
     parse_list_ranking_page,
     parse_preference_page,
+    parse_race_table,
     parse_seimo_district_page,
 )
 
@@ -111,6 +114,72 @@ class ParseListRankingPageTests(unittest.TestCase):
         </table>"""
         rows = parse_list_ranking_page(html, "http://example/ranking.html")
         self.assertEqual([(row["rank"], row["preferenceVotes"]) for row in rows], [(34, 0), (None, None)])
+
+
+# Telšiai, November 2015: a mayor's race prints the nominator before the counts.
+MAYOR_RACE_HTML = """
+<table>
+<tr><td><a href="rezultatai_sav_kand88320_sav7935_1_1.html">Saulius URBONAS</a></td><td>Lietuvos socialdemokratų partija</td><td>4121</td><td>824</td><td>4945</td><td>39,45%</td><td>39,03%</td></tr>
+<tr><td><a href="rezultatai_sav_kand88319_sav7935_1_1.html">Petras KUIZINAS</a></td><td>Darbo partija</td><td>2846</td><td>525</td><td>3371</td><td>26,89%</td><td>26,61%</td></tr>
+<tr><td>Iš viso:</td><td>6967</td><td>1349</td><td>8316</td><td>66,34%</td><td>65,64%</td></tr>
+</table>
+"""
+# The president, 2009: no nominator.
+PRESIDENT_RACE_HTML = """
+<table>
+<tr><td><a href="rezultatai_prezidento_kand24900_lietuvoje1_1_.html">Dalia GRYBAUSKAITĖ</a></td><td>851306</td><td>99101</td><td>950407</td><td>69,09%</td><td>68,21%</td></tr>
+<tr><td><a href="rezultatai_prezidento_kand24890_lietuvoje1_1_.html">Algirdas BUTKEVIČIUS</a></td><td>146128</td><td>16537</td><td>162665</td><td>11,82%</td><td>11,68%</td></tr>
+</table>
+"""
+
+
+class RaceTableTests(unittest.TestCase):
+    def test_a_nominator_column_does_not_shift_the_counts(self) -> None:
+        race = parse_race_table(MAYOR_RACE_HTML)
+        self.assertEqual(race["total"], 8316)
+        self.assertEqual(
+            race["rows"][0],
+            {"name": "Saulius URBONAS", "votesPrecinct": 4121, "votesPostal": 824, "votes": 4945, "percentValid": 39.45, "vieta": 1},
+        )
+        president = parse_race_table(PRESIDENT_RACE_HTML)
+        self.assertEqual([row["votes"] for row in president["rows"]], [950407, 162665])
+        self.assertIsNone(president["total"])
+
+    def test_a_row_joins_by_name_and_reports_what_it_cannot_join(self) -> None:
+        # The ids on these rows are issued per round, so 88320 is nobody's.
+        votes: dict = {}
+        field = [{"candidateName": "Saulius URBONAS", "vrkCandidateId": "1"}]
+        found = collect_race_votes(votes, parse_race_table(MAYOR_RACE_HTML), field, 1, "http://r1")
+        self.assertEqual(set(votes), {"1"})
+        self.assertEqual(votes["1"]["vienmandate"][0]["isViso"], 4945)
+        self.assertEqual([row["name"] for row in found["unresolved"]], ["Petras KUIZINAS"])
+        self.assertEqual(found["mismatches"], [])
+
+    def test_votes_that_do_not_add_up_are_reported(self) -> None:
+        race = parse_race_table(MAYOR_RACE_HTML.replace("8316", "8317"))
+        found = collect_race_votes({}, race, [], 1, "http://r1")
+        self.assertEqual(found["mismatches"], [{"expected": 8317, "found": 8316, "sourceUrl": "http://r1"}])
+
+
+class ListVotesTests(unittest.TestCase):
+    VOTES = {"sarasoBalsai": 3623, "sarasoRezultatuSaltinis": "http://m"}
+
+    def test_the_lists_total_goes_into_the_block_that_names_the_list(self) -> None:
+        for block in ("tarybosNarys", "daugiamandate"):
+            with self.subTest(block):
+                candidacy: dict = {block: {"listPosition": 1}}
+                apply_votes(candidacy, self.VOTES)
+                self.assertEqual(candidacy, {block: {"listPosition": 1, **self.VOTES}})
+
+    def test_without_such_a_block_it_sits_beside_the_other_votes(self) -> None:
+        candidacy: dict = {"isrinktas": False}
+        apply_votes(candidacy, self.VOTES)
+        self.assertEqual(candidacy, {"isrinktas": False, **self.VOTES})
+
+    def test_a_zero_is_a_count(self) -> None:
+        candidacy: dict = {}
+        apply_votes(candidacy, {"pirmumoBalsai": 0, "porinkiminisNumerisSarase": 34})
+        self.assertEqual(candidacy["pirmumoBalsai"], 0)
 
 
 class UnrankedListTests(unittest.TestCase):

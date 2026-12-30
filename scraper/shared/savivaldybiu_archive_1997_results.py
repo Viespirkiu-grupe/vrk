@@ -432,7 +432,8 @@ def build_municipal_results(
 
 
 def load_municipal_results(results_path: Path | None) -> dict[str, Any]:
-    """The `elected` map and the invalidated municipalities of a results
+    """The `elected` map, the invalidated municipalities and the lists' votes,
+    by municipality number and party id, of a results
     file, or an empty dict when the file is absent — the parse stage then
     leaves `isrinktas` out entirely rather than claiming a false."""
     if results_path is None or not results_path.exists():
@@ -449,6 +450,12 @@ def load_municipal_results(results_path: Path | None) -> dict[str, Any]:
             row["municipalityNumber"]: row
             for row in (invalidated if isinstance(invalidated, list) else [])
             if isinstance(row, dict)
+        },
+        "lists": {
+            (int(number), row["partyId"]): row
+            for number, rows in (details.get("listResults") or {}).items()
+            for row in rows
+            if row.get("partyId")
         },
     }
 
@@ -486,6 +493,14 @@ def apply_municipal_results(
         }
         if diffs:
             problems.append({"eventType": "ElectedCandidacyMismatch", "detail": diffs})
+
+    # The lists' totals are all the votes these pages print: how many votes a
+    # candidate got was not published in 1997 (issue #232).
+    party = PARTY_LIST_PATTERN.search(candidacy.get("iskele-nuoroda") or "")
+    row = results.get("lists", {}).get((candidacy.get("savivaldybes-numeris"), party.group(2) if party else None))
+    if row is not None:
+        candidacy["saraso-balsai"] = row["votes"]
+        candidacy["saraso-rezultatu-saltinis"] = row["sourceUrl"]
 
     voided = results["invalidated"].get(candidacy.get("savivaldybes-numeris"))
     if voided:

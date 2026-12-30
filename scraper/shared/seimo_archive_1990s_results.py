@@ -346,6 +346,7 @@ def parse_list_results(html: str, source_url: str) -> list[dict[str, Any]]:
                 "listId": list_id,
                 "name": cells[0],
                 "votes": _int(cells[1]),
+                "sourceUrl": source_url,
                 "percent": _percent(cells[2]),
                 "mandates": _int(cells[3]) or 0,
                 "rankingUrl": urljoin(source_url, anchor["href"]) if anchor else None,
@@ -595,8 +596,8 @@ MULTI_MEMBER_CONSTITUENCY = "Daugiamandatė"
 
 
 def load_results_details(results_path: Path | None) -> dict[str, Any]:
-    """The `elected`, `constituencyVotes` and `ranking` maps of a results file,
-    or three empty maps when the file is absent -- the parse stage then leaves
+    """The `elected`, `constituencyVotes` and `ranking` maps of a results file
+    and its `lists` (1996), or an empty dict when the file is absent -- the parse stage then leaves
     `isrinktas` out entirely rather than claiming a false."""
     if results_path is None or not results_path.exists():
         return {}
@@ -611,12 +612,25 @@ def load_results_details(results_path: Path | None) -> dict[str, Any]:
         if isinstance(details.get("constituencyVotes"), dict)
         else {},
         "ranking": details.get("ranking") if isinstance(details.get("ranking"), dict) else {},
+        "lists": details.get("lists") if isinstance(details.get("lists"), list) else [],
     }
 
 
 def _list_id(candidacy: dict[str, Any]) -> str | None:
     match = re.search(r"partr2l\.htm-(\d+)\.htm", candidacy.get("iskele-nuoroda") or "")
     return match.group(1) if match else None
+
+
+def _list_result(candidacy: dict[str, Any], lists: list[dict[str, Any]]) -> dict[str, Any] | None:
+    """The results row of the list this candidacy stood on: by the list's id,
+    or by its name where VRK did not rank the list and so links no id."""
+    list_id = _list_id(candidacy)
+    by_id = [row for row in lists if list_id is not None and row.get("listId") == list_id]
+    by_name = [
+        row for row in lists if row.get("listId") is None and row.get("name") == candidacy.get("iskele")
+    ]
+    hits = by_id or by_name
+    return hits[0] if len(hits) == 1 else None
 
 
 def apply_results(
@@ -675,6 +689,10 @@ def apply_results(
             if rounds:
                 candidacy["turai"] = rounds
         else:
+            list_result = _list_result(candidacy, results.get("lists") or [])
+            if list_result is not None:
+                candidacy["saraso-balsai"] = list_result["votes"]
+                candidacy["saraso-rezultatu-saltinis"] = list_result["sourceUrl"]
             row = ranking.get(_list_id(candidacy) or "")
             if row:
                 # `rank` is the post-preference order the seats were handed

@@ -1,6 +1,6 @@
 {
   "electionId": "2015-lapkricio-8-telsiu-mero",
-  "generatedAt": "2026-08-21T14:14:43+00:00",
+  "generatedAt": "2026-12-30T00:12:54+00:00",
   "sources": [
     "https://www.vrk.lt/statiniai/puslapiai/2015_4_savivaldybiu_tarybu_rinkimai/output_lt/rezultatai_daugiamand_apygardose/apygardos_rezultatai7935.html"
   ],
@@ -13,6 +13,7 @@
     "councilMembers": 0,
     "councilNotInSitemap": 0,
     "councilResolvedByNameAndList": 0,
+    "councilSelfNominated": 0,
     "seatCountMismatches": 0,
     "compositionPagesChecked": 1,
     "compositionFullyContainsDerived": 1,
@@ -20,7 +21,10 @@
     "seats": {
       "meras": 1
     },
-    "annulledWinners": 0
+    "annulledWinners": 0,
+    "candidatesWithVotes": 7,
+    "voteRowsUnresolved": 0,
+    "voteSumMismatches": 0
   },
   "elected": {
     "88319": {
@@ -50,6 +54,119 @@
     ],
     "unresolvedMayors": [],
     "councilNotInSitemap": [],
-    "seatCountMismatches": []
+    "seatCountMismatches": [],
+    "votes": {
+      "88320": {
+        "vienmandate": [
+          {
+            "turas": 1,
+            "balsadezese": 4121,
+            "pastu": 824,
+            "isViso": 4945,
+            "procentai": 39.45,
+            "vieta": 1,
+            "saltinis": "https://www.vrk.lt/statiniai/puslapiai/2015_4_savivaldybiu_tarybu_rinkimai/output_lt/rezultatai_daugiamand_apygardose/apygardos_rezultatai7935.html"
+          },
+          {
+            "turas": 2,
+            "balsadezese": 4797,
+            "pastu": 1055,
+            "isViso": 5852,
+            "procentai": 49.48,
+            "vieta": 2,
+            "saltinis": "https://www.vrk.lt/statiniai/puslapiai/2015_4_savivaldybiu_tarybu_rinkimai/output_lt/rezultatai_vienmand_apygardose2/apygardos_rezultatai7937.html"
+          }
+        ]
+      },
+      "88319": {
+        "vienmandate": [
+          {
+            "turas": 1,
+            "balsadezese": 2846,
+            "pastu": 525,
+            "isViso": 3371,
+            "procentai": 26.89,
+            "vieta": 2,
+            "saltinis": "https://www.vrk.lt/statiniai/puslapiai/2015_4_savivaldybiu_tarybu_rinkimai/output_lt/rezultatai_daugiamand_apygardose/apygardos_rezultatai7935.html"
+          },
+          {
+            "turas": 2,
+            "balsadezese": 4986,
+            "pastu": 989,
+            "isViso": 5975,
+            "procentai": 50.52,
+            "vieta": 1,
+            "saltinis": "https://www.vrk.lt/statiniai/puslapiai/2015_4_savivaldybiu_tarybu_rinkimai/output_lt/rezultatai_vienmand_apygardose2/apygardos_rezultatai7937.html"
+          }
+        ]
+      },
+      "88324": {
+        "vienmandate": [
+          {
+            "turas": 1,
+            "balsadezese": 1738,
+            "pastu": 328,
+            "isViso": 2066,
+            "procentai": 16.48,
+            "vieta": 3,
+            "saltinis": "https://www.vrk.lt/statiniai/puslapiai/2015_4_savivaldybiu_tarybu_rinkimai/output_lt/rezultatai_daugiamand_apygardose/apygardos_rezultatai7935.html"
+          }
+        ]
+      },
+      "88323": {
+        "vienmandate": [
+          {
+            "turas": 1,
+            "balsadezese": 801,
+            "pastu": 172,
+            "isViso": 973,
+            "procentai": 7.76,
+            "vieta": 4,
+            "saltinis": "https://www.vrk.lt/statiniai/puslapiai/2015_4_savivaldybiu_tarybu_rinkimai/output_lt/rezultatai_daugiamand_apygardose/apygardos_rezultatai7935.html"
+          }
+        ]
+      },
+      "88318": {
+        "vienmandate": [
+          {
+            "turas": 1,
+            "balsadezese": 612,
+            "pastu": 119,
+            "isViso": 731,
+            "procentai": 5.83,
+            "vieta": 5,
+            "saltinis": "https://www.vrk.lt/statiniai/puslapiai/2015_4_savivaldybiu_tarybu_rinkimai/output_lt/rezultatai_daugiamand_apygardose/apygardos_rezultatai7935.html"
+          }
+        ]
+      },
+      "88321": {
+        "vienmandate": [
+          {
+            "turas": 1,
+            "balsadezese": 293,
+            "pastu": 72,
+            "isViso": 365,
+            "procentai": 2.91,
+            "vieta": 6,
+            "saltinis": "https://www.vrk.lt/statiniai/puslapiai/2015_4_savivaldybiu_tarybu_rinkimai/output_lt/rezultatai_daugiamand_apygardose/apygardos_rezultatai7935.html"
+          }
+        ]
+      },
+      "88322": {
+        "vienmandate": [
+          {
+            "turas": 1,
+            "balsadezese": 57,
+            "pastu": 28,
+            "isViso": 85,
+            "procentai": 0.68,
+            "vieta": 7,
+            "saltinis": "https://www.vrk.lt/statiniai/puslapiai/2015_4_savivaldybiu_tarybu_rinkimai/output_lt/rezultatai_daugiamand_apygardose/apygardos_rezultatai7935.html"
+          }
+        ]
+      }
+    },
+    "voteRowsUnresolved": [],
+    "voteSumMismatches": []
   }
 }

@@ -1,7 +1,7 @@
 path	records	elections	subject	sensitivity	public	note
 candidateId	113073	55	none	technical	ship	
 candidateName	113073	55	candidate	identifying	ship	
-candidateNote	27476	3	candidate	public-record	ship	the elected note VRK prints under the name
+candidateNote	27478	4	candidate	public-record	ship	the elected note VRK prints under the name
 electionId	113073	55	none	technical	ship	
 kandidatavimas.apygardosId	10138	1	none	technical	ship	
 kandidatavimas.daugiamandate	362	10	candidate	public-record	ship	the candidacy: office, constituency, list position, votes, outcome
@@ -9,8 +9,10 @@ kandidatavimas.daugiamandate.koalicijosPartija	682	4	candidate	political	ship	wh
 kandidatavimas.daugiamandate.numerisPartijosSarase	417	2	candidate	public-record	ship	the candidacy: office, constituency, list position, votes, outcome
 kandidatavimas.daugiamandate.numerisSarase	6513	7	candidate	public-record	ship	the candidacy: office, constituency, list position, votes, outcome
 kandidatavimas.daugiamandate.sarasas	6513	7	candidate	political	ship	who nominated the candidate and on which list
+kandidatavimas.daugiamandate.sarasoBalsai	2575	3	candidate	public-record	ship	the candidacy: office, constituency, list position, votes, outcome
 kandidatavimas.daugiamandate.sarasoId	6513	7	none	technical	ship	
 kandidatavimas.daugiamandate.sarasoNumeris	6513	7	candidate	public-record	ship	the candidacy: office, constituency, list position, votes, outcome
+kandidatavimas.daugiamandate.sarasoRezultatuSaltinis	2575	3	none	technical	ship	
 kandidatavimas.isrinktas	105737	47	candidate	public-record	ship	the candidacy: office, constituency, list position, votes, outcome
 kandidatavimas.isrinktasKaip	8718	44	candidate	public-record	ship	the candidacy: office, constituency, list position, votes, outcome
 kandidatavimas.mandatasNutrauktas.decision.label	1	1	none	technical	ship	
@@ -24,7 +26,7 @@ kandidatavimas.meras.nominatedBy	1300	5	candidate	political	ship	who nominated t
 kandidatavimas.meras.round	843	2	candidate	public-record	ship	the candidacy: office, constituency, list position, votes, outcome
 kandidatavimas.pakeiteNari	1	1	candidate	public-record	ship	the candidacy: office, constituency, list position, votes, outcome
 kandidatavimas.partinisReitingas	1151	1	candidate	public-record	ship	the candidacy: office, constituency, list position, votes, outcome
-kandidatavimas.pirmumoBalsai	57304	11	candidate	public-record	ship	the candidacy: office, constituency, list position, votes, outcome
+kandidatavimas.pirmumoBalsai	57298	11	candidate	public-record	ship	the candidacy: office, constituency, list position, votes, outcome
 kandidatavimas.pirmumoBalsuSaltinis	57304	11	none	technical	ship	
 kandidatavimas.porinkiminisNumerisSarase	57293	11	candidate	public-record	ship	the candidacy: office, constituency, list position, votes, outcome
 kandidatavimas.reitingoBalai	4600	3	candidate	public-record	ship	the candidacy: office, constituency, list position, votes, outcome
@@ -55,10 +57,10 @@ kandidatavimas.tarybosNarys.partyList.id	27404	2	candidate	political	ship	who no
 kandidatavimas.tarybosNarys.partyList.name	27404	2	candidate	political	ship	who nominated the candidate and on which list
 kandidatavimas.tarybosNarys.partyList.number	27404	2	candidate	political	ship	who nominated the candidate and on which list
 kandidatavimas.tarybosNarys.postElectionPosition	27404	2	candidate	public-record	ship	the candidacy: office, constituency, list position, votes, outcome
-kandidatavimas.tarybosNarys.sarasoBalsai	20017	2	candidate	public-record	ship	the candidacy: office, constituency, list position, votes, outcome
+kandidatavimas.tarybosNarys.sarasoBalsai	65505	7	candidate	public-record	ship	the candidacy: office, constituency, list position, votes, outcome
 kandidatavimas.tarybosNarys.sarasoId	9879	1	none	technical	ship	
 kandidatavimas.tarybosNarys.sarasoMandatai	20017	2	candidate	public-record	ship	the candidacy: office, constituency, list position, votes, outcome
-kandidatavimas.tarybosNarys.sarasoRezultatuSaltinis	20017	2	none	technical	ship	
+kandidatavimas.tarybosNarys.sarasoRezultatuSaltinis	65505	7	none	technical	ship	
 kandidatavimas.tarybosNarys.selfNominated	29819	2	candidate	political	ship	who nominated the candidate and on which list
 kandidatavimas.tarybosNarys.vrkSprendimas	9879	1	candidate	public-record	ship	the candidacy: office, constituency, list position, votes, outcome
 kandidatavimas.tarybosNarysNuo	1560	1	candidate	public-record	ship	the candidacy: office, constituency, list position, votes, outcome
@@ -78,34 +80,34 @@ kandidatavimas.vienmandate.apygardosId	3177	10	none	technical	ship
 kandidatavimas.vienmandate.apygardosNumeris	3177	10	candidate	public-record	ship	the candidacy: office, constituency, list position, votes, outcome
 kandidatavimas.vienmandate.iskele	3177	10	candidate	political	ship	who nominated the candidate and on which list
 kandidatavimas.vienmandate.kitiIskelejai[]	5	2	candidate	political	ship	who nominated the candidate and on which list
-kandidatavimas.vienmandatesBalsai.balsadezese	2563	9	candidate	public-record	ship	the candidacy: office, constituency, list position, votes, outcome
-kandidatavimas.vienmandatesBalsai.isViso	2563	9	candidate	public-record	ship	the candidacy: office, constituency, list position, votes, outcome
-kandidatavimas.vienmandatesBalsai.pastu	2563	9	candidate	public-record	ship	the candidacy: office, constituency, list position, votes, outcome
-kandidatavimas.vienmandatesBalsai.procentai	2563	9	candidate	public-record	ship	the candidacy: office, constituency, list position, votes, outcome
-kandidatavimas.vienmandatesBalsai.saltinis	2563	9	none	technical	ship	
-kandidatavimas.vienmandatesBalsai.vieta	2563	9	candidate	public-record	ship	the candidacy: office, constituency, list position, votes, outcome
-kandidatavimas.vienmandatesBalsai2.balsadezese	286	8	candidate	public-record	ship	the candidacy: office, constituency, list position, votes, outcome
-kandidatavimas.vienmandatesBalsai2.isViso	286	8	candidate	public-record	ship	the candidacy: office, constituency, list position, votes, outcome
-kandidatavimas.vienmandatesBalsai2.pastu	286	8	candidate	public-record	ship	the candidacy: office, constituency, list position, votes, outcome
-kandidatavimas.vienmandatesBalsai2.procentai	286	8	candidate	public-record	ship	the candidacy: office, constituency, list position, votes, outcome
-kandidatavimas.vienmandatesBalsai2.saltinis	286	8	none	technical	ship	
-kandidatavimas.vienmandatesBalsai2.vieta	286	8	candidate	public-record	ship	the candidacy: office, constituency, list position, votes, outcome
+kandidatavimas.vienmandatesBalsai.balsadezese	3177	15	candidate	public-record	ship	the candidacy: office, constituency, list position, votes, outcome
+kandidatavimas.vienmandatesBalsai.isViso	3177	15	candidate	public-record	ship	the candidacy: office, constituency, list position, votes, outcome
+kandidatavimas.vienmandatesBalsai.pastu	3177	15	candidate	public-record	ship	the candidacy: office, constituency, list position, votes, outcome
+kandidatavimas.vienmandatesBalsai.procentai	3177	15	candidate	public-record	ship	the candidacy: office, constituency, list position, votes, outcome
+kandidatavimas.vienmandatesBalsai.saltinis	3177	15	none	technical	ship	
+kandidatavimas.vienmandatesBalsai.vieta	3177	15	candidate	public-record	ship	the candidacy: office, constituency, list position, votes, outcome
+kandidatavimas.vienmandatesBalsai2.balsadezese	372	12	candidate	public-record	ship	the candidacy: office, constituency, list position, votes, outcome
+kandidatavimas.vienmandatesBalsai2.isViso	372	12	candidate	public-record	ship	the candidacy: office, constituency, list position, votes, outcome
+kandidatavimas.vienmandatesBalsai2.pastu	372	12	candidate	public-record	ship	the candidacy: office, constituency, list position, votes, outcome
+kandidatavimas.vienmandatesBalsai2.procentai	372	12	candidate	public-record	ship	the candidacy: office, constituency, list position, votes, outcome
+kandidatavimas.vienmandatesBalsai2.saltinis	372	12	none	technical	ship	
+kandidatavimas.vienmandatesBalsai2.vieta	372	12	candidate	public-record	ship	the candidacy: office, constituency, list position, votes, outcome
 kandidatavimas.vrkCandidateId	100078	29	none	technical	ship	
 kandidatavimas.vrkRegistrationId	22	2	none	technical	ship	
 kandidatavimas.vrkSprendimas.label	1	1	none	technical	ship	
 kandidatavimas.vrkSprendimas.url	1	1	none	technical	ship	
 normalized.anketa.adresas	105715	45	candidate	contact	ship	the residence as published: a municipality or locality on all but four of 89,949 values (issue #142)
 normalized.anketa.anksciau-isrinktas	6386	2	candidate	biographical	ship	education, work, activity, languages, hobbies, free text
-normalized.anketa.anksciau-isrinktas.aprasas	88387	39	candidate	biographical	ship	education, work, activity, languages, hobbies, free text
+normalized.anketa.anksciau-isrinktas.aprasas	88385	39	candidate	biographical	ship	education, work, activity, languages, hobbies, free text
 normalized.anketa.anksciau-isrinktas.irasai[]	72201	33	candidate	biographical	ship	education, work, activity, languages, hobbies, free text
-normalized.anketa.anksciau-isrinktas.irasai[].institucijos-pavadinimas-pareigos	16186	39	candidate	biographical	ship	education, work, activity, languages, hobbies, free text
-normalized.anketa.anksciau-isrinktas.irasai[].laikotarpis	16186	39	candidate	biographical	ship	education, work, activity, languages, hobbies, free text
+normalized.anketa.anksciau-isrinktas.irasai[].institucijos-pavadinimas-pareigos	16184	39	candidate	biographical	ship	education, work, activity, languages, hobbies, free text
+normalized.anketa.anksciau-isrinktas.irasai[].laikotarpis	16184	39	candidate	biographical	ship	education, work, activity, languages, hobbies, free text
 normalized.anketa.einamos-pareigos	17667	11	candidate	biographical	ship	education, work, activity, languages, hobbies, free text
 normalized.anketa.gimimo-data	95177	44	candidate	identifying	ship	
 normalized.anketa.gimimo-data-saltinis	743	8	none	technical	ship	where a recovered value came from
 normalized.anketa.gimimo-metai	913	8	candidate	identifying	ship	
-normalized.anketa.gimimo-vieta	95335	43	candidate	identifying	ship	
-normalized.anketa.gimimo-vietos-saltinis	28	6	none	technical	ship	where a recovered value came from
+normalized.anketa.gimimo-vieta	95336	43	candidate	identifying	ship	
+normalized.anketa.gimimo-vietos-saltinis	29	6	none	technical	ship	where a recovered value came from
 normalized.anketa.gyvenamoji-vieta	6386	2	candidate	contact	ship	the residence as published: a municipality or locality on all but four of 89,949 values (issue #142)
 normalized.anketa.issilavinimas	1194	2	candidate	biographical	ship	education, work, activity, languages, hobbies, free text
 normalized.anketa.issilavinimas.aprasas	93636	42	candidate	biographical	ship	education, work, activity, languages, hobbies, free text
@@ -161,7 +163,7 @@ normalized.anketa.pareiskimai.uzsienio-priesaikos-atsisakymas	9	1	candidate	elig
 normalized.anketa.pedagoginis-vardas	84385	39	candidate	biographical	ship	education, work, activity, languages, hobbies, free text
 normalized.anketa.politine-organizacija	66760	31	candidate	political	ship	
 normalized.anketa.pomegiai	78169	33	candidate	biographical	ship	education, work, activity, languages, hobbies, free text
-normalized.anketa.seimine-padetis	95231	42	candidate	family	ship	
+normalized.anketa.seimine-padetis	95213	42	candidate	family	ship	
 normalized.anketa.seimos-nariai	13419	1	family	identifying	ship	family members by name and relation; 9,581 records declare members under 18
 normalized.anketa.seimos-nariai[]	4242	4	family	identifying	ship	family members by name and relation; 9,581 records declare members under 18
 normalized.anketa.seimos-nariai[].name	5320	8	family	identifying	ship	family members by name and relation; 9,581 records declare members under 18
@@ -217,6 +219,8 @@ normalized.kandidatavimas.numeris-sarase	6386	2	candidate	public-record	ship	the
 normalized.kandidatavimas.rezultatai-negalioja.pastaba	104	1	candidate	public-record	ship	the candidacy: office, constituency, list position, votes, outcome
 normalized.kandidatavimas.rezultatai-negalioja.saltinis	104	1	none	technical	ship	
 normalized.kandidatavimas.rezultatu-saltinis	1484	2	none	technical	ship	
+normalized.kandidatavimas.saraso-balsai	6386	2	candidate	public-record	ship	the candidacy: office, constituency, list position, votes, outcome
+normalized.kandidatavimas.saraso-rezultatu-saltinis	6386	2	none	technical	ship	
 normalized.kandidatavimas.savivaldybe	6386	2	candidate	public-record	ship	the candidacy: office, constituency, list position, votes, outcome
 normalized.kandidatavimas.savivaldybes-numeris	6386	2	candidate	public-record	ship	the candidacy: office, constituency, list position, votes, outcome
 normalized.kandidatavimas.savivaldybes-nuoroda	6386	2	none	technical	ship	
@@ -234,6 +238,8 @@ normalized.kandidatavimas[].reitingo-balai	662	1	candidate	public-record	ship	th
 normalized.kandidatavimas[].reitingo-saltinis	662	1	none	technical	ship	
 normalized.kandidatavimas[].rezultatu-saltinis	123	3	none	technical	ship	
 normalized.kandidatavimas[].rezultatu-turas	70	3	candidate	public-record	ship	the candidacy: office, constituency, list position, votes, outcome
+normalized.kandidatavimas[].saraso-balsai	704	1	candidate	public-record	ship	the candidacy: office, constituency, list position, votes, outcome
+normalized.kandidatavimas[].saraso-rezultatu-saltinis	704	1	none	technical	ship	
 normalized.kandidatavimas[].teigiami-balsai	662	1	candidate	public-record	ship	the candidacy: office, constituency, list position, votes, outcome
 normalized.kandidatavimas[].turai[].apygardos-numeris	950	6	candidate	public-record	ship	the candidacy: office, constituency, list position, votes, outcome
 normalized.kandidatavimas[].turai[].balsai	950	6	candidate	public-record	ship	the candidacy: office, constituency, list position, votes, outcome
@@ -453,8 +459,8 @@ normalized.privaciu-interesu-deklaracija.ix-kiti-duomenys-del-kuriu-gali-kilti-i
 normalized.privaciu-interesu-deklaracija.ix-naryste-pareigos-ir-rysiai-su-imonemis-istaigomis-bendrijomis-fondais-ar-asociacijomis-taip-pat-ir-tarptautinemis[].naryste-pareigos-ar-rysiai	2561	3	candidate	biographical	ship	the declarant's employers, positions, memberships and activities
 normalized.privaciu-interesu-deklaracija.ix-naryste-pareigos-ir-rysiai-su-imonemis-istaigomis-bendrijomis-fondais-ar-asociacijomis-taip-pat-ir-tarptautinemis[].organizacijos-pavadinimas	2561	3	candidate	biographical	ship	the declarant's employers, positions, memberships and activities
 normalized.privaciu-interesu-deklaracija.ix-naryste-pareigos-ir-rysiai-su-imonemis-istaigomis-bendrijomis-fondais-ar-asociacijomis-taip-pat-ir-tarptautinemis[].tipas	2561	3	none	technical	ship	a selector or category: whose entry it is, what kind
-normalized.privaciu-interesu-deklaracija.kiti-duomenys[]	29	2	candidate	financial	ship	assets, income sources, securities, obligations, transactions, gifts and possible conflicts of interest
-normalized.privaciu-interesu-deklaracija.kiti-duomenys[].tekstas	889	7	candidate	financial	ship	assets, income sources, securities, obligations, transactions, gifts and possible conflicts of interest
+normalized.privaciu-interesu-deklaracija.kiti-duomenys[]	30	2	candidate	financial	ship	assets, income sources, securities, obligations, transactions, gifts and possible conflicts of interest
+normalized.privaciu-interesu-deklaracija.kiti-duomenys[].tekstas	888	7	candidate	financial	ship	assets, income sources, securities, obligations, transactions, gifts and possible conflicts of interest
 normalized.privaciu-interesu-deklaracija.kitos-darbovietes-pareigos	1602	1	candidate	biographical	ship	the declarant's employers, positions, memberships and activities
 normalized.privaciu-interesu-deklaracija.pateikimo-data	15908	10	none	technical	ship	
 normalized.privaciu-interesu-deklaracija.rysiai-su-juridiniais-asmenimis[].juridinio-asmens-kodas	6977	10	third-party	organisation	ship	the legal person or place named in the entry (a counterparty can also be a natural person)

@@ -149,6 +149,8 @@ class Ep2004ResultsTests(unittest.TestCase):
             "ranked": True,
             "listId": "1739",
             "sourceUrl": REZULTATAI + "rez_pirm_l_1739.htm",
+            "listVotes": 151833,
+            "listVotesSourceUrl": REZULTATAI + "rez_l_18.htm",
         })
 
     def test_members_page_names_the_substitution(self) -> None:
@@ -172,7 +174,7 @@ class Ep2004ResultsTests(unittest.TestCase):
         rows = parse_results_page((RESULTS_ROOT_DIR / "rezultatai__rez_l_18.htm").read_text(encoding="utf-8"))
         self.assertEqual(len(rows), 12)
         self.assertEqual(sum(row["mandates"] for row in rows), 13)
-        self.assertEqual(rows[0], {"listNumber": 11, "name": "Darbo partija", "votes": 363996, "mandates": 5})
+        self.assertEqual(rows[0], {"listId": "1781", "listNumber": 11, "name": "Darbo partija", "votes": 363996, "mandates": 5})
         ranking = parse_preference_page((RESULTS_ROOT_DIR / "rezultatai__rez_pirm_l_1730.htm").read_text(encoding="utf-8"))
         self.assertEqual(len(ranking), 26)
         self.assertEqual(ranking[0]["vrkCandidateId"], "260978")
@@ -213,6 +215,8 @@ class Ep2004AnketaParserTests(unittest.TestCase):
                     "sarasoNumeris": 2,
                     "sarasoId": "1698",
                     "numerisSarase": 1,
+                    "sarasoBalsai": 174124,
+                    "sarasoRezultatuSaltinis": REZULTATAI + "rez_l_18.htm",
                 },
                 "isrinktas": True,
                 "isrinktasKaip": "daugiamandate",
