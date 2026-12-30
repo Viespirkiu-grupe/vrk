@@ -239,5 +239,32 @@ class VoteWordsTests(unittest.TestCase):
         self.assertIsNone(self._words(seimas("2020-seimo", 7), seimas("2024-seimo", 7))[1])
 
 
+@unittest.skipIf(NODE is None, "node not installed")
+class VoteComparisonTests(unittest.TestCase):
+    def _compare(self, *people):
+        return run("votes.voteComparison(people, index)", people=people)
+
+    def test_a_line_needs_two_people_and_one_result_each_will_do(self):
+        self.assertEqual(self._compare(
+            ["Ona", [seimas("2016-seimo", 1), seimas("2020-seimo", 2)]], ["Jonas", [council(COUNCIL_2019, VILNIUS, 1)]]), [])
+        [line] = self._compare(["Ona", [seimas("2016-seimo", 1)]], ["Jonas", [seimas("2024-seimo", 2)]])
+        self.assertEqual([[slot["id"] for slot in who["slots"]] for who in line["series"]],
+                         [["2016-seimo", "2020-seimo", "2024-seimo"]] * 2)
+
+    def test_the_first_three_with_a_result_are_drawn(self):
+        def who(name, *results):
+            return [name, [seimas("2020-seimo", votes) for votes in results]]
+
+        [line] = self._compare(who("A", 1), who("B"), who("C", 2), who("D", 3), who("E", 4))
+        self.assertEqual([one["name"] for one in line["series"]], ["A", "C", "D"])
+        self.assertEqual((line["withVotes"], line["without"], line["unread"]), (4, ["B"], []))
+
+    def test_who_failed_to_load_is_not_said_to_have_no_votes(self):
+        failed = [{"id": "2024-seimo", "p": "a"}, {"_error": "HTTP 503"}]
+        [line] = self._compare(
+            ["A", [seimas("2020-seimo", 1)]], ["B", [failed]], ["C", [seimas("2020-seimo", 2)]], ["D", []])
+        self.assertEqual((line["withVotes"], line["without"], line["unread"]), (2, ["D"], ["B"]))
+
+
 if __name__ == "__main__":
     unittest.main()
