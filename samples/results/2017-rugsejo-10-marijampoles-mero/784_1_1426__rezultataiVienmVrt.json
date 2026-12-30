@@ -1,0 +1,71 @@
+{
+"header": {
+  "resource": "rezultataiVienmVrt",
+  "date": "2017-09-14 15:53:21+0300",
+  "hash": "-1274744701"
+},
+"data": {
+  "bendraInfo": {
+    "apygardu_viso": "1",
+    "apylinkiu_viso": "37",
+    "apygardu_sk_pateike": "1",
+    "apylinkiu_sk_pateike": "37",
+    "viso_rinkeju": "48835",
+    "viso_dalyvavo": "12031",
+    "viso_dalyvavo_proc": "24.64",
+    "negaliojanciu": "110",
+    "negaliojanciu_proc": "0.91",
+    "galiojanciu": "11921",
+    "galiojanciu_proc": "99.09"
+  },
+  "isrinkti": [],
+  "dalyvausPakartotiniame": [
+    {
+      "kandidatas": "IRENA LUNSKIENĖ",
+      "apygarda": "25. Marijampolės",
+      "iskele": "Lietuvos socialdemokratų partija",
+      "is_viso": "5783",
+      "proc_nuo_gal_biul": "48.51",
+      "rknd_id": "2399781",
+      "rpg_id": "19410"
+    },
+    {
+      "kandidatas": "KĘSTUTIS TRAŠKEVIČIUS",
+      "apygarda": "25. Marijampolės",
+      "iskele": "Tėvynės sąjunga - Lietuvos krikščionys demokratai",
+      "is_viso": "1911",
+      "proc_nuo_gal_biul": "16.03",
+      "rknd_id": "2399779",
+      "rpg_id": "19410"
+    }
+  ],
+  "biuleteniai": [
+    {
+      "apylinkiu_sk": "37",
+      "apylinkiu_pateike_sk": "37",
+      "viso_rinkeju": "48835",
+      "viso_dalyvavo": "12031",
+      "viso_dalyvavo_proc": "24.64",
+      "negaliojanciu": "110",
+      "negaliojanciu_proc": "0.91",
+      "galiojanciu": "11921",
+      "galiojanciu_proc": "99.09",
+      "rt_id": "1426",
+      "rpg_id": "19410"
+    },
+    {
+      "apygarda": "Iš viso:",
+      "apylinkiu_sk": "37",
+      "apylinkiu_pateike_sk": "37",
+      "viso_rinkeju": "48835",
+      "viso_dalyvavo": "12031",
+      "viso_dalyvavo_proc": "24.64",
+      "negaliojanciu": "110",
+      "negaliojanciu_proc": "0.91",
+      "galiojanciu": "11921",
+      "galiojanciu_proc": "99.09",
+      "rt_id": "1426"
+    }
+  ]
+}
+}

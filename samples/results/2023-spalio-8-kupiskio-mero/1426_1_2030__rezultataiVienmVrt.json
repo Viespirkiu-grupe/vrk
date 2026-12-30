@@ -1,0 +1,83 @@
+{
+"header": {
+  "resource": "rezultataiVienmVrt",
+  "date": "2023-10-12 11:52:20+0300",
+  "hash": "-267725421"
+},
+"data": {
+  "bendraInfo": {
+    "apygardu_viso": "1",
+    "apylinkiu_viso": "24",
+    "apygardu_sk_pateike": "1",
+    "apylinkiu_sk_pateike": "24",
+    "viso_rinkeju": "14171",
+    "viso_rinkeju_d": "0",
+    "viso_dalyvavo": "6666",
+    "viso_dalyvavo_proc": "47.04",
+    "negaliojanciu": "38",
+    "negaliojanciu_proc": "0.57",
+    "galiojanciu": "6628",
+    "galiojanciu_proc": "99.43",
+    "viso_dalyvavo_d": "0",
+    "viso_dalyvavo_proc_d": "0",
+    "negaliojanciu_d": "0",
+    "negaliojanciu_proc_d": "0",
+    "galiojanciu_d": "0",
+    "galiojanciu_proc_d": "0",
+    "ar_rodyti_daugiamand": "N"
+  },
+  "isrinkti": [],
+  "dalyvausPakartotiniame": [
+    {
+      "kandidatas": "Eglė BLAŽEVIČIENĖ",
+      "apygarda": "23. Kupiškio rajono",
+      "iskele": "Lietuvos valstiečių ir žaliųjų sąjunga",
+      "is_viso": "1991",
+      "proc_nuo_gal_biul": "30.04",
+      "rknd_id": "2435287",
+      "rpg_id": "23076"
+    },
+    {
+      "kandidatas": "Algirdas RASLANAS",
+      "apygarda": "23. Kupiškio rajono",
+      "iskele": "Lietuvos socialdemokratų partija",
+      "is_viso": "1880",
+      "proc_nuo_gal_biul": "28.36",
+      "rknd_id": "2435285",
+      "rpg_id": "23076"
+    }
+  ],
+  "biuleteniai": [
+    {
+      "apygarda_en": "23. Kupiškio rajono",
+      "apylinkiu_sk": "24",
+      "apylinkiu_pateike_sk": "24",
+      "viso_rinkeju": "14171",
+      "viso_dalyvavo": "6666",
+      "viso_dalyvavo_proc": "47.04",
+      "negaliojanciu": "38",
+      "negaliojanciu_proc": "0.57",
+      "galiojanciu": "6628",
+      "galiojanciu_proc": "99.43",
+      "rt_id": "2030",
+      "rpg_id": "23076",
+      "db_proc_rikiavimui": "6628",
+      "db_numeris_rikiavimui": "23",
+      "ar_uzsienio": "N"
+    },
+    {
+      "apygarda": "Iš viso",
+      "apygarda_en": "Total",
+      "apylinkiu_sk": "24",
+      "apylinkiu_pateike_sk": "24",
+      "viso_rinkeju": "14171",
+      "viso_dalyvavo": "6666",
+      "viso_dalyvavo_proc": "47.04",
+      "negaliojanciu": "38",
+      "negaliojanciu_proc": "0.57",
+      "galiojanciu": "6628",
+      "galiojanciu_proc": "99.43"
+    }
+  ]
+}
+}

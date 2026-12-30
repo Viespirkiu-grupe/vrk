@@ -1,0 +1,112 @@
+{
+"header": {
+  "resource": "rezultataiVienmVrt",
+  "date": "2019-09-26 13:40:04+0300",
+  "hash": "-1910217370"
+},
+"data": {
+  "bendraInfo": {
+    "apygardu_viso": "3",
+    "apylinkiu_viso": "105",
+    "apygardu_sk_pateike": "3",
+    "apylinkiu_sk_pateike": "105",
+    "viso_rinkeju": "110427",
+    "viso_dalyvavo": "20846",
+    "viso_dalyvavo_proc": "18.88",
+    "ar_dalyvavo_puse": "N",
+    "negaliojanciu": "336",
+    "negaliojanciu_proc": "1.61",
+    "galiojanciu": "20510",
+    "galiojanciu_proc": "98.39",
+    "pateike_rink_sudaro_proc": "100"
+  },
+  "isrinkti": [
+    {
+      "kandidatas": "Paulė KUZMICKIENĖ",
+      "apygarda": "4. Žirmūnų",
+      "iskele": "Tėvynės sąjunga-Lietuvos krikščionys demokratai",
+      "rknd_id": "2415642",
+      "rpg_id": "20620",
+      "rpg_numeris": "4"
+    },
+    {
+      "kandidatas": "Rasa PETRAUSKIENĖ",
+      "apygarda": "31. Gargždų",
+      "iskele": "Tėvynės sąjunga-Lietuvos krikščionys demokratai",
+      "rknd_id": "2415641",
+      "rpg_id": "20654",
+      "rpg_numeris": "31"
+    },
+    {
+      "kandidatas": "Liudas JONAITIS",
+      "apygarda": "46. Žiemgalos",
+      "iskele": "Lietuvos socialdemokratų partija",
+      "rknd_id": "2415632",
+      "rpg_id": "20414",
+      "rpg_numeris": "46"
+    }
+  ],
+  "biuleteniai": [
+    {
+      "apygarda_en": "4. Žirmūnų",
+      "apylinkiu_sk": "16",
+      "apylinkiu_pateike_sk": "16",
+      "viso_rinkeju": "35120",
+      "viso_dalyvavo": "5387",
+      "viso_dalyvavo_proc": "15.34",
+      "negaliojanciu": "53",
+      "negaliojanciu_proc": "0.98",
+      "galiojanciu": "5334",
+      "galiojanciu_proc": "99.02",
+      "rt_id": "1708",
+      "rpg_id": "20620",
+      "db_proc_rikiavimui": "5334",
+      "db_numeris_rikiavimui": "4"
+    },
+    {
+      "apygarda_en": "31. Gargždų",
+      "apylinkiu_sk": "29",
+      "apylinkiu_pateike_sk": "29",
+      "viso_rinkeju": "39191",
+      "viso_dalyvavo": "6424",
+      "viso_dalyvavo_proc": "16.39",
+      "negaliojanciu": "139",
+      "negaliojanciu_proc": "2.16",
+      "galiojanciu": "6285",
+      "galiojanciu_proc": "97.84",
+      "rt_id": "1708",
+      "rpg_id": "20654",
+      "db_proc_rikiavimui": "6285",
+      "db_numeris_rikiavimui": "31"
+    },
+    {
+      "apygarda_en": "46. Žiemgalos",
+      "apylinkiu_sk": "60",
+      "apylinkiu_pateike_sk": "60",
+      "viso_rinkeju": "36116",
+      "viso_dalyvavo": "9035",
+      "viso_dalyvavo_proc": "25.02",
+      "negaliojanciu": "144",
+      "negaliojanciu_proc": "1.59",
+      "galiojanciu": "8891",
+      "galiojanciu_proc": "98.41",
+      "rt_id": "1708",
+      "rpg_id": "20414",
+      "db_proc_rikiavimui": "8891",
+      "db_numeris_rikiavimui": "46"
+    },
+    {
+      "apylinkiu_sk": "105",
+      "apylinkiu_pateike_sk": "105",
+      "viso_rinkeju": "110427",
+      "viso_dalyvavo": "20846",
+      "viso_dalyvavo_proc": "18.88",
+      "negaliojanciu": "336",
+      "negaliojanciu_proc": "1.61",
+      "galiojanciu": "20510",
+      "galiojanciu_proc": "98.39",
+      "db_proc_rikiavimui": "20510"
+    }
+  ]
+}
+}

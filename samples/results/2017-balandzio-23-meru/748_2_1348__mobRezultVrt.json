@@ -1,0 +1,45 @@
+{
+"header": {
+  "resource": "mobRezultVrt",
+  "date": "2017-05-10 16:35:38+0300",
+  "hash": "-1897024617"
+},
+"data": [
+  {
+    "rpg_id": "19156",
+    "id": "1106692",
+    "balsadezeje_taip": "4663",
+    "pastu_taip": "942",
+    "viso_taip": "5605",
+    "proc_taip": "77.49",
+    "tipas": "V"
+  },
+  {
+    "rpg_id": "19156",
+    "id": "1200001",
+    "balsadezeje_taip": "1250",
+    "pastu_taip": "319",
+    "viso_taip": "1569",
+    "proc_taip": "21.69",
+    "tipas": "V"
+  },
+  {
+    "rpg_id": "19202",
+    "id": "1106682",
+    "balsadezeje_taip": "3228",
+    "pastu_taip": "915",
+    "viso_taip": "4143",
+    "proc_taip": "42.15",
+    "tipas": "V"
+  },
+  {
+    "rpg_id": "19202",
+    "id": "1106680",
+    "balsadezeje_taip": "4211",
+    "pastu_taip": "1389",
+    "viso_taip": "5600",
+    "proc_taip": "56.97",
+    "tipas": "V"
+  }
+]
+}

@@ -70,22 +70,28 @@ def _parse(parse, candidate_id: str) -> dict:
         return json.loads(output_path.read_text(encoding="utf-8"))
 
 
+def _outcome(record: dict) -> dict:
+    """The elected status alone; the votes beside it are issue #232's and are
+    tested in tests/test_votes_only_results.py."""
+    return {key: value for key, value in record["kandidatavimas"].items() if key.startswith("isrinktas")}
+
+
 class FixtureRecordsCarryTheBlockTests(unittest.TestCase):
     def test_list_winner_2016(self) -> None:
         record = _parse(parse_seimo_2016_sample, "algirdas-butkevicius")
-        self.assertEqual(record["kandidatavimas"], {"isrinktas": True, "isrinktasKaip": "daugiamandate"})
+        self.assertEqual(_outcome(record), {"isrinktas": True, "isrinktasKaip": "daugiamandate"})
 
     def test_constituency_winner_2024(self) -> None:
         record = _parse(parse_seimo_2024_sample, "algirdas-butkevicius")
-        self.assertEqual(record["kandidatavimas"], {"isrinktas": True, "isrinktasKaip": "vienmandate"})
+        self.assertEqual(_outcome(record), {"isrinktas": True, "isrinktasKaip": "vienmandate"})
 
     def test_mayor_winner_2025(self) -> None:
         record = _parse(parse_meru_2025_sample, "gediminas-cepulis")
-        self.assertEqual(record["kandidatavimas"], {"isrinktas": True, "isrinktasKaip": "meras"})
+        self.assertEqual(_outcome(record), {"isrinktas": True, "isrinktasKaip": "meras"})
 
     def test_first_round_participant_is_not_elected(self) -> None:
         record = _parse(parse_prezidento_2024_sample, "andrius-mazuronis")
-        self.assertEqual(record["kandidatavimas"], {"isrinktas": False})
+        self.assertEqual(_outcome(record), {"isrinktas": False})
 
 
 if __name__ == "__main__":

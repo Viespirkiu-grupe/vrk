@@ -1,0 +1,117 @@
+{
+"header": {
+  "resource": "mobRezultVrt",
+  "date": "2019-05-16 15:45:22+0300",
+  "hash": "935723004"
+},
+"data": [
+  {
+    "id": "2414889",
+    "balsadezeje_taip": "31116",
+    "pastu_taip": "5920",
+    "viso_taip": "37036",
+    "balsadezeje_ne": "0",
+    "pastu_ne": "0",
+    "viso_ne": "0",
+    "tipas": "V",
+    "proc_taip": "2.6",
+    "proc_ne": "0"
+  },
+  {
+    "id": "2414888",
+    "balsadezeje_taip": "359961",
+    "pastu_taip": "81435",
+    "viso_taip": "441396",
+    "balsadezeje_ne": "0",
+    "pastu_ne": "0",
+    "viso_ne": "0",
+    "tipas": "V",
+    "proc_taip": "30.94",
+    "proc_ne": "0"
+  },
+  {
+    "id": "2414886",
+    "balsadezeje_taip": "54356",
+    "pastu_taip": "13762",
+    "viso_taip": "68118",
+    "balsadezeje_ne": "0",
+    "pastu_ne": "0",
+    "viso_ne": "0",
+    "tipas": "V",
+    "proc_taip": "4.77",
+    "proc_ne": "0"
+  },
+  {
+    "id": "2414925",
+    "balsadezeje_taip": "8722",
+    "pastu_taip": "2580",
+    "viso_taip": "11302",
+    "balsadezeje_ne": "0",
+    "pastu_ne": "0",
+    "viso_ne": "0",
+    "tipas": "V",
+    "proc_taip": "0.79",
+    "proc_ne": "0"
+  },
+  {
+    "id": "2414885",
+    "balsadezeje_taip": "332082",
+    "pastu_taip": "114637",
+    "viso_taip": "446719",
+    "balsadezeje_ne": "0",
+    "pastu_ne": "0",
+    "viso_ne": "0",
+    "tipas": "V",
+    "proc_taip": "31.31",
+    "proc_ne": "0"
+  },
+  {
+    "id": "2414965",
+    "balsadezeje_taip": "7358",
+    "pastu_taip": "1847",
+    "viso_taip": "9205",
+    "balsadezeje_ne": "0",
+    "pastu_ne": "0",
+    "viso_ne": "0",
+    "tipas": "V",
+    "proc_taip": "0.65",
+    "proc_ne": "0"
+  },
+  {
+    "id": "2414945",
+    "balsadezeje_taip": "55412",
+    "pastu_taip": "11545",
+    "viso_taip": "66957",
+    "balsadezeje_ne": "0",
+    "pastu_ne": "0",
+    "viso_ne": "0",
+    "tipas": "V",
+    "proc_taip": "4.69",
+    "proc_ne": "0"
+  },
+  {
+    "id": "2414887",
+    "balsadezeje_taip": "225117",
+    "pastu_taip": "54296",
+    "viso_taip": "279413",
+    "balsadezeje_ne": "0",
+    "pastu_ne": "0",
+    "viso_ne": "0",
+    "tipas": "V",
+    "proc_taip": "19.58",
+    "proc_ne": "0"
+  },
+  {
+    "id": "2415005",
+    "balsadezeje_taip": "46812",
+    "pastu_taip": "9664",
+    "viso_taip": "56476",
+    "balsadezeje_ne": "0",
+    "pastu_ne": "0",
+    "viso_ne": "0",
+    "tipas": "V",
+    "proc_taip": "3.96",
+    "proc_ne": "0"
+  }
+]
+}

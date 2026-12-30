@@ -332,7 +332,27 @@ pre-2005 records' field names:
   list: `tarybosNarys` for a council (2007, 2011, 2015), `daugiamandate` for
   the Seimas and the EP (2000–2014).
 
-The 2016-on elections have no results tree, so no votes.
+### Votes on the 2016–2025 pages
+
+`build-results` writes a *votes-only* results file for the eighteen elections
+from 2016 on that are not council generals: `"votesOnly": true`, an empty
+`elected` map, and `details.votes` by VRK's `rkndId`. The parser joins it into
+`kandidatavimas` beside `isrinktas`, which it never touches:
+
+- `pirmumoBalsai` + `pirmumoBalsuSaltinis` — preference votes on a Seimas or EP
+  list. The page's "Reitingo balai" are points and are not kept; the
+  post-election place stays where the candidate's card has it.
+- `sarasoBalsai` + `sarasoRezultatuSaltinis` — the list's own votes in the
+  country.
+- `vienmandatesBalsai`, `vienmandatesBalsai2` — the two rounds of a
+  constituency, a mayoral or a presidential race, shaped as above. `procentai`
+  is the share of valid ballots: as printed, or computed where VRK prints only
+  the share of voters (2016 to spring 2019).
+
+A race in which no precinct reported (Jonava, 2025) gives no votes rather than
+zeros. In four first-round constituencies of 2016 (30, 37, 43 and 48) the
+candidates' votes are 1 to 21 off the valid ballots; VRK's own pages print both
+figures, and both are kept as printed.
 
 ### Elected status on the 2016–2025 pages (derived from `profilis.pastaba`)
 

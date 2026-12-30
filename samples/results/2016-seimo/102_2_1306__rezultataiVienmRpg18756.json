@@ -1,0 +1,163 @@
+{
+"header": {
+  "resource": "rezultataiVienmRpg18756",
+  "date": "2016-10-31 15:28:12+0200",
+  "hash": "-1337532533"
+},
+"data": {
+  "balsai": [
+    {
+      "kandidatas": "ŽYGIMANTAS PAVILIONIS",
+      "rorg_id": "26086",
+      "iskelusi_partija": "Tėvynės sąjunga - Lietuvos krikščionys demokratai",
+      "rknd_id": "1104062",
+      "balsadezese": "7254",
+      "pastu": "6534",
+      "is_viso": "13788",
+      "proc_nuo_gal_biul": "67.96",
+      "proc_nuo_dal_rinkeju": "65.97"
+    },
+    {
+      "kandidatas": "VIRGILIJUS ALEKNA",
+      "rorg_id": "26084",
+      "iskelusi_partija": "Lietuvos Respublikos liberalų sąjūdis",
+      "rknd_id": "1103498",
+      "balsadezese": "3599",
+      "pastu": "2902",
+      "is_viso": "6501",
+      "proc_nuo_gal_biul": "32.04",
+      "proc_nuo_dal_rinkeju": "31.1"
+    },
+    {
+      "kandidatas": "Iš viso: ",
+      "balsadezese": "10853",
+      "pastu": "9436",
+      "is_viso": "20289",
+      "proc_nuo_gal_biul": "100",
+      "proc_nuo_dal_rinkeju": "97.07"
+    }
+  ],
+  "biuleteniai": [
+    {
+      "viso_rinkeju": "4706",
+      "viso_dalyvavo": "1635",
+      "viso_dalyvavo_proc": "34.74",
+      "negaliojanciu": "63",
+      "negaliojanciu_proc": "3.85",
+      "galiojanciu": "1572",
+      "galiojanciu_proc": "96.15",
+      "rt_id": "1306",
+      "rpg_id": "18756",
+      "rpl_id": "629922"
+    },
+    {
+      "viso_rinkeju": "1929",
+      "viso_dalyvavo": "932",
+      "viso_dalyvavo_proc": "48.32",
+      "negaliojanciu": "43",
+      "negaliojanciu_proc": "4.61",
+      "galiojanciu": "889",
+      "galiojanciu_proc": "95.39",
+      "rt_id": "1306",
+      "rpg_id": "18756",
+      "rpl_id": "628354"
+    },
+    {
+      "viso_rinkeju": "1464",
+      "viso_dalyvavo": "689",
+      "viso_dalyvavo_proc": "47.06",
+      "negaliojanciu": "21",
+      "negaliojanciu_proc": "3.05",
+      "galiojanciu": "668",
+      "galiojanciu_proc": "96.95",
+      "rt_id": "1306",
+      "rpg_id": "18756",
+      "rpl_id": "625998"
+    },
+    {
+      "viso_rinkeju": "3446",
+      "viso_dalyvavo": "1611",
+      "viso_dalyvavo_proc": "46.75",
+      "negaliojanciu": "89",
+      "negaliojanciu_proc": "5.52",
+      "galiojanciu": "1522",
+      "galiojanciu_proc": "94.48",
+      "rt_id": "1306",
+      "rpg_id": "18756",
+      "rpl_id": "628356"
+    },
+    {
+      "viso_rinkeju": "2292",
+      "viso_dalyvavo": "906",
+      "viso_dalyvavo_proc": "39.53",
+      "negaliojanciu": "41",
+      "negaliojanciu_proc": "4.53",
+      "galiojanciu": "865",
+      "galiojanciu_proc": "95.47",
+      "rt_id": "1306",
+      "rpg_id": "18756",
+      "rpl_id": "628358"
+    },
+    {
+      "viso_rinkeju": "2405",
+      "viso_dalyvavo": "995",
+      "viso_dalyvavo_proc": "41.37",
+      "negaliojanciu": "55",
+      "negaliojanciu_proc": "5.53",
+      "galiojanciu": "940",
+      "galiojanciu_proc": "94.47",
+      "rt_id": "1306",
+      "rpg_id": "18756",
+      "rpl_id": "628360"
+    },
+    {
+      "viso_rinkeju": "2945",
+      "viso_dalyvavo": "937",
+      "viso_dalyvavo_proc": "31.82",
+      "negaliojanciu": "94",
+      "negaliojanciu_proc": "10.03",
+      "galiojanciu": "843",
+      "galiojanciu_proc": "89.97",
+      "rt_id": "1306",
+      "rpg_id": "18756",
+      "rpl_id": "628362"
+    },
+    {
+      "viso_rinkeju": "3341",
+      "viso_dalyvavo": "1100",
+      "viso_dalyvavo_proc": "32.92",
+      "negaliojanciu": "43",
+      "negaliojanciu_proc": "3.91",
+      "galiojanciu": "1057",
+      "galiojanciu_proc": "96.09",
+      "rt_id": "1306",
+      "rpg_id": "18756",
+      "rpl_id": "628364"
+    },
+    {
+      "viso_rinkeju": "19401",
+      "viso_dalyvavo": "12096",
+      "viso_dalyvavo_proc": "62.35",
+      "negaliojanciu": "163",
+      "negaliojanciu_proc": "1.35",
+      "galiojanciu": "11933",
+      "galiojanciu_proc": "98.65",
+      "rt_id": "1306",
+      "rpg_id": "18756",
+      "rpl_id": "18770",
+      "db_uzsienis": "1"
+    },
+    {
+      "viso_rinkeju": "41929",
+      "viso_dalyvavo": "20901",
+      "viso_dalyvavo_proc": "49.85",
+      "negaliojanciu": "612",
+      "negaliojanciu_proc": "2.93",
+      "galiojanciu": "20289",
+      "galiojanciu_proc": "97.07",
+      "rt_id": "1306",
+      "rpg_id": "18756"
+    }
+  ]
+}
+}

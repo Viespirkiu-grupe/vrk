@@ -48,6 +48,7 @@ if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
 from scraper import cli  # noqa: E402
+from scraper.shared.election_results import VOTES_ONLY_ELECTIONS, build_votes_only_results  # noqa: E402
 
 #: alias in cli.py -> the election module it was imported from.
 ALIAS_MODULE: dict[str, str] = {}
@@ -190,6 +191,11 @@ class DispatchBindings(unittest.TestCase):
         by_function = {getattr(cli, alias): alias for alias in ALIAS_MODULE if hasattr(cli, alias)}
         for election_id, builder in cli._RESULTS_BUILDERS.items():
             with self.subTest(election_id):
+                if election_id in VOTES_ONLY_ELECTIONS:
+                    # One shared builder, bound to the election's id.
+                    self.assertIs(builder.func, build_votes_only_results)
+                    self.assertEqual(builder.args, (election_id,))
+                    continue
                 self.assertEqual(ALIAS_MODULE[by_function[builder]], ID_MODULE[election_id])
         self.assertEqual(
             sorted(cli._RESULTS_BUILDERS), sorted(cli.RESULTS_ELECTION_IDS), "the list and the dict disagree"
@@ -220,7 +226,8 @@ class ElectionIdLists(unittest.TestCase):
             for election_id, module in ID_MODULE.items()
             if (REPO_ROOT / "scraper" / "elections" / module / "results.py").exists()
         }
-        self.assertEqual(set(with_results), set(cli.RESULTS_ELECTION_IDS))
+        self.assertFalse(set(with_results) & set(VOTES_ONLY_ELECTIONS))
+        self.assertEqual(set(with_results) | set(VOTES_ONLY_ELECTIONS), set(cli.RESULTS_ELECTION_IDS))
         self.assertEqual(
             len(cli.RESULTS_ELECTION_IDS), len(set(cli.RESULTS_ELECTION_IDS)), "duplicate id"
         )

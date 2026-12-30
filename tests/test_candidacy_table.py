@@ -122,8 +122,7 @@ class ModernRecord(unittest.TestCase):
         self.assertIsNone(row["constituency_number"])
         self.assertEqual(row["list_name"], "Sąrašas A")
         self.assertEqual(row["list_position"], 7)
-        # The 2016 record publishes no votes; the ranking pair is its only
-        # preference signal (issue #133).
+        # No vote block on this record, so nothing is guessed from the ranking.
         self.assertIsNone(row["preference_votes"])
         self.assertIsNone(row["votes_source"])
         self.assertIsNone(row["list_movement"])
@@ -336,15 +335,15 @@ class KnownZeros(unittest.TestCase):
         )
 
     def test_the_vote_columns_say_parser_gap_where_the_results_exist_and_are_not_read(self):
-        # Issue #133: the 2016-2025 results are on vrk.lt; the corpus does
+        # The 2019 and 2023 councils' results are on vrk.lt; the corpus does
         # not read them. That is not an upstream absence and must not be
         # filed as one.
-        seimas_2020 = {"id": "2020-seimo", "kind": "seimo", "date": "2020-10-11"}
+        councils = {"id": "2019-kovo-3-savivaldybiu-tarybu", "kind": "savivaldybiu", "date": "2019-03-03"}
         for column in table.VOTE_COLUMNS:
             with self.subTest(column):
-                known = table._known_zero_note(column, seimas_2020)
+                known = table._known_zero_note(column, councils)
                 self.assertEqual(known.status, "parser-gap")
-                self.assertIn("VOTES_JOINED", known.note)
+                self.assertIn("VOTES_NOT_JOINED", known.note)
         # A joined election: what is structurally absent stays upstream-absent.
         by_election = {"id": "2015-kovo-1-seimo-zirmunai", "kind": "seimo", "date": "2015-03-01"}
         self.assertEqual(table._known_zero_note("preference_votes", by_election).status, "upstream-absent")
@@ -530,6 +529,13 @@ class VotesMissing(unittest.TestCase):
             with self.subTest(code):
                 self.assertEqual(reason, code)
                 self.assertIn(code, table.VOTES_MISSING_REASONS)
+
+    def test_an_election_the_seimas_cancelled_did_not_take_place(self):
+        row = dict.fromkeys(("preference_votes", "constituency_votes", "list_votes", "list_name", "post_election_position"))
+        row["election_id"] = "2025-kovo-16-meru"
+        record = {"candidateNote": "išbraukta - Seimo nutarimu", "kandidatavimas": {"isrinktas": False}}
+        self.assertEqual(table.votes_missing(row, record), "rinkimai-neivyko")
+        self.assertIn("rinkimai-neivyko", table.VOTES_MISSING_REASONS)
 
     def test_votes_nobody_read_have_no_reason(self):
         self.assertIsNone(self._reason("2020-seimo"))

@@ -1,0 +1,60 @@
+{
+"header": {
+  "resource": "rezultataiVienmVrt",
+  "date": "2017-09-27 16:25:32+0300",
+  "hash": "830001338"
+},
+"data": {
+  "bendraInfo": {
+    "apygardu_viso": "1",
+    "apylinkiu_viso": "37",
+    "apygardu_sk_pateike": "1",
+    "apylinkiu_sk_pateike": "37",
+    "viso_rinkeju": "48819",
+    "viso_dalyvavo": "9215",
+    "viso_dalyvavo_proc": "18.88",
+    "negaliojanciu": "124",
+    "negaliojanciu_proc": "1.35",
+    "galiojanciu": "9091",
+    "galiojanciu_proc": "98.65"
+  },
+  "isrinkti": [
+    {
+      "kandidatas": "IRENA LUNSKIENĖ",
+      "apygarda": "25. Marijampolės",
+      "iskele": "Lietuvos socialdemokratų partija",
+      "rknd_id": "2399781",
+      "rpg_id": "19410",
+      "rpg_numeris": "25"
+    }
+  ],
+  "biuleteniai": [
+    {
+      "apylinkiu_sk": "37",
+      "apylinkiu_pateike_sk": "37",
+      "viso_rinkeju": "48819",
+      "viso_dalyvavo": "9215",
+      "viso_dalyvavo_proc": "18.88",
+      "negaliojanciu": "124",
+      "negaliojanciu_proc": "1.35",
+      "galiojanciu": "9091",
+      "galiojanciu_proc": "98.65",
+      "rt_id": "1424",
+      "rpg_id": "19410"
+    },
+    {
+      "apygarda": "Iš viso:",
+      "apylinkiu_sk": "37",
+      "apylinkiu_pateike_sk": "37",
+      "viso_rinkeju": "48819",
+      "viso_dalyvavo": "9215",
+      "viso_dalyvavo_proc": "18.88",
+      "negaliojanciu": "124",
+      "negaliojanciu_proc": "1.35",
+      "galiojanciu": "9091",
+      "galiojanciu_proc": "98.65",
+      "rt_id": "1424"
+    }
+  ]
+}
+}

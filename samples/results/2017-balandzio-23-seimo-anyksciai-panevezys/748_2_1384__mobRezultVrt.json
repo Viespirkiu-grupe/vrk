@@ -1,0 +1,27 @@
+{
+"header": {
+  "resource": "mobRezultVrt",
+  "date": "2017-05-10 16:35:08+0300",
+  "hash": "2137252470"
+},
+"data": [
+  {
+    "rpg_id": "19090",
+    "id": "1106670",
+    "balsadezeje_taip": "1902",
+    "pastu_taip": "713",
+    "viso_taip": "2615",
+    "proc_taip": "33.74",
+    "tipas": "V"
+  },
+  {
+    "rpg_id": "19090",
+    "id": "1106688",
+    "balsadezeje_taip": "3507",
+    "pastu_taip": "1470",
+    "viso_taip": "4977",
+    "proc_taip": "64.21",
+    "tipas": "V"
+  }
+]
+}

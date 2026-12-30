@@ -1,0 +1,143 @@
+{
+"header": {
+  "resource": "rezultataiVienmVrt",
+  "date": "2019-09-13 15:25:37+0300",
+  "hash": "2048432150"
+},
+"data": {
+  "bendraInfo": {
+    "apygardu_viso": "3",
+    "apylinkiu_viso": "105",
+    "apygardu_sk_pateike": "3",
+    "apylinkiu_sk_pateike": "105",
+    "viso_rinkeju": "110415",
+    "viso_dalyvavo": "22027",
+    "viso_dalyvavo_proc": "19.95",
+    "ar_dalyvavo_puse": "N",
+    "negaliojanciu": "244",
+    "negaliojanciu_proc": "1.11",
+    "galiojanciu": "21783",
+    "galiojanciu_proc": "98.89",
+    "pateike_rink_sudaro_proc": "100"
+  },
+  "isrinkti": [],
+  "dalyvausPakartotiniame": [
+    {
+      "kandidatas": "Rūta JANUTIENĖ",
+      "apygarda": "46. Žiemgalos",
+      "iskele": "Lietuvos centro partija, Lietuvos valstiečių ir žaliųjų sąjunga",
+      "is_viso": "3161",
+      "proc_nuo_gal_biul": "35.26",
+      "rknd_id": "2415627",
+      "rpg_id": "20414"
+    },
+    {
+      "kandidatas": "Liudas JONAITIS",
+      "apygarda": "46. Žiemgalos",
+      "iskele": "Lietuvos socialdemokratų partija",
+      "is_viso": "2950",
+      "proc_nuo_gal_biul": "32.9",
+      "rknd_id": "2415632",
+      "rpg_id": "20414"
+    },
+    {
+      "kandidatas": "Kristupas Augustas KRIVICKAS",
+      "apygarda": "31. Gargždų",
+      "iskele": "Lietuvos centro partija",
+      "is_viso": "1123",
+      "proc_nuo_gal_biul": "16.33",
+      "rknd_id": "2415628",
+      "rpg_id": "20654"
+    },
+    {
+      "kandidatas": "Paulė KUZMICKIENĖ",
+      "apygarda": "4. Žirmūnų",
+      "iskele": "Tėvynės sąjunga-Lietuvos krikščionys demokratai",
+      "is_viso": "2054",
+      "proc_nuo_gal_biul": "34.57",
+      "rknd_id": "2415642",
+      "rpg_id": "20620"
+    },
+    {
+      "kandidatas": "Gintautas PALUCKAS",
+      "apygarda": "4. Žirmūnų",
+      "iskele": "Lietuvos socialdemokratų partija",
+      "is_viso": "1570",
+      "proc_nuo_gal_biul": "26.42",
+      "rknd_id": "2415631",
+      "rpg_id": "20620"
+    },
+    {
+      "kandidatas": "Rasa PETRAUSKIENĖ",
+      "apygarda": "31. Gargždų",
+      "iskele": "Tėvynės sąjunga-Lietuvos krikščionys demokratai",
+      "is_viso": "1158",
+      "proc_nuo_gal_biul": "16.84",
+      "rknd_id": "2415641",
+      "rpg_id": "20654"
+    }
+  ],
+  "biuleteniai": [
+    {
+      "apygarda_en": "4. Žirmūnų",
+      "apylinkiu_sk": "16",
+      "apylinkiu_pateike_sk": "16",
+      "viso_rinkeju": "35127",
+      "viso_dalyvavo": "5987",
+      "viso_dalyvavo_proc": "17.04",
+      "negaliojanciu": "45",
+      "negaliojanciu_proc": "0.75",
+      "galiojanciu": "5942",
+      "galiojanciu_proc": "99.25",
+      "rt_id": "1710",
+      "rpg_id": "20620",
+      "db_proc_rikiavimui": "5942",
+      "db_numeris_rikiavimui": "4"
+    },
+    {
+      "apygarda_en": "31. Gargždų",
+      "apylinkiu_sk": "29",
+      "apylinkiu_pateike_sk": "29",
+      "viso_rinkeju": "39176",
+      "viso_dalyvavo": "6948",
+      "viso_dalyvavo_proc": "17.74",
+      "negaliojanciu": "73",
+      "negaliojanciu_proc": "1.05",
+      "galiojanciu": "6875",
+      "galiojanciu_proc": "98.95",
+      "rt_id": "1710",
+      "rpg_id": "20654",
+      "db_proc_rikiavimui": "6875",
+      "db_numeris_rikiavimui": "31"
+    },
+    {
+      "apygarda_en": "46. Žiemgalos",
+      "apylinkiu_sk": "60",
+      "apylinkiu_pateike_sk": "60",
+      "viso_rinkeju": "36112",
+      "viso_dalyvavo": "9092",
+      "viso_dalyvavo_proc": "25.18",
+      "negaliojanciu": "126",
+      "negaliojanciu_proc": "1.39",
+      "galiojanciu": "8966",
+      "galiojanciu_proc": "98.61",
+      "rt_id": "1710",
+      "rpg_id": "20414",
+      "db_proc_rikiavimui": "8966",
+      "db_numeris_rikiavimui": "46"
+    },
+    {
+      "apylinkiu_sk": "105",
+      "apylinkiu_pateike_sk": "105",
+      "viso_rinkeju": "110415",
+      "viso_dalyvavo": "22027",
+      "viso_dalyvavo_proc": "19.95",
+      "negaliojanciu": "244",
+      "negaliojanciu_proc": "1.11",
+      "galiojanciu": "21783",
+      "galiojanciu_proc": "98.89",
+      "db_proc_rikiavimui": "21783"
+    }
+  ]
+}
+}

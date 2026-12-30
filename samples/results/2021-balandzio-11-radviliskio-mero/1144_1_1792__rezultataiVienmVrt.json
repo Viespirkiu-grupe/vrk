@@ -1,0 +1,82 @@
+{
+"header": {
+  "resource": "rezultataiVienmVrt",
+  "date": "2021-04-15 13:45:47+0300",
+  "hash": "859294629"
+},
+"data": {
+  "bendraInfo": {
+    "apygardu_viso": "1",
+    "apylinkiu_viso": "28",
+    "apygardu_sk_pateike": "1",
+    "apylinkiu_sk_pateike": "28",
+    "viso_rinkeju": "30877",
+    "viso_rinkeju_d": "0",
+    "viso_dalyvavo": "10881",
+    "viso_dalyvavo_proc": "35.24",
+    "negaliojanciu": "85",
+    "negaliojanciu_proc": "0.78",
+    "galiojanciu": "10796",
+    "galiojanciu_proc": "99.22",
+    "viso_dalyvavo_d": "0",
+    "viso_dalyvavo_proc_d": "0",
+    "negaliojanciu_d": "0",
+    "negaliojanciu_proc_d": "0",
+    "galiojanciu_d": "0",
+    "galiojanciu_proc_d": "0",
+    "ar_rodyti_daugiamand": "N"
+  },
+  "isrinkti": [],
+  "dalyvausPakartotiniame": [
+    {
+      "kandidatas": "Jolanta MARGAITIENĖ",
+      "apygarda": "37. Radviliškio rajono",
+      "iskele": "Tėvynės sąjunga – Lietuvos krikščionys demokratai",
+      "is_viso": "3336",
+      "proc_nuo_gal_biul": "30.9",
+      "rknd_id": "2420391",
+      "rpg_id": "21078"
+    },
+    {
+      "kandidatas": "Vytautas SIMELIS",
+      "apygarda": "37. Radviliškio rajono",
+      "iskele": "Lietuvos žaliųjų partija",
+      "is_viso": "2426",
+      "proc_nuo_gal_biul": "22.47",
+      "rknd_id": "2420390",
+      "rpg_id": "21078"
+    }
+  ],
+  "biuleteniai": [
+    {
+      "apygarda_en": "37. Radviliškio rajono",
+      "apylinkiu_sk": "28",
+      "apylinkiu_pateike_sk": "28",
+      "viso_rinkeju": "30877",
+      "viso_dalyvavo": "10881",
+      "viso_dalyvavo_proc": "35.24",
+      "negaliojanciu": "85",
+      "negaliojanciu_proc": "0.78",
+      "galiojanciu": "10796",
+      "galiojanciu_proc": "99.22",
+      "rt_id": "1792",
+      "rpg_id": "21078",
+      "db_proc_rikiavimui": "10796",
+      "db_numeris_rikiavimui": "37",
+      "ar_uzsienio": "N"
+    },
+    {
+      "apylinkiu_sk": "28",
+      "apylinkiu_pateike_sk": "28",
+      "viso_rinkeju": "30877",
+      "viso_dalyvavo": "10881",
+      "viso_dalyvavo_proc": "35.24",
+      "negaliojanciu": "85",
+      "negaliojanciu_proc": "0.78",
+      "galiojanciu": "10796",
+      "galiojanciu_proc": "99.22",
+      "db_proc_rikiavimui": "10796"
+    }
+  ]
+}
+}

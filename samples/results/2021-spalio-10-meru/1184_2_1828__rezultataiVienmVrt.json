@@ -1,0 +1,98 @@
+{
+"header": {
+  "resource": "rezultataiVienmVrt",
+  "date": "2021-10-28 11:25:30+0300",
+  "hash": "985959778"
+},
+"data": {
+  "bendraInfo": {
+    "apygardu_viso": "2",
+    "apylinkiu_viso": "67",
+    "apygardu_sk_pateike": "2",
+    "apylinkiu_sk_pateike": "67",
+    "viso_rinkeju": "51780",
+    "viso_rinkeju_d": "0",
+    "viso_dalyvavo": "18147",
+    "viso_dalyvavo_proc": "35.05",
+    "negaliojanciu": "260",
+    "negaliojanciu_proc": "1.43",
+    "galiojanciu": "17887",
+    "galiojanciu_proc": "98.57",
+    "viso_dalyvavo_d": "0",
+    "viso_dalyvavo_proc_d": "0",
+    "negaliojanciu_d": "0",
+    "negaliojanciu_proc_d": "0",
+    "galiojanciu_d": "0",
+    "galiojanciu_proc_d": "0",
+    "ar_rodyti_daugiamand": "N"
+  },
+  "isrinkti": [
+    {
+      "kandidatas": "Ildefonsas PETKEVIČIUS",
+      "apygarda": "18. Kelmės rajono",
+      "iskele": "Išsikėlė pats",
+      "rknd_id": "2420413",
+      "rpg_id": "21404",
+      "rpg_numeris": "18",
+      "ar_uzsienio": "N"
+    },
+    {
+      "kandidatas": "Andrius ŠATEVIČIUS",
+      "apygarda": "52. Trakų rajono",
+      "iskele": "Lietuvos Respublikos liberalų sąjūdis",
+      "rknd_id": "2420412",
+      "rpg_id": "21434",
+      "rpg_numeris": "52",
+      "ar_uzsienio": "N"
+    }
+  ],
+  "biuleteniai": [
+    {
+      "apygarda_en": "18. Kelmės rajono",
+      "apylinkiu_sk": "40",
+      "apylinkiu_pateike_sk": "40",
+      "viso_rinkeju": "23770",
+      "viso_dalyvavo": "7006",
+      "viso_dalyvavo_proc": "29.47",
+      "negaliojanciu": "67",
+      "negaliojanciu_proc": "0.96",
+      "galiojanciu": "6939",
+      "galiojanciu_proc": "99.04",
+      "rt_id": "1828",
+      "rpg_id": "21404",
+      "db_proc_rikiavimui": "6939",
+      "db_numeris_rikiavimui": "18",
+      "ar_uzsienio": "N"
+    },
+    {
+      "apygarda_en": "52. Trakų rajono",
+      "apylinkiu_sk": "27",
+      "apylinkiu_pateike_sk": "27",
+      "viso_rinkeju": "28010",
+      "viso_dalyvavo": "11141",
+      "viso_dalyvavo_proc": "39.78",
+      "negaliojanciu": "193",
+      "negaliojanciu_proc": "1.73",
+      "galiojanciu": "10948",
+      "galiojanciu_proc": "98.27",
+      "rt_id": "1828",
+      "rpg_id": "21434",
+      "db_proc_rikiavimui": "10948",
+      "db_numeris_rikiavimui": "52",
+      "ar_uzsienio": "N"
+    },
+    {
+      "apylinkiu_sk": "67",
+      "apylinkiu_pateike_sk": "67",
+      "viso_rinkeju": "51780",
+      "viso_dalyvavo": "18147",
+      "viso_dalyvavo_proc": "35.05",
+      "negaliojanciu": "260",
+      "negaliojanciu_proc": "1.43",
+      "galiojanciu": "17887",
+      "galiojanciu_proc": "98.57",
+      "db_proc_rikiavimui": "17887"
+    }
+  ]
+}
+}

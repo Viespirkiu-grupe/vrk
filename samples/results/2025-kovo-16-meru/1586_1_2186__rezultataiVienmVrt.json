@@ -1,0 +1,98 @@
+{
+"header": {
+  "resource": "rezultataiVienmVrt",
+  "date": "2025-03-20 11:38:59+0200",
+  "hash": "1956036383"
+},
+"data": {
+  "bendraInfo": {
+    "apygardu_viso": "3",
+    "apylinkiu_viso": "90",
+    "apygardu_sk_pateike": "2",
+    "apylinkiu_sk_pateike": "64",
+    "viso_rinkeju": "90434",
+    "viso_rinkeju_d": "0",
+    "viso_dalyvavo": "27203",
+    "viso_dalyvavo_proc": "30.08",
+    "negaliojanciu": "217",
+    "negaliojanciu_proc": "0.8",
+    "galiojanciu": "26986",
+    "galiojanciu_proc": "99.2",
+    "viso_dalyvavo_d": "0",
+    "viso_dalyvavo_proc_d": "0",
+    "negaliojanciu_d": "0",
+    "negaliojanciu_proc_d": "0",
+    "galiojanciu_d": "0",
+    "galiojanciu_proc_d": "0",
+    "ar_rodyti_daugiamand": "N"
+  },
+  "isrinkti": [],
+  "dalyvausPakartotiniame": [],
+  "biuleteniai": [
+    {
+      "apygarda_en": "10. Jonavos rajono",
+      "apylinkiu_sk": "26",
+      "apylinkiu_pateike_sk": "0",
+      "viso_rinkeju": "0",
+      "viso_dalyvavo": "0",
+      "viso_dalyvavo_proc": "0",
+      "negaliojanciu": "0",
+      "negaliojanciu_proc": "0",
+      "galiojanciu": "0",
+      "galiojanciu_proc": "0",
+      "rt_id": "2186",
+      "rpg_id": "24484",
+      "db_proc_rikiavimui": "0",
+      "db_numeris_rikiavimui": "10",
+      "ar_uzsienio": "N"
+    },
+    {
+      "apygarda_en": "11. Joniškis district",
+      "apylinkiu_sk": "36",
+      "apylinkiu_pateike_sk": "36",
+      "viso_rinkeju": "17772",
+      "viso_dalyvavo": "7335",
+      "viso_dalyvavo_proc": "41.27",
+      "negaliojanciu": "64",
+      "negaliojanciu_proc": "0.87",
+      "galiojanciu": "7271",
+      "galiojanciu_proc": "99.13",
+      "rt_id": "2186",
+      "rpg_id": "24486",
+      "db_proc_rikiavimui": "7271",
+      "db_numeris_rikiavimui": "11",
+      "ar_uzsienio": "N"
+    },
+    {
+      "apygarda_en": "32. Panevėžys city",
+      "apylinkiu_sk": "28",
+      "apylinkiu_pateike_sk": "28",
+      "viso_rinkeju": "72662",
+      "viso_dalyvavo": "19868",
+      "viso_dalyvavo_proc": "27.34",
+      "negaliojanciu": "153",
+      "negaliojanciu_proc": "0.77",
+      "galiojanciu": "19715",
+      "galiojanciu_proc": "99.23",
+      "rt_id": "2186",
+      "rpg_id": "24468",
+      "db_proc_rikiavimui": "19715",
+      "db_numeris_rikiavimui": "32",
+      "ar_uzsienio": "N"
+    },
+    {
+      "apygarda": "Iš viso",
+      "apygarda_en": "Total",
+      "apylinkiu_sk": "90",
+      "apylinkiu_pateike_sk": "64",
+      "viso_rinkeju": "90434",
+      "viso_dalyvavo": "27203",
+      "viso_dalyvavo_proc": "30.08",
+      "negaliojanciu": "217",
+      "negaliojanciu_proc": "0.8",
+      "galiojanciu": "26986",
+      "galiojanciu_proc": "99.2"
+    }
+  ]
+}
+}

@@ -29,10 +29,12 @@ from scraper.shared.http import (
     RETRY_TOTAL,
     USER_AGENT,
     ChallengePage,
+    TruncatedBody,
     build_session,
     charset_candidates,
     decode_body,
     document_charset,
+    etag_size,
     fetch_bytes,
     fetch_text,
     header_charset,
@@ -294,6 +296,67 @@ class BodyRetryTests(_BodyServerTest):
         with self.assertRaises(requests.exceptions.RequestException):
             self.fetch(url, body_attempts=2)
         self.assertEqual(_BodyHandler.attempts, 2)
+
+
+class EtagSizeTests(_BodyServerTest):
+    """A cache's 200 with part of the file and a `Content-Length` to match
+    (issue #232): only the ETag, which Apache begins with the size, tells."""
+
+    BODY = b"y" * 0xA19E
+
+    def serve_parts(self, *lengths: int, etag: str) -> tuple[str, list[int]]:
+        remaining = list(lengths)
+        served: list[int] = []
+        body = self.BODY
+
+        class Handler(BaseHTTPRequestHandler):
+            def do_GET(self):  # noqa: N802
+                length = remaining.pop(0) if remaining else len(body)
+                served.append(length)
+                self.send_response(200)
+                self.send_header("Content-Type", "text/html; charset=utf-8")
+                self.send_header("Content-Length", str(length))
+                self.send_header("ETag", etag)
+                self.end_headers()
+                self.wfile.write(body[:length])
+
+            def log_message(self, *args):
+                pass
+
+        self.serve(b"")  # the session, the pacing reset and the short backoff
+        server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        self.addCleanup(server.shutdown)
+        return f"http://127.0.0.1:{server.server_address[1]}/x.json", served
+
+    def test_a_short_body_is_read_again(self):
+        url, served = self.serve_parts(30000, etag='W/"a19e-62602a166ea94"')
+        self.assertEqual(self.fetch(url), self.BODY.decode())
+        self.assertEqual(served, [30000, 0xA19E])
+
+    def test_a_body_that_stays_short_raises(self):
+        url, served = self.serve_parts(30000, 30000, 30000, etag='"a19e-62602a166ea94"')
+        with self.assertRaisesRegex(TruncatedBody, "30000 of the 41374 bytes"):
+            self.fetch(url, body_attempts=2)
+        self.assertEqual(len(served), 2)
+
+    def test_an_etag_of_another_form_is_not_a_size(self):
+        url, served = self.serve_parts(30000, etag='"62602a16-a19e"')
+        self.assertEqual(len(self.fetch(url)), 30000)
+        self.assertEqual(served, [30000])
+
+    def test_the_forms_of_an_etag(self):
+        for etag, size in (
+            ('W/"a19e-62602a166ea94"', 0xA19E),
+            ('"a19e-62602a166ea94-gzip"', 0xA19E),
+            ('"62602a16-a19e"', None),
+            ('"5d8c72a5edda8d6a:0"', None),
+            ("a19e-62602a166ea94", None),
+            ("", None),
+            (None, None),
+        ):
+            with self.subTest(etag):
+                self.assertEqual(etag_size(etag), size)
 
 
 class ChallengePageTests(_BodyServerTest):

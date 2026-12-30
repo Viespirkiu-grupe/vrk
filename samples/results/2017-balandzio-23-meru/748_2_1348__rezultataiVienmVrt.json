@@ -1,0 +1,81 @@
+{
+"header": {
+  "resource": "rezultataiVienmVrt",
+  "date": "2017-05-10 16:35:38+0300",
+  "hash": "523626113"
+},
+"data": {
+  "bendraInfo": {
+    "apygardu_viso": "2",
+    "apylinkiu_viso": "60",
+    "apygardu_sk_pateike": "2",
+    "apylinkiu_sk_pateike": "60",
+    "viso_rinkeju": "63098",
+    "viso_dalyvavo": "17062",
+    "viso_dalyvavo_proc": "27.04",
+    "negaliojanciu": "145",
+    "negaliojanciu_proc": "0.85",
+    "galiojanciu": "16917",
+    "galiojanciu_proc": "99.15"
+  },
+  "isrinkti": [
+    {
+      "kandidatas": "EUGENIJUS SABUTIS",
+      "apygarda": "10. Jonavos rajono",
+      "iskele": "Lietuvos socialdemokratų partija",
+      "rknd_id": "1106692",
+      "rpg_id": "19156",
+      "rpg_numeris": "10"
+    },
+    {
+      "kandidatas": "EDGARAS PILYPAITIS",
+      "apygarda": "42. Šakių rajono",
+      "iskele": "Tėvynės sąjunga - Lietuvos krikščionys demokratai",
+      "rknd_id": "1106680",
+      "rpg_id": "19202",
+      "rpg_numeris": "42"
+    }
+  ],
+  "biuleteniai": [
+    {
+      "apylinkiu_sk": "26",
+      "apylinkiu_pateike_sk": "26",
+      "viso_rinkeju": "36679",
+      "viso_dalyvavo": "7233",
+      "viso_dalyvavo_proc": "19.72",
+      "negaliojanciu": "59",
+      "negaliojanciu_proc": "0.82",
+      "galiojanciu": "7174",
+      "galiojanciu_proc": "99.18",
+      "rt_id": "1348",
+      "rpg_id": "19156"
+    },
+    {
+      "apylinkiu_sk": "34",
+      "apylinkiu_pateike_sk": "34",
+      "viso_rinkeju": "26419",
+      "viso_dalyvavo": "9829",
+      "viso_dalyvavo_proc": "37.2",
+      "negaliojanciu": "86",
+      "negaliojanciu_proc": "0.87",
+      "galiojanciu": "9743",
+      "galiojanciu_proc": "99.13",
+      "rt_id": "1348",
+      "rpg_id": "19202"
+    },
+    {
+      "apygarda": "Iš viso:",
+      "apylinkiu_sk": "60",
+      "apylinkiu_pateike_sk": "60",
+      "viso_rinkeju": "63098",
+      "viso_dalyvavo": "17062",
+      "viso_dalyvavo_proc": "27.04",
+      "negaliojanciu": "145",
+      "negaliojanciu_proc": "0.85",
+      "galiojanciu": "16917",
+      "galiojanciu_proc": "99.15",
+      "rt_id": "1348"
+    }
+  ]
+}
+}

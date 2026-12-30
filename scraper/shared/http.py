@@ -73,6 +73,15 @@ named — got exactly one attempt: a stub promising 1,000 bytes and delivering
 10 raised ``ChunkedEncodingError`` immediately, where ``/always503`` took four
 attempts over 12 s. The body read now has its own bounded retry.
 
+**A body cut short with a clean 200 is retried too** (issue #232). VRK's cache
+has answered 200 with a consistent ``Content-Length`` and part of the file: one
+2020 results file came as 884,218 of 1,030,511 bytes, and nothing in the
+response said so. The server's ETag does: Apache writes the file's size in hex
+before its modification time (``W/"a19e-62602a166ea94"`` is 41,374 bytes). A
+body shorter than that size is read again like a dropped connection and raises
+``TruncatedBody`` when the attempts run out. An ETag of any other form says
+nothing about the size, and the check is skipped.
+
 **Pacing holds whichever entry point is used.** There was no delay anywhere
 here, and none in any of the 55 ``candidate_samples.py`` modules; the only
 throttle in the repository was a single ``sleep 0.4`` between candidates in
@@ -149,6 +158,31 @@ _XML_ENCODING = re.compile(rb"""<\?xml[^>]+encoding\s*=\s*["']([\w.:-]+)["']""",
 
 class ChallengePage(requests.exceptions.RequestException):
     """A 200 whose body is a bot check, not the page that was asked for."""
+
+
+class TruncatedBody(requests.exceptions.ConnectionError):
+    """A 200 whose body is shorter than the file its ETag describes."""
+
+
+#: Apache's ``size-mtime`` ETag, both in hex, the time in microseconds. The
+#: time's length is what tells it from nginx's ``mtime-size``, whose second
+#: field is a file size and never thirteen digits long. ``mod_deflate`` may
+#: append ``-gzip``; the size stays the unpacked file's.
+_ETAG_SIZE = re.compile(r'(?:W/)?"([0-9a-f]+)-[0-9a-f]{12,14}(?:-gzip)?"')
+
+
+def etag_size(etag: str | None) -> int | None:
+    """The full size of the file an Apache ETag describes, else None."""
+    match = _ETAG_SIZE.fullmatch((etag or "").strip())
+    return int(match.group(1), 16) if match else None
+
+
+def _check_complete(body: bytes, response: requests.Response, url: str) -> None:
+    expected = etag_size(response.headers.get("ETag"))
+    if expected is not None and len(body) < expected:
+        raise TruncatedBody(
+            f"{url}: answered 200 with {len(body)} of the {expected} bytes its ETag names"
+        )
 
 
 class DecodeFinding(NamedTuple):
@@ -450,7 +484,9 @@ def _read_body(
         try:
             response = session.get(url, timeout=timeout_seconds)
             _raise_for_status(response, url)
-            return response.content, response
+            body = response.content
+            _check_complete(body, response, url)
+            return body, response
         except (
             requests.exceptions.ChunkedEncodingError,
             requests.exceptions.ContentDecodingError,

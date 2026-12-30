@@ -1,0 +1,141 @@
+{
+"header": {
+  "resource": "mobRezultVrt",
+  "date": "2021-10-28 11:25:30+0300",
+  "hash": "838147382"
+},
+"data": [
+  {
+    "detalizacija": [
+      {
+        "rpg_id": "21404",
+        "id": "2420406",
+        "balsadezeje_taip": "1311",
+        "pastu_taip": "854",
+        "viso_taip": "2165",
+        "balsadezeje_ne": "0",
+        "pastu_ne": "0",
+        "viso_ne": "0",
+        "tipas": "V",
+        "proc_taip": "30.9",
+        "proc_galiojanciu_taip": "31.2",
+        "proc_ne": "0",
+        "proc_galiojanciu_ne": "0"
+      }
+    ],
+    "rpg_id": "21404",
+    "id": "2420406",
+    "balsadezeje_taip": "1311",
+    "pastu_taip": "854",
+    "viso_taip": "2165",
+    "viso_dalyvavo": "7006",
+    "balsadezeje_ne": "0",
+    "pastu_ne": "0",
+    "viso_ne": "0",
+    "tipas": "V",
+    "proc_taip": "30.9",
+    "proc_galiojanciu_taip": "31.2",
+    "proc_ne": "0",
+    "proc_galiojanciu_ne": "0"
+  },
+  {
+    "detalizacija": [
+      {
+        "rpg_id": "21404",
+        "id": "2420413",
+        "balsadezeje_taip": "3460",
+        "pastu_taip": "1314",
+        "viso_taip": "4774",
+        "balsadezeje_ne": "0",
+        "pastu_ne": "0",
+        "viso_ne": "0",
+        "tipas": "V",
+        "proc_taip": "68.14",
+        "proc_galiojanciu_taip": "68.8",
+        "proc_ne": "0",
+        "proc_galiojanciu_ne": "0"
+      }
+    ],
+    "rpg_id": "21404",
+    "id": "2420413",
+    "balsadezeje_taip": "3460",
+    "pastu_taip": "1314",
+    "viso_taip": "4774",
+    "viso_dalyvavo": "7006",
+    "balsadezeje_ne": "0",
+    "pastu_ne": "0",
+    "viso_ne": "0",
+    "tipas": "V",
+    "proc_taip": "68.14",
+    "proc_galiojanciu_taip": "68.8",
+    "proc_ne": "0",
+    "proc_galiojanciu_ne": "0"
+  },
+  {
+    "detalizacija": [
+      {
+        "rpg_id": "21434",
+        "id": "2420412",
+        "balsadezeje_taip": "4792",
+        "pastu_taip": "1045",
+        "viso_taip": "5837",
+        "balsadezeje_ne": "0",
+        "pastu_ne": "0",
+        "viso_ne": "0",
+        "tipas": "V",
+        "proc_taip": "52.39",
+        "proc_galiojanciu_taip": "53.32",
+        "proc_ne": "0",
+        "proc_galiojanciu_ne": "0"
+      }
+    ],
+    "rpg_id": "21434",
+    "id": "2420412",
+    "balsadezeje_taip": "4792",
+    "pastu_taip": "1045",
+    "viso_taip": "5837",
+    "viso_dalyvavo": "11141",
+    "balsadezeje_ne": "0",
+    "pastu_ne": "0",
+    "viso_ne": "0",
+    "tipas": "V",
+    "proc_taip": "52.39",
+    "proc_galiojanciu_taip": "53.32",
+    "proc_ne": "0",
+    "proc_galiojanciu_ne": "0"
+  },
+  {
+    "detalizacija": [
+      {
+        "rpg_id": "21434",
+        "id": "2420410",
+        "balsadezeje_taip": "4061",
+        "pastu_taip": "1050",
+        "viso_taip": "5111",
+        "balsadezeje_ne": "0",
+        "pastu_ne": "0",
+        "viso_ne": "0",
+        "tipas": "V",
+        "proc_taip": "45.88",
+        "proc_galiojanciu_taip": "46.68",
+        "proc_ne": "0",
+        "proc_galiojanciu_ne": "0"
+      }
+    ],
+    "rpg_id": "21434",
+    "id": "2420410",
+    "balsadezeje_taip": "4061",
+    "pastu_taip": "1050",
+    "viso_taip": "5111",
+    "viso_dalyvavo": "11141",
+    "balsadezeje_ne": "0",
+    "pastu_ne": "0",
+    "viso_ne": "0",
+    "tipas": "V",
+    "proc_taip": "45.88",
+    "proc_galiojanciu_taip": "46.68",
+    "proc_ne": "0",
+    "proc_galiojanciu_ne": "0"
+  }
+]
+}

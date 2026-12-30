@@ -1,0 +1,67 @@
+{
+"header": {
+  "resource": "rezultataiVienmVrt",
+  "date": "2023-09-21 11:39:10+0300",
+  "hash": "-2020372056"
+},
+"data": {
+  "bendraInfo": {
+    "apygardu_viso": "1",
+    "apylinkiu_viso": "60",
+    "apygardu_sk_pateike": "1",
+    "apylinkiu_sk_pateike": "60",
+    "viso_rinkeju": "31829",
+    "viso_dalyvavo": "8961",
+    "viso_dalyvavo_proc": "28.15",
+    "ar_dalyvavo_puse": "N",
+    "negaliojanciu": "147",
+    "negaliojanciu_proc": "1.64",
+    "galiojanciu": "8814",
+    "galiojanciu_proc": "98.36",
+    "pateike_rink_sudaro_proc": "100"
+  },
+  "isrinkti": [
+    {
+      "kandidatas": "Matas SKAMARAKAS",
+      "apygarda": "42. Raseinių–Kėdainių",
+      "iskele": "Lietuvos socialdemokratų partija",
+      "rknd_id": "2435265",
+      "rpg_id": "22626",
+      "rpg_numeris": "42",
+      "ar_uzsienio": "N"
+    }
+  ],
+  "biuleteniai": [
+    {
+      "apygarda_en": "42. Raseinių–Kėdainių",
+      "apylinkiu_sk": "60",
+      "apylinkiu_pateike_sk": "60",
+      "viso_rinkeju": "31829",
+      "viso_dalyvavo": "8961",
+      "viso_dalyvavo_proc": "28.15",
+      "negaliojanciu": "147",
+      "negaliojanciu_proc": "1.64",
+      "galiojanciu": "8814",
+      "galiojanciu_proc": "98.36",
+      "rt_id": "1984",
+      "rpg_id": "22626",
+      "db_proc_rikiavimui": "8814",
+      "db_numeris_rikiavimui": "42",
+      "ar_uzsienio": "N"
+    },
+    {
+      "apygarda": "Iš viso",
+      "apygarda_en": "Total",
+      "apylinkiu_sk": "60",
+      "apylinkiu_pateike_sk": "60",
+      "viso_rinkeju": "31829",
+      "viso_dalyvavo": "8961",
+      "viso_dalyvavo_proc": "28.15",
+      "negaliojanciu": "147",
+      "negaliojanciu_proc": "1.64",
+      "galiojanciu": "8814",
+      "galiojanciu_proc": "98.36"
+    }
+  ]
+}
+}

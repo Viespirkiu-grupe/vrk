@@ -778,52 +778,52 @@ constituency_place	1998-kovo-22-seimo-pakartotiniai	100.0	ok
 constituency_place	1998-lapkricio-15-seimo-pakartotiniai	100.0	ok	
 constituency_place	1999-kovo-21-seimo-pakartotiniai	100.0	ok	
 constituency_place	2000-kovo-19-savivaldybiu-tarybu	0.0	upstream-absent	no single-winner race on this ballot
-constituency_place	2000-seimo	55.2	ok	
+constituency_place	2000-seimo	55.2	partly-published	as the apygardos-balsai concept: the constituency block is on the 702 candidates who stood in a constituency; the other 569 of 1271 stood on the list alone and had no single-winner race
 constituency_place	2002-gruodzio-22-savivaldybiu-tarybu	0.0	upstream-absent	no single-winner race on this ballot
 constituency_place	2002-prezidento	0.0	upstream-absent	the presidential results pages print votes and shares, never a place
 constituency_place	2003-birzelio-15-seimo-nauji	100.0	ok	
 constituency_place	2004-ep	0.0	upstream-absent	no single-winner race on this ballot
 constituency_place	2004-prezidento	0.0	upstream-absent	the presidential results pages print votes and shares, never a place
-constituency_place	2004-seimo	48.1	ok	
+constituency_place	2004-seimo	48.1	partly-published	as the apygardos-balsai concept: the constituency block is on the 602 candidates who stood in a constituency; the other 649 of 1251 stood on the list alone and had no single-winner race
 constituency_place	2005-lapkricio-20-seimo-kedainiai	100.0	ok	
 constituency_place	2007-spalio-7-seimo-dzukija	100.0	ok	
 constituency_place	2007-vasario-25-savivaldybiu	0.0	upstream-absent	no single-winner race on this ballot
-constituency_place	2008-seimo	49.3	ok	
+constituency_place	2008-seimo	49.3	partly-published	as the apygardos-balsai concept: the constituency block is on the 790 candidates who stood in a constituency; the other 813 of 1603 stood on the list alone and had no single-winner race
 constituency_place	2009-ep	0.0	upstream-absent	no single-winner race on this ballot
 constituency_place	2009-lapkricio-15-seimo-silale-silute-vilnius-salcininkai	100.0	ok	
 constituency_place	2009-prezidento	100.0	ok	
 constituency_place	2011-vasario-13-seimo-marijampole	100.0	ok	
 constituency_place	2011-vasario-27-savivaldybiu	0.0	upstream-absent	the self-nominated individuals competed with the lists, not with one another, so they have no place
-constituency_place	2012-seimo	50.8	ok	
+constituency_place	2012-seimo	50.8	partly-published	as the apygardos-balsai concept: the constituency block is on the 978 candidates who stood in a constituency; the other 949 of 1927 stood on the list alone and had no single-winner race
 constituency_place	2013-kovo-3-seimo-birzai-zarasai-ukmerge	100.0	ok	
 constituency_place	2014-ep	0.0	upstream-absent	no single-winner race on this ballot
 constituency_place	2014-prezidento	100.0	ok	
-constituency_place	2015-birzelio-21-pakartotiniai-silutes	2.2	ok	
-constituency_place	2015-birzelio-7-pakartotiniai-sirvintos-trakai	4.6	ok	
+constituency_place	2015-birzelio-21-pakartotiniai-silutes	2.2	partly-published	as the apygardos-balsai concept: the votes are on the 8 candidates for mayor; the other 358 of 366 stood for the council alone and had no single-winner race
+constituency_place	2015-birzelio-7-pakartotiniai-sirvintos-trakai	4.6	partly-published	as the apygardos-balsai concept: the votes are on the 15 candidates for mayor; the other 312 of 327 stood for the council alone and had no single-winner race
 constituency_place	2015-birzelio-7-seimo-varena-eisiskes	100.0	ok	
-constituency_place	2015-kovo-1-savivaldybiu	2.9	ok	
+constituency_place	2015-kovo-1-savivaldybiu	2.9	partly-published	as the apygardos-balsai concept: the votes are on the 434 candidates for mayor; the other 14715 of 15149 stood for the council alone and had no single-winner race
 constituency_place	2015-kovo-1-seimo-zirmunai	100.0	ok	
 constituency_place	2015-lapkricio-8-telsiu-mero	100.0	ok	
-constituency_place	2016-seimo	0.0	parser-gap	no vote figures are joined for this election: VRK publishes its results on pages the corpus does not read (issue #133; VOTES_JOINED lists those that carry them)
-constituency_place	2017-balandzio-23-meru	0.0	parser-gap	no vote figures are joined for this election: VRK publishes its results on pages the corpus does not read (issue #133; VOTES_JOINED lists those that carry them)
-constituency_place	2017-balandzio-23-seimo-anyksciai-panevezys	0.0	parser-gap	no vote figures are joined for this election: VRK publishes its results on pages the corpus does not read (issue #133; VOTES_JOINED lists those that carry them)
-constituency_place	2017-rugsejo-10-marijampoles-mero	0.0	parser-gap	no vote figures are joined for this election: VRK publishes its results on pages the corpus does not read (issue #133; VOTES_JOINED lists those that carry them)
-constituency_place	2018-rugsejo-16-seimo-zanavykai	0.0	parser-gap	no vote figures are joined for this election: VRK publishes its results on pages the corpus does not read (issue #133; VOTES_JOINED lists those that carry them)
-constituency_place	2019-ep	0.0	parser-gap	no vote figures are joined for this election: VRK publishes its results on pages the corpus does not read (issue #133; VOTES_JOINED lists those that carry them)
-constituency_place	2019-kovo-3-savivaldybiu-tarybu	0.0	parser-gap	no vote figures are joined for this election: VRK publishes its results on pages the corpus does not read (issue #133; VOTES_JOINED lists those that carry them)
-constituency_place	2019-prezidento	0.0	parser-gap	no vote figures are joined for this election: VRK publishes its results on pages the corpus does not read (issue #133; VOTES_JOINED lists those that carry them)
-constituency_place	2019-rugsejo-8-seimo	0.0	parser-gap	no vote figures are joined for this election: VRK publishes its results on pages the corpus does not read (issue #133; VOTES_JOINED lists those that carry them)
-constituency_place	2020-seimo	0.0	parser-gap	no vote figures are joined for this election: VRK publishes its results on pages the corpus does not read (issue #133; VOTES_JOINED lists those that carry them)
-constituency_place	2021-balandzio-11-radviliskio-mero	0.0	parser-gap	no vote figures are joined for this election: VRK publishes its results on pages the corpus does not read (issue #133; VOTES_JOINED lists those that carry them)
-constituency_place	2021-spalio-10-meru	0.0	parser-gap	no vote figures are joined for this election: VRK publishes its results on pages the corpus does not read (issue #133; VOTES_JOINED lists those that carry them)
-constituency_place	2023-geguzes-7-visagino-mero	0.0	parser-gap	no vote figures are joined for this election: VRK publishes its results on pages the corpus does not read (issue #133; VOTES_JOINED lists those that carry them)
-constituency_place	2023-kovo-5-savivaldybiu-tarybu-ir-meru	0.0	parser-gap	no vote figures are joined for this election: VRK publishes its results on pages the corpus does not read (issue #133; VOTES_JOINED lists those that carry them)
-constituency_place	2023-rugsejo-3-seimo-raseiniai-kedainiai	0.0	parser-gap	no vote figures are joined for this election: VRK publishes its results on pages the corpus does not read (issue #133; VOTES_JOINED lists those that carry them)
-constituency_place	2023-spalio-8-kupiskio-mero	0.0	parser-gap	no vote figures are joined for this election: VRK publishes its results on pages the corpus does not read (issue #133; VOTES_JOINED lists those that carry them)
-constituency_place	2024-ep	0.0	parser-gap	no vote figures are joined for this election: VRK publishes its results on pages the corpus does not read (issue #133; VOTES_JOINED lists those that carry them)
-constituency_place	2024-prezidento	0.0	parser-gap	no vote figures are joined for this election: VRK publishes its results on pages the corpus does not read (issue #133; VOTES_JOINED lists those that carry them)
-constituency_place	2024-seimo	0.0	parser-gap	no vote figures are joined for this election: VRK publishes its results on pages the corpus does not read (issue #133; VOTES_JOINED lists those that carry them)
-constituency_place	2025-kovo-16-meru	0.0	parser-gap	no vote figures are joined for this election: VRK publishes its results on pages the corpus does not read (issue #133; VOTES_JOINED lists those that carry them)
+constituency_place	2016-seimo	47.6	partly-published	as the apygardos-balsai concept: the constituency block is on the 673 candidates who stood in a constituency; the other 742 of 1415 stood on the list alone and had no single-winner race
+constituency_place	2017-balandzio-23-meru	100.0	ok	
+constituency_place	2017-balandzio-23-seimo-anyksciai-panevezys	100.0	ok	
+constituency_place	2017-rugsejo-10-marijampoles-mero	100.0	ok	
+constituency_place	2018-rugsejo-16-seimo-zanavykai	100.0	ok	
+constituency_place	2019-ep	0.0	upstream-absent	no single-winner race on this ballot
+constituency_place	2019-kovo-3-savivaldybiu-tarybu	0.0	parser-gap	no vote figures are joined for this election: VRK publishes its results on pages the corpus does not read (issue #232; VOTES_NOT_JOINED)
+constituency_place	2019-prezidento	100.0	ok	
+constituency_place	2019-rugsejo-8-seimo	100.0	ok	
+constituency_place	2020-seimo	43.2	partly-published	as the apygardos-balsai concept: the constituency block is on the 758 candidates who stood in a constituency; the other 996 of 1754 stood on the list alone and had no single-winner race
+constituency_place	2021-balandzio-11-radviliskio-mero	100.0	ok	
+constituency_place	2021-spalio-10-meru	100.0	ok	
+constituency_place	2023-geguzes-7-visagino-mero	100.0	ok	
+constituency_place	2023-kovo-5-savivaldybiu-tarybu-ir-meru	0.0	parser-gap	no vote figures are joined for this election: VRK publishes its results on pages the corpus does not read (issue #232; VOTES_NOT_JOINED)
+constituency_place	2023-rugsejo-3-seimo-raseiniai-kedainiai	100.0	ok	
+constituency_place	2023-spalio-8-kupiskio-mero	100.0	ok	
+constituency_place	2024-ep	0.0	upstream-absent	no single-winner race on this ballot
+constituency_place	2024-prezidento	100.0	ok	
+constituency_place	2024-seimo	40.2	partly-published	as the apygardos-balsai concept: the constituency block is on the 699 candidates who stood in a constituency; the other 1041 of 1740 stood on the list alone and had no single-winner race
+constituency_place	2025-kovo-16-meru	71.4	partly-published	the Jonava race did not take place (votes_missing: rinkimai-neivyko); the other 10 of 14 candidates have their votes
 constituency_round	1996-spalio-20-seimo	100.0	ok	
 constituency_round	1997-birzelio-29-svenciniu-tarybos-pakartotiniai	0.0	upstream-absent	no single-winner race on this ballot
 constituency_round	1997-gruodzio-21-seimo-pakartotiniai	100.0	ok	
@@ -833,52 +833,52 @@ constituency_round	1998-kovo-22-seimo-pakartotiniai	100.0	ok
 constituency_round	1998-lapkricio-15-seimo-pakartotiniai	100.0	ok	
 constituency_round	1999-kovo-21-seimo-pakartotiniai	100.0	ok	
 constituency_round	2000-kovo-19-savivaldybiu-tarybu	0.0	upstream-absent	no single-winner race on this ballot
-constituency_round	2000-seimo	55.2	ok	
+constituency_round	2000-seimo	55.2	partly-published	as the apygardos-balsai concept: the constituency block is on the 702 candidates who stood in a constituency; the other 569 of 1271 stood on the list alone and had no single-winner race
 constituency_round	2002-gruodzio-22-savivaldybiu-tarybu	0.0	upstream-absent	no single-winner race on this ballot
 constituency_round	2002-prezidento	100.0	ok	
 constituency_round	2003-birzelio-15-seimo-nauji	100.0	ok	
 constituency_round	2004-ep	0.0	upstream-absent	no single-winner race on this ballot
 constituency_round	2004-prezidento	100.0	ok	
-constituency_round	2004-seimo	48.1	ok	
+constituency_round	2004-seimo	48.1	partly-published	as the apygardos-balsai concept: the constituency block is on the 602 candidates who stood in a constituency; the other 649 of 1251 stood on the list alone and had no single-winner race
 constituency_round	2005-lapkricio-20-seimo-kedainiai	100.0	ok	
 constituency_round	2007-spalio-7-seimo-dzukija	100.0	ok	
 constituency_round	2007-vasario-25-savivaldybiu	0.0	upstream-absent	no single-winner race on this ballot
-constituency_round	2008-seimo	49.3	ok	
+constituency_round	2008-seimo	49.3	partly-published	as the apygardos-balsai concept: the constituency block is on the 790 candidates who stood in a constituency; the other 813 of 1603 stood on the list alone and had no single-winner race
 constituency_round	2009-ep	0.0	upstream-absent	no single-winner race on this ballot
 constituency_round	2009-lapkricio-15-seimo-silale-silute-vilnius-salcininkai	100.0	ok	
 constituency_round	2009-prezidento	100.0	ok	
 constituency_round	2011-vasario-13-seimo-marijampole	100.0	ok	
-constituency_round	2011-vasario-27-savivaldybiu	0.9	ok	
-constituency_round	2012-seimo	50.8	ok	
+constituency_round	2011-vasario-27-savivaldybiu	0.9	partly-published	as the apygardos-balsai concept: the votes are on the 143 self-nominated individuals who stood beside the lists; the other 16257 of 16400 stood on a list and had no single-winner race
+constituency_round	2012-seimo	50.8	partly-published	as the apygardos-balsai concept: the constituency block is on the 978 candidates who stood in a constituency; the other 949 of 1927 stood on the list alone and had no single-winner race
 constituency_round	2013-kovo-3-seimo-birzai-zarasai-ukmerge	100.0	ok	
 constituency_round	2014-ep	0.0	upstream-absent	no single-winner race on this ballot
 constituency_round	2014-prezidento	100.0	ok	
-constituency_round	2015-birzelio-21-pakartotiniai-silutes	2.2	ok	
-constituency_round	2015-birzelio-7-pakartotiniai-sirvintos-trakai	4.6	ok	
+constituency_round	2015-birzelio-21-pakartotiniai-silutes	2.2	partly-published	as the apygardos-balsai concept: the votes are on the 8 candidates for mayor; the other 358 of 366 stood for the council alone and had no single-winner race
+constituency_round	2015-birzelio-7-pakartotiniai-sirvintos-trakai	4.6	partly-published	as the apygardos-balsai concept: the votes are on the 15 candidates for mayor; the other 312 of 327 stood for the council alone and had no single-winner race
 constituency_round	2015-birzelio-7-seimo-varena-eisiskes	100.0	ok	
-constituency_round	2015-kovo-1-savivaldybiu	2.9	ok	
+constituency_round	2015-kovo-1-savivaldybiu	2.9	partly-published	as the apygardos-balsai concept: the votes are on the 434 candidates for mayor; the other 14715 of 15149 stood for the council alone and had no single-winner race
 constituency_round	2015-kovo-1-seimo-zirmunai	100.0	ok	
 constituency_round	2015-lapkricio-8-telsiu-mero	100.0	ok	
-constituency_round	2016-seimo	0.0	parser-gap	no vote figures are joined for this election: VRK publishes its results on pages the corpus does not read (issue #133; VOTES_JOINED lists those that carry them)
-constituency_round	2017-balandzio-23-meru	0.0	parser-gap	no vote figures are joined for this election: VRK publishes its results on pages the corpus does not read (issue #133; VOTES_JOINED lists those that carry them)
-constituency_round	2017-balandzio-23-seimo-anyksciai-panevezys	0.0	parser-gap	no vote figures are joined for this election: VRK publishes its results on pages the corpus does not read (issue #133; VOTES_JOINED lists those that carry them)
-constituency_round	2017-rugsejo-10-marijampoles-mero	0.0	parser-gap	no vote figures are joined for this election: VRK publishes its results on pages the corpus does not read (issue #133; VOTES_JOINED lists those that carry them)
-constituency_round	2018-rugsejo-16-seimo-zanavykai	0.0	parser-gap	no vote figures are joined for this election: VRK publishes its results on pages the corpus does not read (issue #133; VOTES_JOINED lists those that carry them)
-constituency_round	2019-ep	0.0	parser-gap	no vote figures are joined for this election: VRK publishes its results on pages the corpus does not read (issue #133; VOTES_JOINED lists those that carry them)
-constituency_round	2019-kovo-3-savivaldybiu-tarybu	0.0	parser-gap	no vote figures are joined for this election: VRK publishes its results on pages the corpus does not read (issue #133; VOTES_JOINED lists those that carry them)
-constituency_round	2019-prezidento	0.0	parser-gap	no vote figures are joined for this election: VRK publishes its results on pages the corpus does not read (issue #133; VOTES_JOINED lists those that carry them)
-constituency_round	2019-rugsejo-8-seimo	0.0	parser-gap	no vote figures are joined for this election: VRK publishes its results on pages the corpus does not read (issue #133; VOTES_JOINED lists those that carry them)
-constituency_round	2020-seimo	0.0	parser-gap	no vote figures are joined for this election: VRK publishes its results on pages the corpus does not read (issue #133; VOTES_JOINED lists those that carry them)
-constituency_round	2021-balandzio-11-radviliskio-mero	0.0	parser-gap	no vote figures are joined for this election: VRK publishes its results on pages the corpus does not read (issue #133; VOTES_JOINED lists those that carry them)
-constituency_round	2021-spalio-10-meru	0.0	parser-gap	no vote figures are joined for this election: VRK publishes its results on pages the corpus does not read (issue #133; VOTES_JOINED lists those that carry them)
-constituency_round	2023-geguzes-7-visagino-mero	0.0	parser-gap	no vote figures are joined for this election: VRK publishes its results on pages the corpus does not read (issue #133; VOTES_JOINED lists those that carry them)
-constituency_round	2023-kovo-5-savivaldybiu-tarybu-ir-meru	0.0	parser-gap	no vote figures are joined for this election: VRK publishes its results on pages the corpus does not read (issue #133; VOTES_JOINED lists those that carry them)
-constituency_round	2023-rugsejo-3-seimo-raseiniai-kedainiai	0.0	parser-gap	no vote figures are joined for this election: VRK publishes its results on pages the corpus does not read (issue #133; VOTES_JOINED lists those that carry them)
-constituency_round	2023-spalio-8-kupiskio-mero	0.0	parser-gap	no vote figures are joined for this election: VRK publishes its results on pages the corpus does not read (issue #133; VOTES_JOINED lists those that carry them)
-constituency_round	2024-ep	0.0	parser-gap	no vote figures are joined for this election: VRK publishes its results on pages the corpus does not read (issue #133; VOTES_JOINED lists those that carry them)
-constituency_round	2024-prezidento	0.0	parser-gap	no vote figures are joined for this election: VRK publishes its results on pages the corpus does not read (issue #133; VOTES_JOINED lists those that carry them)
-constituency_round	2024-seimo	0.0	parser-gap	no vote figures are joined for this election: VRK publishes its results on pages the corpus does not read (issue #133; VOTES_JOINED lists those that carry them)
-constituency_round	2025-kovo-16-meru	0.0	parser-gap	no vote figures are joined for this election: VRK publishes its results on pages the corpus does not read (issue #133; VOTES_JOINED lists those that carry them)
+constituency_round	2016-seimo	47.6	partly-published	as the apygardos-balsai concept: the constituency block is on the 673 candidates who stood in a constituency; the other 742 of 1415 stood on the list alone and had no single-winner race
+constituency_round	2017-balandzio-23-meru	100.0	ok	
+constituency_round	2017-balandzio-23-seimo-anyksciai-panevezys	100.0	ok	
+constituency_round	2017-rugsejo-10-marijampoles-mero	100.0	ok	
+constituency_round	2018-rugsejo-16-seimo-zanavykai	100.0	ok	
+constituency_round	2019-ep	0.0	upstream-absent	no single-winner race on this ballot
+constituency_round	2019-kovo-3-savivaldybiu-tarybu	0.0	parser-gap	no vote figures are joined for this election: VRK publishes its results on pages the corpus does not read (issue #232; VOTES_NOT_JOINED)
+constituency_round	2019-prezidento	100.0	ok	
+constituency_round	2019-rugsejo-8-seimo	100.0	ok	
+constituency_round	2020-seimo	43.2	partly-published	as the apygardos-balsai concept: the constituency block is on the 758 candidates who stood in a constituency; the other 996 of 1754 stood on the list alone and had no single-winner race
+constituency_round	2021-balandzio-11-radviliskio-mero	100.0	ok	
+constituency_round	2021-spalio-10-meru	100.0	ok	
+constituency_round	2023-geguzes-7-visagino-mero	100.0	ok	
+constituency_round	2023-kovo-5-savivaldybiu-tarybu-ir-meru	0.0	parser-gap	no vote figures are joined for this election: VRK publishes its results on pages the corpus does not read (issue #232; VOTES_NOT_JOINED)
+constituency_round	2023-rugsejo-3-seimo-raseiniai-kedainiai	100.0	ok	
+constituency_round	2023-spalio-8-kupiskio-mero	100.0	ok	
+constituency_round	2024-ep	0.0	upstream-absent	no single-winner race on this ballot
+constituency_round	2024-prezidento	100.0	ok	
+constituency_round	2024-seimo	40.2	partly-published	as the apygardos-balsai concept: the constituency block is on the 699 candidates who stood in a constituency; the other 1041 of 1740 stood on the list alone and had no single-winner race
+constituency_round	2025-kovo-16-meru	71.4	partly-published	the Jonava race did not take place (votes_missing: rinkimai-neivyko); the other 10 of 14 candidates have their votes
 constituency_votes	1996-spalio-20-seimo	100.0	ok	
 constituency_votes	1997-birzelio-29-svenciniu-tarybos-pakartotiniai	0.0	upstream-absent	no single-winner race on this ballot
 constituency_votes	1997-gruodzio-21-seimo-pakartotiniai	100.0	ok	
@@ -888,52 +888,52 @@ constituency_votes	1998-kovo-22-seimo-pakartotiniai	100.0	ok
 constituency_votes	1998-lapkricio-15-seimo-pakartotiniai	100.0	ok	
 constituency_votes	1999-kovo-21-seimo-pakartotiniai	100.0	ok	
 constituency_votes	2000-kovo-19-savivaldybiu-tarybu	0.0	upstream-absent	no single-winner race on this ballot
-constituency_votes	2000-seimo	55.2	ok	
+constituency_votes	2000-seimo	55.2	partly-published	as the apygardos-balsai concept: the constituency block is on the 702 candidates who stood in a constituency; the other 569 of 1271 stood on the list alone and had no single-winner race
 constituency_votes	2002-gruodzio-22-savivaldybiu-tarybu	0.0	upstream-absent	no single-winner race on this ballot
 constituency_votes	2002-prezidento	100.0	ok	
 constituency_votes	2003-birzelio-15-seimo-nauji	100.0	ok	
 constituency_votes	2004-ep	0.0	upstream-absent	no single-winner race on this ballot
 constituency_votes	2004-prezidento	100.0	ok	
-constituency_votes	2004-seimo	48.1	ok	
+constituency_votes	2004-seimo	48.1	partly-published	as the apygardos-balsai concept: the constituency block is on the 602 candidates who stood in a constituency; the other 649 of 1251 stood on the list alone and had no single-winner race
 constituency_votes	2005-lapkricio-20-seimo-kedainiai	100.0	ok	
 constituency_votes	2007-spalio-7-seimo-dzukija	100.0	ok	
 constituency_votes	2007-vasario-25-savivaldybiu	0.0	upstream-absent	no single-winner race on this ballot
-constituency_votes	2008-seimo	49.3	ok	
+constituency_votes	2008-seimo	49.3	partly-published	as the apygardos-balsai concept: the constituency block is on the 790 candidates who stood in a constituency; the other 813 of 1603 stood on the list alone and had no single-winner race
 constituency_votes	2009-ep	0.0	upstream-absent	no single-winner race on this ballot
 constituency_votes	2009-lapkricio-15-seimo-silale-silute-vilnius-salcininkai	100.0	ok	
 constituency_votes	2009-prezidento	100.0	ok	
 constituency_votes	2011-vasario-13-seimo-marijampole	100.0	ok	
-constituency_votes	2011-vasario-27-savivaldybiu	0.9	ok	
-constituency_votes	2012-seimo	50.8	ok	
+constituency_votes	2011-vasario-27-savivaldybiu	0.9	partly-published	as the apygardos-balsai concept: the votes are on the 143 self-nominated individuals who stood beside the lists; the other 16257 of 16400 stood on a list and had no single-winner race
+constituency_votes	2012-seimo	50.8	partly-published	as the apygardos-balsai concept: the constituency block is on the 978 candidates who stood in a constituency; the other 949 of 1927 stood on the list alone and had no single-winner race
 constituency_votes	2013-kovo-3-seimo-birzai-zarasai-ukmerge	100.0	ok	
 constituency_votes	2014-ep	0.0	upstream-absent	no single-winner race on this ballot
 constituency_votes	2014-prezidento	100.0	ok	
-constituency_votes	2015-birzelio-21-pakartotiniai-silutes	2.2	ok	
-constituency_votes	2015-birzelio-7-pakartotiniai-sirvintos-trakai	4.6	ok	
+constituency_votes	2015-birzelio-21-pakartotiniai-silutes	2.2	partly-published	as the apygardos-balsai concept: the votes are on the 8 candidates for mayor; the other 358 of 366 stood for the council alone and had no single-winner race
+constituency_votes	2015-birzelio-7-pakartotiniai-sirvintos-trakai	4.6	partly-published	as the apygardos-balsai concept: the votes are on the 15 candidates for mayor; the other 312 of 327 stood for the council alone and had no single-winner race
 constituency_votes	2015-birzelio-7-seimo-varena-eisiskes	100.0	ok	
-constituency_votes	2015-kovo-1-savivaldybiu	2.9	ok	
+constituency_votes	2015-kovo-1-savivaldybiu	2.9	partly-published	as the apygardos-balsai concept: the votes are on the 434 candidates for mayor; the other 14715 of 15149 stood for the council alone and had no single-winner race
 constituency_votes	2015-kovo-1-seimo-zirmunai	100.0	ok	
 constituency_votes	2015-lapkricio-8-telsiu-mero	100.0	ok	
-constituency_votes	2016-seimo	0.0	parser-gap	no vote figures are joined for this election: VRK publishes its results on pages the corpus does not read (issue #133; VOTES_JOINED lists those that carry them)
-constituency_votes	2017-balandzio-23-meru	0.0	parser-gap	no vote figures are joined for this election: VRK publishes its results on pages the corpus does not read (issue #133; VOTES_JOINED lists those that carry them)
-constituency_votes	2017-balandzio-23-seimo-anyksciai-panevezys	0.0	parser-gap	no vote figures are joined for this election: VRK publishes its results on pages the corpus does not read (issue #133; VOTES_JOINED lists those that carry them)
-constituency_votes	2017-rugsejo-10-marijampoles-mero	0.0	parser-gap	no vote figures are joined for this election: VRK publishes its results on pages the corpus does not read (issue #133; VOTES_JOINED lists those that carry them)
-constituency_votes	2018-rugsejo-16-seimo-zanavykai	0.0	parser-gap	no vote figures are joined for this election: VRK publishes its results on pages the corpus does not read (issue #133; VOTES_JOINED lists those that carry them)
-constituency_votes	2019-ep	0.0	parser-gap	no vote figures are joined for this election: VRK publishes its results on pages the corpus does not read (issue #133; VOTES_JOINED lists those that carry them)
-constituency_votes	2019-kovo-3-savivaldybiu-tarybu	0.0	parser-gap	no vote figures are joined for this election: VRK publishes its results on pages the corpus does not read (issue #133; VOTES_JOINED lists those that carry them)
-constituency_votes	2019-prezidento	0.0	parser-gap	no vote figures are joined for this election: VRK publishes its results on pages the corpus does not read (issue #133; VOTES_JOINED lists those that carry them)
-constituency_votes	2019-rugsejo-8-seimo	0.0	parser-gap	no vote figures are joined for this election: VRK publishes its results on pages the corpus does not read (issue #133; VOTES_JOINED lists those that carry them)
-constituency_votes	2020-seimo	0.0	parser-gap	no vote figures are joined for this election: VRK publishes its results on pages the corpus does not read (issue #133; VOTES_JOINED lists those that carry them)
-constituency_votes	2021-balandzio-11-radviliskio-mero	0.0	parser-gap	no vote figures are joined for this election: VRK publishes its results on pages the corpus does not read (issue #133; VOTES_JOINED lists those that carry them)
-constituency_votes	2021-spalio-10-meru	0.0	parser-gap	no vote figures are joined for this election: VRK publishes its results on pages the corpus does not read (issue #133; VOTES_JOINED lists those that carry them)
-constituency_votes	2023-geguzes-7-visagino-mero	0.0	parser-gap	no vote figures are joined for this election: VRK publishes its results on pages the corpus does not read (issue #133; VOTES_JOINED lists those that carry them)
-constituency_votes	2023-kovo-5-savivaldybiu-tarybu-ir-meru	0.0	parser-gap	no vote figures are joined for this election: VRK publishes its results on pages the corpus does not read (issue #133; VOTES_JOINED lists those that carry them)
-constituency_votes	2023-rugsejo-3-seimo-raseiniai-kedainiai	0.0	parser-gap	no vote figures are joined for this election: VRK publishes its results on pages the corpus does not read (issue #133; VOTES_JOINED lists those that carry them)
-constituency_votes	2023-spalio-8-kupiskio-mero	0.0	parser-gap	no vote figures are joined for this election: VRK publishes its results on pages the corpus does not read (issue #133; VOTES_JOINED lists those that carry them)
-constituency_votes	2024-ep	0.0	parser-gap	no vote figures are joined for this election: VRK publishes its results on pages the corpus does not read (issue #133; VOTES_JOINED lists those that carry them)
-constituency_votes	2024-prezidento	0.0	parser-gap	no vote figures are joined for this election: VRK publishes its results on pages the corpus does not read (issue #133; VOTES_JOINED lists those that carry them)
-constituency_votes	2024-seimo	0.0	parser-gap	no vote figures are joined for this election: VRK publishes its results on pages the corpus does not read (issue #133; VOTES_JOINED lists those that carry them)
-constituency_votes	2025-kovo-16-meru	0.0	parser-gap	no vote figures are joined for this election: VRK publishes its results on pages the corpus does not read (issue #133; VOTES_JOINED lists those that carry them)
+constituency_votes	2016-seimo	47.6	partly-published	as the apygardos-balsai concept: the constituency block is on the 673 candidates who stood in a constituency; the other 742 of 1415 stood on the list alone and had no single-winner race
+constituency_votes	2017-balandzio-23-meru	100.0	ok	
+constituency_votes	2017-balandzio-23-seimo-anyksciai-panevezys	100.0	ok	
+constituency_votes	2017-rugsejo-10-marijampoles-mero	100.0	ok	
+constituency_votes	2018-rugsejo-16-seimo-zanavykai	100.0	ok	
+constituency_votes	2019-ep	0.0	upstream-absent	no single-winner race on this ballot
+constituency_votes	2019-kovo-3-savivaldybiu-tarybu	0.0	parser-gap	no vote figures are joined for this election: VRK publishes its results on pages the corpus does not read (issue #232; VOTES_NOT_JOINED)
+constituency_votes	2019-prezidento	100.0	ok	
+constituency_votes	2019-rugsejo-8-seimo	100.0	ok	
+constituency_votes	2020-seimo	43.2	partly-published	as the apygardos-balsai concept: the constituency block is on the 758 candidates who stood in a constituency; the other 996 of 1754 stood on the list alone and had no single-winner race
+constituency_votes	2021-balandzio-11-radviliskio-mero	100.0	ok	
+constituency_votes	2021-spalio-10-meru	100.0	ok	
+constituency_votes	2023-geguzes-7-visagino-mero	100.0	ok	
+constituency_votes	2023-kovo-5-savivaldybiu-tarybu-ir-meru	0.0	parser-gap	no vote figures are joined for this election: VRK publishes its results on pages the corpus does not read (issue #232; VOTES_NOT_JOINED)
+constituency_votes	2023-rugsejo-3-seimo-raseiniai-kedainiai	100.0	ok	
+constituency_votes	2023-spalio-8-kupiskio-mero	100.0	ok	
+constituency_votes	2024-ep	0.0	upstream-absent	no single-winner race on this ballot
+constituency_votes	2024-prezidento	100.0	ok	
+constituency_votes	2024-seimo	40.2	partly-published	as the apygardos-balsai concept: the constituency block is on the 699 candidates who stood in a constituency; the other 1041 of 1740 stood on the list alone and had no single-winner race
+constituency_votes	2025-kovo-16-meru	71.4	partly-published	the Jonava race did not take place (votes_missing: rinkimai-neivyko); the other 10 of 14 candidates have their votes
 constituency_votes_pct	1996-spalio-20-seimo	0.0	upstream-absent	the archive's round pages print votes and place, never a share
 constituency_votes_pct	1997-birzelio-29-svenciniu-tarybos-pakartotiniai	0.0	upstream-absent	no single-winner race on this ballot
 constituency_votes_pct	1997-gruodzio-21-seimo-pakartotiniai	0.0	upstream-absent	the archive's round pages print votes and place, never a share
@@ -969,26 +969,26 @@ constituency_votes_pct	2015-birzelio-7-seimo-varena-eisiskes	100.0	ok
 constituency_votes_pct	2015-kovo-1-savivaldybiu	2.9	ok	
 constituency_votes_pct	2015-kovo-1-seimo-zirmunai	100.0	ok	
 constituency_votes_pct	2015-lapkricio-8-telsiu-mero	100.0	ok	
-constituency_votes_pct	2016-seimo	0.0	parser-gap	no vote figures are joined for this election: VRK publishes its results on pages the corpus does not read (issue #133; VOTES_JOINED lists those that carry them)
-constituency_votes_pct	2017-balandzio-23-meru	0.0	parser-gap	no vote figures are joined for this election: VRK publishes its results on pages the corpus does not read (issue #133; VOTES_JOINED lists those that carry them)
-constituency_votes_pct	2017-balandzio-23-seimo-anyksciai-panevezys	0.0	parser-gap	no vote figures are joined for this election: VRK publishes its results on pages the corpus does not read (issue #133; VOTES_JOINED lists those that carry them)
-constituency_votes_pct	2017-rugsejo-10-marijampoles-mero	0.0	parser-gap	no vote figures are joined for this election: VRK publishes its results on pages the corpus does not read (issue #133; VOTES_JOINED lists those that carry them)
-constituency_votes_pct	2018-rugsejo-16-seimo-zanavykai	0.0	parser-gap	no vote figures are joined for this election: VRK publishes its results on pages the corpus does not read (issue #133; VOTES_JOINED lists those that carry them)
-constituency_votes_pct	2019-ep	0.0	parser-gap	no vote figures are joined for this election: VRK publishes its results on pages the corpus does not read (issue #133; VOTES_JOINED lists those that carry them)
-constituency_votes_pct	2019-kovo-3-savivaldybiu-tarybu	0.0	parser-gap	no vote figures are joined for this election: VRK publishes its results on pages the corpus does not read (issue #133; VOTES_JOINED lists those that carry them)
-constituency_votes_pct	2019-prezidento	0.0	parser-gap	no vote figures are joined for this election: VRK publishes its results on pages the corpus does not read (issue #133; VOTES_JOINED lists those that carry them)
-constituency_votes_pct	2019-rugsejo-8-seimo	0.0	parser-gap	no vote figures are joined for this election: VRK publishes its results on pages the corpus does not read (issue #133; VOTES_JOINED lists those that carry them)
-constituency_votes_pct	2020-seimo	0.0	parser-gap	no vote figures are joined for this election: VRK publishes its results on pages the corpus does not read (issue #133; VOTES_JOINED lists those that carry them)
-constituency_votes_pct	2021-balandzio-11-radviliskio-mero	0.0	parser-gap	no vote figures are joined for this election: VRK publishes its results on pages the corpus does not read (issue #133; VOTES_JOINED lists those that carry them)
-constituency_votes_pct	2021-spalio-10-meru	0.0	parser-gap	no vote figures are joined for this election: VRK publishes its results on pages the corpus does not read (issue #133; VOTES_JOINED lists those that carry them)
-constituency_votes_pct	2023-geguzes-7-visagino-mero	0.0	parser-gap	no vote figures are joined for this election: VRK publishes its results on pages the corpus does not read (issue #133; VOTES_JOINED lists those that carry them)
-constituency_votes_pct	2023-kovo-5-savivaldybiu-tarybu-ir-meru	0.0	parser-gap	no vote figures are joined for this election: VRK publishes its results on pages the corpus does not read (issue #133; VOTES_JOINED lists those that carry them)
-constituency_votes_pct	2023-rugsejo-3-seimo-raseiniai-kedainiai	0.0	parser-gap	no vote figures are joined for this election: VRK publishes its results on pages the corpus does not read (issue #133; VOTES_JOINED lists those that carry them)
-constituency_votes_pct	2023-spalio-8-kupiskio-mero	0.0	parser-gap	no vote figures are joined for this election: VRK publishes its results on pages the corpus does not read (issue #133; VOTES_JOINED lists those that carry them)
-constituency_votes_pct	2024-ep	0.0	parser-gap	no vote figures are joined for this election: VRK publishes its results on pages the corpus does not read (issue #133; VOTES_JOINED lists those that carry them)
-constituency_votes_pct	2024-prezidento	0.0	parser-gap	no vote figures are joined for this election: VRK publishes its results on pages the corpus does not read (issue #133; VOTES_JOINED lists those that carry them)
-constituency_votes_pct	2024-seimo	0.0	parser-gap	no vote figures are joined for this election: VRK publishes its results on pages the corpus does not read (issue #133; VOTES_JOINED lists those that carry them)
-constituency_votes_pct	2025-kovo-16-meru	0.0	parser-gap	no vote figures are joined for this election: VRK publishes its results on pages the corpus does not read (issue #133; VOTES_JOINED lists those that carry them)
+constituency_votes_pct	2016-seimo	47.6	ok	
+constituency_votes_pct	2017-balandzio-23-meru	100.0	ok	
+constituency_votes_pct	2017-balandzio-23-seimo-anyksciai-panevezys	100.0	ok	
+constituency_votes_pct	2017-rugsejo-10-marijampoles-mero	100.0	ok	
+constituency_votes_pct	2018-rugsejo-16-seimo-zanavykai	100.0	ok	
+constituency_votes_pct	2019-ep	0.0	upstream-absent	no single-winner race on this ballot
+constituency_votes_pct	2019-kovo-3-savivaldybiu-tarybu	0.0	parser-gap	no vote figures are joined for this election: VRK publishes its results on pages the corpus does not read (issue #232; VOTES_NOT_JOINED)
+constituency_votes_pct	2019-prezidento	100.0	ok	
+constituency_votes_pct	2019-rugsejo-8-seimo	100.0	ok	
+constituency_votes_pct	2020-seimo	43.2	ok	
+constituency_votes_pct	2021-balandzio-11-radviliskio-mero	100.0	ok	
+constituency_votes_pct	2021-spalio-10-meru	100.0	ok	
+constituency_votes_pct	2023-geguzes-7-visagino-mero	100.0	ok	
+constituency_votes_pct	2023-kovo-5-savivaldybiu-tarybu-ir-meru	0.0	parser-gap	no vote figures are joined for this election: VRK publishes its results on pages the corpus does not read (issue #232; VOTES_NOT_JOINED)
+constituency_votes_pct	2023-rugsejo-3-seimo-raseiniai-kedainiai	100.0	ok	
+constituency_votes_pct	2023-spalio-8-kupiskio-mero	100.0	ok	
+constituency_votes_pct	2024-ep	0.0	upstream-absent	no single-winner race on this ballot
+constituency_votes_pct	2024-prezidento	100.0	ok	
+constituency_votes_pct	2024-seimo	40.2	ok	
+constituency_votes_pct	2025-kovo-16-meru	71.4	ok	
 conviction_status	1996-spalio-20-seimo	100.0	ok	
 conviction_status	1997-birzelio-29-svenciniu-tarybos-pakartotiniai	100.0	ok	
 conviction_status	1997-gruodzio-21-seimo-pakartotiniai	100.0	ok	
@@ -2729,26 +2729,26 @@ list_votes	2015-birzelio-7-seimo-varena-eisiskes	0.0	upstream-absent	no list on 
 list_votes	2015-kovo-1-savivaldybiu	99.9	ok	
 list_votes	2015-kovo-1-seimo-zirmunai	0.0	upstream-absent	no list on the ballot
 list_votes	2015-lapkricio-8-telsiu-mero	0.0	upstream-absent	no list on the ballot
-list_votes	2016-seimo	0.0	parser-gap	no vote figures are joined for this election: VRK publishes its results on pages the corpus does not read (issue #133; VOTES_JOINED lists those that carry them)
-list_votes	2017-balandzio-23-meru	0.0	parser-gap	no vote figures are joined for this election: VRK publishes its results on pages the corpus does not read (issue #133; VOTES_JOINED lists those that carry them)
-list_votes	2017-balandzio-23-seimo-anyksciai-panevezys	0.0	parser-gap	no vote figures are joined for this election: VRK publishes its results on pages the corpus does not read (issue #133; VOTES_JOINED lists those that carry them)
-list_votes	2017-rugsejo-10-marijampoles-mero	0.0	parser-gap	no vote figures are joined for this election: VRK publishes its results on pages the corpus does not read (issue #133; VOTES_JOINED lists those that carry them)
-list_votes	2018-rugsejo-16-seimo-zanavykai	0.0	parser-gap	no vote figures are joined for this election: VRK publishes its results on pages the corpus does not read (issue #133; VOTES_JOINED lists those that carry them)
-list_votes	2019-ep	0.0	parser-gap	no vote figures are joined for this election: VRK publishes its results on pages the corpus does not read (issue #133; VOTES_JOINED lists those that carry them)
-list_votes	2019-kovo-3-savivaldybiu-tarybu	0.0	parser-gap	no vote figures are joined for this election: VRK publishes its results on pages the corpus does not read (issue #133; VOTES_JOINED lists those that carry them)
-list_votes	2019-prezidento	0.0	parser-gap	no vote figures are joined for this election: VRK publishes its results on pages the corpus does not read (issue #133; VOTES_JOINED lists those that carry them)
-list_votes	2019-rugsejo-8-seimo	0.0	parser-gap	no vote figures are joined for this election: VRK publishes its results on pages the corpus does not read (issue #133; VOTES_JOINED lists those that carry them)
-list_votes	2020-seimo	0.0	parser-gap	no vote figures are joined for this election: VRK publishes its results on pages the corpus does not read (issue #133; VOTES_JOINED lists those that carry them)
-list_votes	2021-balandzio-11-radviliskio-mero	0.0	parser-gap	no vote figures are joined for this election: VRK publishes its results on pages the corpus does not read (issue #133; VOTES_JOINED lists those that carry them)
-list_votes	2021-spalio-10-meru	0.0	parser-gap	no vote figures are joined for this election: VRK publishes its results on pages the corpus does not read (issue #133; VOTES_JOINED lists those that carry them)
-list_votes	2023-geguzes-7-visagino-mero	0.0	parser-gap	no vote figures are joined for this election: VRK publishes its results on pages the corpus does not read (issue #133; VOTES_JOINED lists those that carry them)
-list_votes	2023-kovo-5-savivaldybiu-tarybu-ir-meru	0.0	parser-gap	no vote figures are joined for this election: VRK publishes its results on pages the corpus does not read (issue #133; VOTES_JOINED lists those that carry them)
-list_votes	2023-rugsejo-3-seimo-raseiniai-kedainiai	0.0	parser-gap	no vote figures are joined for this election: VRK publishes its results on pages the corpus does not read (issue #133; VOTES_JOINED lists those that carry them)
-list_votes	2023-spalio-8-kupiskio-mero	0.0	parser-gap	no vote figures are joined for this election: VRK publishes its results on pages the corpus does not read (issue #133; VOTES_JOINED lists those that carry them)
-list_votes	2024-ep	0.0	parser-gap	no vote figures are joined for this election: VRK publishes its results on pages the corpus does not read (issue #133; VOTES_JOINED lists those that carry them)
-list_votes	2024-prezidento	0.0	parser-gap	no vote figures are joined for this election: VRK publishes its results on pages the corpus does not read (issue #133; VOTES_JOINED lists those that carry them)
-list_votes	2024-seimo	0.0	parser-gap	no vote figures are joined for this election: VRK publishes its results on pages the corpus does not read (issue #133; VOTES_JOINED lists those that carry them)
-list_votes	2025-kovo-16-meru	0.0	parser-gap	no vote figures are joined for this election: VRK publishes its results on pages the corpus does not read (issue #133; VOTES_JOINED lists those that carry them)
+list_votes	2016-seimo	98.0	ok	
+list_votes	2017-balandzio-23-meru	0.0	upstream-absent	no list on the ballot
+list_votes	2017-balandzio-23-seimo-anyksciai-panevezys	0.0	upstream-absent	no list on the ballot
+list_votes	2017-rugsejo-10-marijampoles-mero	0.0	upstream-absent	no list on the ballot
+list_votes	2018-rugsejo-16-seimo-zanavykai	0.0	upstream-absent	no list on the ballot
+list_votes	2019-ep	100.0	ok	
+list_votes	2019-kovo-3-savivaldybiu-tarybu	0.0	parser-gap	no vote figures are joined for this election: VRK publishes its results on pages the corpus does not read (issue #232; VOTES_NOT_JOINED)
+list_votes	2019-prezidento	0.0	upstream-absent	no list on the ballot
+list_votes	2019-rugsejo-8-seimo	0.0	upstream-absent	no list on the ballot
+list_votes	2020-seimo	98.3	ok	
+list_votes	2021-balandzio-11-radviliskio-mero	0.0	upstream-absent	no list on the ballot
+list_votes	2021-spalio-10-meru	0.0	upstream-absent	no list on the ballot
+list_votes	2023-geguzes-7-visagino-mero	0.0	upstream-absent	no list on the ballot
+list_votes	2023-kovo-5-savivaldybiu-tarybu-ir-meru	0.0	parser-gap	no vote figures are joined for this election: VRK publishes its results on pages the corpus does not read (issue #232; VOTES_NOT_JOINED)
+list_votes	2023-rugsejo-3-seimo-raseiniai-kedainiai	0.0	upstream-absent	no list on the ballot
+list_votes	2023-spalio-8-kupiskio-mero	0.0	upstream-absent	no list on the ballot
+list_votes	2024-ep	100.0	ok	
+list_votes	2024-prezidento	0.0	upstream-absent	no list on the ballot
+list_votes	2024-seimo	98.9	ok	
+list_votes	2025-kovo-16-meru	0.0	upstream-absent	no list on the ballot
 loans_given_eur	1996-spalio-20-seimo	0.0	upstream-absent	the 1996-2000 form folds these into its combined rows
 loans_given_eur	1997-birzelio-29-svenciniu-tarybos-pakartotiniai	0.0	upstream-absent	the 1996-2000 form folds these into its combined rows
 loans_given_eur	1997-gruodzio-21-seimo-pakartotiniai	0.0	upstream-absent	the 1996-2000 form folds these into its combined rows
@@ -3334,26 +3334,26 @@ preference_votes	2015-birzelio-7-seimo-varena-eisiskes	0.0	upstream-absent	no li
 preference_votes	2015-kovo-1-savivaldybiu	99.8	ok	
 preference_votes	2015-kovo-1-seimo-zirmunai	0.0	upstream-absent	no list on the ballot, so no preference votes
 preference_votes	2015-lapkricio-8-telsiu-mero	0.0	upstream-absent	no list on the ballot, so no preference votes
-preference_votes	2016-seimo	0.0	parser-gap	no vote figures are joined for this election: VRK publishes its results on pages the corpus does not read (issue #133; VOTES_JOINED lists those that carry them)
-preference_votes	2017-balandzio-23-meru	0.0	parser-gap	no vote figures are joined for this election: VRK publishes its results on pages the corpus does not read (issue #133; VOTES_JOINED lists those that carry them)
-preference_votes	2017-balandzio-23-seimo-anyksciai-panevezys	0.0	parser-gap	no vote figures are joined for this election: VRK publishes its results on pages the corpus does not read (issue #133; VOTES_JOINED lists those that carry them)
-preference_votes	2017-rugsejo-10-marijampoles-mero	0.0	parser-gap	no vote figures are joined for this election: VRK publishes its results on pages the corpus does not read (issue #133; VOTES_JOINED lists those that carry them)
-preference_votes	2018-rugsejo-16-seimo-zanavykai	0.0	parser-gap	no vote figures are joined for this election: VRK publishes its results on pages the corpus does not read (issue #133; VOTES_JOINED lists those that carry them)
-preference_votes	2019-ep	0.0	parser-gap	no vote figures are joined for this election: VRK publishes its results on pages the corpus does not read (issue #133; VOTES_JOINED lists those that carry them)
-preference_votes	2019-kovo-3-savivaldybiu-tarybu	0.0	parser-gap	no vote figures are joined for this election: VRK publishes its results on pages the corpus does not read (issue #133; VOTES_JOINED lists those that carry them)
-preference_votes	2019-prezidento	0.0	parser-gap	no vote figures are joined for this election: VRK publishes its results on pages the corpus does not read (issue #133; VOTES_JOINED lists those that carry them)
-preference_votes	2019-rugsejo-8-seimo	0.0	parser-gap	no vote figures are joined for this election: VRK publishes its results on pages the corpus does not read (issue #133; VOTES_JOINED lists those that carry them)
-preference_votes	2020-seimo	0.0	parser-gap	no vote figures are joined for this election: VRK publishes its results on pages the corpus does not read (issue #133; VOTES_JOINED lists those that carry them)
-preference_votes	2021-balandzio-11-radviliskio-mero	0.0	parser-gap	no vote figures are joined for this election: VRK publishes its results on pages the corpus does not read (issue #133; VOTES_JOINED lists those that carry them)
-preference_votes	2021-spalio-10-meru	0.0	parser-gap	no vote figures are joined for this election: VRK publishes its results on pages the corpus does not read (issue #133; VOTES_JOINED lists those that carry them)
-preference_votes	2023-geguzes-7-visagino-mero	0.0	parser-gap	no vote figures are joined for this election: VRK publishes its results on pages the corpus does not read (issue #133; VOTES_JOINED lists those that carry them)
-preference_votes	2023-kovo-5-savivaldybiu-tarybu-ir-meru	0.0	parser-gap	no vote figures are joined for this election: VRK publishes its results on pages the corpus does not read (issue #133; VOTES_JOINED lists those that carry them)
-preference_votes	2023-rugsejo-3-seimo-raseiniai-kedainiai	0.0	parser-gap	no vote figures are joined for this election: VRK publishes its results on pages the corpus does not read (issue #133; VOTES_JOINED lists those that carry them)
-preference_votes	2023-spalio-8-kupiskio-mero	0.0	parser-gap	no vote figures are joined for this election: VRK publishes its results on pages the corpus does not read (issue #133; VOTES_JOINED lists those that carry them)
-preference_votes	2024-ep	0.0	parser-gap	no vote figures are joined for this election: VRK publishes its results on pages the corpus does not read (issue #133; VOTES_JOINED lists those that carry them)
-preference_votes	2024-prezidento	0.0	parser-gap	no vote figures are joined for this election: VRK publishes its results on pages the corpus does not read (issue #133; VOTES_JOINED lists those that carry them)
-preference_votes	2024-seimo	0.0	parser-gap	no vote figures are joined for this election: VRK publishes its results on pages the corpus does not read (issue #133; VOTES_JOINED lists those that carry them)
-preference_votes	2025-kovo-16-meru	0.0	parser-gap	no vote figures are joined for this election: VRK publishes its results on pages the corpus does not read (issue #133; VOTES_JOINED lists those that carry them)
+preference_votes	2016-seimo	98.0	ok	
+preference_votes	2017-balandzio-23-meru	0.0	upstream-absent	no list on the ballot, so no preference votes
+preference_votes	2017-balandzio-23-seimo-anyksciai-panevezys	0.0	upstream-absent	no list on the ballot, so no preference votes
+preference_votes	2017-rugsejo-10-marijampoles-mero	0.0	upstream-absent	no list on the ballot, so no preference votes
+preference_votes	2018-rugsejo-16-seimo-zanavykai	0.0	upstream-absent	no list on the ballot, so no preference votes
+preference_votes	2019-ep	100.0	ok	
+preference_votes	2019-kovo-3-savivaldybiu-tarybu	0.0	parser-gap	no vote figures are joined for this election: VRK publishes its results on pages the corpus does not read (issue #232; VOTES_NOT_JOINED)
+preference_votes	2019-prezidento	0.0	upstream-absent	no list on the ballot, so no preference votes
+preference_votes	2019-rugsejo-8-seimo	0.0	upstream-absent	no list on the ballot, so no preference votes
+preference_votes	2020-seimo	98.3	ok	
+preference_votes	2021-balandzio-11-radviliskio-mero	0.0	upstream-absent	no list on the ballot, so no preference votes
+preference_votes	2021-spalio-10-meru	0.0	upstream-absent	no list on the ballot, so no preference votes
+preference_votes	2023-geguzes-7-visagino-mero	0.0	upstream-absent	no list on the ballot, so no preference votes
+preference_votes	2023-kovo-5-savivaldybiu-tarybu-ir-meru	0.0	parser-gap	no vote figures are joined for this election: VRK publishes its results on pages the corpus does not read (issue #232; VOTES_NOT_JOINED)
+preference_votes	2023-rugsejo-3-seimo-raseiniai-kedainiai	0.0	upstream-absent	no list on the ballot, so no preference votes
+preference_votes	2023-spalio-8-kupiskio-mero	0.0	upstream-absent	no list on the ballot, so no preference votes
+preference_votes	2024-ep	100.0	ok	
+preference_votes	2024-prezidento	0.0	upstream-absent	no list on the ballot, so no preference votes
+preference_votes	2024-seimo	98.9	ok	
+preference_votes	2025-kovo-16-meru	0.0	upstream-absent	no list on the ballot, so no preference votes
 preference_votes_measure	1996-spalio-20-seimo	75.3	ok	
 preference_votes_measure	1997-birzelio-29-svenciniu-tarybos-pakartotiniai	0.0	upstream-absent	VRK published the lists' votes only (votes_missing: tik-saraso-balsai)
 preference_votes_measure	1997-gruodzio-21-seimo-pakartotiniai	0.0	upstream-absent	no list on the ballot, so no preference votes
@@ -3389,26 +3389,26 @@ preference_votes_measure	2015-birzelio-7-seimo-varena-eisiskes	0.0	upstream-abse
 preference_votes_measure	2015-kovo-1-savivaldybiu	99.8	ok	
 preference_votes_measure	2015-kovo-1-seimo-zirmunai	0.0	upstream-absent	no list on the ballot, so no preference votes
 preference_votes_measure	2015-lapkricio-8-telsiu-mero	0.0	upstream-absent	no list on the ballot, so no preference votes
-preference_votes_measure	2016-seimo	0.0	parser-gap	no vote figures are joined for this election: VRK publishes its results on pages the corpus does not read (issue #133; VOTES_JOINED lists those that carry them)
-preference_votes_measure	2017-balandzio-23-meru	0.0	parser-gap	no vote figures are joined for this election: VRK publishes its results on pages the corpus does not read (issue #133; VOTES_JOINED lists those that carry them)
-preference_votes_measure	2017-balandzio-23-seimo-anyksciai-panevezys	0.0	parser-gap	no vote figures are joined for this election: VRK publishes its results on pages the corpus does not read (issue #133; VOTES_JOINED lists those that carry them)
-preference_votes_measure	2017-rugsejo-10-marijampoles-mero	0.0	parser-gap	no vote figures are joined for this election: VRK publishes its results on pages the corpus does not read (issue #133; VOTES_JOINED lists those that carry them)
-preference_votes_measure	2018-rugsejo-16-seimo-zanavykai	0.0	parser-gap	no vote figures are joined for this election: VRK publishes its results on pages the corpus does not read (issue #133; VOTES_JOINED lists those that carry them)
-preference_votes_measure	2019-ep	0.0	parser-gap	no vote figures are joined for this election: VRK publishes its results on pages the corpus does not read (issue #133; VOTES_JOINED lists those that carry them)
-preference_votes_measure	2019-kovo-3-savivaldybiu-tarybu	0.0	parser-gap	no vote figures are joined for this election: VRK publishes its results on pages the corpus does not read (issue #133; VOTES_JOINED lists those that carry them)
-preference_votes_measure	2019-prezidento	0.0	parser-gap	no vote figures are joined for this election: VRK publishes its results on pages the corpus does not read (issue #133; VOTES_JOINED lists those that carry them)
-preference_votes_measure	2019-rugsejo-8-seimo	0.0	parser-gap	no vote figures are joined for this election: VRK publishes its results on pages the corpus does not read (issue #133; VOTES_JOINED lists those that carry them)
-preference_votes_measure	2020-seimo	0.0	parser-gap	no vote figures are joined for this election: VRK publishes its results on pages the corpus does not read (issue #133; VOTES_JOINED lists those that carry them)
-preference_votes_measure	2021-balandzio-11-radviliskio-mero	0.0	parser-gap	no vote figures are joined for this election: VRK publishes its results on pages the corpus does not read (issue #133; VOTES_JOINED lists those that carry them)
-preference_votes_measure	2021-spalio-10-meru	0.0	parser-gap	no vote figures are joined for this election: VRK publishes its results on pages the corpus does not read (issue #133; VOTES_JOINED lists those that carry them)
-preference_votes_measure	2023-geguzes-7-visagino-mero	0.0	parser-gap	no vote figures are joined for this election: VRK publishes its results on pages the corpus does not read (issue #133; VOTES_JOINED lists those that carry them)
-preference_votes_measure	2023-kovo-5-savivaldybiu-tarybu-ir-meru	0.0	parser-gap	no vote figures are joined for this election: VRK publishes its results on pages the corpus does not read (issue #133; VOTES_JOINED lists those that carry them)
-preference_votes_measure	2023-rugsejo-3-seimo-raseiniai-kedainiai	0.0	parser-gap	no vote figures are joined for this election: VRK publishes its results on pages the corpus does not read (issue #133; VOTES_JOINED lists those that carry them)
-preference_votes_measure	2023-spalio-8-kupiskio-mero	0.0	parser-gap	no vote figures are joined for this election: VRK publishes its results on pages the corpus does not read (issue #133; VOTES_JOINED lists those that carry them)
-preference_votes_measure	2024-ep	0.0	parser-gap	no vote figures are joined for this election: VRK publishes its results on pages the corpus does not read (issue #133; VOTES_JOINED lists those that carry them)
-preference_votes_measure	2024-prezidento	0.0	parser-gap	no vote figures are joined for this election: VRK publishes its results on pages the corpus does not read (issue #133; VOTES_JOINED lists those that carry them)
-preference_votes_measure	2024-seimo	0.0	parser-gap	no vote figures are joined for this election: VRK publishes its results on pages the corpus does not read (issue #133; VOTES_JOINED lists those that carry them)
-preference_votes_measure	2025-kovo-16-meru	0.0	parser-gap	no vote figures are joined for this election: VRK publishes its results on pages the corpus does not read (issue #133; VOTES_JOINED lists those that carry them)
+preference_votes_measure	2016-seimo	98.0	ok	
+preference_votes_measure	2017-balandzio-23-meru	0.0	upstream-absent	no list on the ballot, so no preference votes
+preference_votes_measure	2017-balandzio-23-seimo-anyksciai-panevezys	0.0	upstream-absent	no list on the ballot, so no preference votes
+preference_votes_measure	2017-rugsejo-10-marijampoles-mero	0.0	upstream-absent	no list on the ballot, so no preference votes
+preference_votes_measure	2018-rugsejo-16-seimo-zanavykai	0.0	upstream-absent	no list on the ballot, so no preference votes
+preference_votes_measure	2019-ep	100.0	ok	
+preference_votes_measure	2019-kovo-3-savivaldybiu-tarybu	0.0	parser-gap	no vote figures are joined for this election: VRK publishes its results on pages the corpus does not read (issue #232; VOTES_NOT_JOINED)
+preference_votes_measure	2019-prezidento	0.0	upstream-absent	no list on the ballot, so no preference votes
+preference_votes_measure	2019-rugsejo-8-seimo	0.0	upstream-absent	no list on the ballot, so no preference votes
+preference_votes_measure	2020-seimo	98.3	ok	
+preference_votes_measure	2021-balandzio-11-radviliskio-mero	0.0	upstream-absent	no list on the ballot, so no preference votes
+preference_votes_measure	2021-spalio-10-meru	0.0	upstream-absent	no list on the ballot, so no preference votes
+preference_votes_measure	2023-geguzes-7-visagino-mero	0.0	upstream-absent	no list on the ballot, so no preference votes
+preference_votes_measure	2023-kovo-5-savivaldybiu-tarybu-ir-meru	0.0	parser-gap	no vote figures are joined for this election: VRK publishes its results on pages the corpus does not read (issue #232; VOTES_NOT_JOINED)
+preference_votes_measure	2023-rugsejo-3-seimo-raseiniai-kedainiai	0.0	upstream-absent	no list on the ballot, so no preference votes
+preference_votes_measure	2023-spalio-8-kupiskio-mero	0.0	upstream-absent	no list on the ballot, so no preference votes
+preference_votes_measure	2024-ep	100.0	ok	
+preference_votes_measure	2024-prezidento	0.0	upstream-absent	no list on the ballot, so no preference votes
+preference_votes_measure	2024-seimo	98.9	ok	
+preference_votes_measure	2025-kovo-16-meru	0.0	upstream-absent	no list on the ballot, so no preference votes
 role	1996-spalio-20-seimo	100.0	ok	
 role	1997-birzelio-29-svenciniu-tarybos-pakartotiniai	100.0	ok	
 role	1997-gruodzio-21-seimo-pakartotiniai	100.0	ok	
@@ -3774,23 +3774,23 @@ votes_source	2015-birzelio-7-seimo-varena-eisiskes	100.0	ok
 votes_source	2015-kovo-1-savivaldybiu	100.0	ok	
 votes_source	2015-kovo-1-seimo-zirmunai	100.0	ok	
 votes_source	2015-lapkricio-8-telsiu-mero	100.0	ok	
-votes_source	2016-seimo	0.0	parser-gap	no vote figures are joined for this election: VRK publishes its results on pages the corpus does not read (issue #133; VOTES_JOINED lists those that carry them)
-votes_source	2017-balandzio-23-meru	0.0	parser-gap	no vote figures are joined for this election: VRK publishes its results on pages the corpus does not read (issue #133; VOTES_JOINED lists those that carry them)
-votes_source	2017-balandzio-23-seimo-anyksciai-panevezys	0.0	parser-gap	no vote figures are joined for this election: VRK publishes its results on pages the corpus does not read (issue #133; VOTES_JOINED lists those that carry them)
-votes_source	2017-rugsejo-10-marijampoles-mero	0.0	parser-gap	no vote figures are joined for this election: VRK publishes its results on pages the corpus does not read (issue #133; VOTES_JOINED lists those that carry them)
-votes_source	2018-rugsejo-16-seimo-zanavykai	0.0	parser-gap	no vote figures are joined for this election: VRK publishes its results on pages the corpus does not read (issue #133; VOTES_JOINED lists those that carry them)
-votes_source	2019-ep	0.0	parser-gap	no vote figures are joined for this election: VRK publishes its results on pages the corpus does not read (issue #133; VOTES_JOINED lists those that carry them)
-votes_source	2019-kovo-3-savivaldybiu-tarybu	0.0	parser-gap	no vote figures are joined for this election: VRK publishes its results on pages the corpus does not read (issue #133; VOTES_JOINED lists those that carry them)
-votes_source	2019-prezidento	0.0	parser-gap	no vote figures are joined for this election: VRK publishes its results on pages the corpus does not read (issue #133; VOTES_JOINED lists those that carry them)
-votes_source	2019-rugsejo-8-seimo	0.0	parser-gap	no vote figures are joined for this election: VRK publishes its results on pages the corpus does not read (issue #133; VOTES_JOINED lists those that carry them)
-votes_source	2020-seimo	0.0	parser-gap	no vote figures are joined for this election: VRK publishes its results on pages the corpus does not read (issue #133; VOTES_JOINED lists those that carry them)
-votes_source	2021-balandzio-11-radviliskio-mero	0.0	parser-gap	no vote figures are joined for this election: VRK publishes its results on pages the corpus does not read (issue #133; VOTES_JOINED lists those that carry them)
-votes_source	2021-spalio-10-meru	0.0	parser-gap	no vote figures are joined for this election: VRK publishes its results on pages the corpus does not read (issue #133; VOTES_JOINED lists those that carry them)
-votes_source	2023-geguzes-7-visagino-mero	0.0	parser-gap	no vote figures are joined for this election: VRK publishes its results on pages the corpus does not read (issue #133; VOTES_JOINED lists those that carry them)
-votes_source	2023-kovo-5-savivaldybiu-tarybu-ir-meru	0.0	parser-gap	no vote figures are joined for this election: VRK publishes its results on pages the corpus does not read (issue #133; VOTES_JOINED lists those that carry them)
-votes_source	2023-rugsejo-3-seimo-raseiniai-kedainiai	0.0	parser-gap	no vote figures are joined for this election: VRK publishes its results on pages the corpus does not read (issue #133; VOTES_JOINED lists those that carry them)
-votes_source	2023-spalio-8-kupiskio-mero	0.0	parser-gap	no vote figures are joined for this election: VRK publishes its results on pages the corpus does not read (issue #133; VOTES_JOINED lists those that carry them)
-votes_source	2024-ep	0.0	parser-gap	no vote figures are joined for this election: VRK publishes its results on pages the corpus does not read (issue #133; VOTES_JOINED lists those that carry them)
-votes_source	2024-prezidento	0.0	parser-gap	no vote figures are joined for this election: VRK publishes its results on pages the corpus does not read (issue #133; VOTES_JOINED lists those that carry them)
-votes_source	2024-seimo	0.0	parser-gap	no vote figures are joined for this election: VRK publishes its results on pages the corpus does not read (issue #133; VOTES_JOINED lists those that carry them)
-votes_source	2025-kovo-16-meru	0.0	parser-gap	no vote figures are joined for this election: VRK publishes its results on pages the corpus does not read (issue #133; VOTES_JOINED lists those that carry them)
+votes_source	2016-seimo	100.0	ok	
+votes_source	2017-balandzio-23-meru	100.0	ok	
+votes_source	2017-balandzio-23-seimo-anyksciai-panevezys	100.0	ok	
+votes_source	2017-rugsejo-10-marijampoles-mero	100.0	ok	
+votes_source	2018-rugsejo-16-seimo-zanavykai	100.0	ok	
+votes_source	2019-ep	100.0	ok	
+votes_source	2019-kovo-3-savivaldybiu-tarybu	0.0	parser-gap	no vote figures are joined for this election: VRK publishes its results on pages the corpus does not read (issue #232; VOTES_NOT_JOINED)
+votes_source	2019-prezidento	100.0	ok	
+votes_source	2019-rugsejo-8-seimo	100.0	ok	
+votes_source	2020-seimo	100.0	ok	
+votes_source	2021-balandzio-11-radviliskio-mero	100.0	ok	
+votes_source	2021-spalio-10-meru	100.0	ok	
+votes_source	2023-geguzes-7-visagino-mero	100.0	ok	
+votes_source	2023-kovo-5-savivaldybiu-tarybu-ir-meru	0.0	parser-gap	no vote figures are joined for this election: VRK publishes its results on pages the corpus does not read (issue #232; VOTES_NOT_JOINED)
+votes_source	2023-rugsejo-3-seimo-raseiniai-kedainiai	100.0	ok	
+votes_source	2023-spalio-8-kupiskio-mero	100.0	ok	
+votes_source	2024-ep	100.0	ok	
+votes_source	2024-prezidento	100.0	ok	
+votes_source	2024-seimo	100.0	ok	
+votes_source	2025-kovo-16-meru	71.4	partly-published	the Jonava race did not take place (votes_missing: rinkimai-neivyko); the other 10 of 14 candidates have their votes

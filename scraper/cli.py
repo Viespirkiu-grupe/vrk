@@ -1,4 +1,5 @@
 import argparse
+from functools import partial
 import sys
 
 import requests
@@ -692,6 +693,7 @@ from scraper.elections.savivaldybiu_1997.results import build_results as build_s
 from scraper.elections.svencioniu_tarybos_1997.results import build_results as build_svencioniu_tarybos_1997_results
 from scraper.shared import anomaly_report
 from scraper.shared.anomalies import write_jsonl, write_run_events
+from scraper.shared.election_results import VOTES_ONLY_ELECTIONS, build_votes_only_results
 
 ANOMALY_BASELINE = anomaly_report.BASELINE
 
@@ -848,6 +850,9 @@ RESULTS_ELECTION_IDS = [
     SEIMO_PAKARTOTINIAI_1999_KOVO_ELECTION_ID,
     SAVIVALDYBIU_1997_ELECTION_ID,
     SVENCIONIU_TARYBOS_1997_ELECTION_ID,
+    # From 2016 on the results files hold votes only, and one shared builder
+    # writes them all (issue #232).
+    *VOTES_ONLY_ELECTIONS,
 ]
 
 _RESULTS_BUILDERS = {
@@ -886,6 +891,7 @@ _RESULTS_BUILDERS = {
     SEIMO_PAKARTOTINIAI_1999_KOVO_ELECTION_ID: build_seimo_pakartotiniai_1999_kovo_results,
     SAVIVALDYBIU_1997_ELECTION_ID: build_savivaldybiu_1997_results,
     SVENCIONIU_TARYBOS_1997_ELECTION_ID: build_svencioniu_tarybos_1997_results,
+    **{election_id: partial(build_votes_only_results, election_id) for election_id in VOTES_ONLY_ELECTIONS},
 }
 
 
@@ -2320,9 +2326,9 @@ def build_parser() -> argparse.ArgumentParser:
     results_parser = subparsers.add_parser(
         "build-results",
         help=(
-            "Fetch VRK's results pages for an election whose candidate pages mark no "
-            "winner (1996-2015) and write sitemaps/<election-id>.results.json; "
-            "parse-anketa-samples joins it into kandidatavimas.isrinktas"
+            "Fetch VRK's results pages and write sitemaps/<election-id>.results.json, "
+            "which parse-anketa-samples joins into kandidatavimas: the winners and the "
+            "votes to 2015, votes only from 2016"
         ),
     )
     results_parser.add_argument("election_id", choices=RESULTS_ELECTION_IDS)

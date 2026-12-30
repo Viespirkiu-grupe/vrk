@@ -1,0 +1,52 @@
+{
+  "electionId": "2023-geguzes-7-visagino-mero",
+  "generatedAt": "2026-12-30T00:03:03+00:00",
+  "sources": [
+    "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1344/1/1946/rezultatai/rezultataiVienmVrt.json",
+    "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1344/1/1946/rezultatai/mobRezultVrt.json",
+    "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1344/1/1946/rezultatai/rezultataiVienmRpg22226.json"
+  ],
+  "stats": {
+    "candidates": 2,
+    "races": 1,
+    "lists": 0,
+    "candidatesWithVotes": 2,
+    "candidatesWithoutVotes": 0,
+    "votesUnresolved": 0,
+    "racesNotHeld": 0,
+    "mismatches": 0
+  },
+  "elected": {},
+  "votesOnly": true,
+  "details": {
+    "votes": {
+      "2435245": {
+        "vienmandate": [
+          {
+            "turas": 1,
+            "balsadezese": 3461,
+            "pastu": 1304,
+            "isViso": 4765,
+            "procentai": 59.13,
+            "vieta": 1,
+            "saltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1344/1/1946/rezultatai/rezultataiVienmRpg22226.json"
+          }
+        ]
+      },
+      "2435246": {
+        "vienmandate": [
+          {
+            "turas": 1,
+            "balsadezese": 2691,
+            "pastu": 603,
+            "isViso": 3294,
+            "procentai": 40.87,
+            "vieta": 2,
+            "saltinis": "https://www.vrk.lt/statiniai/puslapiai/rinkimai/1344/1/1946/rezultatai/rezultataiVienmRpg22226.json"
+          }
+        ]
+      }
+    },
+    "withoutVotes": []
+  }
+}

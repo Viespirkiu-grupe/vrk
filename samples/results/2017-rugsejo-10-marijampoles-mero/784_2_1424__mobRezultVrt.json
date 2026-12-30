@@ -1,0 +1,27 @@
+{
+"header": {
+  "resource": "mobRezultVrt",
+  "date": "2017-09-27 16:25:32+0300",
+  "hash": "1531618105"
+},
+"data": [
+  {
+    "rpg_id": "19410",
+    "id": "2399779",
+    "balsadezeje_taip": "2756",
+    "pastu_taip": "572",
+    "viso_taip": "3328",
+    "proc_taip": "36.12",
+    "tipas": "V"
+  },
+  {
+    "rpg_id": "19410",
+    "id": "2399781",
+    "balsadezeje_taip": "4524",
+    "pastu_taip": "1239",
+    "viso_taip": "5763",
+    "proc_taip": "62.54",
+    "tipas": "V"
+  }
+]
+}
