@@ -499,8 +499,8 @@ def get_kandidatas(index: Index, args: dict, base: str) -> dict:
 
 
 NO_VOTES = (
-    "Kur balsų skaičiaus nėra, jis čia nesurinktas arba VRK jo neskelbia. "
-    "2019 ir 2023 m. savivaldybių rinkimų balsus VRK skelbia savo rezultatų puslapiuose."
+    "Kur balsų skaičiaus nėra, VRK kandidato balsų nepaskelbė ar nepripažino "
+    "arba rinkimai neįvyko. Tai nereiškia nulio balsų."
 )
 
 
@@ -610,8 +610,8 @@ TOOLS: dict[str, dict] = {
         "description": (
             "Grąžina asmenį ir jo kandidatavimus visuose čia esančiuose rinkimuose: iškėlėją, pareigas, rezultatą, darbovietę, išsilavinimą, "
             "deklaruotą turtą bei pajamas eurais ir kampanijos aukas. "
-            "Balsai yra tik dalies rinkimų iki 2015 m. birželio imtinai. balsai_paskutiniame_ture — vienmandatėje apygardoje, "
-            "o prezidento rinkimuose — visoje šalyje; abiejų turų balsus rasi anketos dalyje kandidatavimas. "
+            "Kur kandidato balsų nėra, tai pasako balsu_pastaba. balsai_paskutiniame_ture — vienmandatėje apygardoje, "
+            "mero rinkimuose — savivaldybėje, prezidento rinkimuose — visoje šalyje; abiejų turų balsus rasi anketos dalyje kandidatavimas. "
             "pastabos sako, kada sumų negalima lyginti tarpusavyje. Aukos gali būti visos partijos: žiūrėk, kiek kandidatų kampanija bendra."
         ),
         "properties": {"id": _PERSON_ID},

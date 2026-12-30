@@ -967,7 +967,7 @@ test('vote counts leave the card header but stay, formatted, in the card and the
   const valueOf = label => block.locator('dt', { hasText: new RegExp(`^${label}`) }).first().locator('xpath=following-sibling::dd[1]');
   await expect(block.locator('dt', { hasText: /^Pirmumo balsai$/ })).toHaveCount(1);
   await expect(valueOf('Pirmumo balsai')).toHaveText(/^11[\s  ]541$/);
-  await expect(valueOf('Vienmandatės balsai').locator('dd').first()).toHaveText(/^6[\s  ]999$/);
+  await expect(valueOf('Balsai \\(I turas').locator('dd').first()).toHaveText(/^6[\s  ]999$/);
   // Only the vote counts: a rating score keeps its digits as the record has them.
   await expect(valueOf('Reitingo balai')).toHaveText('12345');
   await page.getByRole('button', { name: 'Palyginimas tarp rinkimų', exact: true }).click();
@@ -1161,7 +1161,7 @@ test('without votes the statistics say why, in a visitor\'s words', async ({ pag
   await routeIndex(page, { ...index, people: without2024 });
   await ready(page, '/suvestine');
   const votes = page.locator('#person .sec').filter({ has: page.getByRole('heading', { name: 'Balsai' }) });
-  await expect(votes).toContainText('Šių rinkimų balsų skaičių čia nėra.');
+  await expect(votes).toContainText('Šių rinkimų balsų skaičių duomenyse nėra.');
   // 2020 has them, only not for the one candidate the filter leaves.
   await page.locator('#aggElection').selectOption('2020-seimo');
   await expect(votes).toContainText('Pirmumo balsai žinomi 1 iš 2');
@@ -1169,6 +1169,24 @@ test('without votes the statistics say why, in a visitor\'s words', async ({ pag
   await page.locator('#fParty').selectOption('other-party');
   await expect(votes).toContainText('Pagal šiuos filtrus rodomų kandidatų balsų skaičių duomenyse nėra.');
   await expect(page.locator('#person')).not.toContainText(/docs\/|votes_source|korpus/);
+});
+
+test('the race votes are named after the office', async ({ page }) => {
+  const { titles, pairs } = {
+    titles: { prezidento: 'Daugiausiai balsų (paskutinis turas)', seimo: 'Daugiausiai balsų vienmandatėje apygardoje (paskutinis turas)' },
+    pairs: index.people.map(p => ({ ...p, e: p.e.map(e => ({ ...e, cv: 100 })) })),
+  };
+  await routeIndex(page, { ...index, people: pairs });
+  await ready(page, '/suvestine');
+  const votes = page.locator('#person .sec').filter({ has: page.getByRole('heading', { name: 'Balsai' }) });
+  await page.locator('#aggElection').selectOption('2024-seimo');
+  await expect(votes).toContainText(titles.seimo);
+  const president = index.elections.find(e => e.kind === 'prezidento' && index.people.some(p => p.e.some(x => x.id === e.id)));
+  if (president) {
+    await page.locator('#aggElection').selectOption(president.id);
+    await expect(votes).toContainText(titles.prezidento);
+  }
+  await expect(votes).not.toContainText('Balsai apygardoje');
 });
 
 test('a ranking scrolled sideways keeps the names in sight', async ({ page }) => {

@@ -287,7 +287,7 @@ class ToolTests(McpTestCase):
             self.assertTrue(any(words in note for note in declared["pastabos"]), words)
         self.assertEqual(seimas["balsai_paskutiniame_ture"], 456)
         self.assertNotIn("balsu_pastaba", person)
-        self.assertIn("nesurinktas", self.call("get_kandidatas", id=ILONA["pid"])["balsu_pastaba"])
+        self.assertIn("nereiškia nulio", self.call("get_kandidatas", id=ILONA["pid"])["balsu_pastaba"])
         self.assertNotIn("deklaruota", seimas)
         notes = self.call("get_kandidatas", id=JONAS["pid"])["kandidatavimai"][0]["deklaruota"]["pastabos"]
         self.assertTrue(any("litais" in note for note in notes) and any("darbo santykiais" in note for note in notes))

@@ -35,12 +35,12 @@ cannot give.
 **Not every election is measurable on a clone**, and the manifest says which
 (issue #150). A fixture parse reads more than `samples/html/<id>/`: it reads
 the election's crawl plan and, where the election has one, its results join —
-and two of those are over the 1 MiB limit on a tracked unit, so
+and for nine elections one of those is over the 1 MiB limit on a tracked unit, so
 `scripts/tracked_fixtures.py` leaves them out of git.
-`sitemaps/1997-kovo-23-savivaldybiu-tarybu.json` (2.9 MB) is one, and its
+`sitemaps/1997-kovo-23-savivaldybiu-tarybu.json` (2.9 MB) was the first, and its
 absence *raised*: the whole manifest test failed on every CI run until this
 was fixed. `sitemaps/2000-kovo-19-savivaldybiu-tarybu.results.json` (3.5 MB)
-is the other, and its absence was worse than a failure — the parse simply
+was the second, and its absence was worse than a failure — the parse simply
 produced `isrinktas: null` and ten fixtures hashed differently, with nothing
 saying why.
 
@@ -49,7 +49,7 @@ read and that were present when the manifest was written (`# needs` lines at
 the top of the file). A checkout that lacks one of them cannot reproduce that
 election's records, and the election is reported "not measurable here" rather
 than checked. On the scraping machine every election is measured; on a clone
-the two above are skipped and the other 53 are checked.
+those nine are skipped and the other 46 are checked.
 """
 
 from __future__ import annotations

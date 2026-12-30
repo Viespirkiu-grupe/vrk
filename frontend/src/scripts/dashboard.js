@@ -225,7 +225,7 @@ function convictionLines(declaration, entries, freeText, related) {
 // candidacies reached no consumer. `votesCell` renders a count; the
 // constituency row reads every round of the single-winner race off the
 // record, mirroring scraper/shared/kandidatura.py's `apygardos-turai` --
-// the 2000-2015 root block's vienmandatesBalsai / vienmandatesBalsai2, the
+// the root block's vienmandatesBalsai / vienmandatesBalsai2 (2000 on), the
 // presidential and 2003 pages' turai[], the 1996-1999 archive's per-candidacy
 // turai -- because a dotted path can address round one only.
 function votesCell(value) {
@@ -392,7 +392,7 @@ const CONCEPT_ROWS = [
   { concept: "visuomenine-veikla" },
   { concept: "pomegiai" },
   { concept: "pirmumo-balsai", format: votesCell },
-  { concept: "apygardos-balsai", label: "Balsai apygardoje", format: constituencyVotesCell },
+  { concept: "apygardos-balsai", label: "Balsai apygardoje, savivaldybėje ar šalyje", format: constituencyVotesCell },
   { concept: "sarasas-balsai", format: votesCell },
   { concept: "privalomas-registruoti-turtas", format: moneyCell },
   { concept: "pinigines-lesos", format: moneyCell },
@@ -2456,7 +2456,7 @@ async function showPerson(p) {
         body.appendChild(origin);
       }
       const sections = Object.entries(r.normalized || {});
-      // The root kandidatavimas — the pre-2016 candidacy block — never
+      // The root kandidatavimas — the candidacy block from 2000 on — never
       // rendered anywhere: both panes iterated `normalized` alone (issue
       // #87). The archive families keep theirs inside normalized, so only
       // the root-held one needs appending.
@@ -2494,8 +2494,9 @@ async function showPerson(p) {
       td.textContent = c == null ? "—" : c;
       if (c == null) {
         td.className = mapped ? "null" : "null unmapped";
-        if (VOTE_CONCEPTS.has(row.concept)) td.title = "Šių rinkimų tokių balsų duomenyse nėra";
-        else if (!mapped) td.title = "Šių rinkimų anketa šio lauko neskelbė";
+        const votes = VOTE_CONCEPTS.has(row.concept);
+        if (!mapped) td.title = votes ? "Šių rinkimų tokių balsų duomenyse nėra" : "Šių rinkimų anketa šio lauko neskelbė";
+        else if (votes) td.title = "Šio kandidato tokių balsų duomenyse nėra";
       }
       else if (row.format === moneyCell) td.style.fontVariantNumeric = "tabular-nums";
     }
@@ -2851,12 +2852,12 @@ function showAggregates() {
         ? `Pirmumo balsai žinomi ${fmtInt(withVotes.length)} iš ${fmtInt(total)} kandidatavimų (${pct(withVotes.length, total)}): ` +
           `iš viso ${fmtInt(withVotes.reduce((n, [, e]) => n + e.v, 0))}, mediana ${fmtInt(median(withVotes.map(([, e]) => e.v)))}.`
         : withRace.length
-          ? `Balsai apygardoje žinomi ${fmtInt(withRace.length)} iš ${fmtInt(total)} kandidatavimų (${pct(withRace.length, total)}).`
+          ? `Kandidatų balsai žinomi ${fmtInt(withRace.length)} iš ${fmtInt(total)} kandidatavimų (${pct(withRace.length, total)}).`
           : INDEX.people.some(p => p.e.some(e => (e.v ?? e.cv) != null && inElection(e, id)))
             ? "Pagal šiuos filtrus rodomų kandidatų balsų skaičių duomenyse nėra."
             : ELECTIONS.get(id).date < "2000"  // the councils of 1997, and no other
               ? "VRK paskelbė tik šių rinkimų sąrašų balsus, kandidatų balsų nėra."
-              : "Šių rinkimų balsų skaičių čia nėra. VRK juos skelbia atskiruose rezultatų puslapiuose, kurie dar nesurinkti."
+              : "Šių rinkimų balsų skaičių duomenyse nėra."
     );
     const ranking = (title, key, unit) => {
       const rows = pairs.filter(([, e]) => e[key] != null).sort((a, b) => b[1][key] - a[1][key]).slice(0, 10);
@@ -2881,7 +2882,15 @@ function showAggregates() {
       votesWrap.appendChild(wrap);
     };
     ranking("Daugiausiai pirmumo balsų", "v", "Pirmumo balsai");
-    ranking("Daugiausiai balsų apygardoje (paskutinis turas)", "cv", "Balsai apygardoje");
+    // The same field holds a constituency's, a municipality's or the whole
+    // country's votes; in 2011 only those who stood for a council alone.
+    const { kind, date } = ELECTIONS.get(id);
+    ranking(
+      kind === "prezidento" ? "Daugiausiai balsų (paskutinis turas)"
+        : kind === "seimo" ? "Daugiausiai balsų vienmandatėje apygardoje (paskutinis turas)"
+        : date.startsWith("2011") ? "Daugiausiai balsų: patys išsikėlę kandidatai"
+        : "Daugiausiai balsų mero rinkimuose (paskutinis turas)",
+      "cv", "Balsai");
 
     // Campaign finance (issue #162). Counted per campaign, never per
     // candidacy: one party campaign covers its whole list, and summing its

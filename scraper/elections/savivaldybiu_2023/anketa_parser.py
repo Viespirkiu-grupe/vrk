@@ -34,6 +34,7 @@ from scraper.shared.anketa_tabs import (
     parse_politines_kampanijos_html,
 )
 from scraper.shared.anomalies import build_anomaly_event
+from scraper.shared.election_results import apply_votes, votes_for_candidate
 from scraper.shared.files import write_candidate_record, write_json
 
 DEFAULT_SAMPLES_ROOT = Path(f"samples/html/{ELECTION_ID}")
@@ -115,13 +116,15 @@ def _build_candidacy(candidate_meta: dict[str, Any]) -> dict[str, Any]:
         "vrkCandidateId": str(candidate_meta.get("vrkCandidateId", "")).strip() or None,
         "savivaldybe": candidate_meta.get("municipality") or None,
         "roles": list(roles) if isinstance(roles, list) else [],
-        "tarybosNarys": council if isinstance(council, dict) else None,
+        "tarybosNarys": dict(council) if isinstance(council, dict) else None,
         "meras": mayoral if isinstance(mayoral, dict) else None,
     }
     candidacy["isrinktas"] = bool(
         (isinstance(council, dict) and council.get("elected"))
         or (isinstance(mayoral, dict) and mayoral.get("elected"))
     )
+    # The votes are on the results pages only (issue #232).
+    apply_votes(candidacy, votes_for_candidate(ELECTION_ID, candidate_meta.get("url")))
     return candidacy
 
 

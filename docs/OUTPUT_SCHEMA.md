@@ -40,7 +40,7 @@ exactly these five keys:
   fixture tree, the sitemap's `generatedAt` stands in.
 - `parsedAt` — when this record's content was produced.
 - `parserCommit` — `git rev-parse --short HEAD` at parse time, `-dirty`
-  appended for uncommitted changes. `null` on 49,586 records (43.9 %),
+  appended for uncommitted changes. `null` on 13,640 records (12.1 %),
   written before provenance existed.
 - `sourceSha256` — hash of the primary page's retained bytes.
   `scripts/reparse_diff.py` uses it to split "the parser changed" from "the
@@ -334,23 +334,24 @@ pre-2005 records' field names:
 
 ### Votes on the 2016–2025 pages
 
-`build-results` writes a *votes-only* results file for the eighteen elections
-from 2016 on that are not council generals: `"votesOnly": true`, an empty
+`build-results` writes a *votes-only* results file for each of the twenty
+elections from 2016 on: `"votesOnly": true`, an empty
 `elected` map, and `details.votes` by VRK's `rkndId`. The parser joins it into
 `kandidatavimas` beside `isrinktas`, which it never touches:
 
-- `pirmumoBalsai` + `pirmumoBalsuSaltinis` — preference votes on a Seimas or EP
-  list. The page's "Reitingo balai" are points and are not kept; the
+- `pirmumoBalsai` + `pirmumoBalsuSaltinis` — preference votes on a Seimas, EP
+  or council list. The page's "Reitingo balai" are points and are not kept; the
   post-election place stays where the candidate's card has it.
 - `sarasoBalsai` + `sarasoRezultatuSaltinis` — the list's own votes in the
-  country.
+  country; for a council, in the municipality and inside `tarybosNarys`.
 - `vienmandatesBalsai`, `vienmandatesBalsai2` — the two rounds of a
   constituency, a mayoral or a presidential race, shaped as above. `procentai`
   is the share of valid ballots: as printed, or computed where VRK prints only
   the share of voters (2016 to spring 2019).
 
 A race in which no precinct reported (Jonava, 2025) gives no votes rather than
-zeros. In four first-round constituencies of 2016 (30, 37, 43 and 48) the
+zeros, and so does a candidate struck off after the vote, whose votes VRK
+voided (Gytis Šulinskas, Raseiniai 2019). In four first-round constituencies of 2016 (30, 37, 43 and 48) the
 candidates' votes are 1 to 21 off the valid ballots; VRK's own pages print both
 figures, and both are kept as printed.
 
@@ -643,6 +644,9 @@ Carried in from the sitemap, because only the listing pages publish it:
 - `isrinktas` — true when either candidacy was won (not the same as
   `meras.elected`).
 
+The votes are joined from the results pages into the same block; see
+[Votes on the 2016–2025 pages](#votes-on-the-20162025-pages).
+
 `elected` comes from VRK colouring the winner's name link blue on the
 listing.
 
@@ -708,7 +712,7 @@ page shapes apply.
 ### `kandidatavimas`
 
 As in 2023: `vrkCandidateId`, `savivaldybe`, `roles`, `tarybosNarys`,
-`meras`, `isrinktas`.
+`meras`, `isrinktas`, and the votes.
 
 - Roles: 13,256 council-only, 379 dual, 31 mayor-only. `isrinktas` is not
   `meras.elected` (`gediminas-dauksys-2408494` took the council seat and lost
@@ -1106,6 +1110,8 @@ family's 950 records carries an `anketa`; figures below are over all 950.
     `reitingo-balai`, `reitingo-saltinis` (from
     `seim96/rkreitl.htm-<list>.htm`); 662 of 818. The by-elections had no
     list seats.
+  - `saraso-balsai`, `saraso-rezultatu-saltinis` — on every 1996
+    `Daugiamandatė` candidacy, the whole list's votes.
 - **Three card fields sit inside a malformed HTML comment** and are read by
   regex over the raw HTML: `rawData.residence` (`Gyvenamoji vieta`, 949),
   `rawData.personal.birthPlace` (`Gimimo vieta`, 873) and
@@ -1242,6 +1248,8 @@ Per-candidate facts land in `anketa` under the corpus's concept keys.
     55 municipalities in the general election, 25 in Švenčionys.
   - On winners: `isrinktas-kaip` (`"tarybos-narys"`) and
     `rezultatu-saltinis`.
+  - `saraso-balsai`, `saraso-rezultatu-saltinis` — on every record, the
+    list's votes in the municipality. VRK published no candidate's own votes.
   - `rezultatai-negalioja` — on the 104 Švenčionių rajono (Nr. 47) general
     election records: VRK voided that result (decision Nr. 149 of
     1997-03-29) and re-ran it on 1997-06-29. Carries the decision text

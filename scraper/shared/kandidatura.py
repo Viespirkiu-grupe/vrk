@@ -5,7 +5,7 @@ camelCase dict at the record root in the 2000–2015 and municipal-general
 families, a kebab-case dict under `normalized` in the 1997 municipal archive,
 a kebab-case *list* in the 1996–1999 Seimas archive (a candidate could stand
 in a constituency and on a party list at once), and — in the 2016–2025 era —
-a root stub holding only `isrinktas`, with the candidacy facts living in
+a root stub holding `isrinktas` and the votes, with the candidacy facts living in
 `profilis.kita` instead. The municipal `partyList` and `savivaldybe` are a
 plain string in seven elections and a `{id, number, name}` dict in 2019/2023.
 
@@ -34,12 +34,13 @@ This resolver flattens all of that into one answer per record:
                                False | None, None where the office was not
                                on the ballot or the record cannot say,
      "pirmumo-balsai":         the candidate's preference votes on the list,
-     "pirmumo-balsu-matas":    "pirmumo-balsai" (2000-2015) or
+     "pirmumo-balsu-matas":    "pirmumo-balsai" (2000-2024) or
                                "teigiami-balsai" (the 1996 rating system's
                                positive votes; see below),
      "teigiami-balsai", "neigiami-balsai", "reitingo-balai":
                                the 1996 system's three list figures, and the
-                               2000/2008/2012 pages' rating points, verbatim,
+                               2000/2008/2012 Seimas and 2009/2014 EP pages'
+                               rating points, verbatim,
      "sarasas-balsai":         the LIST's votes: in the municipality, or in
                                the country for a Seimas or EP list -- the
                                list's, not the candidate's, hence the
@@ -71,9 +72,8 @@ municipalities appeared twice in every consumer. `savivaldybe` is the
 official name, `savivaldybe-id` the join key, `savivaldybe-raw` what the
 record says.
 
-**Votes** (issue #133). 59,275 candidacies across 26 elections carry a vote
-or rating figure -- 29.5 million preference votes -- and until this resolver
-returned them no consumer could see one. The 2000-2015 root block spells
+**Votes** (issues #133 and #232). 105,690 candidacies across 53 elections carry
+votes of their own. The root block (2000 on) spells
 them `pirmumoBalsai` (with `reitingoBalai` where VRK printed rating points),
 `tarybosNarys.sarasoBalsai` (the list's own total), `vienmandatesBalsai`
 and `vienmandatesBalsai2` (the constituency's two rounds, `{isViso,
@@ -257,7 +257,7 @@ def _rounds_from_turai(turai: Any) -> list[dict[str, Any]]:
 
 
 def _rounds_from_blocks(root: dict[str, Any]) -> list[dict[str, Any]]:
-    """The 2000-2015 root block's `vienmandatesBalsai` / `vienmandatesBalsai2`."""
+    """The root block's `vienmandatesBalsai` / `vienmandatesBalsai2`."""
     rounds = []
     for number, key in ((1, "vienmandatesBalsai"), (2, "vienmandatesBalsai2")):
         block = root.get(key)
@@ -456,8 +456,8 @@ def kandidatura(record: dict[str, Any], kind: str | None = None) -> dict[str, An
             )
         )
 
-    # The votes (issue #133): the 2000-2015 root block's names, joined from
-    # the candidate pages (to 2004) and the results trees (2007-2015).
+    # The votes (issues #133 and #232): the root block's names, joined from
+    # VRK's results pages.
     answer["pirmumo-balsai"] = _number(root.get("pirmumoBalsai"))
     if answer["pirmumo-balsai"] is not None:
         answer["pirmumo-balsu-matas"] = PREFERENCE_VOTES

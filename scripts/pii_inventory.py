@@ -115,7 +115,7 @@ RULES: tuple[Rule, ...] = (
     Rule(r"candidateNote", _C, "public-record", "the elected note VRK prints under the name"),
     Rule(r"source\..*", _N, "technical"),
     Rule(r"provenance\..*", _N, "technical"),
-    # --- the candidacy block: at the root (2000-2015 results joins) and
+    # --- the candidacy block: at the root (2000 on) and
     # --- inside normalized (the 1996-1999 archive list, the 1997 municipal dict)
     Rule(r"(normalized\.)?kandidatavimas(\[\])?\..*(-saltinis|\.saltinis|Saltinis|-nuoroda|Nuoroda|Url|Id|\.url|\.label|nariuPuslapis)$", _N, "technical"),
     Rule(r"(normalized\.)?kandidatavimas(\[\])?\..*(iskele|koalicijosPartij[a-z]*|partyList.*|sarasas|listKind|selfNominated|nominatedBy|kitiIskelejai\[\])$", _C, "political", "who nominated the candidate and on which list"),

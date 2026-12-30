@@ -44,14 +44,14 @@
 # needs	2017-rugsejo-10-marijampoles-mero	sitemaps/2017-rugsejo-10-marijampoles-mero.json,sitemaps/2017-rugsejo-10-marijampoles-mero.results.json
 # needs	2018-rugsejo-16-seimo-zanavykai	sitemaps/2018-rugsejo-16-seimo-zanavykai.json,sitemaps/2018-rugsejo-16-seimo-zanavykai.results.json
 # needs	2019-ep	sitemaps/2019-ep.json,sitemaps/2019-ep.results.json
-# needs	2019-kovo-3-savivaldybiu-tarybu	sitemaps/2019-kovo-3-savivaldybiu-tarybu.json
+# needs	2019-kovo-3-savivaldybiu-tarybu	sitemaps/2019-kovo-3-savivaldybiu-tarybu.json,sitemaps/2019-kovo-3-savivaldybiu-tarybu.results.json
 # needs	2019-prezidento	sitemaps/2019-prezidento.json,sitemaps/2019-prezidento.results.json
 # needs	2019-rugsejo-8-seimo	sitemaps/2019-rugsejo-8-seimo.json,sitemaps/2019-rugsejo-8-seimo.results.json
 # needs	2020-seimo	sitemaps/2020-seimo.json,sitemaps/2020-seimo.results.json
 # needs	2021-balandzio-11-radviliskio-mero	sitemaps/2021-balandzio-11-radviliskio-mero.json,sitemaps/2021-balandzio-11-radviliskio-mero.results.json
 # needs	2021-spalio-10-meru	sitemaps/2021-spalio-10-meru.json,sitemaps/2021-spalio-10-meru.results.json
 # needs	2023-geguzes-7-visagino-mero	sitemaps/2023-geguzes-7-visagino-mero.json,sitemaps/2023-geguzes-7-visagino-mero.results.json
-# needs	2023-kovo-5-savivaldybiu-tarybu-ir-meru	sitemaps/2023-kovo-5-savivaldybiu-tarybu-ir-meru.json
+# needs	2023-kovo-5-savivaldybiu-tarybu-ir-meru	sitemaps/2023-kovo-5-savivaldybiu-tarybu-ir-meru.json,sitemaps/2023-kovo-5-savivaldybiu-tarybu-ir-meru.results.json
 # needs	2023-rugsejo-3-seimo-raseiniai-kedainiai	sitemaps/2023-rugsejo-3-seimo-raseiniai-kedainiai.json,sitemaps/2023-rugsejo-3-seimo-raseiniai-kedainiai.results.json
 # needs	2023-spalio-8-kupiskio-mero	sitemaps/2023-spalio-8-kupiskio-mero.json,sitemaps/2023-spalio-8-kupiskio-mero.results.json
 # needs	2024-ep	sitemaps/2024-ep.json,sitemaps/2024-ep.results.json
@@ -617,11 +617,11 @@ fixture	sha256
 2018-rugsejo-16-seimo-zanavykai/mindaugas-tarnauskas	3a705e41834e3b9a96251ed23be79fb9365ac737226d3c71184a4540a0088c55
 2018-rugsejo-16-seimo-zanavykai/vigilijus-jukna	fd71cd3602d0d640e1b0d791559f7c737f78c37ef0601f1f15ad0d56ac2d4e10
 2019-ep/andrius-kubilius	b0068bbaef61f391a9e79c9fd16c8b6c352cb35d15e0c499aa213df1fd27b5ea
-2019-kovo-3-savivaldybiu-tarybu/agne-aleksejevaite-2409490	bfce2ea6eb4e9e98139e0760f04bd64133af188e98b6144c433b76d7f45e1034
-2019-kovo-3-savivaldybiu-tarybu/gintas-orda-2400958	25623ba6533e5f6b806b7c014307ad4707f86dc3985c426d3b9aaa8d4a0a5734
-2019-kovo-3-savivaldybiu-tarybu/judita-ziliene-2409466	0777ac3c0ce3eb1c7e0ae0212c0c23485478115c9e6c0121c4a967766a8aa0f0
-2019-kovo-3-savivaldybiu-tarybu/kestutis-armonas-2404237	75ce9247b444302973ce76bbf3211c8e728ad322709a0093b77e0f8d5c8668ce
-2019-kovo-3-savivaldybiu-tarybu/vitalijus-mitrofanovas-2406746	c80cc472e3836ca6e29b4f547658e2d843557b0ddcecb918a07b66864661fbd5
+2019-kovo-3-savivaldybiu-tarybu/agne-aleksejevaite-2409490	397553e7628e3585d406d047242ce1fe78de889196bb33112821c6d80f0642b8
+2019-kovo-3-savivaldybiu-tarybu/gintas-orda-2400958	4d1ad57f933b618742104899429f3df340adaebddb62a390322dfb9e03c1ed4d
+2019-kovo-3-savivaldybiu-tarybu/judita-ziliene-2409466	0e3a1214ab131265f852f47a78e1d8801b02d343ebd5d8946c5a7ae68a1e6ce1
+2019-kovo-3-savivaldybiu-tarybu/kestutis-armonas-2404237	6192b9a67ec4f02f8ac540fb3059f4fb3b8314debe682c759e6f2d4682b92412
+2019-kovo-3-savivaldybiu-tarybu/vitalijus-mitrofanovas-2406746	94ebf0b2663d9a4d84e7aeae908aed74d6d18125ab67001b3f00c4d412fb0888
 2019-prezidento/gitanas-nauseda	2f73a623da4c212a0477b3c8d718d5cc2e43d0951f4d7b7b6f0162af05d7ef4b
 2019-rugsejo-8-seimo/ruta-janutiene	ac8a002dc2ebf5090f1001f1f9de9d71b88e759652d46ccf221b230fcd7772c7
 2020-seimo/agne-sirinskiene	813b337bd9adf3e530384947b7b914a12de2bd49b9b3abf2648075b8e1772040
@@ -653,15 +653,15 @@ fixture	sha256
 2021-spalio-10-meru/stasys-jokubauskas	9b350b5ce0f70856518713539cf0be5d44886f5f0d761c4bd10d409e0d5bd273
 2023-geguzes-7-visagino-mero/dalia-straupaite	5802d2c12c1c92c63a6f29fd4271c944135f4a5f676e740d072180abccb769e1
 2023-geguzes-7-visagino-mero/erlandas-galaguz	e78279d6e197e2407b944a2ce8c27a8db869350d74ae22d7a65c1b3c2002c180
-2023-kovo-5-savivaldybiu-tarybu-ir-meru/algimantas-rusteika-2423645	9e04e7fadf22911a0918ffb9c93b8803763b492086ed08a8aaba36ae51be21b7
-2023-kovo-5-savivaldybiu-tarybu-ir-meru/algirdas-gudaitis-2420505	6cdcec88eead204c75caea623e2327e91d1af911fd691b01bd293d036367b008
-2023-kovo-5-savivaldybiu-tarybu-ir-meru/algirdas-zebrauskas-2424292	48443ea9262eb9919137c3553c6368a09cce3fc1fd42404aba864cea34282fdb
-2023-kovo-5-savivaldybiu-tarybu-ir-meru/ingrida-sakalauskiene-2425331	4079d9732b7e7202f78c8be5571e19d0f64c8195720876fdeaea531e96c01ed5
-2023-kovo-5-savivaldybiu-tarybu-ir-meru/linas-urmanavicius-2421676	0d9fd2911a43d46e7908dae9eee9a203f357040f2497d0bb0f6020076f8703ce
-2023-kovo-5-savivaldybiu-tarybu-ir-meru/mykolas-majauskas-2420485	831dedf5cc0af38e22e782b0be939a0883b93b6c5b6d0c699db8205f0ad58012
-2023-kovo-5-savivaldybiu-tarybu-ir-meru/rasa-vitkauskiene-2423015	fc89c30027cad863df616fa4d5d27df7570f4800959dc99f12d33d30ca7dd181
-2023-kovo-5-savivaldybiu-tarybu-ir-meru/skirmantas-mockevicius-2422343	4ecbfbe472719f758fc4dd56b73ba51286c8e51fb4f24459a1e2f91985ab0eaa
-2023-kovo-5-savivaldybiu-tarybu-ir-meru/vitalijus-mitrofanovas-2425352	aec6576d78be56fc6fb878d515dba7f84dc888a05f196fd8ea790d7a956efad0
+2023-kovo-5-savivaldybiu-tarybu-ir-meru/algimantas-rusteika-2423645	6f7d4079877df4096b0ac5c176d85fa5c014fc6d461ec023dedb05be471a340e
+2023-kovo-5-savivaldybiu-tarybu-ir-meru/algirdas-gudaitis-2420505	580784a76da13904d1295d6b17675e788d877121f06965194691652555462cdc
+2023-kovo-5-savivaldybiu-tarybu-ir-meru/algirdas-zebrauskas-2424292	a1e5af33031e74e71352a9c050d59bcef4391b1db61d69d153b859dbe4b7ac19
+2023-kovo-5-savivaldybiu-tarybu-ir-meru/ingrida-sakalauskiene-2425331	44972892dfb25ff8030876eb62dc85f5ecfe058232c7f6fa8d08542bf972ce04
+2023-kovo-5-savivaldybiu-tarybu-ir-meru/linas-urmanavicius-2421676	4cb351cf766fa06a390fba2b75ad67e424808b6a0496a6f9fbfc566ae04758bd
+2023-kovo-5-savivaldybiu-tarybu-ir-meru/mykolas-majauskas-2420485	9c264f13c771ce0d168436ebab91cd402168482f7ce18a3b5012776fec68a37d
+2023-kovo-5-savivaldybiu-tarybu-ir-meru/rasa-vitkauskiene-2423015	20ee49383ed174c0c154d4bb5c903028747fa04727b4aaf8bf2c5a29a5e95a3f
+2023-kovo-5-savivaldybiu-tarybu-ir-meru/skirmantas-mockevicius-2422343	1793a0f0a87112e53a54054f25d1214bcff14c5b7c1149c0cc1b903d35730f1e
+2023-kovo-5-savivaldybiu-tarybu-ir-meru/vitalijus-mitrofanovas-2425352	f5abe01b9351ced05e30ea5926ae2d8c7b10c63553dd36a17ee50d15d1263997
 2023-rugsejo-3-seimo-raseiniai-kedainiai/algirdas-gricius	4fec6fff141262f3bc3b00aa81fdcd0618e6d3be25884a1a44305f3fe7733a07
 2023-rugsejo-3-seimo-raseiniai-kedainiai/andrius-bautronis	a288d4fe9d0af5c0730fb23829dd37617de96d62e8a617a782a62c4d7e8c6091
 2023-rugsejo-3-seimo-raseiniai-kedainiai/antanas-tautkus	340ffaff6d3750830caa7181e0c99a195ae7f8a59c2612839dd6507a9b2bc974

@@ -621,14 +621,22 @@ def _list_id(candidacy: dict[str, Any]) -> str | None:
     return match.group(1) if match else None
 
 
+#: The two unranked lists of 1996 whose cards spell the name otherwise than the
+#: results page: card -> page.
+_UNRANKED_LIST_NAMES = {
+    'Lietuvių nacionalinė partija - "Jaunoji Lietuva"': 'Lietuvių nacionalinė partija "Jaunoji Lietuva"',
+    "Respublikonų partija": "Lietuvos Respublikonų partija",
+}
+
+
 def _list_result(candidacy: dict[str, Any], lists: list[dict[str, Any]]) -> dict[str, Any] | None:
     """The results row of the list this candidacy stood on: by the list's id,
     or by its name where VRK did not rank the list and so links no id."""
     list_id = _list_id(candidacy)
     by_id = [row for row in lists if list_id is not None and row.get("listId") == list_id]
-    by_name = [
-        row for row in lists if row.get("listId") is None and row.get("name") == candidacy.get("iskele")
-    ]
+    name = candidacy.get("iskele")
+    name = _UNRANKED_LIST_NAMES.get(name, name)
+    by_name = [row for row in lists if row.get("listId") is None and row.get("name") == name]
     hits = by_id or by_name
     return hits[0] if len(hits) == 1 else None
 

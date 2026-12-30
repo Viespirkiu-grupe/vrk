@@ -334,17 +334,7 @@ class KnownZeros(unittest.TestCase):
             table._known_zero_note("income_eur", {"id": "2016-seimo", "kind": "seimo", "date": "2016-10-09"})
         )
 
-    def test_the_vote_columns_say_parser_gap_where_the_results_exist_and_are_not_read(self):
-        # The 2019 and 2023 councils' results are on vrk.lt; the corpus does
-        # not read them. That is not an upstream absence and must not be
-        # filed as one.
-        councils = {"id": "2019-kovo-3-savivaldybiu-tarybu", "kind": "savivaldybiu", "date": "2019-03-03"}
-        for column in table.VOTE_COLUMNS:
-            with self.subTest(column):
-                known = table._known_zero_note(column, councils)
-                self.assertEqual(known.status, "parser-gap")
-                self.assertIn("VOTES_NOT_JOINED", known.note)
-        # A joined election: what is structurally absent stays upstream-absent.
+    def test_what_the_ballot_did_not_hold_is_an_upstream_absence(self):
         by_election = {"id": "2015-kovo-1-seimo-zirmunai", "kind": "seimo", "date": "2015-03-01"}
         self.assertEqual(table._known_zero_note("preference_votes", by_election).status, "upstream-absent")
         self.assertIsNone(table._known_zero_note("constituency_votes", by_election))
