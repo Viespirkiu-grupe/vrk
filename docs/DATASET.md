@@ -49,7 +49,7 @@ scripts/run_all_elections.sh                 # every election, sequentially
 scripts/run_election_batches.sh <election-id> # one election
 ```
 
-Records live under `data/<election-id>/` (3.41 GB of JSON over the 113,073
+Records live under `data/<election-id>/` (3.44 GB of JSON over the 113,073
 files, plus 5.54 GB of photo sidecars under `data/<election-id>/photos/`:
 27,493 portraits). `data/`, `samples/` and `samples-full/` are gitignored.
 A given clone holds only what was scraped there, so count it before

@@ -40,7 +40,7 @@ The seven:
 - `provenance`: fetch time, parse time, parser commit and the source page's
   sha256 ([OUTPUT_SCHEMA.md](OUTPUT_SCHEMA.md#provenance)). Compare records by
   content, not by `parsedAt`/`parserCommit`; `parserCommit` is `null` on
-  49,586 records written before provenance existed.
+  13,640 records written before provenance existed.
 
 The two optional:
 

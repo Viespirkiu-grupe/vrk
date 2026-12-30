@@ -967,7 +967,7 @@ test('vote counts leave the card header but stay, formatted, in the card and the
   const valueOf = label => block.locator('dt', { hasText: new RegExp(`^${label}`) }).first().locator('xpath=following-sibling::dd[1]');
   await expect(block.locator('dt', { hasText: /^Pirmumo balsai$/ })).toHaveCount(1);
   await expect(valueOf('Pirmumo balsai')).toHaveText(/^11[\s  ]541$/);
-  await expect(valueOf('Balsai (I turas)').locator('dd').first()).toHaveText(/^6[\s  ]999$/);
+  await expect(valueOf('Balsai \\(I turas').locator('dd').first()).toHaveText(/^6[\s  ]999$/);
   // Only the vote counts: a rating score keeps its digits as the record has them.
   await expect(valueOf('Reitingo balai')).toHaveText('12345');
   await page.getByRole('button', { name: 'Palyginimas tarp rinkimų', exact: true }).click();

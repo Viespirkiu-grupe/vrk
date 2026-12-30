@@ -40,7 +40,7 @@ exactly these five keys:
   fixture tree, the sitemap's `generatedAt` stands in.
 - `parsedAt` — when this record's content was produced.
 - `parserCommit` — `git rev-parse --short HEAD` at parse time, `-dirty`
-  appended for uncommitted changes. `null` on 49,586 records (43.9 %),
+  appended for uncommitted changes. `null` on 13,640 records (12.1 %),
   written before provenance existed.
 - `sourceSha256` — hash of the primary page's retained bytes.
   `scripts/reparse_diff.py` uses it to split "the parser changed" from "the
