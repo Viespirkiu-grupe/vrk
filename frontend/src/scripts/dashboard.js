@@ -8,6 +8,9 @@ import { attachTooltip, closeTooltip } from "../lib/tooltip.js";
 import { personPid, pidIn } from "../lib/pid.js";
 import { decodeList, decodeFirst, addWorkplaces, addFigures } from "../lib/people.js";
 import { once, fetchJson, openIndex } from "../lib/index-files.js";
+import { svgNode, chartFrame } from "../lib/chart.js";
+import { constituencyRounds, voteSeries, voteSummary } from "../lib/votes.js";
+import { votesRow } from "../lib/votes-chart.js";
 
 // Election names come from the index, which copies them from the one
 // registry (scraper/elections.json). No election list lives in this file:
@@ -231,38 +234,6 @@ function convictionLines(declaration, entries, freeText, related) {
 function votesCell(value) {
   const n = typeof value === "number" ? value : parseInt(value, 10);
   return Number.isFinite(n) ? fmtInt(n) : null;
-}
-
-function constituencyRounds(record) {
-  const rounds = [];
-  const push = (turas, balsai, procentai, vieta) => {
-    if (typeof balsai !== "number") return;
-    rounds.push({
-      turas: typeof turas === "number" ? turas : 1,
-      balsai,
-      procentai: typeof procentai === "number" ? procentai : null,
-      vieta: typeof vieta === "number" ? vieta : null,
-    });
-  };
-  const root = record.kandidatavimas && typeof record.kandidatavimas === "object" && !Array.isArray(record.kandidatavimas)
-    ? record.kandidatavimas : null;
-  if (root) {
-    for (const [n, key] of [[1, "vienmandatesBalsai"], [2, "vienmandatesBalsai2"]]) {
-      const block = root[key];
-      if (block && typeof block === "object") push(n, block.isViso, block.procentai, block.vieta);
-    }
-    if (!rounds.length && Array.isArray(root.turai)) {
-      for (const t of root.turai) if (t && typeof t === "object") push(t.turas, t.balsai, t["procentai-nuo-galiojanciu"] ?? t.procentai, t.vieta);
-    }
-  }
-  const archive = (record.normalized || {}).kandidatavimas;
-  if (!rounds.length && Array.isArray(archive)) {
-    for (const entry of archive) {
-      if (!entry || !Array.isArray(entry.turai)) continue;
-      for (const t of entry.turai) if (t && typeof t === "object") push(t.turas, t.balsai, null, t.vieta);
-    }
-  }
-  return rounds.sort((a, b) => a.turas - b.turas);
 }
 
 // The concepts VRK publishes as results: no questionnaire ever asked for them.
@@ -2371,6 +2342,14 @@ async function showPortrait(head, portrait, token) {
   if (img && token === renderToken) head.prepend(img);
 }
 
+//: What the votes chart (lib/votes-chart.js) takes from this page.
+const VOTES_PAGE = {
+  electionLabel: electionShortName,
+  partyLabel: (id) => partyText(INDEX.parties, id, { start: true }),
+  makeScrollWrap,
+  watchScrollWrap,
+};
+
 async function showPerson(p) {
   const token = ++renderToken;
   setActiveView("overviewBtn");
@@ -2417,6 +2396,11 @@ async function showPerson(p) {
     hd.appendChild(nominatorLine(runs));
   }
   head.appendChild(hd); root.appendChild(head);
+  const voted = voteSeries(records, INDEX);
+  if (voted.length) {
+    root.appendChild(votesRow("Balsai", voted, VOTES_PAGE,
+      { text: voteSummary(voted[0], electionShortName), strip: voted[0].slots }));
+  }
 
   const tabs = document.createElement("div"); tabs.className = "tabs";
   root.appendChild(tabs);
@@ -3579,65 +3563,35 @@ function buildAssetPane(loaded, failedCount, width) {
   }
 
   const drawn = cols.map(col => col.values.map((v, s) => (col.contradicted.includes(s) ? null : v)));
-  const max = Math.max(...drawn.flat().filter(v => v != null), 1);
-  const H = 340;
-  const mL = 84, mR = 12, mT = 16, mB = 64;
-  // The chart used to be `cols.length * 132 + 100` px wide whatever it had to
-  // fit in: a 20-candidacy person got 2,740 px in an 830 px wrapper, 4.9
-  // screenfuls opening on 1996 (issue #149). Columns now narrow to fit the
-  // pane, down to 52 px -- which holds all three bars and a rotated year --
-  // and only past that does the wrapper scroll. Measured over the index:
-  // 99.03 % of the 60,568 people have 8 candidacies or fewer and fit whole on
-  // a 1280 px window; the 590 who do not scroll 306 px instead of 1,910.
-  const colW = Math.max(52, Math.min(132, (width - mL - mR) / cols.length));
-  const W = Math.max(Math.min(560, width), Math.round(cols.length * colW) + mL + mR);
-  const plotW = W - mL - mR, plotH = H - mT - mB;
-
-  // 4 round-number gridlines, and the axis runs to the last of them.
-  // Bars were scaled to `max` while gridlines were drawn while `t <= max`,
-  // so the top label was floor(max/tick)*tick and the tallest bar stood
-  // above it: 59,177 of the 60,379 charts with a value (98.0 %), median
-  // ratio 0.824, worst 0.667 — a 316,000 € bar over an axis labelled to
-  // 240,000 € (issue #149). Scaling to `axisMax` puts every bar under the
-  // top gridline and costs nothing but a little headroom.
-  const step = Math.pow(10, Math.floor(Math.log10(max / 4)));
-  const tick = Math.ceil(max / 4 / step) * step;
-  const axisMax = Math.ceil(max / tick) * tick;
-  const y = (v) => mT + plotH - (v / axisMax) * plotH;
-  // The svg keeps its natural width and the card scrolls instead: squeezed
-  // to the pane, an 8-election chart shrank its 11px labels to 3.3px.
-  let svg = `<svg aria-label="Turto ir pajamų deklaracijos pagal rinkimus; reikšmės pateiktos lentelėje po diagrama" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img">`;
-  // The amounts stand over the chart rather than in it, and stay put when it
-  // scrolls: on a phone it opens at its right-hand end, where six elections
-  // or more used to leave the bars without a scale.
-  let axis = "";
-  for (let t = 0; t <= axisMax; t += tick) {
-    svg += `<line x1="${mL}" y1="${y(t)}" x2="${W - mR}" y2="${y(t)}" stroke="var(--line)"/>`;
-    axis += `<span style="top:${y(t).toFixed(1)}px">${fmtEUR(t)}</span>`;
-  }
-  const groupW = plotW / cols.length, barW = Math.min(30, Math.max(7, groupW * 0.24));
-  cols.forEach((col, i) => {
-    const cx = mL + groupW * (i + 0.5);
-    drawn[i].forEach((v, s) => {
-      const x = cx + (s - 1) * (barW + 3) - barW / 2;
-      if (v == null) return;
-      const h = Math.max(1.5, (v / axisMax) * plotH);
-      svg += `<rect x="${x.toFixed(1)}" y="${(mT + plotH - h).toFixed(1)}" width="${barW.toFixed(1)}" height="${h.toFixed(1)}" fill="${MONEY_SERIES[s][2]}" rx="2"><title>${MONEY_SERIES[s][0]}: ${fmtEUR(v)}</title></rect>`;
-    });
-    svg += `<text x="${cx}" y="${mT + plotH + 14}" text-anchor="end" font-size="11.5" fill="var(--ink)" transform="rotate(-24 ${cx} ${mT + plotH + 14})">${col.label}</text>`;
+  const { wrap: chartWrap, marks, x, y, baseline, groupW } = chartFrame({
+    labels: cols.map(col => col.label),
+    max: Math.max(...drawn.flat().filter(v => v != null), 1),
+    width, tickText: fmtEUR, slant: true,
+    name: "Turto ir pajamų deklaracijos pagal rinkimus; reikšmės pateiktos lentelėje po diagrama",
   });
-  svg += `<line x1="${mL}" y1="${mT + plotH}" x2="${W - mR}" y2="${mT + plotH}" stroke="var(--muted)"/></svg>`;
+  const barW = Math.min(30, Math.max(7, groupW * 0.24));
+  drawn.forEach((values, i) => values.forEach((v, s) => {
+    if (v == null) return;
+    const [label, , color] = MONEY_SERIES[s];
+    const h = Math.max(1.5, baseline - y(v));
+    const bar = svgNode("rect", {
+      x: (x(i) + (s - 1) * (barW + 3) - barW / 2).toFixed(1), y: (baseline - h).toFixed(1),
+      width: barW.toFixed(1), height: h.toFixed(1), fill: color, rx: 2,
+    });
+    bar.append(svgNode("title", {}, `${label}: ${fmtEUR(v)}`));
+    marks.append(bar);
+  }));
 
   const card = document.createElement("div"); card.className = "ecard";
   card.style.padding = "16px";
-  card.innerHTML = `<div class="tablewrap chartwrap"><div class="chart"><div class="chart-axis" aria-hidden="true" style="width:${mL}px;height:${mT + plotH + 8}px;margin-bottom:${-(mT + plotH + 8)}px">${axis}</div>${svg}</div></div>` +
+  card.innerHTML =
     `<div style="display:flex;gap:18px;margin-top:8px;font-size:13px;color:var(--muted);flex-wrap:wrap">` +
     MONEY_SERIES.map(([label, , color]) =>
       `<span><span style="display:inline-block;width:11px;height:11px;background:${color};border-radius:2px;margin-right:5px"></span>${label}</span>`
     ).join("") +
     `<span style="margin-left:auto">nėra stulpelio — nedeklaruota arba nepaskelbta · tikslios sumos — lentelėje po diagrama` +
     `</span></div>`;
-  watchScrollWrap(card.querySelector(".chartwrap"));
+  card.prepend(watchScrollWrap(chartWrap));
   pane.appendChild(card);
   // A chart too wide for its wrapper opens on the newest election, not the
   // oldest: the fade on the left says the earlier ones are there.

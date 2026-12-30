@@ -779,6 +779,7 @@ class PartySwitchTests(unittest.TestCase):
                 r"^function electionYear\(.*?^}",
                 r"^function nominatorRuns\(.*?^}",
                 r"^function organisationRoots\(.*?^}",
+                r"^function isSwitch\(.*?^}",
                 r"^function partySwitches\(.*?^}",
             )
         )
@@ -1459,10 +1460,9 @@ class AssetChartTests(unittest.TestCase):
         console.log(JSON.stringify(cases.map(max => {
           const step = Math.pow(10, Math.floor(Math.log10(max / 4)));
           const tick = Math.ceil(max / 4 / step) * step;
-          const axisMax = Math.ceil(max / tick) * tick;
-          let top = 0;
-          for (let t = 0; t <= axisMax; t += tick) top = t;
-          return [max <= axisMax, Math.abs(top - axisMax) < tick / 1000];
+          const ticks = Math.ceil(max / tick);
+          const y = value => 260 - (value / (ticks * tick)) * 260;
+          return [y(max) >= -1e-9, Math.abs(y(ticks * tick)) < 1e-9];
         })));
         """
         out = subprocess.run([NODE, "-"], input=script, capture_output=True, text=True, timeout=30)
@@ -1473,11 +1473,12 @@ class AssetChartTests(unittest.TestCase):
             self.assertTrue(labelled, "the top gridline is not the axis maximum")
 
     def test_the_axis_maximum_drives_the_bars_the_gridlines_and_the_loop(self):
-        self.assertIn("const axisMax = Math.ceil(max / tick) * tick;", SOURCE)
-        self.assertIn("const y = (v) => mT + plotH - (v / axisMax) * plotH;", SOURCE)
-        self.assertIn("for (let t = 0; t <= axisMax; t += tick)", SOURCE)
-        self.assertIn("const h = Math.max(1.5, (v / axisMax) * plotH);", SOURCE)
-        self.assertNotIn("(v / max) * plotH", SOURCE)
+        # chartFrame (lib/chart.js), which the money and the votes charts share.
+        self.assertIn("const ticks = Math.ceil(max / tick);", SOURCE)
+        self.assertIn("const y = (value) => top + plotH - (value / (ticks * tick)) * plotH;", SOURCE)
+        self.assertIn("for (let i = 0; i <= ticks; i++)", SOURCE)
+        self.assertIn("const h = Math.max(1.5, baseline - y(v));", SOURCE)
+        self.assertNotIn("/ max) * plotH", SOURCE)
 
     def test_the_chart_is_sized_to_the_pane_it_is_drawn_into(self):
         # It was `cols.length * 132 + 100` whatever it had to fit in: 2,740 px
@@ -1487,7 +1488,7 @@ class AssetChartTests(unittest.TestCase):
         # whole and 20 scrolls 321 px instead of 1,910.
         self.assertIn("function availableWidth() {", SOURCE)
         self.assertIn(
-            "const colW = Math.max(52, Math.min(132, (width - mL - mR) / cols.length));",
+            "const colW = Math.max(52, Math.min(132, (width - left - right) / labels.length));",
             SOURCE,
         )
         self.assertNotIn("cols.length * 132 + 100", UNCOMMENTED)
