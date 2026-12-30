@@ -16,7 +16,7 @@ Reads `data/`, `docs/concept-map.json` and the registries; writes to `dist/`
 
 | file | contents |
 |---|---|
-| `candidacies.csv.gz` | 113,073 rows × 73 columns, ~13 MB gzipped |
+| `candidacies.csv.gz` | 113,073 rows × 74 columns, ~15 MB gzipped |
 | `campaigns.csv.gz` | one row per campaign-finance participant (4,729) |
 | `vrk.sqlite` | the same two as tables, plus `elections`, `persons`, `parties`, `party_predecessors`, `municipalities`, with indexes |
 
@@ -89,8 +89,11 @@ sqlite3 dist/vrk.sqlite "SELECT election_id, AVG(education_higher)
   round contested: a Seimas constituency, a municipality for a mayor, the
   whole country for a presidential candidate. The 143 self-nominated
   candidates of the 2011 councils have their votes here and no place, as they
-  competed with the lists.
-- `votes_source` — the VRK page the figures came from.
+  competed with the lists. The place is also empty for the presidents of 2002
+  and 2004, and the share for 1996–1999, where VRK prints none.
+- `votes_source` — the VRK page of the candidate's own votes: the list's page
+  where there are preference votes, else the race's last round. Without votes
+  of their own, the page of the list's votes.
 - `votes_missing` — why a candidacy has neither `preference_votes` nor
   `constituency_votes`. A zero in those columns is a real count: nobody voted
   for the candidate.
@@ -104,8 +107,7 @@ sqlite3 dist/vrk.sqlite "SELECT election_id, AVG(education_higher)
 | `balsai-negaliojantys` | VRK voided the candidate's votes (2015) |
 | `rinkimai-neivyko` | the election did not take place |
 
-Elections whose votes are not read yet have empty vote columns and no reason;
-their baseline rows say `parser-gap`.
+Every candidacy has votes or a reason; a full build fails when one has neither.
 
 **Education** (`scraper/shared/education.py`).
 
@@ -208,13 +210,14 @@ of every gated column. A plain build fails when:
 - a rate falls more than `--max-drop` points below the baseline;
 - an unfilled cell appears without a classified reason;
 - a classified reason has gone false (a *stale excuse*, see
-  [FIELD_COVERAGE.md](FIELD_COVERAGE.md)).
+  [FIELD_COVERAGE.md](FIELD_COVERAGE.md));
+- a candidacy has neither votes nor a reason in `votes_missing`.
 
 `--update-baseline` classifies only zeros the builder can explain
 structurally and refuses the rest. `tests/test_candidacy_table.py` checks
 every structural rule against the checked-in rates, without a corpus.
-`conviction_details`, `declarations_flagged`, `prior_office` and
-`quality_flags` are not gated.
+`conviction_details`, `declarations_flagged`, `prior_office`, `quality_flags`
+and `votes_missing` are not gated.
 
 ## What this table is not
 

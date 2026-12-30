@@ -91,6 +91,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from scraper.cli import (  # noqa: E402
     PARSABLE_ELECTION_IDS,
+    RESULTS_ELECTION_IDS,
     _parse_anketa_samples_for_election,
 )
 from scraper.shared.anomalies import merge_run, read_jsonl, write_jsonl  # noqa: E402
@@ -451,6 +452,17 @@ def run_election(
     if not stored_root.is_dir():
         print(f"{election_id}: no data/ directory, skipped")
         return True, 0, Counter(), 0
+
+    results_file = repo_root / "sitemaps" / f"{election_id}.results.json"
+    if apply and election_id in RESULTS_ELECTION_IDS and not results_file.exists():
+        # The parse would succeed and leave out every vote (and, to 2015,
+        # every winner); the largest of these files are not in git.
+        print(
+            f"{election_id}: {results_file.name} is absent, refusing to apply records"
+            f" without it; run: python -m scraper build-results {election_id}",
+            file=sys.stderr,
+        )
+        return False, 0, Counter(), 0
 
     sources = resolve_sample_sources(repo_root, election_id, full)
     if not sources:

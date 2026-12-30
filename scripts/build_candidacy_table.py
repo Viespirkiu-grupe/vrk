@@ -234,8 +234,8 @@ UNRANKED_LISTS = {
 }
 
 #: `votes_missing`: why a candidacy has no votes of its own. Never a zero: a
-#: candidate nobody voted for has the vote count 0 (two are known, in
-#: Visaginas in 2011 and in Šilutė in June 2015).
+#: candidate nobody voted for has the vote count 0 (six are known: one in
+#: 2011, one in June 2015, two in 2019 and two in 2023).
 VOTES_MISSING_REASONS = {
     "tik-saraso-balsai": "VRK published the lists' votes only",
     "nepaskelbta": "VRK's archive has no per-candidate results for the municipality",

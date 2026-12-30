@@ -350,6 +350,24 @@ class CouncilTests(PagesTest):
         self.assertEqual(self.collection.votes["5"]["pirmumoBalsai"], 0)
         self.assertEqual((self.collection.lists, self.collection.races, self.collection.mismatches), (2, 2, []))
 
+    def test_a_candidate_struck_off_after_the_vote_has_no_votes(self) -> None:
+        # Raseiniai, 2019: "302 pirmumo balsai pripažinti negaliojančiais".
+        # The row has no final place and a 0, which nobody counted.
+        page = council_list_page(1190, ("2410999", 145)).replace(
+            "<tr><td>Iš viso:",
+            '<tr><td></td><td><a href="?srcUrl=/x/savKandidatasAnketa_rkndId-2410995.html">Gytis ŠULINSKAS</a>'
+            " (Išbraukimo priežastis: Dėl šiurkščių rinkimų įstatymo pažeidimų)</td><td>5</td><td>0</td><td>0</td></tr>"
+            "<tr><td>Iš viso:",
+        )
+        rows, total = er.parse_preference_votes_page(page)
+        self.assertEqual((rows, total), ([{"id": "2410999", "votes": 145}, {"id": "2410995", "votes": None}], 145))
+        self.collection.add_list(rows, total, 1190, "page", "lists")
+        self.assertEqual(self.collection.mismatches, [])
+        block: dict = {"tarybosNarys": {}}
+        er.apply_votes(block, self.collection.votes["2410995"])
+        self.assertNotIn("pirmumoBalsai", block)
+        self.assertEqual((block["pirmumoBalsuSaltinis"], block["tarybosNarys"]["sarasoBalsai"]), ("page", 1190))
+
     def test_every_total_vrk_prints_is_checked(self) -> None:
         self._read(own_total=1284, country="1809")
         self.assertEqual(

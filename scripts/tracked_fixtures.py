@@ -22,10 +22,9 @@ results tests read. Units rather than files, because a candidate whose
 asserting on that biography would blame the parser.
 
 The sitemaps came in because a CI run skipped 142 tests for want of them
-alone, while 76 of the 90 files together are under 10 MiB: every Seimas,
-presidential, EP and mayoral election's plan and results file. The 14 that
-stay local are the municipal generals' 10,000-entry listings and their
-results trees, whose tests are the `lists/` walks that skip anyway.
+alone, while 93 of the 110 files are small enough. The 17 that stay local are
+the municipal generals' 10,000-entry listings and results, and the 2012
+Seimas pair, whose tests are the `lists/` walks that skip anyway.
 
 Only the extensions the parsers open are eligible: `.html`, `.htm`, `.json`,
 `.doc`, the results cache's `.404` absence markers -- and a candidate's
@@ -36,7 +35,7 @@ parse to a record no scrape could produce. The 2002 presidential declaration
 scans (`.jpg`, about 1 MB per candidate) are recorded by path and never read,
 so they stay local.
 
-That yields 6,230 files and 69 MiB (852 of them, 25 MiB, the retained
+That yields 6,522 files and 83 MiB (852 of them, 25 MiB, the retained
 portraits of issue #118) -- every election keeps at least one
 candidate fixture, and the 48 candidates that exceed the limit are all
 2018-2019 pages carrying the portrait as a base64 data URI in the HTML itself

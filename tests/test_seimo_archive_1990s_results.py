@@ -13,6 +13,7 @@ import unittest
 from pathlib import Path
 
 from scraper.shared.seimo_archive_1990s_results import (
+    _list_result,
     apply_results,
     candidate_id_from_url,
     collect_constituency_votes,
@@ -432,6 +433,14 @@ class ApplyResultsTests(unittest.TestCase):
         self.assertTrue(candidacies[1]["isrinktas"])
         self.assertEqual(candidacies[1]["isrinktas-kaip"], "daugiamandate")
         self.assertNotIn("rezultatu-turas", candidacies[1])
+
+    def test_every_list_candidacy_of_1996_has_its_lists_votes(self):
+        # Two unranked lists are spelled otherwise on the cards: 63
+        # candidates had no list total and nothing said so.
+        lists = _results("1996-spalio-20-seimo")["details"]["lists"]
+        for card, votes in (('Lietuvių nacionalinė partija - "Jaunoji Lietuva"', 52423), ("Respublikonų partija", 5063)):
+            with self.subTest(card):
+                self.assertEqual(_list_result({"iskele": card}, lists)["votes"], votes)
 
     def test_the_lists_votes_join_by_id_or_by_name(self):
         lists = [

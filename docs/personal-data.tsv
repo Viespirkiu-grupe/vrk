@@ -26,7 +26,7 @@ kandidatavimas.meras.nominatedBy	1300	5	candidate	political	ship	who nominated t
 kandidatavimas.meras.round	843	2	candidate	public-record	ship	the candidacy: office, constituency, list position, votes, outcome
 kandidatavimas.pakeiteNari	1	1	candidate	public-record	ship	the candidacy: office, constituency, list position, votes, outcome
 kandidatavimas.partinisReitingas	1151	1	candidate	public-record	ship	the candidacy: office, constituency, list position, votes, outcome
-kandidatavimas.pirmumoBalsai	104035	21	candidate	public-record	ship	the candidacy: office, constituency, list position, votes, outcome
+kandidatavimas.pirmumoBalsai	104034	21	candidate	public-record	ship	the candidacy: office, constituency, list position, votes, outcome
 kandidatavimas.pirmumoBalsuSaltinis	104055	21	none	technical	ship	
 kandidatavimas.porinkiminisNumerisSarase	71189	14	candidate	public-record	ship	the candidacy: office, constituency, list position, votes, outcome
 kandidatavimas.reitingoBalai	5077	5	candidate	public-record	ship	the candidacy: office, constituency, list position, votes, outcome
@@ -240,8 +240,8 @@ normalized.kandidatavimas[].reitingo-balai	662	1	candidate	public-record	ship	th
 normalized.kandidatavimas[].reitingo-saltinis	662	1	none	technical	ship	
 normalized.kandidatavimas[].rezultatu-saltinis	123	3	none	technical	ship	
 normalized.kandidatavimas[].rezultatu-turas	70	3	candidate	public-record	ship	the candidacy: office, constituency, list position, votes, outcome
-normalized.kandidatavimas[].saraso-balsai	704	1	candidate	public-record	ship	the candidacy: office, constituency, list position, votes, outcome
-normalized.kandidatavimas[].saraso-rezultatu-saltinis	704	1	none	technical	ship	
+normalized.kandidatavimas[].saraso-balsai	767	1	candidate	public-record	ship	the candidacy: office, constituency, list position, votes, outcome
+normalized.kandidatavimas[].saraso-rezultatu-saltinis	767	1	none	technical	ship	
 normalized.kandidatavimas[].teigiami-balsai	662	1	candidate	public-record	ship	the candidacy: office, constituency, list position, votes, outcome
 normalized.kandidatavimas[].turai[].apygardos-numeris	950	6	candidate	public-record	ship	the candidacy: office, constituency, list position, votes, outcome
 normalized.kandidatavimas[].turai[].balsai	950	6	candidate	public-record	ship	the candidacy: office, constituency, list position, votes, outcome

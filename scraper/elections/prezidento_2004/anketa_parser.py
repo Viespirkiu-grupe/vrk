@@ -19,9 +19,8 @@ from:
 - ``turto-ir-pajamu-deklaracijos.html`` — the family's declaration
   extracts page, parsed by ``ep_2004``'s readers unchanged.
 - ``kandidatavimas`` — the results join: ``isrinktas`` from the runoff
-  verdict, and both rounds' national votes as ``turai`` (the corpus's
-  only per-round presidential vote counts; later presidential trees
-  publish them too but those modules join the verdict only).
+  verdict, and both rounds' national votes as ``turai``, as in 2002
+  (from 2009 on they are ``vienmandatesBalsai`` / ``vienmandatesBalsai2``).
 """
 from __future__ import annotations
 

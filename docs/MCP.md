@@ -48,8 +48,10 @@ server; try a new one before adding it.
   not have the field: a Seimas candidacy names no municipality.
 - `null` means there is no answer: VRK published none, or the candidate gave
   none. It is neither „ne“ nor zero.
-- Votes are there only for the elections the corpus has them for, none after
-  June 2015 ([CANDIDACIES.md](CANDIDACIES.md)), and the answer says so.
+- Nearly every candidacy has its votes; the largest gap is the councils of
+  1997, for which VRK published the lists' votes only. Where a candidate has
+  none, the answer says that this is not a zero (`balsu_pastaba`); the reasons
+  are in [CANDIDACIES.md](CANDIDACIES.md).
 - Amounts that must not be compared carry a note (`pastabos`), with the
   page's reasons.
 - A long questionnaire leaves its largest parts out and names them; ask for

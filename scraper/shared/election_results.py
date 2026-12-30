@@ -2201,9 +2201,9 @@ class VoteCollection:
         """One list: its candidates' preference votes and its own total."""
         self.lists += 1
         if printed_sum is not None:
-            self.check("preference-votes-vs-printed-sum", printed_sum, sum(row["votes"] for row in rows), url)
+            self.check("preference-votes-vs-printed-sum", printed_sum, sum(row["votes"] or 0 for row in rows), url)
         for row in rows:
-            if row["votes"] > list_votes:
+            if (row["votes"] or 0) > list_votes:
                 self.check("preference-votes-over-list-total", list_votes, row["votes"], url)
             self.votes.setdefault(row["id"], {}).update(
                 pirmumoBalsai=row["votes"],
@@ -2315,6 +2315,10 @@ def read_races(collection: VoteCollection, results_round: ResultsRound) -> None:
 def parse_preference_votes_page(html: str) -> tuple[list[dict[str, Any]], int | None]:
     """One list's page: (`{id, votes}` per candidate, the printed sum or None).
 
+    A candidate VRK struck off after the vote stands last, without a final
+    place and with a 0 that is not a count: their votes were voided (302 of
+    them in Raseiniai in 2019). Those votes are None.
+
     The column is found by its heading, "Pirmumo balsai": the points,
     "Reitingo balai", stand beside it and are usually the same number."""
     for table in BeautifulSoup(html, "lxml").find_all("table", class_="partydata"):
@@ -2324,6 +2328,7 @@ def parse_preference_votes_page(html: str) -> tuple[list[dict[str, Any]], int | 
     else:
         raise ValueError("no preference-votes table")
     column = headings.index("Pirmumo balsai")
+    place = next(i for i, heading in enumerate(headings) if heading.startswith("Porinkiminis"))
     rows: list[dict[str, Any]] = []
     printed_sum = None
     for tr in table.find_all("tr"):
@@ -2334,7 +2339,7 @@ def parse_preference_votes_page(html: str) -> tuple[list[dict[str, Any]], int | 
         votes = _count(texts[column].replace(" ", ""))
         anchor = tr.find("a", href=RKND_ID_PATTERN)
         if anchor is not None:
-            rows.append({"id": rknd_id(anchor["href"]), "votes": votes})
+            rows.append({"id": rknd_id(anchor["href"]), "votes": votes if texts[place] else None})
         elif any(text.rstrip(":") == "Iš viso" for text in texts):
             printed_sum = votes
         else:

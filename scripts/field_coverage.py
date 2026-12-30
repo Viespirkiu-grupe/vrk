@@ -128,9 +128,8 @@ REPORT = Path("data/coverage.tsv")
 
 # Concept paths are relative to `normalized`, except the ones naming a section
 # of the record itself. `kandidatavimas` is the only one, and it is in *both*
-# places: the pre-2016 municipal and results-joined elections hoist the
-# candidacy to the record root, and the two 1997 municipal archive elections
-# leave it inside `normalized`. So the resolver tries `normalized` and falls
+# places: the 47 elections from 2000 on hold the candidacy at the record root,
+# and the eight of 1996-1999 inside `normalized`. So the resolver tries `normalized` and falls
 # back to the root rather than deciding from the path's first segment.
 RECORD_ROOT_SECTIONS = {"kandidatavimas"}
 

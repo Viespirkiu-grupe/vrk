@@ -226,6 +226,9 @@ class RoundTripTests(unittest.TestCase):
         self.data_dir = self.root / "data" / ELECTION_ID
         self.data_dir.mkdir(parents=True)
         self.work_root = self.root / "work"
+        self.results_file = self.root / "sitemaps" / f"{ELECTION_ID}.results.json"
+        self.results_file.parent.mkdir()
+        self.results_file.write_text("{}", encoding="utf-8")
 
         # The corpus as a re-parse would write it, so the only divergence in
         # this fixture is the one the test introduces.
@@ -296,6 +299,18 @@ class RoundTripTests(unittest.TestCase):
         self.assertEqual(differing, 1)
         self.assertEqual(list(json.loads(target.read_text(encoding="utf-8"))["normalized"]), parsed_order)
         self.assertEqual(self._run()[1], 0, "a second pass must be clean")
+
+    def test_apply_refuses_to_run_without_the_results_file(self) -> None:
+        # Issue #232: the parse succeeds without it and leaves out every vote.
+        target = self._records()[0]
+        target.write_text(target.read_text(encoding="utf-8").replace("{", '{\n  "extra": 1,', 1), encoding="utf-8")
+        before = target.read_text(encoding="utf-8")
+        self.results_file.unlink()
+        with mock.patch.object(script, "RESULTS_ELECTION_IDS", [ELECTION_ID]):
+            self.assertFalse(self._run(full=True, apply=True)[0])
+            self.assertEqual(target.read_text(encoding="utf-8"), before)
+            # Without --apply it only reports, as before.
+            self.assertTrue(self._run()[0])
 
     def test_apply_repairs_only_the_record_that_drifted(self) -> None:
         records = self._records()

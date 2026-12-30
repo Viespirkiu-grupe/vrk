@@ -59,16 +59,16 @@ scrape.
 
 ## Status words
 
-| status | count | meaning |
-| --- | --- | --- |
-| `ok` | 1,324 | filled at some rate, in line with the concept's other elections |
-| `upstream-absent` | 18 | the source publishes no value here — the label is missing, or printed and left blank |
-| `empty-is-the-answer` | 6 | every record carries the key and the empty value is the answer: nobody declared a conviction, nobody had an outstanding loan |
-| `parser-gap` | 0 | the source publishes it and the parser does not recover it |
-| `partly-published` | 29 | filled, but the source prints the field on only some records; the key is absent on the rest |
-| `partly-answered` | 17 | filled, but far below the peers with the key on every record: asked and left blank, or answered „-“ |
-| `not-mapped` | 0 | a deliberate exclusion, with a note saying why |
-| `unexplained` | 0 | nobody has looked. Fails the run. |
+| status | meaning |
+| --- | --- |
+| `ok` | filled at some rate, in line with the concept's other elections |
+| `upstream-absent` | the source publishes no value here — the label is missing, or printed and left blank |
+| `empty-is-the-answer` | every record carries the key and the empty value is the answer: nobody declared a conviction, nobody had an outstanding loan |
+| `parser-gap` | the source publishes it and the parser does not recover it |
+| `partly-published` | filled, but the source prints the field on only some records; the key is absent on the rest |
+| `partly-answered` | filled, but far below the peers with the key on every record: asked and left blank, or answered „-“ |
+| `not-mapped` | a deliberate exclusion, with a note saying why |
+| `unexplained` | nobody has looked. Fails the run. |
 
 These are checked: an `empty-is-the-answer` cell whose key is absent on some
 records is a finding, and `tests/test_field_coverage.py` fails if a
@@ -90,9 +90,8 @@ and inherits a below-peers classification from the concept its column projects
 ## Resolution rules
 
 - Paths are relative to `normalized`, except those naming a top-level section.
-  `kandidatavimas` sits at the record root in the pre-2016 municipal and
-  results-joined elections and inside `normalized` in the two 1997 municipal
-  archive elections; check both.
+  `kandidatavimas` sits at the record root in the 47 elections from 2000 on and
+  inside `normalized` in the eight of 1996–1999; check both.
 - A path can be a **list** of paths, resolved in order; the first filled one
   wins. `iskele`'s lists are the order `scraper/shared/nominator.py` walks.
 - A **list met mid-path fans out** over its entries, first filled entry wins.

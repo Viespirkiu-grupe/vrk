@@ -2694,7 +2694,7 @@ list_position	2024-ep	100.0	ok
 list_position	2024-prezidento	0.0	upstream-absent	presidential candidates stand on no list
 list_position	2024-seimo	98.9	ok	
 list_position	2025-kovo-16-meru	0.0	upstream-absent	the mayoral card prints its Sąrašas row empty (verified upstream)
-list_votes	1996-spalio-20-seimo	80.1	ok	
+list_votes	1996-spalio-20-seimo	87.3	ok	
 list_votes	1997-birzelio-29-svenciniu-tarybos-pakartotiniai	100.0	ok	
 list_votes	1997-gruodzio-21-seimo-pakartotiniai	0.0	upstream-absent	no list on the ballot
 list_votes	1997-kovo-23-savivaldybiu-tarybu	100.0	ok	

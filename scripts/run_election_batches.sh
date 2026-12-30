@@ -124,7 +124,8 @@ if [[ ! -f "$SITEMAP_PATH" ]]; then
   exit 1
 fi
 
-# 32 elections' candidate pages mark no winner: their `isrinktas` joins in at
+# The results files hold the winners and votes of the 35 elections to 2015 and
+# the votes of the 20 from 2016 on. `isrinktas` to 2015 joins in at
 # parse time from sitemaps/<id>.results.json, and load_results_lookup leaves it
 # silently unknown when that file is absent. A full run used to skip this stage
 # entirely — two thirds of the corpus without winners (issue #95). The exit
@@ -138,9 +139,9 @@ sys.exit(0 if sys.argv[1] in RESULTS_ELECTION_IDS else 1)' "$ELECTION_ID"); then
   if [[ -f "$RESULTS_PATH" ]]; then
     echo "[$ELECTION_ID] election results present, reusing: $RESULTS_PATH"
   else
-    echo "[$ELECTION_ID] building election results (the isrinktas source): $RESULTS_PATH"
+    echo "[$ELECTION_ID] building election results (winners and votes): $RESULTS_PATH"
     if ! (cd "$ROOT_DIR" && "$PYTHON_BIN" -m scraper build-results "$ELECTION_ID"); then
-      echo "[$ELECTION_ID] build-results failed; refusing to parse without it — every record would leave isrinktas unknown" >&2
+      echo "[$ELECTION_ID] build-results failed; refusing to parse without it — the records would have no votes and, before 2016, no isrinktas" >&2
       exit 1
     fi
   fi

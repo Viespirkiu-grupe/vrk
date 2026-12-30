@@ -347,10 +347,10 @@ differ. Field names are shared wherever the question matches.
   and all 5 of 2005 Kėdainiai on lrs.lt, one 2020 Seimas 404). Each keeps
   its URL and a `PortraitFetchFailed` event;
   `scripts/backfill_url_portraits.py --retry-failed` retries them.
-- Votes: the 2016–2025 elections publish no results tree the records link,
-  so they carry no vote counts. For 2007–2015 the mayoral
-  `rezultatai_sav_kand` pages and 2011's 34 self-nominated candidates' rows
-  are unread.
+- Votes: 105,690 of 113,073 candidacies have a vote count of their own. The
+  other 7,383 have none, and `votes_missing` in the candidacy table says why
+  ([CANDIDACIES.md](CANDIDACIES.md)). Most (6,386) are the councils of 1997,
+  for which VRK published the lists' votes only.
 - The 2016–2020 campaign trees answer 404 for every derived
   `Atstovaujamasis` sub-page, recorded per campaign as `derivedTabsAbsent`.
   Those campaigns (2016, 2018, 2019, 2020) are root-only by the source's own

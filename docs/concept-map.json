@@ -2139,7 +2139,7 @@
         "2019-kovo-3-savivaldybiu-tarybu": "kandidatavimas.pirmumoBalsai",
         "2023-kovo-5-savivaldybiu-tarybu-ir-meru": "kandidatavimas.pirmumoBalsai"
       },
-      "note": "The candidate's preference votes on the list (issue #133): the root block's pirmumoBalsai on the list elections from 2000 on -- read off the candidate's pages to 2004, joined from the results pages from 2007 (issues #99 and #232) -- and, on 1996-spalio-20-seimo, the rating system's positive votes (teigiami-balsai on the multi-mandate entry of the kandidatavimas list; the 1997-1999 by-elections had no list seats). scraper/shared/kandidatura.py returns it as pirmumo-balsai with pirmumo-balsu-matas naming which of the two it is, and reitingo-balai / neigiami-balsai verbatim beside it. 2004-seimo: the 128 LLRA list candidates carry a rank and a null figure (VRK did not rank the list)."
+      "note": "The candidate's preference votes on the list (issue #133): the root block's pirmumoBalsai on the list elections from 2000 on, joined from the results pages (issues #99 and #232), and, on 1996-spalio-20-seimo, the rating system's positive votes (teigiami-balsai on the multi-mandate entry of the kandidatavimas list; the 1997-1999 by-elections had no list seats). scraper/shared/kandidatura.py returns it as pirmumo-balsai with pirmumo-balsu-matas naming which of the two it is, and reitingo-balai / neigiami-balsai verbatim beside it. The lists that asked not to be ranked have a null figure: Lietuvos centro sąjunga in 2000-seimo (89 candidates) and LLRA in 2004-seimo (128)."
     },
     "sarasas-balsai": {
       "label-lt": "Sąrašo balsai",
@@ -2172,7 +2172,7 @@
       "note": "The LIST's votes -- in the municipality, or in the whole country for a Seimas or EP list -- and not the candidate's, hence the name kept apart from pirmumo-balsai (issues #133 and #232). It sits in the block that names the list: tarybosNarys for a council, daugiamandate for the Seimas and the EP to 2014, the root of kandidatavimas for them from 2016, and the kebab-case saraso-balsai on the 1996 list entry and the 1997 records. In 1997 it is the only vote figure VRK published."
     },
     "apygardos-balsai": {
-      "label-lt": "Balsai apygardoje (I turas)",
+      "label-lt": "Balsai apygardoje, savivaldybėje ar šalyje (I turas)",
       "paths": {
         "2000-seimo": "kandidatavimas.vienmandatesBalsai.isViso",
         "2007-spalio-7-seimo-dzukija": "kandidatavimas.vienmandatesBalsai.isViso",
