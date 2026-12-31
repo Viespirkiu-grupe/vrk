@@ -70,7 +70,7 @@ function moneyCell(value, record) {
 //: pajamų suma“; scraper/shared/deklaracijos.py). The figures are shown as
 //: declared, so whatever sets them side by side says which is which.
 const incomeIsNet = (id) => ((ELECTIONS.get(id) || {}).date || "9") < "2004";
-const NET_INCOME_NOTE = "Iki 2004 m. rinkimų pajamos deklaruotos atskaičius mokesčius (2002 m. šeimos deklaracijose — "
+const NET_INCOME_NOTE = "Iki 2004\u00a0m. rinkimų pajamos deklaruotos atskaičius mokesčius (2002\u00a0m. šeimos deklaracijose — "
   + "kartu su sutuoktinio), vėliau — prieš mokesčius, todėl tiesiogiai nepalyginamos.";
 
 //: A figure that another one of the same form contradicts (`me` in the index:
@@ -3009,7 +3009,7 @@ function showAggregates() {
         ? `Kampanijos dalyvis žinomas ${fmtInt(withCampaign)} iš ${fmtInt(total)} kandidatavimų (${pct(withCampaign, total)}): ` +
           `${fmtInt(campaignsHere.length)} ${plural(campaignsHere.length, "kampanija", "kampanijos", "kampanijų")}, ` +
           `${fmtInt(funded.length)} iš jų paskelbė gautų aukų sumą.`
-        : "Šių kandidatavimų įrašuose kampanijų dalyvių nėra: VRK kampanijų finansavimo puslapius skelbia nuo 2007 m. spalio ir ne visiems rinkimams."
+        : "Šių kandidatavimų įrašuose kampanijų dalyvių nėra: VRK kampanijų finansavimo puslapius skelbia nuo 2007\u00a0m. spalio ir ne visiems rinkimams."
     );
     if (funded.length) {
       const sum = funded.reduce((n, [, c]) => n + c.d, 0);
@@ -3767,7 +3767,7 @@ function buildAssetPane(loaded, failedCount, width) {
   if (employmentOnly) {
     const note = document.createElement("div");
     note.className = "aggnote";
-    note.textContent = "* 1996–2000 m. deklaracijų išrašuose bendra pajamų suma prieštarauja pačios deklaracijos "
+    note.textContent = "* 1996–2000\u00a0m. deklaracijų išrašuose bendra pajamų suma prieštarauja pačios deklaracijos "
       + "1 eilutei, todėl neskelbiama; rodoma tos eilutės suma — tik su darbo santykiais susijusios pajamos.";
     pane.appendChild(note);
   }

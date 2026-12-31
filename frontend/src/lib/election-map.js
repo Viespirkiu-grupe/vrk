@@ -102,9 +102,9 @@ function changeText(round, list, names) {
 //: Why a list has no change map; `year` is the earlier election's.
 const NOT_COMPARED = {
   new: () => "Naujas sąrašas, palyginti nėra su kuo.",
-  "coalition-then": (year) => `${year} m. dalyvavo koalicijoje.`,
-  "coalition-now": (year) => `Tokios koalicijos ${year} m. nebuvo.`,
-  candidate: (year) => `${year} m. nekandidatavo.`,
+  "coalition-then": (year) => `${year}\u00a0m. dalyvavo koalicijoje.`,
+  "coalition-now": (year) => `Tokios koalicijos ${year}\u00a0m. nebuvo.`,
+  candidate: (year) => `${year}\u00a0m. nekandidatavo.`,
 };
 
 //: The same in the municipality's table, where a line is short.
@@ -372,7 +372,7 @@ function electionMapSection(page) {
     const line = element("p", "map-line");
     const legend = element("div", "map-legend");
     const abroad = element("p", "aggnote map-abroad");
-    const source = element("p", "aggnote", "Šaltinis: VRK. Ribos – 2023 m., supaprastintos.");
+    const source = element("p", "aggnote", "Šaltinis: VRK. Ribos – 2023\u00a0m., supaprastintos.");
 
     const pick = element("label", "list-order-pick map-municipality");
     const select = element("select");
@@ -390,7 +390,7 @@ function electionMapSection(page) {
       if (!result) return "sąrašo nebuvo";
       return mode === "result"
         ? `${share(result.share)} (${ballots(result.votes)})`
-        : `${points(result.change)} ${POINTS} (${lastYear} m. ${share(result.before)}, ${thisYear} m. ${share(result.share)})`;
+        : `${points(result.change)} ${POINTS} (${lastYear}\u00a0m. ${share(result.before)}, ${thisYear}\u00a0m. ${share(result.share)})`;
     }
 
     function say() {
@@ -443,9 +443,9 @@ function electionMapSection(page) {
       const table = element("table", "cmp map-panel-table");
       const heads = table.createTHead().insertRow(), body = table.createTBody();
       const compared = !!round.previous;
-      const columns = [election.kind === "prezidento" ? "Kandidatas" : "Sąrašas", country ? "Lietuvoje" : "Čia"];
+      const columns = [election.kind === "prezidento" ? "Kandidatas" : "Sąrašas", country ? "Lietuvoje" : "Savival\u00addybėje"];
       if (!council && !country) columns.push("Lietuvoje");
-      if (compared) columns.push(`Pokytis nuo ${lastYear} m.`);
+      if (compared) columns.push(`Pokytis nuo ${lastYear}\u00a0m.`);
       for (const text of columns) heads.append(element("th", "", text));
       // A council election has a hundred lists, most of them in one place.
       const here = (country ? lists : round.lists).map(option => [option, resultOf(round, option, selected)]).filter(([, result]) => result);
@@ -473,7 +473,7 @@ function electionMapSection(page) {
         page.makeScrollWrap(table));
     }
 
-    const whole = element("details", "campaign-list");
+    const whole = element("details", "campaign-list map-whole");
     const wholeBody = element("div");
     whole.append(element("summary", "", "Visos savivaldybės lentelėje"), wholeBody);
 
@@ -481,7 +481,7 @@ function electionMapSection(page) {
       const table = element("table", "cmp map-table");
       const heads = table.createTHead().insertRow(), body = table.createTBody();
       const change = mode === "change";
-      const columns = change ? ["Savivaldybė", `Pokytis, ${POINTS}`, `${lastYear} m.`, `${thisYear} m.`] : ["Savivaldybė", "Dalis", "Balsai"];
+      const columns = change ? ["Savivaldybė", `Pokytis, ${POINTS}`, `${lastYear}\u00a0m.`, `${thisYear}\u00a0m.`] : ["Savivaldybė", "Dalis", "Balsai"];
       for (const text of columns) heads.append(element("th", "", text));
       const key = change ? "change" : "share";
       for (const at of [...byName].sort((a, b) => (results[b]?.[key] ?? -Infinity) - (results[a]?.[key] ?? -Infinity) || 0)) {
@@ -517,7 +517,7 @@ function electionMapSection(page) {
       sentence.replaceChildren(named(list), (mode === "result" ? resultText : changeText)(round, list, names));
       const { p: before } = list.was || {};
       if (mode === "change" && before && (before.length > 1 || before[0] !== list.p)) {
-        sentence.append(` Palyginta su ${lastYear} m. ${before.length > 1 ? "sąrašais, kartu sudėjus" : "sąrašu"}: ${before.map(page.partyLabel).join(", ")}.`);
+        sentence.append(` Palyginta su ${lastYear}\u00a0m. ${before.length > 1 ? "sąrašais, kartu sudėjus" : "sąrašu"}: ${before.map(page.partyLabel).join(", ")}.`);
       }
 
       const classes = results.map(result => colourOf(result, mode, round));

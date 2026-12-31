@@ -68,7 +68,7 @@ test('the picker, the switch, the panel and the table agree', async ({ page }) =
   await expect(row.locator('th')).toHaveText('LSDP');
   await expect(row.locator('td')).toHaveText(['43,1 %', '19,7 %', /^\+24,1 proc\.\sp\.\+[\d\s]+ bals/]);
   await expect(map(page).locator('.map-panel')).toContainText(/Aktyvumas: \d+,\d\s% \(balsavo/);
-  await expect(map(page).locator('.map-line')).toHaveText(/^Pakruojo rajono savivaldybė: \+24,1 proc\.\sp\. \(2020 m\. 19,0\s%, 2024 m\. 43,1\s%\)$/);
+  await expect(map(page).locator('.map-line')).toHaveText(/^Pakruojo rajono savivaldybė: \+24,1 proc\.\sp\. \(2020\sm\. 19,0\s%, 2024\sm\. 43,1\s%\)$/);
 
   await map(page).locator('details summary').click();
   const rows = map(page).locator('.map-table tbody tr');
@@ -76,6 +76,11 @@ test('the picker, the switch, the panel and the table agree', async ({ page }) =
   await expect(rows.first().locator('th')).toHaveText('Pakruojo rajono savivaldybė');
   await expect(rows.first().locator('td')).toHaveText(['+24,1', '19,0 %', '43,1 %']);
   await expect(rows.last().locator('th')).toHaveText('Neringos savivaldybė');
+  // The table fills its box, without a second frame inside the first.
+  expect(await map(page).locator('.map-whole').evaluate(el => {
+    const box = el.getBoundingClientRect(), table = el.querySelector('.tablewrap').getBoundingClientRect();
+    return [table.left - box.left, box.right - table.right].map(Math.round);
+  })).toEqual([1, 1]);
   await noOverflow(page);
   expect(errors).toEqual([]);
 });
@@ -229,7 +234,7 @@ test('a council page has one municipality', async ({ page }) => {
   await expect(lists).toHaveValue('vilniaus-miesto-savivaldybe');
   await municipality(page).selectOption('kauno-miesto-savivaldybe');
   await expect(lists).toHaveValue('kauno-miesto-savivaldybe');
-  await expect(map(page).locator('.map-panel thead th')).toHaveText(['Sąrašas', 'Čia']);
+  await expect(map(page).locator('.map-panel thead th')).toHaveText(['Sąrašas', 'Savivaldybėje']);
   await lists.selectOption('vilniaus-miesto-savivaldybe');
   await expect(map(page).locator('.map-panel h3')).toHaveText('Vilniaus miesto savivaldybė');
   // The sidebar's municipality is the same choice.

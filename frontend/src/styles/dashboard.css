@@ -276,7 +276,13 @@ html.nav-open { overflow: hidden; }
 .map-country { display: none; }
 .map-municipality select { width: auto; max-width: 100%; }
 table.cmp:is(.map-panel-table, .map-table) td { position: relative; min-width: 0; font-variant-numeric: tabular-nums; }
-table.cmp.map-panel-table :is(th, td) { padding: 7px 9px; }
+/* The only thing in its box, so it fills it: the box is the table's border. */
+.campaign-list.map-whole > :not(summary) { margin: 0; }
+.map-whole table.cmp tr > :first-child { border-left: 0; }
+.map-whole table.cmp tr > :last-child { border-right: 0; }
+.map-whole table.cmp tbody tr:last-child > * { border-bottom: 0; }
+.map-whole .tablewrap { border-radius: 0 0 var(--radius-md) var(--radius-md); }
+table.cmp.map-panel-table :is(th, td) { padding: 7px 6px; }
 table.cmp.map-panel-table td { white-space: nowrap; }
 table.cmp.map-panel-table th:first-child { min-width: 0; overflow-wrap: anywhere; }
 table.cmp.map-panel-table .current > * { box-shadow: inset 0 2px var(--ink), inset 0 -2px var(--ink); }
@@ -286,6 +292,10 @@ table.cmp.map-panel-table .current > * { box-shadow: inset 0 2px var(--ink), ins
   .map-picks > .map-more { position: sticky; right: 3px; z-index: 1; box-shadow: -5px 0 var(--bg), 6px 0 var(--bg); }
   .map-grid { grid-template-columns: minmax(0, 1fr) minmax(290px, 42%); }
   .map-country { display: block; }
+  table.cmp.map-panel-table :is(th, td) { padding: 7px 9px; }
+  /* The figures stand by the names, however wide the page. */
+  .map-table tr > :first-child { width: 280px; }
+  .map-table tr > :not(:first-child, :last-child) { width: 150px; }
 }
 .ecard .list-places { margin: 10px 0 0; font-size: 14px; }
 .ecard .body { padding: 8px 20px 20px; border-top: var(--border); }

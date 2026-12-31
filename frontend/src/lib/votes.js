@@ -227,7 +227,7 @@ function voteChange(slots) {
   const largest = Math.max(...steps.map(step => Math.abs(step.by)));
   if (!largest) return null;
   const { point, by } = steps.findLast(step => Math.abs(step.by) === largest);
-  return `${steps.length > 1 ? "Didžiausias pokytis" : "Pokytis"} – ${point.year} m.: ${by > 0 ? "+" : "−"}${fmtInt(largest)} `
+  return `${steps.length > 1 ? "Didžiausias pokytis" : "Pokytis"} – ${point.year}\u00a0m.: ${by > 0 ? "+" : "−"}${fmtInt(largest)} `
     + `${plural(largest, "balsas", "balsai", "balsų")}.`
     + (point.moved ? " Tuomet kandidatavo su kita partija." : "");
 }
