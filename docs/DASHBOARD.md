@@ -430,7 +430,8 @@ would have given them to, then one list at a time, as a chart and a table.
   results at VRK and are not offered. The June 2015 repeats have their own.
 - `frontend/src/lib/list-order.js` draws the section, and the line with both
   places on an election card, which links to the list. The sidebar's filters
-  do not narrow the section, and it says so.
+  do not narrow the section, except that its municipality picks the council;
+  the section says so.
 - Its file loads after the summary. If that fails, the message stands in the
   section's place and the rest of the page works.
 

@@ -237,7 +237,7 @@ function listOrderSection(page) {
   node.id = "listOrder";
   node.tabIndex = -1;
   const total = element("p", "aggnote");
-  const ignored = element("p", "aggnote", "Šoniniai filtrai šiai daliai netaikomi.");
+  const ignored = element("p", "aggnote");
   const picks = element("div", "list-order-picks");
   const municipality = picker("Savivaldybė", value => page.pick({ savivaldybe: value }));
   // With the municipality on screen, which may be the sidebar's: a link to a
@@ -304,6 +304,9 @@ function listOrderSection(page) {
     ignored.hidden = !filtered;
     node.hidden = !hasLists(page.election(id));
     if (node.hidden) return;
+    ignored.textContent = page.election(id).kind === "savivaldybiu"
+      ? "Iš šoninių filtrų šiai daliai taikoma tik savivaldybė."
+      : "Šoniniai filtrai šiai daliai netaikomi.";
     if (page.order.ready) draw();
     else if (!waiting) load();
   }
