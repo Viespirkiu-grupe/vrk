@@ -480,7 +480,9 @@ colours, with how many of its people were elected because of the voters.
   address has `zemelapis` when it was picked on the map and `sarasas` when it was
   picked here, and then opens at this part. Unasked, both show the map's default,
   or this part the largest list where that one won nothing. A picked list without
-  a seat says so; a council's local list has no map, and the map stays.
+  a seat says so; a council's local list has no map, and the map stays, its
+  party then in `zemelapis`. The lists do not wait for the map's file; they are
+  drawn again when it comes.
 - `frontend/src/lib/list-order.js` draws the section, and the line with both
   places on an election card, which links to the list. The sidebar's filters
   do not narrow the section, except that its municipality picks the council;

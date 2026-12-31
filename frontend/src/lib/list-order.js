@@ -4,6 +4,7 @@
 // built (scraper/shared/saraso_vietos.py); this only shows it.
 import { element } from "./dom.js";
 import { svgNode } from "./chart.js";
+import { hasMap } from "./election-map.js";
 import { fmtInt, plural } from "./format.js";
 import { nameSlug, personPath } from "./routes.js";
 import { summaryPath } from "./summary-address.js";
@@ -220,8 +221,9 @@ function offer(select, options, chosen) {
 //: `page` is what the caller has: `order` (the index file, `ready` and
 //: `get()`), `people()`, `election(id)`, `inElection`, `partyLabel`,
 //: `municipalities`, `sidebarMunicipality()`, `mapList(id, choices)`, the list
-//: the election map shows, or null, `onMap(id, party)`, `pick(choices)`, which writes the
-//: address and shows the view again, `makeScrollWrap`, `failed(err, again)`,
+//: the election map shows, or null while that is not known, `mapAfter(id, party,
+//: choices)`, the map's own choice once `party` is picked here, `pick(choices)`,
+//: which writes the address and shows the view again, `makeScrollWrap`, `failed(err, again)`,
 //: which makes the message of a failed load, and `drawn()`, called once.
 function listOrderSection(page) {
   const node = element("section", "sec list-order");
@@ -233,8 +235,7 @@ function listOrderSection(page) {
   // With the municipality on screen, which may be the sidebar's: a link to a
   // council's list has to name the council. Elsewhere it is the map's choice.
   const party = picker("Sąrašas", value => page.pick({
-    // The map shows it too, or stays as it is if it has none of this list.
-    sarasas: value, ...(page.onMap(asked.id, value) ? { zemelapis: undefined } : {}), ...(municipality.wrap.hidden ? {} : { savivaldybe: municipality.select.value }),
+    sarasas: value, zemelapis: page.mapAfter(asked.id, value, asked.choices), ...(municipality.wrap.hidden ? {} : { savivaldybe: municipality.select.value }),
   }));
   picks.append(municipality.wrap, party.wrap);
   const content = element("div");
@@ -259,13 +260,20 @@ function listOrderSection(page) {
       (err) => { waiting = false; if (node.isConnected) wait([page.failed(err, load)]); });
   }
 
-  function draw() {
-    const { id, choices } = asked;
-    const election = page.election(id);
+  //: The lists of the election on screen, once the file is in.
+  function listsHere() {
+    const { id } = asked;
     if (known !== id) {
       lists = electionLists(page.people(), e => page.inElection(e, id));
       known = id;
     }
+    return lists;
+  }
+
+  function draw() {
+    const { id, choices } = asked;
+    const election = page.election(id);
+    listsHere();
     node.hidden = !lists.length;
     if (!lists.length) return;
     picks.hidden = false;
@@ -286,7 +294,7 @@ function listOrderSection(page) {
     const onMap = page.mapList(id, choices);
     const find = (key) => here.find(({ party }) => party === key);
     const picked = onMap && (choices.sarasas || choices.zemelapis) === onMap;
-    const list = find(choices.sarasas) || find(onMap) || (picked ? null : bySeats[0]);
+    const list = find(choices.sarasas) || find(onMap || (hasMap(election) && choices.zemelapis)) || (picked ? null : bySeats[0]);
     const shown = list ? list.party : onMap;
     offer(party.select, [...bySeats.map(option => option.party), ...(list ? [] : [onMap])].map(key => [key, page.partyLabel(key)]), shown);
     if (list) {
@@ -311,8 +319,11 @@ function listOrderSection(page) {
     else if (!waiting) load();
   }
 
-  //: Did the list stand in the election on screen, as far as is known?
-  const stood = (id) => !node.hidden && (!page.order.ready || lists.some(list => list.party === id));
+  //: Did the list win a seat in the election on screen? Undefined while not known.
+  const stood = (id) => {
+    if (!hasLists(page.election(asked.id))) return false;
+    return page.order.ready ? listsHere().some(list => list.party === id) : undefined;
+  };
   return { node, show, stood };
 }
 

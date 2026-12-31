@@ -208,7 +208,7 @@ function smallMap(map, results, round) {
 //: The section „Rezultatai žemėlapyje“, made once for the view: a filter
 //: redraws everything around it and puts the same node back.
 //:
-//: `page` is what the caller has: `election(id)`, `data` (`ready` and `get()`, giving { map,
+//: `page` is what the caller has: `election(id)`, `data` (`get()`, giving { map,
 //: votes }), `partyLabel(id)`, `person(name, id)`, `pick(choices)`, which
 //: writes the address and shows the parts again, `makeScrollWrap`, and
 //: `failed(err, again)`, which makes the message of a failed load.
@@ -248,7 +248,7 @@ function electionMapSection(page) {
     content.classList.add("waiting");
     content.replaceChildren(element("div", "loading", "kraunama…"));
     page.data.get().then(
-      (loaded) => { waiting = false; data = loaded; if (node.isConnected && !node.hidden) show(asked.id, asked.choices, !ignored.hidden); },
+      (loaded) => { waiting = false; data = loaded; if (node.isConnected && !node.hidden) show(asked.id, asked.choices, !ignored.hidden); page.arrived(); },
       (err) => {
         waiting = false;
         if (!node.isConnected) return;
@@ -571,9 +571,15 @@ function electionMapSection(page) {
     return { id, turn, parts: [rounds, row, fewer, modes, sentence, grid, whole].filter(Boolean), update };
   }
 
-  //: Does the list have a map in the election on screen, as far as is known?
-  const stood = (id, key) => !node.hidden && (!data || pickable(roundOf(data.votes, id, 0)).some(list => keyOf(list) === key));
-  return { node, show, stood };
+  const mapped = (id) => hasMap(page.election(id)) && !(data && !data.votes.elections[id]);
+  //: Does the list have a map in that election? Undefined while not known.
+  const stood = (id, key) => {
+    if (!mapped(id)) return false;
+    return data ? pickable(roundOf(data.votes, id, 0)).some(list => keyOf(list) === key) : undefined;
+  };
+  //: The party whose map these choices show, or null while that is not known.
+  const listShown = (id, { sarasas, zemelapis }) => (data && mapped(id) ? chosenList(data.votes, id, 0, sarasas, zemelapis).p || null : null);
+  return { node, show, stood, listShown };
 }
 
 export { hasMap, roundOf, resultOf, resultsOf, resultText, changeText, colourOf, legendOf, limitsOf, chosenList, electionMapSection };

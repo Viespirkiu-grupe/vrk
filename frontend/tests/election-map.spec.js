@@ -13,7 +13,7 @@ const elections = [
   election('2024-prezidento', 'prezidento', '2024-05-12', '2024 Prezidentas'),
   election('2024-seimo', 'seimo', '2024-10-13', '2024 Seimas'),
 ];
-const parties = { lsdp: { n: 'LSDP' }, 'ts-lkd': { n: 'TS-LKD' }, 'nemuno-ausra': { n: 'NA' } };
+const parties = { lsdp: { n: 'LSDP' }, 'ts-lkd': { n: 'TS-LKD' }, 'nemuno-ausra': { n: 'NA' }, 'vieningas-kaunas': { n: 'Vieningas Kaunas' } };
 const person = (key, name, places) => ({
   pid: `test-${key}`, n: name, b: '1970-01-01', k: `${name.toUpperCase()}|1970-01-01`,
   e: places.map(([id, extra]) => ({ id, c: `test-${key}`, w: true, m: [null, null, null, null], ...extra })),
@@ -24,6 +24,12 @@ const people = [
   person('a', 'Vardenė PAVARDENĖ', elections.filter(e => e.kind !== 'prezidento').map(e => [e.id, { p: 'lsdp' }])),
   person('b', 'Narys KAUNIETIS', [[COUNCILS, { p: 'lsdp', sv: 0, lp: 1, pp: 1, ls: 1 }]]),
   person('c', 'Narys VILNIETIS', [[COUNCILS, { p: 'lsdp', sv: 1, lp: 1, pp: 1, ls: 1 }]]),
+  // A local list, which has no map.
+  person('g', 'Vietinė KAUNIETĖ', [[COUNCILS, { p: 'vieningas-kaunas', sv: 0, lp: 1, pp: 1, ls: 1 }]]),
+  person('h', 'Antra KAUNIETĖ', [[COUNCILS, { p: 'ts-lkd', sv: 0, lp: 1, pp: 1, ls: 1 }]]),
+  person('i', 'Narys DVITŪKSTANTIS', [['2012-seimo', { p: 'ts-lkd', lp: 1, pp: 1, ls: 1 }]]),
+  person('j', 'Didysis SĄRAŠAS', [['2012-seimo', { p: 'lsdp', lp: 1, pp: 1, ls: 1 }]]),
+  person('k', 'Didžioji SĄRAŠĖ', [['2012-seimo', { p: 'lsdp', lp: 2, pp: 2, ls: 1 }]]),
   // VRK's file has the name in capitals.
   person('d', 'Gitanas NAUSĖDA', [['2024-prezidento', {}]]),
 ];
@@ -186,6 +192,110 @@ test('the map and the lists show the same party, whichever is asked', async ({ p
   await lists.selectOption('lsdp');
   await expect(order.locator('.slope')).toBeVisible();
   await expect(pressed).toContainText('LSDP');
+});
+
+const orderList = page => page.locator('#listOrder').getByRole('combobox', { name: 'Sąrašas' });
+const holdVotes = (page) => {
+  let release;
+  const held = new Promise(resolve => { release = resolve; });
+  return page.route('**/_astro/municipality-votes*', async (route) => { await held; await route.continue(); }).then(() => release);
+};
+
+test('a local list without a map leaves the map as it was', async ({ page }) => {
+  await page.goto(`/suvestine?rinkimai=${COUNCILS}&savivaldybe=kauno-miesto-savivaldybe`);
+  const pressed = map(page).locator('.map-picks > [aria-pressed="true"]');
+  await orderList(page).selectOption('ts-lkd');
+  await expect(pressed).toContainText('TS-LKD');
+  await orderList(page).selectOption('vieningas-kaunas');
+  await expect(orderList(page)).toHaveValue('vieningas-kaunas');
+  await expect(pressed).toContainText('TS-LKD');
+  await expect(page).toHaveURL(/zemelapis=ts-lkd&savivaldybe=kauno-miesto-savivaldybe&sarasas=vieningas-kaunas$/);
+  await page.reload();
+  await expect(pressed).toContainText('TS-LKD');
+  await expect(orderList(page)).toHaveValue('vieningas-kaunas');
+  // One with a map takes it over again.
+  await orderList(page).selectOption('lsdp');
+  await expect(pressed).toContainText('LSDP');
+  await expect(page).not.toHaveURL(/zemelapis/);
+});
+
+test('the lists do not wait for the map, and agree with it when it comes', async ({ page }) => {
+  const release = await holdVotes(page);
+  await page.goto('/suvestine?rinkimai=2024-seimo&zemelapis=nemuno-ausra');
+  const order = page.locator('#listOrder');
+  await expect(order.locator('.slope')).toBeVisible();
+  await expect(map(page)).toContainText('kraunama');
+  release();
+  await expect(order).toContainText('NA: pagal šį sąrašą niekas neišrinktas.');
+  await expect(orderList(page)).toHaveValue('nemuno-ausra');
+});
+
+test('without the map the lists work, and an open table stays open', async ({ page }) => {
+  let asked = 0;
+  await page.route('**/_astro/municipality-votes*', (route) => { asked++; return route.abort(); });
+  await page.goto('/suvestine?rinkimai=2024-seimo');
+  await expect(map(page).locator('.error-state')).toBeVisible();
+  const table = page.locator('#listOrder details');
+  await orderList(page).selectOption('ts-lkd');
+  await expect(page.locator('#listOrder .list-order-text')).toContainText('TS-LKD');
+  await table.locator('summary').click();
+  const before = asked;
+  await orderList(page).dispatchEvent('change');
+  await expect(table).toHaveAttribute('open');
+  // The map tries again on a choice, as it did; the lists do not ask for it.
+  expect(asked - before).toBeLessThanOrEqual(1);
+});
+
+test('another election chosen before anything has loaded keeps the party', async ({ page }) => {
+  await routeIndex(page, WHOLE, { delays: { order: 1000 } });
+  const release = await holdVotes(page);
+  await page.goto('/suvestine?rinkimai=2024-seimo&sarasas=ts-lkd');
+  await expect(page.locator('#listOrder')).toContainText('kraunama');
+  await page.locator('#aggElection').selectOption('2012-seimo');
+  await expect(orderList(page)).toHaveValue('ts-lkd');
+  release();
+  await expect(page).toHaveURL(/rinkimai=2012-seimo&sarasas=ts-lkd$/);
+  // One without a seat goes to the map, and out if that has none either.
+  await page.goto('/suvestine?rinkimai=2024-seimo&sarasas=xx');
+  await page.locator('#aggElection').selectOption('2016-seimo');
+  await expect(text(page)).toContainText('balsų.');
+  await expect(page).toHaveURL(/rinkimai=2016-seimo$/);
+});
+
+// What both parts show is what the address says, so a reload changes nothing.
+const sameAfterReload = async (page, party, address) => {
+  await expect(orderList(page)).toHaveValue(party);
+  await expect(page).toHaveURL(address);
+  await page.reload();
+  await expect(orderList(page)).toHaveValue(party);
+};
+
+test('another election shows what its address says', async ({ page }) => {
+  const pressed = map(page).locator('.map-picks > [aria-pressed="true"]');
+  const elect = id => page.locator('#aggElection').selectOption(id);
+  // A list won here and one that has only a map there: the last one goes on.
+  await page.goto(`/suvestine?rinkimai=${COUNCILS}&savivaldybe=kauno-miesto-savivaldybe&zemelapis=ts-lkd&sarasas=vieningas-kaunas`);
+  await expect(orderList(page)).toHaveValue('vieningas-kaunas');
+  await elect('2024-seimo');
+  await expect(pressed).toContainText('TS-LKD');
+  await sameAfterReload(page, 'ts-lkd', /rinkimai=2024-seimo&zemelapis=ts-lkd$/);
+  // A map's party has no map before 2016.
+  await elect('2012-seimo');
+  await sameAfterReload(page, 'lsdp', /rinkimai=2012-seimo$/);
+});
+
+test('a party without a map goes out of the address when the votes come late', async ({ page }) => {
+  const release = await holdVotes(page);
+  await page.goto('/suvestine?rinkimai=2024-seimo&zemelapis=xx');
+  await expect(orderList(page)).toHaveValue('lsdp');
+  await page.locator('#aggElection').selectOption(COUNCILS);
+  // Picked before it is known which lists have maps.
+  await page.locator('#listOrder').getByRole('combobox', { name: 'Savivaldybė' }).selectOption('kauno-miesto-savivaldybe');
+  await orderList(page).selectOption('ts-lkd');
+  await orderList(page).selectOption('vieningas-kaunas');
+  release();
+  await expect(map(page).locator('.map-picks > [aria-pressed="true"]')).toContainText('TS-LKD');
+  await expect(page).toHaveURL(/zemelapis=ts-lkd&savivaldybe=kauno-miesto-savivaldybe&sarasas=vieningas-kaunas$/);
 });
 
 test('borders are gaps, and the pointed municipality is outlined whole', async ({ page }) => {

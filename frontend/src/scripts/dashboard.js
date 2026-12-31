@@ -13,7 +13,7 @@ import { constituencyRounds, voteSeries, voteComparison, voteSummary } from "../
 import { votesRow } from "../lib/votes-chart.js";
 import { SUMMARY_PATH, readSummary, summaryPath } from "../lib/summary-address.js";
 import { listOrderSection, hasPlaces, withoutPlaces, placesLine } from "../lib/list-order.js";
-import { chosenList, electionMapSection, hasMap } from "../lib/election-map.js";
+import { electionMapSection, hasMap } from "../lib/election-map.js";
 // As addresses and not as modules: a module that failed to load is not asked
 // for again.
 import mapUrl from "../data/municipality-map.json?url";
@@ -581,10 +581,8 @@ const ORDER = once(async () => {
 });
 //: The borders and the votes of the election map, built files of the page: they
 //: come with it, not with the corpus.
-let MAP_VOTES = null;
 const ELECTION_MAP = once(async () => {
   const [map, votes] = await Promise.all([fetchJson(mapUrl), fetchJson(mapVotesUrl)]);
-  MAP_VOTES = votes;
   return { map, votes };
 });
 //: The concept map the comparison rows resolve through, so the page carries
@@ -2765,7 +2763,9 @@ function showAggregates() {
 
   //: Put what the reader has chosen into the address, in the same history
   //: entry. Until they choose something it stays as it came.
+  let chosen = false;
   function choose(changes) {
+    chosen = true;
     choices = { ...choices, rinkimai: select.value, ...changes };
     history.replaceState(history.state, "", summaryPath(choices));
     routedPath = location.pathname + location.search;
@@ -2773,35 +2773,43 @@ function showAggregates() {
   //: Another election keeps the lists, if they stand there, and nothing else.
   function electionChosen() {
     const { sarasas, zemelapis } = choices;
-    const id = select.value;
     choices = {};
     opensAtList = false;
     choose({ sarasas, zemelapis });
     render();
-    const dropAbsent = () => {
-      if (token !== renderToken || select.value !== id) return;
-      // A list without a seat here may still have a map.
-      if (!listOrder.stood(sarasas)) choose({ sarasas: undefined, zemelapis: choices.zemelapis || sarasas });
-      if (!electionMap.stood(id, choices.zemelapis)) choose({ zemelapis: undefined });
-    };
-    dropAbsent();
-    // Not known before the lists are in.
-    if (choices.sarasas && !ORDER.ready) ORDER.get().then(dropAbsent, () => {});
-    if (choices.zemelapis && !ELECTION_MAP.ready) ELECTION_MAP.get().then(dropAbsent, () => {});
+    settle();
+    // Not known before the lists are in; the map says so itself.
+    if (choices.sarasas && !ORDER.ready) ORDER.get().then(settle, () => {});
+  }
+  //: Take out of the address what does not stand in this election, once that is
+  //: known, and draw both parts by what is left. A list without a seat here may
+  //: still have a map, and the one picked last goes before an older one.
+  function settle() {
+    if (token !== renderToken || !chosen) return;
+    const id = select.value;
+    let { sarasas, zemelapis } = choices;
+    if (sarasas && electionMap.stood(id, sarasas) === true) zemelapis = undefined;
+    if (sarasas && listOrder.stood(sarasas) === false) {
+      const mapped = electionMap.stood(id, sarasas);
+      if (mapped) zemelapis = sarasas;
+      if (mapped !== undefined) sarasas = undefined;
+    }
+    if (zemelapis && electionMap.stood(id, zemelapis) === false) zemelapis = undefined;
+    if (sarasas !== choices.sarasas || zemelapis !== choices.zemelapis) pick({ sarasas, zemelapis });
   }
 
   const token = renderToken;
   let opensAtList = !!choices.sarasas;
   const focusedAtStart = document.activeElement;
   const listOrder = listOrderSection({
-    // The two parts open at the same list, so this one waits for the map's
-    // votes; without them it chooses by itself.
-    order: {
-      get ready() { return ORDER.ready && (ELECTION_MAP.ready || !hasMap(ELECTIONS.get(select.value))); },
-      get: () => Promise.all([ORDER.get(), hasMap(ELECTIONS.get(select.value)) && ELECTION_MAP.get().catch(() => {})]),
+    order: ORDER,
+    mapList: (id, choices) => electionMap.listShown(id, choices),
+    // The map shows the party too, or stays as it is if it has none of it.
+    // Before its file is in, the party picked last is kept for it.
+    mapAfter: (id, party, { sarasas, zemelapis }) => {
+      if (electionMap.stood(id, party)) return undefined;
+      return sarasas && electionMap.stood(id, sarasas) !== false ? sarasas : zemelapis;
     },
-    mapList: (id, { sarasas, zemelapis }) => (MAP_VOTES && MAP_VOTES.elections[id] ? chosenList(MAP_VOTES, id, 0, sarasas, zemelapis).p || null : null),
-    onMap: (id, party) => electionMap.stood(id, party),
     inElection, makeScrollWrap,
     people: () => INDEX.people,
     election: (id) => ELECTIONS.get(id),
@@ -2822,6 +2830,12 @@ function showAggregates() {
   });
   const electionMap = electionMapSection({
     data: ELECTION_MAP, makeScrollWrap, pick, failed,
+    // The two parts open at the same list, but the lists do not wait for the
+    // map: they are drawn again when it comes.
+    arrived: () => {
+      settle();
+      if (token === renderToken && ORDER.ready) showParts(listOrder);
+    },
     election: (id) => ELECTIONS.get(id),
     partyLabel: (id) => partyText(INDEX.parties, id, { start: true }),
     // VRK prints the candidates' names in capitals.
