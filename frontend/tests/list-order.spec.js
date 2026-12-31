@@ -102,6 +102,28 @@ test('councils have a municipality to choose', async ({ page }) => {
   await noOverflow(page);
 });
 
+test('a list picked in the sidebar\'s municipality is linked with it', async ({ page }) => {
+  await page.goto(`/suvestine?rinkimai=${COUNCILS}`);
+  await expect(selects(page)).toHaveCount(2);
+  if (await page.locator('#filterToggle').isVisible()) await page.locator('#filterToggle').click();
+  await page.locator('#fMunicipality').selectOption({ label: 'Akmenės rajono savivaldybė' });
+  await expect(selects(page).first()).toHaveValue('akmenes-rajono-savivaldybe');
+  await selects(page).last().dispatchEvent('change');
+  await expect(page).toHaveURL(/savivaldybe=akmenes-rajono-savivaldybe&sarasas=pirma$/);
+});
+
+test('an election chosen before the lists load keeps no list that did not stand', async ({ page }) => {
+  await routeIndex(page, WHOLE, { delays: { order: 1500 } });
+  await page.goto(`/suvestine?rinkimai=${SEIMAS}&sarasas=antra`);
+  await expect(section(page)).toContainText('kraunama');
+  await page.locator('#aggElection').selectOption(COUNCILS);
+  await expect(selects(page)).toHaveCount(2);
+  await expect(page).toHaveURL(new RegExp(`rinkimai=${COUNCILS}$`));
+  await expect(section(page).locator('.slope')).toBeVisible();
+  // Nor does the page jump to a section nobody asked for.
+  expect(await section(page).evaluate(el => el.getBoundingClientRect().top)).toBeGreaterThan(200);
+});
+
 test('an election without lists has no section', async ({ page }) => {
   await page.goto(`/suvestine?rinkimai=${PRESIDENT}`);
   await expect(page.locator('#aggElection')).toBeVisible();

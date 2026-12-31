@@ -2771,15 +2771,24 @@ function showAggregates() {
   //: Another election keeps the lists, if they stand there, and nothing else.
   function electionChosen() {
     const { sarasas, zemelapis } = choices;
+    const id = select.value;
     choices = {};
+    opensAtList = false;
     choose({ sarasas, zemelapis });
     render();
-    if (!listOrder.stood(sarasas)) choose({ sarasas: undefined });
-    if (!electionMap.stood(select.value, zemelapis)) choose({ zemelapis: undefined });
+    const dropAbsent = () => {
+      if (token !== renderToken || select.value !== id) return;
+      if (!listOrder.stood(sarasas)) choose({ sarasas: undefined });
+      if (!electionMap.stood(id, zemelapis)) choose({ zemelapis: undefined });
+    };
+    dropAbsent();
+    // Not known before the lists are in.
+    if (choices.sarasas && !ORDER.ready) ORDER.get().then(dropAbsent, () => {});
+    if (choices.zemelapis && !ELECTION_MAP.ready) ELECTION_MAP.get().then(dropAbsent, () => {});
   }
 
   const token = renderToken;
-  const opensAtList = !!choices.sarasas;
+  let opensAtList = !!choices.sarasas;
   const listOrder = listOrderSection({
     order: ORDER, inElection, makeScrollWrap,
     people: () => INDEX.people,
@@ -2792,7 +2801,7 @@ function showAggregates() {
       if (!opensAtList) return;
       // The map above it takes its height first.
       if (hasMap(select.value)) await ELECTION_MAP.get().catch(() => {});
-      if (token !== renderToken) return;
+      if (token !== renderToken || !opensAtList) return;
       if (!arriving) listOrder.node.focus({ preventScroll: true });
       listOrder.node.scrollIntoView({ block: "start" });
     },

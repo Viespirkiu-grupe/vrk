@@ -29,7 +29,7 @@ const CHANGE_LIMITS = [1, 5, 10], PRESIDENT_CHANGE_LIMITS = [5, 10, 15];
 
 const percent = (part, whole) => (100 * part) / whole;
 const decimal = (n) => Math.abs(n).toFixed(1).replace(".", ",");
-const share = (n) => `${decimal(n)} %`;
+const share = (n) => `${decimal(n)}\u00a0%`;
 //: What rounds to nothing has no sign.
 const signed = (n, text) => (Number(text.replace(",", ".").replace(/\s/g, "")) === 0 ? text : `${n > 0 ? "+" : "−"}${text}`);
 const points = (n) => signed(n, decimal(n));

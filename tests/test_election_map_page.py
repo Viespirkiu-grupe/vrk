@@ -33,7 +33,8 @@ def run(body: str) -> object:
     out = subprocess.run([NODE, "--input-type=module", "-"], input=script, capture_output=True, text=True, timeout=30)
     if out.returncode != 0:
         raise AssertionError(out.stderr.strip())
-    return json.loads(out.stdout)
+    # A number keeps its unit on the line with it.
+    return json.loads(out.stdout.replace("\u00a0", " "))
 
 
 @unittest.skipIf(NODE is None, "node not installed")
@@ -54,7 +55,7 @@ class ElectionMapPageTests(unittest.TestCase):
         )
         self.assertEqual(
             change,
-            ": dalis padidėjo 59 iš 60 savivaldybių, iš viso +10,1 proc.\u00a0p. "
+            ": dalis padidėjo 59 iš 60 savivaldybių, iš viso +10,1 proc. p. "
             "Nuo −8,7 (Neringos savivaldybė) iki +24,1 (Pakruojo rajono savivaldybė).",
         )
 

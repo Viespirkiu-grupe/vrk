@@ -84,8 +84,8 @@ def seat_changes(people: list[dict[str, Any]]) -> list[int | None]:
 
     Each of `people` has `party` and `final`, their places in the two orders,
     `seat` (`list_seat`), `elected` (to anything) and `replacement`. None is
-    for a list that won no seat and for a person without both places: they
-    were struck off the list before the vote.
+    for a list that won no seat and for a person without a final place: they
+    were struck off the list, mostly before the vote, and could take no seat.
     """
     answers: list[int | None] = [None] * len(people)
     ranked = [i for i, p in enumerate(people) if p["party"] is not None and p["final"] is not None]
