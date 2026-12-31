@@ -240,7 +240,11 @@ function listOrderSection(page) {
   const ignored = element("p", "aggnote", "Šoniniai filtrai šiai daliai netaikomi.");
   const picks = element("div", "list-order-picks");
   const municipality = picker("Savivaldybė", value => page.pick({ savivaldybe: value }));
-  const party = picker("Sąrašas", value => page.pick({ sarasas: value }));
+  // With the municipality on screen, which may be the sidebar's: a link to a
+  // council's list has to name the council.
+  const party = picker("Sąrašas", value => page.pick({
+    sarasas: value, savivaldybe: municipality.wrap.hidden ? undefined : municipality.select.value,
+  }));
   picks.append(municipality.wrap, party.wrap);
   const content = element("div");
   node.append(element("h2", "", "Kaip rinkėjai pakeitė sąrašus"), total, ignored, picks, content);

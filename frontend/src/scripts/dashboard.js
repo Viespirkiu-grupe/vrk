@@ -2760,14 +2760,21 @@ function showAggregates() {
   //: Another election keeps the list, if it stands there, and nothing else.
   function electionChosen() {
     const { sarasas } = choices;
+    const id = select.value;
     choices = {};
+    opensAtList = false;
     choose({ sarasas });
     render();
-    if (!listOrder.stood(sarasas)) choose({ sarasas: undefined });
+    const dropAbsent = () => {
+      if (token === renderToken && select.value === id && !listOrder.stood(sarasas)) choose({ sarasas: undefined });
+    };
+    dropAbsent();
+    // Not known before the lists are in.
+    if (choices.sarasas && !ORDER.ready) ORDER.get().then(dropAbsent, () => {});
   }
 
   const token = renderToken;
-  const opensAtList = !!choices.sarasas;
+  let opensAtList = !!choices.sarasas;
   const listOrder = listOrderSection({
     order: ORDER, inElection, makeScrollWrap,
     people: () => INDEX.people,

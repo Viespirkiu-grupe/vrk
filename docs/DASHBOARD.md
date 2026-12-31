@@ -416,7 +416,8 @@ would have given them to, then one list at a time, as a chart and a table.
 - **`ls`** is its answer for one candidacy: `0` no seat in either order, `1`
   a seat in both, `2` a seat because of the voters, `3` a seat only in the
   party's order, `4` not compared. A list has as many `2`s as `3`s. It is
-  absent where the list won nothing or the person has no final place.
+  absent where the list won nothing or the person has no final place, having
+  been struck off the list.
 - **`4`** is somebody passed over, or seated later in another member's place.
   There are three, each looked up (`REVIEWED_LEFT_OUT`); the index build
   reports a new one and exits non-zero.
