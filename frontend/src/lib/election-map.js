@@ -6,6 +6,7 @@
 import { element } from "./dom.js";
 import { svgNode } from "./chart.js";
 import { fmtInt, plural } from "./format.js";
+import { CONTINENTS, DISC } from "./globe.js";
 import { nameSlug, personPath } from "./routes.js";
 
 //: Has this election a map? The general ones from 2016 do. It is asked before
@@ -47,20 +48,30 @@ function earlier(round, list) {
   return round.previous.lists.filter(before => (p ? p.includes(before.p) : before.c === c));
 }
 
-const total = (lists, at) => lists.reduce((n, list) => n + (at == null ? list.v : list.m[at]), 0);
+const total = (lists, at) => lists.reduce((n, list) => n + votesAt(list, at), 0);
 
-//: A list's result in municipality `at`, or everywhere, votes abroad
+//: Votes abroad belong to no municipality. They are the place after the last
+//: one: `at` is then `round.m.length`.
+const votesAt = (list, at) => (at == null ? list.v : at === list.m.length ? list.a : list.m[at]);
+//: [electors, voters, valid votes] there.
+function countsAt(round, at) {
+  if (at != null && at < round.m.length) return round.m[at];
+  const { electors, voters, valid } = at == null ? round : round.abroad;
+  return [electors, voters, valid];
+}
+
+//: A list's result in municipality `at`, abroad, or everywhere, votes abroad
 //: included, without one: { votes, share, before, change, votesChange }, the
 //: last three null where nothing can be compared, and null where the list did
 //: not stand.
 function resultOf(round, list, at) {
-  const votes = at == null ? list.v : list.m[at];
+  const votes = votesAt(list, at);
   if (votes == null) return null;
-  const now = percent(votes, at == null ? round.valid : round.m[at][2]);
+  const now = percent(votes, countsAt(round, at)[2]);
   const lists = earlier(round, list);
   if (!lists) return { votes, share: now, before: null, change: null, votesChange: null };
   const then = total(lists, at);
-  const before = percent(then, at == null ? round.previous.valid : round.previous.m[at][2]);
+  const before = percent(then, countsAt(round.previous, at)[2]);
   return { votes, share: now, before, change: now - before, votesChange: votes - then };
 }
 
@@ -272,9 +283,12 @@ function electionMapSection(page) {
     const { map } = data;
     const election = data.votes.elections[id];
     const round = roundOf(data.votes, id, turn);
-    const names = map.municipalities.map(municipality => municipality.n);
-    const slugs = new Map(map.municipalities.map(({ s }, at) => [s, at]));
-    const byName = names.map((_, at) => at).sort((a, b) => names[a].localeCompare(names[b], "lt"));
+    // The municipalities, and the votes abroad where there are any.
+    const places = round.abroad ? [...map.municipalities, { n: "Užsienyje", s: "uzsienyje", d: DISC }] : map.municipalities;
+    const ABROAD = map.municipalities.length;
+    const names = places.map(place => place.n);
+    const slugs = new Map(places.map(({ s }, at) => [s, at]));
+    const byName = map.municipalities.map((_, at) => at).sort((a, b) => names[a].localeCompare(names[b], "lt"));
     const council = election.kind === "savivaldybiu";
     const thisYear = id.slice(0, 4), lastYear = (election.previous || "").slice(0, 4);
     const lists = pickable(round);
@@ -358,25 +372,35 @@ function electionMapSection(page) {
     hatch.append(svgNode("rect", { width: 14, height: 14 }), svgNode("line", { x1: 0, y1: 0, x2: 0, y2: 14 }));
     const defs = svgNode("defs", {});
     defs.append(hatch);
-    const shapes = map.municipalities.map(({ d }, at) => svgNode("path", { d, "data-at": at }));
+    const shapes = places.map(({ d }, at) => svgNode("path", { d, "data-at": at }));
     // Over all the shapes: a neighbour drawn later would cover half of a line.
     const outline = svgNode("path", { class: "map-chosen" }), hint = svgNode("path", { class: "map-pointed" });
-    const trace = (path, at) => (at == null ? path.removeAttribute("d") : path.setAttribute("d", map.municipalities[at].d));
-    drawing.append(defs, ...shapes, hint, outline);
+    const trace = (path, at) => (at == null ? path.removeAttribute("d") : path.setAttribute("d", places[at].d));
+    const continents = svgNode("path", { d: round.abroad ? CONTINENTS : "" });
+    drawing.append(defs, ...shapes, continents, hint, outline);
+    const stage = element("div", "map-stage");
+    stage.append(drawing);
+    if (round.abroad) {
+      const caption = element("span", "map-caption", names[ABROAD]);
+      caption.dataset.at = ABROAD;
+      caption.setAttribute("aria-hidden", "true");
+      stage.append(caption);
+    }
     const atEvent = (event) => { const at = event.target.dataset && event.target.dataset.at; return at == null ? null : Number(at); };
     const point = (event) => { const at = atEvent(event); if (at !== pointed) { pointed = at; say(); } };
-    drawing.addEventListener("pointermove", point);
-    drawing.addEventListener("pointerleave", () => { pointed = null; say(); });
-    drawing.addEventListener("click", (event) => { const at = atEvent(event); if (at != null) choose(map.municipalities[at].s); });
+    stage.addEventListener("pointermove", point);
+    stage.addEventListener("pointerleave", () => { pointed = null; say(); });
+    stage.addEventListener("click", (event) => { const at = atEvent(event); if (at != null) choose(places[at].s); });
 
     const line = element("p", "map-line");
     const legend = element("div", "map-legend");
-    const abroad = element("p", "aggnote map-abroad");
-    const source = element("p", "aggnote", "Šaltinis: VRK. Ribos – 2023\u00a0m., supaprastintos.");
+    const source = element("p", "aggnote", "Šaltinis: VRK. Ribos – 2023\u00a0m.");
 
     const pick = element("label", "list-order-pick map-municipality");
     const select = element("select");
-    select.append(new Option("Visa Lietuva", ""), ...byName.map(at => new Option(names[at], map.municipalities[at].s)));
+    select.append(new Option("Visa Lietuva", ""), ...byName.map(at => new Option(names[at], places[at].s)));
+    // Since 2020 they have a constituency of their own at a Seimas election.
+    if (round.abroad) select.append(new Option(election.kind === "seimo" && thisYear >= "2020" ? `${names[ABROAD]} (Pasaulio lietuvių)` : names[ABROAD], places[ABROAD].s));
     select.addEventListener("change", () => choose(select.value));
     pick.append(element("span", "", "Savivaldybė"), select);
     const panel = element("div", "map-panel");
@@ -439,11 +463,11 @@ function electionMapSection(page) {
     function drawPanel() {
       const country = selected == null;
       panel.classList.toggle("map-country", country);
-      const [electors, voters] = country ? [round.electors, round.voters] : round.m[selected];
+      const [electors, voters] = countsAt(round, selected);
       const table = element("table", "cmp map-panel-table");
       const heads = table.createTHead().insertRow(), body = table.createTBody();
       const compared = !!round.previous;
-      const columns = [election.kind === "prezidento" ? "Kandidatas" : "Sąrašas", country ? "Lietuvoje" : "Savival\u00addybėje"];
+      const columns = [election.kind === "prezidento" ? "Kandidatas" : "Sąrašas", country ? "Lietuvoje" : selected === ABROAD ? names[ABROAD] : "Savival\u00addybėje"];
       if (!council && !country) columns.push("Lietuvoje");
       if (compared) columns.push(`Pokytis nuo ${lastYear}\u00a0m.`);
       for (const text of columns) heads.append(element("th", "", text));
@@ -468,8 +492,8 @@ function electionMapSection(page) {
         }
       }
       panel.replaceChildren(
-        element("h3", "sr", country ? "Visa Lietuva" : names[selected]),
-        element("p", "aggnote", `Aktyvumas: ${share(percent(voters, electors))} (balsavo ${fmtInt(voters)} iš ${fmtInt(electors)}).`),
+        element("h3", "sr", select.selectedOptions[0].text),
+        element("p", "aggnote", `Aktyvumas: ${share(percent(voters, electors))} (balsavo ${fmtInt(voters)} iš ${fmtInt(electors)}).${country && round.abroad ? " Įskaitant balsus iš užsienio." : ""}`),
         page.makeScrollWrap(table));
     }
 
@@ -484,7 +508,8 @@ function electionMapSection(page) {
       const columns = change ? ["Savivaldybė", `Pokytis, ${POINTS}`, `${lastYear}\u00a0m.`, `${thisYear}\u00a0m.`] : ["Savivaldybė", "Dalis", "Balsai"];
       for (const text of columns) heads.append(element("th", "", text));
       const key = change ? "change" : "share";
-      for (const at of [...byName].sort((a, b) => (results[b]?.[key] ?? -Infinity) - (results[a]?.[key] ?? -Infinity) || 0)) {
+      const sorted = [...byName].sort((a, b) => (results[b]?.[key] ?? -Infinity) - (results[a]?.[key] ?? -Infinity) || 0);
+      for (const at of round.abroad ? [...sorted, ABROAD] : sorted) {
         const result = results[at], cells = body.insertRow();
         const name = element("th", "", names[at]);
         name.scope = "row";
@@ -501,6 +526,7 @@ function electionMapSection(page) {
       const why = list.was && list.was.why;
       mode = choices.rodyti === "pokytis" && round.previous && !why ? "change" : "result";
       results = resultsOf(round, list);
+      if (round.abroad) results.push(resultOf(round, list, ABROAD));
       if (choices.savivaldybe && !slugs.has(choices.savivaldybe)) panelOpen = false;
       selected = panelOpen && slugs.has(choices.savivaldybe) ? slugs.get(choices.savivaldybe) : null;
 
@@ -521,21 +547,20 @@ function electionMapSection(page) {
       }
 
       const classes = results.map(result => colourOf(result, mode, round));
-      shapes.forEach((shape, at) => { shape.setAttribute("class", classes[at]); shape.classList.toggle("map-alone", map.municipalities[at].s === ALONE); });
+      shapes.forEach((shape, at) => { shape.setAttribute("class", classes[at]); shape.classList.toggle("map-alone", places[at].s === ALONE); shape.classList.toggle("map-sea", at === ABROAD); });
+      continents.setAttribute("class", `map-land ${classes[ABROAD] || ""}`);
       trace(outline, selected);
       drawing.setAttribute("aria-label", `${label(list)}: ${mode === "result" ? "dalis" : "dalies pokytis"} savivaldybėse. Visi skaičiai – lentelėje po žemėlapiu.`);
       drawLegend();
       say();
 
-      select.value = selected == null ? "" : map.municipalities[selected].s;
+      select.value = selected == null ? "" : places[selected].s;
       drawPanel();
-      abroad.hidden = !round.abroad || list.a == null;
-      if (!abroad.hidden) abroad.textContent = `Užsienyje: ${share(percent(list.a, round.abroad.valid))} (${ballots(list.a)}).`;
       drawTable();
     }
 
     const figure = element("div", "map-figure");
-    figure.append(drawing, line, legend, abroad, source);
+    figure.append(stage, line, legend, source);
     const side = element("div", "map-side");
     side.append(pick, panel);
     const grid = element("div", "map-grid");

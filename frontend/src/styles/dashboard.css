@@ -233,7 +233,13 @@ html.nav-open { overflow: hidden; }
 .map-text { margin: 10px 0 14px; font-size: 14px; max-width: 880px; }
 .map-grid { display: grid; gap: 16px 24px; }
 .map-grid > * { min-width: 0; }
-.map-drawing { display: block; width: 100%; max-width: 720px; height: auto; }
+.map-stage { position: relative; max-width: 720px; }
+.map-drawing { display: block; width: 100%; height: auto; }
+/* Beside the globe: HTML, so that it stays readable where the map is small. */
+.map-caption { position: absolute; left: 8.4%; top: 92.4%; transform: translateY(-50%); padding: 5px 0; color: var(--muted); font-size: 12px; cursor: pointer; }
+/* The globe: land in the result's colour, the sea in a paler one. */
+.map-drawing > .map-sea { fill: color-mix(in oklab, var(--map-fill) 35%, var(--bg)); stroke: none; }
+.map-drawing > .map-land { stroke: none; pointer-events: none; }
 /* Borders in the colour behind the map: gaps, not lines. In the map's own
    units, so they thin with it: 2px where it is widest. */
 .election-map path { fill: var(--map-fill); stroke: var(--bg); stroke-width: 2.8; stroke-linejoin: round; }

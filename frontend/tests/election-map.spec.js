@@ -54,8 +54,7 @@ test('the picker, the switch, the panel and the table agree', async ({ page }) =
   await expect(picks.filter({ visible: true })).toHaveCount(8);
   await expect(picks.first()).toHaveAttribute('aria-pressed', 'true');
   await expect(picks.first()).toContainText('19,7 %');
-  await expect(map(page).locator('.map-drawing > path[data-at]')).toHaveCount(60);
-  await expect(map(page).locator('.map-abroad')).toHaveText(/^Užsienyje: 7,9\s% \(2\s545 balsai\)\.$/);
+  await expect(map(page).locator('.map-drawing > path[data-at]')).toHaveCount(61);
 
   await mode(page, 'Pokytis').click();
   await expect(page).toHaveURL(/rinkimai=2024-seimo&rodyti=pokytis$/);
@@ -72,10 +71,11 @@ test('the picker, the switch, the panel and the table agree', async ({ page }) =
 
   await map(page).locator('details summary').click();
   const rows = map(page).locator('.map-table tbody tr');
-  await expect(rows).toHaveCount(60);
+  await expect(rows).toHaveCount(61);
   await expect(rows.first().locator('th')).toHaveText('Pakruojo rajono savivaldybė');
   await expect(rows.first().locator('td')).toHaveText(['+24,1', '19,0 %', '43,1 %']);
-  await expect(rows.last().locator('th')).toHaveText('Neringos savivaldybė');
+  await expect(rows.nth(59).locator('th')).toHaveText('Neringos savivaldybė');
+  await expect(rows.last().locator('th')).toHaveText('Užsienyje');
   // The table fills its box, without a second frame inside the first.
   expect(await map(page).locator('.map-whole').evaluate(el => {
     const box = el.getBoundingClientRect(), table = el.querySelector('.tablewrap').getBoundingClientRect();
@@ -128,13 +128,39 @@ test('the scale is whole and the same for every list', async ({ page }) => {
   await expect(legend).toContainText('nuo −5 iki −10 proc.');
 });
 
+test('votes abroad are a globe on the map and the last choice', async ({ page }) => {
+  await page.goto('/suvestine?rinkimai=2024-seimo&zemelapis=ts-lkd');
+  const globe = map(page).locator('.map-drawing > path[data-at="60"]');
+  await expect(globe).toHaveClass('r4 map-sea');
+  await expect(map(page).locator('.map-land')).toHaveClass('map-land r4');
+  await expect(map(page).locator('.map-panel')).toContainText('Įskaitant balsus iš užsienio.');
+  await expect(municipality(page).locator('option').last()).toHaveText('Užsienyje (Pasaulio lietuvių)');
+  await globe.click({ position: { x: 5, y: 12 } });
+  await expect(page).toHaveURL(/savivaldybe=uzsienyje$/);
+  await expect(municipality(page)).toHaveValue('uzsienyje');
+  await expect(map(page).locator('.map-line')).toHaveText(/^Užsienyje: 34,0\s% \(10\s894 balsai\)$/);
+  const panel = map(page).locator('.map-panel');
+  await expect(panel.locator('thead th').nth(1)).toHaveText('Užsienyje');
+  await expect(panel).toContainText(/balsavo 32\s622 iš 52\s395/);
+  await expect(panel.locator('tr.current td').first()).toHaveText('34,0 %');
+  await page.reload();
+  await expect(panel.locator('h3')).toHaveText('Užsienyje (Pasaulio lietuvių)');
+  // The constituency is the Seimas elections' own, and councils have no votes abroad.
+  await page.goto('/suvestine?rinkimai=2024-prezidento&savivaldybe=uzsienyje');
+  await expect(panel.locator('h3')).toHaveText('Užsienyje');
+  await page.goto(`/suvestine?rinkimai=${COUNCILS}&savivaldybe=uzsienyje`);
+  await expect(panel.locator('h3')).toHaveText('Visa Lietuva');
+  await expect(map(page).locator('.map-drawing > path[data-at]')).toHaveCount(60);
+  await expect(map(page).locator('.map-caption')).toHaveCount(0);
+});
+
 test('borders are gaps, and the pointed municipality is outlined whole', async ({ page }) => {
   await page.goto('/suvestine?rinkimai=2024-seimo');
   const shapes = map(page).locator('.map-drawing > path[data-at]');
-  await expect(shapes).toHaveCount(60);
+  await expect(shapes).toHaveCount(61);
   const colours = await shapes.evaluateAll(all => all.map(el => { const { fill, stroke } = getComputedStyle(el); return { fill, stroke, alone: el.classList.contains('map-alone') }; }));
   const ground = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
-  expect(new Set(colours.filter(c => !c.alone).map(c => c.stroke))).toEqual(new Set([ground]));
+  expect(new Set(colours.slice(0, 60).filter(c => !c.alone).map(c => c.stroke))).toEqual(new Set([ground]));
   // Neringa is too thin for a gap around it.
   expect(colours.filter(c => c.alone).map(c => c.fill === c.stroke)).toEqual([true]);
   // The line lies over every shape, so a neighbour cannot cover half of it.

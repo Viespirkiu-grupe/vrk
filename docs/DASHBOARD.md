@@ -434,6 +434,10 @@ and the change since the last election of the same kind.
 - **The table beside the map** is the chosen municipality's, or the whole
   country's, so nothing moves when one is picked. Where the section is too
   narrow for two columns, only a municipality's shows.
+- **Votes abroad** are in no municipality, whatever constituency VRK files them
+  under. They are the globe on the map, the last choice of the select
+  (`savivaldybe=uzsienyje`) and the last row of the table, and are part of the
+  national figures. Councils have none.
 - **Colours** are `--map-*` in `tokens.css`: six steps of blue for a share, and
   orange, grey and blue for a loss, no change and a gain. Red and green would
   judge the result and are hard to tell apart for colour-blind readers. Each
