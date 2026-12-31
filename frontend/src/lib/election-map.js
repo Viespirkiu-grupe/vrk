@@ -123,7 +123,16 @@ function colourOf(result, mode, round) {
   return step ? `${result.change > 0 ? "g" : "l"}${step}` : "same";
 }
 
-//: The legend's [class, text], as numbers, in the order of the values.
+//: The limits between the legend's colours, as they stand under it.
+function limitsOf(mode, round) {
+  if (mode === "result") return (round.runoff ? RUNOFF_LIMITS : RESULT_LIMITS).map(String);
+  const limits = round.kind === "prezidento" ? PRESIDENT_CHANGE_LIMITS : CHANGE_LIMITS;
+  return [...[...limits].reverse().map(limit => `−${limit}`), ...limits.map(limit => `+${limit}`)];
+}
+
+//: The legend's [class, text] in the order of the values: always the whole
+//: scale, also the steps this map does not reach, so that it stays put while
+//: the reader goes from list to list.
 function legendOf(mode, round) {
   if (mode === "result") {
     const limits = round.runoff ? RUNOFF_LIMITS : RESULT_LIMITS;
@@ -168,12 +177,16 @@ const press = (button, on) => {
   button.classList.toggle("on", on);
 };
 
+//: Too thin for a gap around it, and it touches only the tip of Klaipėda.
+const ALONE = "neringos-savivaldybe";
+
 //: One path per colour is enough for a map nobody points at.
 function smallMap(map, results, round) {
   const svg = svgNode("svg", { viewBox: map.viewBox.join(" "), "aria-hidden": "true" });
   const shapes = new Map();
   results.forEach((result, at) => {
-    const colour = colourOf(result, "result", round);
+    const { s } = map.municipalities[at];
+    const colour = colourOf(result, "result", round) + (s === ALONE ? " map-alone" : "");
     shapes.set(colour, `${shapes.get(colour) || ""}${map.municipalities[at].d}`);
   });
   for (const [colour, d] of shapes) svg.append(svgNode("path", { class: colour, d }));
@@ -290,15 +303,21 @@ function electionMapSection(page) {
       button.append(smallMap(map, resultsOf(round, option), round), element("span", "map-pick-name", text), element("span", "map-pick-share", share(resultOf(round, option).share)));
       return button;
     });
-    row.append(...buttons);
-    const more = toggleButton("Rodyti visus", () => { reveal(); buttons[SHOWN].focus(); });
+    const more = toggleButton("", () => { reveal(); buttons[SHOWN].focus(); });
     more.className = "map-more";
+    more.append(element("strong", "", `+${buttons.length - SHOWN}`), element("span", "", "Rodyti visus"));
+    row.append(...buttons, more);
     const reveal = () => { for (const button of buttons) button.hidden = false; more.hidden = true; };
     buttons.forEach((button, i) => { button.hidden = i >= SHOWN; });
     more.hidden = buttons.length <= SHOWN;
     // Where the reader left the row: a redrawn page puts it back at the start.
     let left = 0, inView = null;
     row.addEventListener("scroll", () => { left = row.scrollLeft; });
+    //: Where the row ends for the eye: the last card may stand over its end.
+    function rowEnd() {
+      const { right } = row.getBoundingClientRect();
+      return more.hidden ? right : Math.min(right, more.getBoundingClientRect().left);
+    }
     //: Show the chosen one, without moving the page as scrollIntoView would.
     function showPicked() {
       if (!row.clientWidth) return;
@@ -306,9 +325,18 @@ function electionMapSection(page) {
       if (inView === list) return;
       inView = list;
       const button = buttons[lists.indexOf(list)].getBoundingClientRect(), box = row.getBoundingClientRect();
-      if (button.left < box.left || button.right > box.right) row.scrollLeft += button.left - box.left - (box.width - button.width) / 2;
+      if (button.left < box.left || button.right > rowEnd()) row.scrollLeft += button.left - box.left - (box.width - button.width) / 2;
       left = row.scrollLeft;
     }
+    // A card reached with Tab may lie under the last one or half out of the
+    // row, and the browser takes that for in view. Not for the pointer: the
+    // card would move from under it.
+    row.addEventListener("focusin", ({ target }) => {
+      if (target === more || !target.matches(":focus-visible")) return;
+      const button = target.getBoundingClientRect(), { left: start } = row.getBoundingClientRect(), end = rowEnd();
+      if (button.right + 8 > end) row.scrollLeft += button.right + 8 - end;
+      else if (button.left - 3 < start) row.scrollLeft += button.left - 3 - start;
+    });
     const fewer = council && element("p", "aggnote", `Čia tik sąrašai, dalyvavę bent ${ENOUGH} savivaldybių. Kiti – pasirinkus savivaldybę.`);
 
     const modes = element("div", "votes-choice map-modes");
@@ -331,8 +359,10 @@ function electionMapSection(page) {
     const defs = svgNode("defs", {});
     defs.append(hatch);
     const shapes = map.municipalities.map(({ d }, at) => svgNode("path", { d, "data-at": at }));
-    const outline = svgNode("path", { class: "map-chosen" });
-    drawing.append(defs, ...shapes, outline);
+    // Over all the shapes: a neighbour drawn later would cover half of a line.
+    const outline = svgNode("path", { class: "map-chosen" }), hint = svgNode("path", { class: "map-pointed" });
+    const trace = (path, at) => (at == null ? path.removeAttribute("d") : path.setAttribute("d", map.municipalities[at].d));
+    drawing.append(defs, ...shapes, hint, outline);
     const atEvent = (event) => { const at = event.target.dataset && event.target.dataset.at; return at == null ? null : Number(at); };
     const point = (event) => { const at = atEvent(event); if (at !== pointed) { pointed = at; say(); } };
     drawing.addEventListener("pointermove", point);
@@ -364,8 +394,44 @@ function electionMapSection(page) {
     }
 
     function say() {
+      trace(hint, pointed);
       const at = pointed ?? selected;
       line.textContent = at == null ? "Pasirinkite savivaldybę žemėlapyje arba sąraše." : `${names[at]}: ${valueText(results[at])}`;
+    }
+
+    function drawLegend() {
+      const entries = legendOf(mode, round), limits = limitsOf(mode, round);
+      const swatch = (colour, width) => {
+        const svg = svgNode("svg", { width, height: 14, "aria-hidden": "true" });
+        svg.append(svgNode("rect", { class: colour, width: "100%", height: "100%" }));
+        return svg;
+      };
+      const scale = element("div", "map-scale");
+      for (const [colour, text] of entries) {
+        const step = element("span");
+        step.title = mode === "change" ? `${text} ${POINTS}` : text;
+        step.append(swatch(colour, "100%"), element("span", "sr", `${step.title}; `));
+        scale.append(step);
+      }
+      const under = element("div", "map-limits");
+      under.setAttribute("aria-hidden", "true");
+      limits.forEach((limit, i) => {
+        const mark = element("span", "", mode === "result" ? `${limit} %` : limit);
+        mark.style.left = `${percent(i + 1, entries.length)}%`;
+        under.append(mark);
+      });
+      legend.replaceChildren(scale, under);
+      if (mode === "change") {
+        const ends = element("div", "map-ends");
+        ends.append(element("span", "", "← sumažėjo"), element("span", "", POINTS), element("span", "", "padidėjo →"));
+        legend.append(ends);
+      }
+      // On a council election always: most lists stood in some places only.
+      if (council) {
+        const absent = element("div", "map-absent");
+        absent.append(swatch("none", 30), "sąrašo nebuvo");
+        legend.append(absent);
+      }
     }
 
     function drawPanel() {
@@ -452,19 +518,10 @@ function electionMapSection(page) {
       }
 
       const classes = results.map(result => colourOf(result, mode, round));
-      shapes.forEach((shape, at) => shape.setAttribute("class", classes[at]));
-      if (selected == null) outline.removeAttribute("d");
-      else outline.setAttribute("d", map.municipalities[selected].d);
+      shapes.forEach((shape, at) => { shape.setAttribute("class", classes[at]); shape.classList.toggle("map-alone", map.municipalities[at].s === ALONE); });
+      trace(outline, selected);
       drawing.setAttribute("aria-label", `${label(list)}: ${mode === "result" ? "dalis" : "dalies pokytis"} savivaldybėse. Visi skaičiai – lentelėje po žemėlapiu.`);
-      const entries = legendOf(mode, round);
-      if (classes.includes("none")) entries.push(["none", "sąrašo nebuvo"]);
-      legend.replaceChildren(...entries.map(([colour, text]) => {
-        const item = element("span"), swatch = svgNode("svg", { width: 16, height: 12, viewBox: "0 0 48 36", "aria-hidden": "true" });
-        swatch.append(svgNode("rect", { class: colour, x: 1, y: 1, width: 46, height: 34 }));
-        item.append(swatch, text);
-        return item;
-      }));
-      if (mode === "change") legend.append(element("span", "", POINTS));
+      drawLegend();
       say();
 
       select.value = selected == null ? "" : map.municipalities[selected].s;
@@ -481,7 +538,7 @@ function electionMapSection(page) {
     side.append(pick, panel);
     const grid = element("div", "map-grid");
     grid.append(figure, side);
-    return { id, turn, parts: [rounds, row, more, fewer, modes, sentence, grid, whole].filter(Boolean), update };
+    return { id, turn, parts: [rounds, row, fewer, modes, sentence, grid, whole].filter(Boolean), update };
   }
 
   //: Does the list have a map in the election on screen, as far as is known?
@@ -489,4 +546,4 @@ function electionMapSection(page) {
   return { node, show, stood };
 }
 
-export { hasMap, roundOf, resultOf, resultsOf, resultText, changeText, colourOf, legendOf, chosenList, electionMapSection };
+export { hasMap, roundOf, resultOf, resultsOf, resultText, changeText, colourOf, legendOf, limitsOf, chosenList, electionMapSection };

@@ -431,8 +431,14 @@ and the change since the last election of the same kind.
   is `pokytis` or absent, `turas` is `2` or absent. `savivaldybe` is one choice
   for the whole page: on a council election the part below reads it too. With a
   `sarasas` in the address the municipality's table stays closed.
-- **Colours** are `--map-*` in `tokens.css`, mixed from the theme's own. One
-  scale per election; the runoff and a president's change have their own.
+- **Colours** are `--map-*` in `tokens.css`: six steps of blue for a share, and
+  orange, grey and blue for a loss, no change and a gain. Red and green would
+  judge the result and are hard to tell apart for colour-blind readers. Each
+  theme has its own steps. One scale per election; the runoff and a president's
+  change have their own. The legend always shows the whole scale, also the
+  steps a map does not reach.
+- **Shapes** are simplified a lot (`TOLERANCE` in the script), and borders are
+  gaps in the background's colour, not lines. Neringa, too thin for one, has none.
 - For the pointer there is the map, and for everybody the select and the
   table „Visos savivaldybės lentelėje“.
 - The two presidential elections have no „Balsai“ part: the map says it all.

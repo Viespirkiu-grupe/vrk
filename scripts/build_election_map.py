@@ -194,8 +194,10 @@ MARKS = {"P", "T"}
 
 #: The map: its width in units, the room left for an outline at the edge, the
 #: simplification in metres, and the widest gap between two neighbours that is
-#: the layer's drawing error rather than a place.
-WIDTH, MARGIN, TOLERANCE, GAP = 1000, 4, 350, 20
+#: the layer's drawing error rather than a place. The simplification is strong
+#: on purpose: a border that follows every field reads as a blur between two
+#: colours. From about 3000 the small cities lose their shape.
+WIDTH, MARGIN, TOLERANCE, GAP = 1000, 4, 1600, 20
 
 
 def file_name(url: str) -> str:

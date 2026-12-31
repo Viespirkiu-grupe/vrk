@@ -50,7 +50,7 @@ test('the picker, the switch, the panel and the table agree', async ({ page }) =
   page.on('pageerror', error => errors.push(error.message));
   await page.goto('/suvestine?rinkimai=2024-seimo');
   await expect(text(page)).toContainText('LSDP: 19,7 % balsų. Pirmoji vieta – 37 iš 60 savivaldybių.');
-  const picks = map(page).locator('.map-picks > button');
+  const picks = map(page).locator('.map-picks > button:not(.map-more)');
   await expect(picks.filter({ visible: true })).toHaveCount(8);
   await expect(picks.first()).toHaveAttribute('aria-pressed', 'true');
   await expect(picks.first()).toContainText('19,7 %');
@@ -78,6 +78,72 @@ test('the picker, the switch, the panel and the table agree', async ({ page }) =
   await expect(rows.last().locator('th')).toHaveText('Neringos savivaldybė');
   await noOverflow(page);
   expect(errors).toEqual([]);
+});
+
+test('the last card shows the rest of the lists', async ({ page }) => {
+  await page.goto('/suvestine?rinkimai=2024-seimo');
+  const picks = map(page).locator('.map-picks > button:not(.map-more)');
+  const more = map(page).getByRole('button', { name: 'Rodyti visus' });
+  await expect(more).toHaveText('+7Rodyti visus');
+  // On a phone it would stand over the maps, so there it is at the row's end.
+  if (page.viewportSize().width > 700) await expect(more).toBeInViewport({ ratio: .5 });
+  await more.click();
+  await expect(picks.filter({ visible: true })).toHaveCount(15);
+  await expect(picks.nth(8)).toBeFocused();
+  await expect(more).toBeHidden();
+});
+
+test('a card reached with Tab is in full view', async ({ page }) => {
+  await page.goto('/suvestine?rinkimai=2024-seimo');
+  const picks = map(page).locator('.map-picks > button:not(.map-more)');
+  await picks.first().focus();
+  for (const at of [1, 2, 3, 4, 5, 6, 7, 6, 5, 4, 3, 2, 1, 0]) {
+    await page.keyboard.press(await picks.nth(at + 1).evaluate(el => el === document.activeElement) ? 'Shift+Tab' : 'Tab');
+    await expect(picks.nth(at)).toBeFocused();
+    await expect.poll(() => picks.nth(at).evaluate(el => {
+      const { left, right, top, height } = el.getBoundingClientRect();
+      return [left + 2, right - 2].every(x => el.contains(document.elementFromPoint(x, top + height / 2)));
+    })).toBe(true);
+  }
+});
+
+test('the scale is whole and the same for every list', async ({ page }) => {
+  await page.goto('/suvestine?rinkimai=2024-seimo&zemelapis=laisves-partija');
+  const legend = map(page).locator('.map-legend');
+  await expect(legend.locator('rect')).toHaveCount(6);
+  await expect(legend.locator('.map-limits > span')).toHaveText(['5 %', '10 %', '20 %', '30 %', '45 %']);
+  const scale = await legend.innerHTML();
+  await map(page).locator('.map-picks > button').first().click();
+  await expect(text(page)).toContainText('LSDP: 19,7 % balsų.');
+  expect(await legend.innerHTML()).toBe(scale);
+  // LSDP lost ground in one municipality only, and the scale has every loss.
+  await mode(page, 'Pokytis').click();
+  await expect(legend.locator('rect')).toHaveCount(7);
+  await expect(legend.locator('.map-limits > span')).toHaveText(['−10', '−5', '−1', '+1', '+5', '+10']);
+  await expect(legend).toContainText('nuo −5 iki −10 proc.');
+});
+
+test('borders are gaps, and the pointed municipality is outlined whole', async ({ page }) => {
+  await page.goto('/suvestine?rinkimai=2024-seimo');
+  const shapes = map(page).locator('.map-drawing > path[data-at]');
+  await expect(shapes).toHaveCount(60);
+  const colours = await shapes.evaluateAll(all => all.map(el => { const { fill, stroke } = getComputedStyle(el); return { fill, stroke, alone: el.classList.contains('map-alone') }; }));
+  const ground = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+  expect(new Set(colours.filter(c => !c.alone).map(c => c.stroke))).toEqual(new Set([ground]));
+  // Neringa is too thin for a gap around it.
+  expect(colours.filter(c => c.alone).map(c => c.fill === c.stroke)).toEqual([true]);
+  // The line lies over every shape, so a neighbour cannot cover half of it.
+  await shapes.first().hover();
+  await expect(map(page).locator('.map-drawing > .map-pointed')).toHaveAttribute('d', await shapes.first().getAttribute('d'));
+  expect(await map(page).locator('.map-drawing').evaluate(el => [...el.children].findLastIndex(c => c.dataset.at) < [...el.children].findIndex(c => c.matches('.map-pointed')))).toBe(true);
+  // It takes the gap's place: no thicker for the eye, and just enough to hide it.
+  const [line, chosen, gap] = await map(page).locator('.map-drawing').evaluate(el => ['.map-pointed', '.map-chosen', 'path[data-at]:not(.map-alone)'].map(which => { const { strokeWidth, vectorEffect } = getComputedStyle(el.querySelector(`:scope > ${which}`)); return { width: parseFloat(strokeWidth), vectorEffect }; }));
+  expect(chosen).toEqual(line);
+  expect(line.vectorEffect).toBe(gap.vectorEffect);
+  expect(line.width).toBeGreaterThan(gap.width);
+  expect(line.width).toBeLessThan(gap.width * 1.2);
+  await map(page).locator('.map-text').hover();
+  await expect(map(page).locator('.map-drawing > .map-pointed')).not.toHaveAttribute('d');
 });
 
 test('a new list says why it has no change', async ({ page }) => {
