@@ -281,7 +281,6 @@ table.cmp:is(.map-panel-table, .map-table) td { position: relative; min-width: 0
 .map-whole table.cmp tr > :first-child { border-left: 0; }
 .map-whole table.cmp tr > :last-child { border-right: 0; }
 .map-whole table.cmp tbody tr:last-child > * { border-bottom: 0; }
-.map-whole .tablewrap { border-radius: 0 0 var(--radius-md) var(--radius-md); }
 table.cmp.map-panel-table :is(th, td) { padding: 7px 6px; }
 table.cmp.map-panel-table td { white-space: nowrap; }
 table.cmp.map-panel-table th:first-child { min-width: 0; overflow-wrap: anywhere; }
@@ -323,6 +322,7 @@ dd a { font-size: 12px; }
 }
 .tablewrap[data-more-left] { --l: var(--fade); }
 .tablewrap[data-more-right] { --r: var(--fade); }
+.map-whole .tablewrap { border-radius: 0 0 var(--radius-md) var(--radius-md); }
 .chart { width: max-content; }
 .chart > svg { display: block; max-width: none; font-family: var(--font-sans); }
 /* Laid over the chart's own left margin, whose columns pass under it. */
