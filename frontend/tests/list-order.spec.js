@@ -110,6 +110,11 @@ test('a list picked in the sidebar\'s municipality is linked with it', async ({ 
   await expect(selects(page).first()).toHaveValue('akmenes-rajono-savivaldybe');
   await selects(page).last().dispatchEvent('change');
   await expect(page).toHaveURL(/savivaldybe=akmenes-rajono-savivaldybe&sarasas=pirma$/);
+  await expect(section(page)).toContainText('Iš šoninių filtrų šiai daliai taikoma tik savivaldybė.');
+  // The sidebar's next one is followed too.
+  await page.locator('#fMunicipality').selectOption({ label: 'Vilniaus miesto savivaldybė' });
+  await expect(selects(page).first()).toHaveValue('vilniaus-miesto-savivaldybe');
+  await expect(page).toHaveURL(/savivaldybe=vilniaus-miesto-savivaldybe&sarasas=pirma$/);
 });
 
 test('an election chosen before the lists load keeps no list that did not stand', async ({ page }) => {
@@ -122,6 +127,17 @@ test('an election chosen before the lists load keeps no list that did not stand'
   await expect(section(page).locator('.slope')).toBeVisible();
   // Nor does the page jump to a section nobody asked for.
   expect(await section(page).evaluate(el => el.getBoundingClientRect().top)).toBeGreaterThan(200);
+});
+
+test('lists that arrive late leave a reader who is typing alone', async ({ page }) => {
+  await routeIndex(page, WHOLE, { delays: { order: 1500 } });
+  await page.goto(`/suvestine?rinkimai=${SEIMAS}&sarasas=antra`);
+  await expect(section(page)).toContainText('kraunama');
+  await page.locator('#search').focus();
+  const top = await page.evaluate(() => scrollY);
+  await expect(section(page).locator('.slope')).toBeVisible();
+  await expect(page.locator('#search')).toBeFocused();
+  expect(await page.evaluate(() => scrollY)).toBe(top);
 });
 
 test('an election without lists has no section', async ({ page }) => {

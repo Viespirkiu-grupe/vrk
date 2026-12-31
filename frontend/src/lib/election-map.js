@@ -190,7 +190,7 @@ function smallMap(map, results, round) {
 function electionMapSection(page) {
   const node = element("section", "sec election-map");
   node.id = "electionMap";
-  const counted = element("p", "aggnote"), ignored = element("p", "aggnote", "Šoniniai filtrai šiai daliai netaikomi.");
+  const counted = element("p", "aggnote"), ignored = element("p", "aggnote");
   const content = element("div", "map-content");
   node.append(element("h2", "", "Rezultatai žemėlapyje"), counted, ignored, content);
 
@@ -209,6 +209,10 @@ function electionMapSection(page) {
     if (node.hidden) return;
     ignored.hidden = !filtered;
     if (panelOpen === null) panelOpen = !!choices.savivaldybe && !choices.sarasas;
+    // On a council election the sidebar's municipality is the open panel's too.
+    ignored.textContent = panelOpen && page.election(id).kind === "savivaldybiu"
+      ? "Iš šoninių filtrų šiai daliai taikoma tik savivaldybė."
+      : "Šoniniai filtrai šiai daliai netaikomi.";
     if (data) draw();
     else if (!waiting) load();
   }

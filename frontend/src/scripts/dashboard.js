@@ -3,7 +3,7 @@ import { recordFile, resolvePath, ROOT_SECTIONS, isFilledValue, walkValue } from
 import { partyTypeWord, partyText, partyTitle, partyCoalitions, partyOrder } from "../lib/parties.js";
 import { MONEY_SERIES, parseMoney, LITAS_PER_EURO, declaredInLitas, INCOME_PATH, EMPLOYMENT_INCOME_PATH, declaredIncome, incomeIsEmploymentOnly, moneyEUR } from "../lib/finance.js";
 import { collapseRuns, electionKinds, nominatorRuns, runYears, organisationRoots, partySwitches } from "../lib/nominators.js";
-import { VIEW_PATHS, personPath, comparePath, parsePath, resolvePersonKey, isRoutableClick } from "../lib/routes.js";
+import { VIEW_PATHS, nameSlug, personPath, comparePath, parsePath, resolvePersonKey, isRoutableClick } from "../lib/routes.js";
 import { attachTooltip, closeTooltip } from "../lib/tooltip.js";
 import { personPid, pidIn } from "../lib/pid.js";
 import { decodeList, decodeFirst, addWorkplaces, addFigures, addListOrder } from "../lib/people.js";
@@ -2789,6 +2789,7 @@ function showAggregates() {
 
   const token = renderToken;
   let opensAtList = !!choices.sarasas;
+  const focusedAtStart = document.activeElement;
   const listOrder = listOrderSection({
     order: ORDER, inElection, makeScrollWrap,
     people: () => INDEX.people,
@@ -2802,6 +2803,8 @@ function showAggregates() {
       // The map above it takes its height first.
       if (hasMap(ELECTIONS.get(select.value))) await ELECTION_MAP.get().catch(() => {});
       if (token !== renderToken || !opensAtList) return;
+      // The lists came late, and the reader is busy elsewhere.
+      if (document.activeElement !== focusedAtStart) return;
       if (!arriving) listOrder.node.focus({ preventScroll: true });
       listOrder.node.scrollIntoView({ block: "start" });
     },
@@ -3136,6 +3139,11 @@ function showAggregates() {
   followFacets((changed) => {
     const election = document.getElementById("fElection").value;
     if (changed === "fElection" && election) { select.value = election; save(); electionChosen(); return; }
+    // The latest choice of a council wins, wherever it was made.
+    const municipality = document.getElementById("fMunicipality").value;
+    if (changed === "fMunicipality" && municipality && (ELECTIONS.get(select.value) || {}).kind === "savivaldybiu") {
+      choose({ savivaldybe: nameSlug(INDEX.municipalities[municipality]) });
+    }
     render();
   });
   render();

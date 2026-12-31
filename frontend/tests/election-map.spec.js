@@ -145,6 +145,12 @@ test('a council page has one municipality', async ({ page }) => {
   await expect(map(page).locator('.map-panel thead th')).toHaveText(['Sąrašas', 'Čia']);
   await lists.selectOption('vilniaus-miesto-savivaldybe');
   await expect(map(page).locator('.map-panel h3')).toHaveText('Vilniaus miesto savivaldybė');
+  // The sidebar's municipality is the same choice.
+  if (await page.locator('#filterToggle').isVisible()) await page.locator('#filterToggle').click();
+  await page.locator('#fMunicipality').selectOption({ label: 'Kauno miesto savivaldybė' });
+  await expect(map(page).locator('.map-panel h3')).toHaveText('Kauno miesto savivaldybė');
+  await expect(lists).toHaveValue('kauno-miesto-savivaldybe');
+  await expect(map(page)).toContainText('Iš šoninių filtrų šiai daliai taikoma tik savivaldybė.');
   // A link to a list of #231 does not open the panel.
   await page.goto(`/suvestine?rinkimai=${COUNCILS}&savivaldybe=kauno-miesto-savivaldybe&sarasas=lsdp`);
   await expect(text(page)).toBeVisible();
