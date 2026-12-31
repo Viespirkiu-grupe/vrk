@@ -197,23 +197,30 @@ function electionMapSection(page) {
   let asked = null, data = null, view = null;
   // On a page that opens at a list of #231 the municipality is that part's.
   let panelOpen = null;
+  // This section's own wait: the files may be on their way for one the reader
+  // has left since.
+  let waiting = false;
 
   function show(id, choices, filtered) {
+    // Another election starts with the panel closed.
+    if (asked && asked.id !== id) panelOpen = false;
     asked = { id, choices };
     node.hidden = !hasMap(page.election(id)) || !!(data && !data.votes.elections[id]);
     if (node.hidden) return;
     ignored.hidden = !filtered;
     if (panelOpen === null) panelOpen = !!choices.savivaldybe && !choices.sarasas;
     if (data) draw();
-    else if (!page.data.loading) load();
+    else if (!waiting) load();
   }
 
   function load() {
+    waiting = true;
     content.classList.add("waiting");
     content.replaceChildren(element("div", "loading", "kraunama…"));
     page.data.get().then(
-      (loaded) => { data = loaded; if (node.isConnected && !node.hidden) show(asked.id, asked.choices, !ignored.hidden); },
+      (loaded) => { waiting = false; data = loaded; if (node.isConnected && !node.hidden) show(asked.id, asked.choices, !ignored.hidden); },
       (err) => {
+        waiting = false;
         if (!node.isConnected) return;
         content.classList.remove("waiting");
         content.replaceChildren(page.failed(err, load));
@@ -285,6 +292,19 @@ function electionMapSection(page) {
     const reveal = () => { for (const button of buttons) button.hidden = false; more.hidden = true; };
     buttons.forEach((button, i) => { button.hidden = i >= SHOWN; });
     more.hidden = buttons.length <= SHOWN;
+    // Where the reader left the row: a redrawn page puts it back at the start.
+    let left = 0, inView = null;
+    row.addEventListener("scroll", () => { left = row.scrollLeft; });
+    //: Show the chosen one, without moving the page as scrollIntoView would.
+    function showPicked() {
+      if (!row.clientWidth) return;
+      row.scrollLeft = left;
+      if (inView === list) return;
+      inView = list;
+      const button = buttons[lists.indexOf(list)].getBoundingClientRect(), box = row.getBoundingClientRect();
+      if (button.left < box.left || button.right > box.right) row.scrollLeft += button.left - box.left - (box.width - button.width) / 2;
+      left = row.scrollLeft;
+    }
     const fewer = council && element("p", "aggnote", `Čia tik sąrašai, dalyvavę bent ${ENOUGH} savivaldybių. Kiti – pasirinkus savivaldybę.`);
 
     const modes = element("div", "votes-choice map-modes");
@@ -408,10 +428,12 @@ function electionMapSection(page) {
       const why = list.was && list.was.why;
       mode = choices.rodyti === "pokytis" && round.previous && !why ? "change" : "result";
       results = resultsOf(round, list);
+      if (choices.savivaldybe && !slugs.has(choices.savivaldybe)) panelOpen = false;
       selected = panelOpen && slugs.has(choices.savivaldybe) ? slugs.get(choices.savivaldybe) : null;
 
       buttons.forEach((button, i) => press(button, lists[i] === list));
       if (lists.indexOf(list) >= SHOWN) reveal();
+      showPicked();
       press(resultButton, mode === "result");
       press(changeButton, mode === "change");
       changeButton.disabled = !!why;

@@ -172,6 +172,47 @@ test('a link and a reload open the same map; another election keeps the list', a
   await expect(page).toHaveURL(/rinkimai=2024-prezidento$/);
 });
 
+test('a municipality picked for another election does not open the panel', async ({ page }) => {
+  const lists = page.locator('#listOrder').getByRole('combobox', { name: 'Savivaldybė' });
+  await page.goto('/suvestine?rinkimai=2024-seimo');
+  await municipality(page).selectOption('kauno-miesto-savivaldybe');
+  await expect(map(page).locator('.map-panel')).toBeVisible();
+  await page.locator('#aggElection').selectOption(COUNCILS);
+  await expect(map(page).locator('.map-panel')).toBeHidden();
+  await lists.selectOption('kauno-miesto-savivaldybe');
+  await expect(page).toHaveURL(/savivaldybe=kauno-miesto-savivaldybe/);
+  await expect(map(page).locator('.map-panel')).toBeHidden();
+  // Nor does a municipality nobody knows.
+  await page.goto(`/suvestine?rinkimai=${COUNCILS}&savivaldybe=xx`);
+  await expect(text(page)).toContainText('balsų.');
+  await lists.selectOption('kauno-miesto-savivaldybe');
+  await expect(page).toHaveURL(/savivaldybe=kauno-miesto-savivaldybe/);
+  await expect(map(page).locator('.map-panel')).toBeHidden();
+});
+
+test('the chosen small map is in view, and the row stays where it was scrolled', async ({ page }) => {
+  await page.goto('/suvestine?rinkimai=2024-seimo&zemelapis=laisve-ir-teisingumas');
+  const row = map(page).locator('.map-picks');
+  await expect(row.locator('[aria-pressed="true"]')).toBeInViewport({ ratio: 0.9 });
+  expect(await page.evaluate(() => scrollY)).toBe(0);
+  await row.evaluate(el => { el.scrollLeft = 40; });
+  await mode(page, 'Rezultatas').click();
+  expect(await row.evaluate(el => el.scrollLeft)).toBe(40);
+});
+
+test('leaving and coming back while the map loads still shows it', async ({ page }) => {
+  await page.route('**/_astro/municipality-votes*', async route => {
+    await new Promise(resolve => setTimeout(resolve, 1500));
+    await route.continue();
+  });
+  await page.goto('/suvestine?rinkimai=2024-seimo');
+  await expect(map(page)).toContainText('kraunama');
+  await page.evaluate(() => { history.pushState(null, '', '/iskelejai'); dispatchEvent(new PopStateEvent('popstate')); });
+  await expect(map(page)).toHaveCount(0);
+  await page.goBack();
+  await expect(text(page)).toContainText('LSDP: 19,7 % balsų.');
+});
+
 test('a failed load offers another try and leaves the page', async ({ page }) => {
   await page.route('**/_astro/municipality-votes*', route => route.abort());
   await page.goto('/suvestine?rinkimai=2024-seimo');
