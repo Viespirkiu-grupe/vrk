@@ -42,7 +42,7 @@ _spec.loader.exec_module(serve)
 
 
 class ServerTests(unittest.TestCase):
-    VERSION = {"build": "b1", "tables": "t1", "list": "l1", "workplaces": "w1", "figures": "f1", "people": {"0a": "aa", "6e": "ee"}}
+    VERSION = {"build": "b1", "tables": "t1", "list": "l1", "workplaces": "w1", "figures": "f1", "order": "o1", "people": {"0a": "aa", "6e": "ee"}}
 
     @classmethod
     def setUpClass(cls) -> None:
@@ -64,8 +64,8 @@ class ServerTests(unittest.TestCase):
         (cls.root / "frontend" / "src" / "private.js").write_text("source only", encoding="utf-8")
         # The split index (issue #186), with the stale whole file an old
         # checkout still holds: it is no longer served.
-        for part in ("tables", "list", "workplaces", "figures"):
-            (cls.root / "dashboard" / f"people-{part}.json").write_text(
+        for part, name in serve.VERSIONED_FILES.items():
+            (cls.root / "dashboard" / name).write_text(
                 json.dumps({"build": "b1", "part": part, "n": ["Vardenė PAVARDENĖ"] * 200}), encoding="utf-8"
             )
         (cls.root / "dashboard" / "people-version.json").write_text(json.dumps(cls.VERSION), encoding="utf-8")
@@ -180,9 +180,9 @@ class ServerTests(unittest.TestCase):
         status, _, body = self.get("/field-labels.json")
         self.assertEqual(status, 200)
         self.assertEqual(json.loads(body), {"turtas": "Turtas"})
-        for part in ("tables", "list", "workplaces", "figures"):
+        for part, name in serve.VERSIONED_FILES.items():
             with self.subTest(part):
-                status, _, body = self.get(f"/people-{part}.json")
+                status, _, body = self.get(f"/{name}")
                 self.assertEqual(status, 200)
                 self.assertEqual(json.loads(body)["part"], part)
         status, _, body = self.get("/people-version.json")
@@ -300,6 +300,7 @@ class ServerTests(unittest.TestCase):
             ("dashboard/people-tables.json", True),
             ("dashboard/people-workplaces.json", True),
             ("dashboard/people-figures.json", True),
+            ("dashboard/people-list-order.json", True),
             ("dashboard/people/0a.json", True),
             ("dashboard/people/0a.json.br", False),
             ("dashboard/people/notes.json", False),
@@ -630,6 +631,7 @@ class ServerTests(unittest.TestCase):
             "/people-version.json": "no-cache",
             "/people-list.json": "no-cache",
             "/people-figures.json?v=0000000000000000": "no-cache",
+            "/people-list-order.json?v=0000000000000000": "no-cache",
             "/people/0a.json?v=00000000": "no-cache",
             "/people-list.json?v=": "no-cache",
             "/field-labels.json": "no-cache",

@@ -92,6 +92,7 @@ VERSIONED_FILES = {
     "list": "people-list.json",
     "workplaces": "people-workplaces.json",
     "figures": "people-figures.json",
+    "order": "people-list-order.json",
 }
 INDEX_FILES = (VERSION_FILE, *VERSIONED_FILES.values(), "field-labels.json")
 

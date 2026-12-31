@@ -5,7 +5,7 @@ import { personPid } from "./pid.js";
 // Sent as 0/1 because the columns of them compress better.
 const FLAG_COLUMNS = new Set(["w", "wt", "wm", "lt", "ds", "vg"]);
 // Sent as [gaps, values]: few candidacies have them.
-const SPARSE_COLUMNS = new Set(["r", "wt", "wm", "ap", "lt", "ds", "me", "vg", "v", "cv", "ck"]);
+const SPARSE_COLUMNS = new Set(["r", "wt", "wm", "ap", "lt", "ds", "me", "vg", "v", "cv", "ck", "lk"]);
 
 //: A person of the list. The id and the natural key are computed when asked
 //: for: a visit needs them for the rows on screen, not for all 60,568.
@@ -29,7 +29,7 @@ function candidacy(id, p) {
   return {
     id, p, w: undefined, sv: undefined, r: undefined, wt: undefined, wm: undefined, ap: undefined, tb: undefined,
     wp: undefined, m: undefined, lt: undefined, ds: undefined, me: undefined, vg: undefined, ed: undefined,
-    v: undefined, cv: undefined, ck: undefined,
+    v: undefined, cv: undefined, ck: undefined, lp: undefined, pp: undefined, lk: undefined, ls: undefined,
   };
 }
 
@@ -46,7 +46,7 @@ function fillColumn(candidacies, name, column) {
 }
 
 //: people-list.json -> { people, candidacies }, the second being every
-//: candidacy in file order, which the other two files are aligned with.
+//: candidacy in file order, which the other files are aligned with.
 function decodeList(list, tables) {
   const electionIds = tables.elections.map(e => e.id);
   const partyIds = Object.keys(tables.parties || {}).sort();
@@ -91,4 +91,8 @@ function addFigures(candidacies, doc) {
   });
 }
 
-export { ListPerson, decodeList, decodeFirst, addWorkplaces, addFigures, fillColumn };
+function addListOrder(candidacies, doc) {
+  for (const name of ["lp", "pp", "lk", "ls"]) fillColumn(candidacies, name, doc[name]);
+}
+
+export { ListPerson, decodeList, decodeFirst, addWorkplaces, addFigures, addListOrder, fillColumn };

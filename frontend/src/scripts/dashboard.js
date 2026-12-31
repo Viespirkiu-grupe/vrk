@@ -6,11 +6,13 @@ import { collapseRuns, electionKinds, nominatorRuns, runYears, organisationRoots
 import { VIEW_PATHS, personPath, comparePath, parsePath, resolvePersonKey, isRoutableClick } from "../lib/routes.js";
 import { attachTooltip, closeTooltip } from "../lib/tooltip.js";
 import { personPid, pidIn } from "../lib/pid.js";
-import { decodeList, decodeFirst, addWorkplaces, addFigures } from "../lib/people.js";
+import { decodeList, decodeFirst, addWorkplaces, addFigures, addListOrder } from "../lib/people.js";
 import { once, fetchJson, openIndex } from "../lib/index-files.js";
 import { svgNode, chartFrame } from "../lib/chart.js";
 import { constituencyRounds, voteSeries, voteComparison, voteSummary } from "../lib/votes.js";
 import { votesRow } from "../lib/votes-chart.js";
+import { SUMMARY_PATH, readSummary, summaryPath } from "../lib/summary-address.js";
+import { listOrderSection, hasPlaces, withoutPlaces, placesLine } from "../lib/list-order.js";
 
 // Election names come from the index, which copies them from the one
 // registry (scraper/elections.json). No election list lives in this file:
@@ -507,7 +509,7 @@ let INDEX = null;
 let CONCEPTS = {};
 //: The rows an unfiltered list opens with, which come with the tables.
 let FIRST_PEOPLE = [];
-//: Every candidacy in the list's order, which the other two files follow.
+//: Every candidacy in the list's order, which the other files follow.
 let CANDIDACIES = [];
 
 //: One file per kind of question, each fetched when a view first asks it:
@@ -565,6 +567,12 @@ const FIGURES = once(async () => {
   const [figures] = await Promise.all([index.part("figures"), LIST.get()]);
   addFigures(CANDIDACIES, figures);
   INDEX.campaigns = figures.campaigns;
+});
+//: The places on the parties' lists, for one part of the election summary,
+//: which asks for them once the rest of it is drawn.
+const ORDER = once(async () => {
+  const [order] = await Promise.all([index.part("order"), LIST.get()]);
+  addListOrder(CANDIDACIES, order);
 });
 //: The concept map the comparison rows resolve through, so the page carries
 //: no path list of its own, and the labels of the record fields.
@@ -639,14 +647,17 @@ function whenLoaded(resources, draw) {
   );
 }
 
-function viewFailed(div, err) {
+const viewFailed = (div, err) => loadFailed(div, err, route);
+
+//: Say in `div` that something did not load; `again` tries once more.
+function loadFailed(div, err, again) {
   console.error("Rodinio duomenų nepavyko įkelti", err);
   div.className = "placeholder error-state";
   div.setAttribute("role", "alert");
   const message = document.createElement("p");
   // Asking again cannot help when the server has moved on.
   message.textContent = err.newerData ? NEWER_DATA : `Duomenų įkelti nepavyko (${err.message}).`;
-  div.replaceChildren(message, err.newerData ? reloadButton() : retryButton("Įkelti dar kartą", route));
+  div.replaceChildren(message, err.newerData ? reloadButton() : retryButton("Įkelti dar kartą", again));
 }
 
 //: The CSV needs every candidacy's figures: the button waits for them, and
@@ -844,7 +855,7 @@ function boot() {
   window.addEventListener("popstate", () => {
     // A fragment-only move (an in-page anchor) is not a new view, except a
     // pasted `/#<pid>` on the front page, which is the legacy person link.
-    if (location.pathname === routedPath && !(location.pathname === "/" && location.hash.length > 1)) return;
+    if (location.pathname + location.search === routedPath && !(location.pathname === "/" && location.hash.length > 1)) return;
     arriving = false;
     route();
   });
@@ -991,7 +1002,7 @@ async function findPerson(key) {
   return person;
 }
 
-//: The path the screen was last routed from.
+//: The path, with its query, the screen was last routed from.
 let routedPath = null;
 
 //: Go to a view: a new history entry, then the router draws it. The same
@@ -1014,8 +1025,10 @@ function revealPane() {
 
 //: Point the URL at what is on screen without a history entry or a reroute.
 function canonicalize(path) {
-  if (location.pathname + location.hash !== path) history.replaceState(null, "", path);
-  routedPath = location.pathname;
+  // The election summary's choices are in its query, and belong to the path.
+  const query = path === SUMMARY_PATH ? location.search : "";
+  if (location.pathname + location.hash !== path) history.replaceState(null, "", path + query);
+  routedPath = location.pathname + location.search;
 }
 
 //: The router (issues #147, #184): the path picks the view. A person is
@@ -1026,7 +1039,7 @@ function canonicalize(path) {
 //: the right person. Anything naming nobody says so, rather than leaving the
 //: last view on screen under a URL that does not match it.
 function route() {
-  routedPath = location.pathname;
+  routedPath = location.pathname + location.search;
   setTitle();
   const { view, key } = parsePath(location.pathname);
   if (view === "front") {
@@ -2440,6 +2453,7 @@ async function showPerson(p) {
         origin.appendChild(link);
         body.appendChild(origin);
       }
+      if (hasPlaces(e)) body.appendChild(placesLine(e, (INDEX.municipalities || [])[e.sv]));
       const sections = Object.entries(r.normalized || {});
       // The root kandidatavimas — the candidacy block from 2000 on — never
       // rendered anywhere: both panes iterated `normalized` alone (issue
@@ -2448,7 +2462,8 @@ async function showPerson(p) {
       if (r.kandidatavimas && typeof r.kandidatavimas === "object" && !(r.normalized || {}).kandidatavimas) {
         sections.push(["kandidatavimas", r.kandidatavimas]);
       }
-      for (const [sec, val] of sections) {
+      for (const [sec, whole] of sections) {
+        const val = hasPlaces(e) ? withoutPlaces(whole, sec) : whole;
         const wrap = document.createElement("div"); wrap.className = "sec";
         const h = document.createElement("h2"); h.textContent = labelFor(sec);
         wrap.appendChild(h);
@@ -2715,6 +2730,9 @@ function showAggregates() {
   const filtered = document.getElementById("fElection").value;
   if (filtered) select.value = filtered;
   const save = keepChoices(select);
+  // What the address names wins over both.
+  let choices = readSummary(location.search);
+  if ([...select.options].some(option => option.value === choices.rinkimai)) select.value = choices.rinkimai;
   bar.append(heading, select);
   root.appendChild(bar);
   const note = document.createElement("div");
@@ -2731,6 +2749,45 @@ function showAggregates() {
     renderList();
     render();
   }
+
+  //: Put what the reader has chosen into the address, in the same history
+  //: entry. Until they choose something it stays as it came.
+  function choose(changes) {
+    choices = { ...choices, rinkimai: select.value, ...changes };
+    history.replaceState(history.state, "", summaryPath(choices));
+    routedPath = location.pathname + location.search;
+  }
+  //: Another election keeps the list, if it stands there, and nothing else.
+  function electionChosen() {
+    const { sarasas } = choices;
+    choices = {};
+    choose({ sarasas });
+    render();
+    if (!listOrder.stood(sarasas)) choose({ sarasas: undefined });
+  }
+
+  const token = renderToken;
+  const opensAtList = !!choices.sarasas;
+  const listOrder = listOrderSection({
+    order: ORDER, inElection, makeScrollWrap,
+    people: () => INDEX.people,
+    election: (id) => ELECTIONS.get(id),
+    partyLabel: (id) => partyText(INDEX.parties, id, { start: true }),
+    municipalities: INDEX.municipalities || [],
+    sidebarMunicipality: () => document.getElementById("fMunicipality").value,
+    pick: (changes) => { choose(changes); showListOrder(); },
+    failed: (err, again) => {
+      const div = document.createElement("div");
+      loadFailed(div, err, again);
+      return div;
+    },
+    drawn: () => {
+      if (!opensAtList || token !== renderToken) return;
+      if (!arriving) listOrder.node.focus({ preventScroll: true });
+      listOrder.node.scrollIntoView({ block: "start" });
+    },
+  });
+  const showListOrder = () => listOrder.show(select.value, choices, facetNote(activeFilters()).length > 0);
 
   let showAllParties = false;
   function render() {
@@ -2835,6 +2892,8 @@ function showAggregates() {
         partyWrap.appendChild(toggle);
       }
     }
+    holder.appendChild(listOrder.node);
+    showListOrder();
 
     // Votes (issue #133): the preference votes on the list and the votes of
     // the single-winner race, where the records carry them -- and a plain
@@ -3027,10 +3086,10 @@ function showAggregates() {
       moneyWrap.appendChild(dsNote);
     }
   }
-  select.addEventListener("change", render);
+  select.addEventListener("change", electionChosen);
   followFacets((changed) => {
     const election = document.getElementById("fElection").value;
-    if (changed === "fElection" && election) { select.value = election; save(); }
+    if (changed === "fElection" && election) { select.value = election; save(); electionChosen(); return; }
     render();
   });
   render();

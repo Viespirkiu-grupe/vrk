@@ -1239,7 +1239,7 @@ test('every summary view remains usable', async ({ page }) => {
     } else if (button === 'moversBtn') {
       await expect(page.locator('table.ranking tbody tr').first().locator('td').last()).toHaveText(/\+10\s000\s€/);
     }
-    for (const select of await page.locator('#person select').all()) {
+    for (const select of await page.locator('#person select:visible').all()) {
       await expect(select).toHaveAccessibleName(/\S/);
     }
     await noPageOverflow(page);

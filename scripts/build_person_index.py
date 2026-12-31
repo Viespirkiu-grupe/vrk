@@ -137,7 +137,10 @@ from scraper.shared.municipalities import county_by_name  # noqa: E402
 from scraper.shared.parties import display_name as party_display_name  # noqa: E402
 from scraper.shared.parties import entry as party_entry  # noqa: E402
 from scraper.shared.parties import partija  # noqa: E402
+from scraper.shared.parties import match as match_party  # noqa: E402
 from scraper.shared.provenance import utc_now_iso  # noqa: E402
+from scraper.shared.saraso_vietos import FIRST_YEAR as FIRST_LIST_ORDER_YEAR  # noqa: E402
+from scraper.shared.saraso_vietos import LEFT_OUT, REVIEWED_LEFT_OUT, is_replacement, list_seat, mark_lists  # noqa: E402
 from scraper.shared.source_errors import SOURCE_ERRORS  # noqa: E402
 from scraper.shared.tautybe import tautybe  # noqa: E402
 
@@ -423,6 +426,38 @@ def apply_merges(
     return former, unmatched
 
 
+def list_places(record: dict, candidacy: dict, election_id: str, party: str | None) -> dict | None:
+    """The person's places on their list, and whose list it was (issue #231).
+
+    None for whoever stood on no list, and before the elections with a final
+    order. The list is a coalition where the nominator is its member.
+    """
+    if election_id < FIRST_LIST_ORDER_YEAR or candidacy["numeris-sarase"] is None:
+        return None
+    return {
+        "party": candidacy["numeris-sarase"],
+        "final": candidacy["porinkiminis-numeris"],
+        "of": (match_party(candidacy["sarasas"]) if candidacy["sarasas"] else None) or party,
+        "seat": list_seat(record),
+        "elected": candidacy["isrinktas"] is True,
+        "replacement": is_replacement(record),
+        "change": None,
+    }
+
+
+def list_fields(places: dict | None, party: str | None) -> dict:
+    """A candidacy's keys about the list, of those that have a value."""
+    if places is None:
+        return {}
+    fields = {
+        "lp": places["party"],
+        "pp": places["final"],
+        "lk": places["of"] if places["of"] != party else None,
+        "ls": places["change"],
+    }
+    return {key: value for key, value in fields.items() if value is not None}
+
+
 def _role_code(offices: list[str]) -> str | None:
     """The index's "r": the offices of a council-and-mayor ballot as a code
     string ("m", "tm"), None for the council-only default."""
@@ -510,6 +545,7 @@ def scan_records(task: tuple[str, str | None, dict[str, Any], list[Path]]) -> di
         # resident's own.
         if election_id == MUNICIPAL_2002 and prints_family_item_2002((record.get("rawData") or {}).get("deklaracija")):
             scope = SCOPE_FAMILY
+        party = partija(record, election_id)["partija-id"]
         fragment = {
             "election": election_id,
             "candidateId": record.get("candidateId"),
@@ -525,7 +561,8 @@ def scan_records(task: tuple[str, str | None, dict[str, Any], list[Path]]) -> di
             # presidential elections that publish none. The raw string
             # stays in the record file; the id is what groups one
             # party's candidacies across its dash glyphs and renames.
-            "party": partija(record, election_id)["partija-id"],
+            "party": party,
+            "list": list_places(record, candidacy, election_id, party),
             "municipality": candidacy["savivaldybe"],
             # The kind decides the office for every other election, so
             # the offices are only carried where the ballot had two:
@@ -628,6 +665,16 @@ def build_index(
         newest_parse = max(newest_parse, scan["newestParse"])
 
     candidacies = [fragment for fragments in grouped.values() for fragment in fragments]
+    # Who got a list seat because of the voters (issue #231): a question about
+    # a whole list, so it waits until every record is in.
+    mark_lists(
+        ((f["election"], f["municipality"], f["list"]["of"]), f["list"]) for f in candidacies if f["list"]
+    )
+    left_out = {
+        (f["election"], f["candidateId"], f["displayName"])
+        for f in candidacies
+        if f["list"] and f["list"]["change"] == LEFT_OUT
+    }
     total = len(candidacies)
     missing_birth = sum(1 for f in candidacies if f["birthKey"] is None)
     year_only = sum(1 for f in candidacies if f["birthKey"] and f["birthKey"].startswith("~"))
@@ -732,7 +779,10 @@ def build_index(
             # race and "ap" an index into the top-level constituencies list
             # (issue #133: 29.5 million preference votes reached no consumer),
             # "ck" an index into the top-level campaigns list and "tb" into
-            # the nationalities list (issue #162).
+            # the nationalities list (issue #162), "lp" and "pp" the places on
+            # the party's list and in the final order, "lk" whose list it was
+            # where that is not "p", and "ls" what the voters' order did to
+            # the person's seat (issue #231, scraper/shared/saraso_vietos.py).
             "e": [
                 {
                     "id": r["election"],
@@ -768,6 +818,7 @@ def build_index(
                     **({"ap": constituency_index[r["constituency"]]} if r["constituency"] else {}),
                     **({"ck": campaign_index[r["campaign"]]} if r["campaign"] else {}),
                     **({"tb": nationality_index[r["nationality"]]} if r["nationality"] else {}),
+                    **list_fields(r["list"], r["party"]),
                 }
                 for r in records
             ],
@@ -787,7 +838,8 @@ def build_index(
     # 2011 coalition behind the Vieningas Kaunas party -- which the party
     # facet offers as one lineage row beside the entry's own. The list is
     # the registry's whole; an id a subset build lacks is not offered.
-    used_party_ids = sorted({e["p"] for p in entries for e in p["e"] if "p" in e})
+    # A list whose party nominated nobody itself is among them ("lk").
+    used_party_ids = sorted({e[key] for p in entries for e in p["e"] for key in ("p", "lk") if key in e})
     parties = {}
     for pid in used_party_ids:
         data = party_entry(pid)
@@ -823,6 +875,9 @@ def build_index(
         "unregisteredElections": sorted(seen_elections - set(order)),
         "unmatchedOverrideKeys": sorted(unmatched_override_keys),
         "unresolvedMunicipalities": sorted(unresolved_municipalities),
+        "unreviewedLeftOut": sorted(
+            f"{election}: {name}" for election, candidate, name in left_out if (election, candidate) not in REVIEWED_LEFT_OUT
+        ),
         "parties": parties,
         "municipalities": municipality_list,
         # Each municipality's county (apskritis), parallel to "municipalities"
@@ -984,11 +1039,12 @@ def main() -> int:
 def index_problems(index: dict) -> list[str]:
     """Every reason not to ship this index, as lines to print.
 
-    Three of them, each a registry the corpus has moved out from under: an
-    election with no entry (it would reach the dashboard as a raw slug), a
-    municipality wording no entry claims (it becomes a facet row of its own),
-    and an override key matching no person (a merge decision that no longer
-    applies to anybody).
+    Each is a registry the corpus has moved out from under: an election with
+    no entry (it would reach the dashboard as a raw slug), a municipality or
+    nationality wording no entry claims (it becomes a facet row of its own),
+    somebody passed over for a list seat whom nobody has looked up, and an
+    override key matching no person (a merge decision that no longer applies
+    to anybody).
     """
     lines: list[str] = []
     unregistered = index["unregisteredElections"]
@@ -1014,6 +1070,14 @@ def index_problems(index: dict) -> list[str]:
             " until the table there gets the spelling:"
         )
         lines += [f"  {form}" for form in nationalities]
+    left_out = index.get("unreviewedLeftOut") or []
+    if left_out:
+        lines.append(
+            f"\n{len(left_out)} person(s) finished above the last seat of their list and did not"
+            "\nget one. Find out why, and add them to REVIEWED_LEFT_OUT in"
+            "\nscraper/shared/saraso_vietos.py:"
+        )
+        lines += [f"  {line}" for line in left_out]
     stale = index["unmatchedOverrideKeys"]
     if stale:
         lines.append(
