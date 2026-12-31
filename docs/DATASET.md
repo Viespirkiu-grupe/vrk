@@ -83,7 +83,7 @@ python scripts/reparse_diff.py --full --jobs 8 --apply <id>
 
 It exits non-zero when any record differs from what its parser now produces.
 A parser change is done when it is green; see
-[ADDING_AN_ELECTION.md](ADDING_AN_ELECTION.md#8-changing-a-parser-that-already-has-a-corpus).
+[ADDING_AN_ELECTION.md](ADDING_AN_ELECTION.md#9-changing-a-parser-that-already-has-a-corpus).
 `--apply` writes only the records that differ.
 
 ## Inventory

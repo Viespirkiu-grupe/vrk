@@ -36,6 +36,9 @@ compose.yml
 # Generated scraper outputs
 .run-state/
 data/
+# The result map's shapes and votes are source files of the site, not corpus
+# (issue #234, scripts/build_election_map.py).
+!frontend/src/data/
 sitemaps/
 # `samples/` is ignored, but the fixture subset inside it is tracked and
 # stays tracked -- see scripts/tracked_fixtures.py, which force-adds it.
