@@ -42,7 +42,10 @@ class ElectionMapPageTests(unittest.TestCase):
     maxDiff = None
 
     def test_the_page_knows_the_elections_of_the_file(self):
-        self.assertEqual(run("return [...page.MAP_ELECTIONS].sort();"), sorted(json.loads(VOTES.read_text(encoding="utf-8"))["elections"]))
+        registry = json.loads((REPO_ROOT / "scraper" / "elections.json").read_text(encoding="utf-8"))
+        elections = registry["elections"] if isinstance(registry, dict) else registry
+        shown = run(f"return {json.dumps(elections)}.filter(page.hasMap).map(e => e.id);")
+        self.assertEqual(sorted(shown), sorted(json.loads(VOTES.read_text(encoding="utf-8"))["elections"]))
 
     def test_the_two_sentences_the_issue_gives(self):
         result, change = run(

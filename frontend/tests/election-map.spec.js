@@ -55,7 +55,7 @@ test('the picker, the switch, the panel and the table agree', async ({ page }) =
   await expect(picks.first()).toHaveAttribute('aria-pressed', 'true');
   await expect(picks.first()).toContainText('19,7 %');
   await expect(map(page).locator('.map-drawing > path[data-at]')).toHaveCount(60);
-  await expect(map(page).locator('.map-abroad')).toHaveText(/^Užsienyje: 7,9 % \(2\s545 balsai\)\.$/);
+  await expect(map(page).locator('.map-abroad')).toHaveText(/^Užsienyje: 7,9\s% \(2\s545 balsai\)\.$/);
 
   await mode(page, 'Pokytis').click();
   await expect(page).toHaveURL(/rinkimai=2024-seimo&rodyti=pokytis$/);
@@ -67,8 +67,8 @@ test('the picker, the switch, the panel and the table agree', async ({ page }) =
   const row = map(page).locator('.map-panel tr.current');
   await expect(row.locator('th')).toHaveText('LSDP');
   await expect(row.locator('td')).toHaveText(['43,1 %', '19,7 %', /^\+24,1 proc\.\sp\.\+[\d\s]+ bals/]);
-  await expect(map(page).locator('.map-panel')).toContainText(/Aktyvumas: \d+,\d % \(balsavo/);
-  await expect(map(page).locator('.map-line')).toHaveText(/^Pakruojo rajono savivaldybė: \+24,1 proc\.\sp\. \(2020 m\. 19,0 %, 2024 m\. 43,1 %\)$/);
+  await expect(map(page).locator('.map-panel')).toContainText(/Aktyvumas: \d+,\d\s% \(balsavo/);
+  await expect(map(page).locator('.map-line')).toHaveText(/^Pakruojo rajono savivaldybė: \+24,1 proc\.\sp\. \(2020 m\. 19,0\s%, 2024 m\. 43,1\s%\)$/);
 
   await map(page).locator('details summary').click();
   const rows = map(page).locator('.map-table tbody tr');
@@ -85,6 +85,8 @@ test('a new list says why it has no change', async ({ page }) => {
   await expect(text(page)).toContainText('NA: 15,3 % balsų');
   await expect(mode(page, 'Pokytis')).toBeDisabled();
   await expect(map(page).locator('.map-reason')).toHaveText('Naujas sąrašas, palyginti nėra su kuo.');
+  await municipality(page).selectOption('kauno-miesto-savivaldybe');
+  await expect(map(page).locator('.map-panel tr.current td').last()).toHaveText('naujas sąrašas');
   // Nothing before 2016 to compare with, and no switch.
   await page.goto('/suvestine?rinkimai=2016-seimo');
   await expect(text(page)).toContainText('balsų.');

@@ -78,7 +78,7 @@ response carries `nosniff`, a narrow CSP and `no-referrer`.
 | `/` | front page (Kandidatai) |
 | `/asmuo/<slug>-<pid>` | a person, e.g. `/asmuo/birute-vesaite-p7d185515b624` |
 | `/palyginti/<pid>,<pid>,…` | comparison of the selected people |
-| `/suvestine?rinkimai=…&savivaldybe=…&sarasas=…` | Rinkimų suvestinė; every key is optional |
+| `/suvestine?rinkimai=…&zemelapis=…&rodyti=pokytis&turas=2&savivaldybe=…&sarasas=…` | Rinkimų suvestinė; every key is optional |
 | `/iskelejai` | Iškėlėjai |
 | `/apreptis` | Anketų aprėptis |
 | `/pokyciai` | Didžiausi (deklaracijų) pokyčiai |
@@ -167,7 +167,7 @@ What a view fetches, besides the version and the tables:
 | front page | the list, after the opening rows are drawn |
 | a person, a comparison | one shard per person; the list once the reader turns to it |
 | search | the list, then the workplaces |
-| `/suvestine` | the list and the figures; then the list order, for an election with lists |
+| `/suvestine` | the list and the figures; then the list order, for an election with lists, and the two map files, for one from 2016 |
 | `/iskelejai`, `/pokyciai` | the list and the figures |
 | `/partiju-keitimai` | the list |
 | `/apreptis` | nothing more until the reader turns to the list |
@@ -268,6 +268,8 @@ records two people. The builder fails if any override key stops matching.
   its denominator. **🏛 Iškėlėjai** is the same per nominator. **▦ Aprėptis**
   is the concept × election grid. **📈 Didžiausi pokyčiai** ranks
   first-to-last declared money changes.
+- **The election map:** results per municipality, a part of the election
+  summary from 2016 ([below](#the-election-map)).
 - **How voters changed the lists:** a part of the election summary
   ([below](#how-voters-changed-the-lists)).
 - *Rinkimų suvestinė* and *Didžiausi pokyčiai* apply every active facet and
@@ -402,6 +404,38 @@ Top-level tables: `elections`, `parties` (`{n, t, f, pr, nr}`), `campaigns`,
 muted `koalicija` before its label unless the label says so; the CSV omits
 it. `pr` lists predecessors (lineages), `nr` a coalition's member ids. The
 comparison's *Iškėlė / sąrašas* row shows the raw per-election string.
+
+## The election map
+
+„Rezultatai žemėlapyje“ on the election summary (issue #234): the share of one
+party list, or one candidate for president, in each of the 60 municipalities,
+and the change since the last election of the same kind.
+
+- **Elections:** the general ones from 2016, nine so far (`hasMap` in
+  `frontend/src/lib/election-map.js`).
+- **Files:** `municipality-votes.json` and `municipality-map.json` in
+  `frontend/src/data/`, made by `scripts/build_election_map.py`. They are part
+  of the build and of `/_astro/`, not of the index, so a new corpus does not
+  touch them. [ADDING_AN_ELECTION.md](ADDING_AN_ELECTION.md) says how to add an
+  election.
+- **Shares** are of the valid ballots, votes abroad included in the national
+  one. VRK also prints a share of everyone who voted.
+- **Change** needs the same list both times. The script decides that and says
+  why not (`was`); the page then disables „Pokytis“ and gives the reason. A
+  list compared with its predecessors names them. Councils have no change:
+  parties skip too many municipalities.
+- **Councils:** a list has a map if it stood in at least 10 municipalities. The
+  rest show in the table of a chosen municipality. Hatched means the list did
+  not stand.
+- **Address:** `zemelapis` is a party id or a candidate's name slug, `rodyti`
+  is `pokytis` or absent, `turas` is `2` or absent. `savivaldybe` is one choice
+  for the whole page: on a council election the part below reads it too. With a
+  `sarasas` in the address the municipality's table stays closed.
+- **Colours** are `--map-*` in `tokens.css`, mixed from the theme's own. One
+  scale per election; the runoff and a president's change have their own.
+- For the pointer there is the map, and for everybody the select and the
+  table „Visos savivaldybės lentelėje“.
+- The two presidential elections have no „Balsai“ part: the map says it all.
 
 ## How voters changed the lists
 
@@ -570,7 +604,8 @@ rule.
 Tests: `test_person_index.py`, `test_person_index_files.py`,
 `test_identity_merge_review.py`, `test_elections_registry.py`,
 `test_serve_dashboard.py`, `test_web_portraits.py`,
-`test_dashboard_ui.py`, `test_dashboard_votes.py`, `test_saraso_vietos.py`,
+`test_dashboard_ui.py`, `test_dashboard_votes.py`, `test_saraso_vietos.py`, `test_election_map.py`,
+`test_election_map_page.py`,
 `test_dashboard_money_rendering.py`,
 `test_dashboard_field_labels.py`, `test_dashboard_concept_rows.py`,
 `test_pareiskimai.py`, `test_tautybe.py`.

@@ -8,16 +8,11 @@ import { svgNode } from "./chart.js";
 import { fmtInt, plural } from "./format.js";
 import { nameSlug, personPath } from "./routes.js";
 
-//: The elections of municipality-votes.json, known before it loads: the
-//: section keeps its place on the page. tests/test_election_map.py holds the
-//: two equal.
-const MAP_ELECTIONS = new Set([
-  "2016-seimo", "2020-seimo", "2024-seimo", "2019-ep", "2024-ep",
-  "2019-kovo-3-savivaldybiu-tarybu", "2023-kovo-5-savivaldybiu-tarybu-ir-meru",
-  "2019-prezidento", "2024-prezidento",
-]);
-
-const hasMap = (id) => MAP_ELECTIONS.has(id);
+//: Has this election a map? The general ones from 2016 do. It is asked before
+//: municipality-votes.json loads, so that the section keeps its place;
+//: tests/test_election_map_page.py holds the two to the same elections.
+const KINDS = new Set(["seimo", "ep", "savivaldybiu", "prezidento"]);
+const hasMap = ({ kind, date, parent } = {}) => date >= "2016" && KINDS.has(kind) && !parent;
 
 //: How many small maps the picker opens with, and in how many municipalities
 //: a council list must have stood to get one.
@@ -31,7 +26,7 @@ const percent = (part, whole) => (100 * part) / whole;
 const decimal = (n) => Math.abs(n).toFixed(1).replace(".", ",");
 const share = (n) => `${decimal(n)}\u00a0%`;
 //: What rounds to nothing has no sign.
-const signed = (n, text) => (Number(text.replace(",", ".").replace(/\s/g, "")) === 0 ? text : `${n > 0 ? "+" : "−"}${text}`);
+const signed = (n, text) => (parseFloat(text.replace(",", ".")) === 0 ? text : `${n > 0 ? "+" : "−"}${text}`);
 const points = (n) => signed(n, decimal(n));
 const POINTS = "proc.\u00a0p.";
 const ballots = (n) => `${fmtInt(n)} ${plural(n, "balsas", "balsai", "balsų")}`;
@@ -112,6 +107,11 @@ const NOT_COMPARED = {
   candidate: (year) => `${year} m. nekandidatavo.`,
 };
 
+//: The same in the municipality's table, where a line is short.
+const NOT_COMPARED_SHORT = {
+  new: "naujas sąrašas", "coalition-then": "buvo koalicijoje", "coalition-now": "nauja koalicija", candidate: "nekandidatavo",
+};
+
 const stepOf = (value, limits) => limits.filter(limit => value >= limit).length;
 
 //: The colour class of a municipality: `r0`-`r5`, `g1`-`g3`, `l1`-`l3`,
@@ -183,7 +183,7 @@ function smallMap(map, results, round) {
 //: The section „Rezultatai žemėlapyje“, made once for the view: a filter
 //: redraws everything around it and puts the same node back.
 //:
-//: `page` is what the caller has: `data` (`ready` and `get()`, giving { map,
+//: `page` is what the caller has: `election(id)`, `data` (`ready` and `get()`, giving { map,
 //: votes }), `partyLabel(id)`, `person(name, id)`, `pick(choices)`, which
 //: writes the address and shows the parts again, `makeScrollWrap`, and
 //: `failed(err, again)`, which makes the message of a failed load.
@@ -200,7 +200,7 @@ function electionMapSection(page) {
 
   function show(id, choices, filtered) {
     asked = { id, choices };
-    node.hidden = !hasMap(id);
+    node.hidden = !hasMap(page.election(id)) || !!(data && !data.votes.elections[id]);
     if (node.hidden) return;
     ignored.hidden = !filtered;
     if (panelOpen === null) panelOpen = !!choices.savivaldybe && !choices.sarasas;
@@ -212,7 +212,7 @@ function electionMapSection(page) {
     content.classList.add("waiting");
     content.replaceChildren(element("div", "loading", "kraunama…"));
     page.data.get().then(
-      (loaded) => { data = loaded; if (node.isConnected && !node.hidden) draw(); },
+      (loaded) => { data = loaded; if (node.isConnected && !node.hidden) show(asked.id, asked.choices, !ignored.hidden); },
       (err) => {
         if (!node.isConnected) return;
         content.classList.remove("waiting");
@@ -369,12 +369,9 @@ function electionMapSection(page) {
         if (!compared) continue;
         const change = cells.insertCell();
         if (result.change == null) {
-          change.className = "null";
-          change.textContent = "–";
-          change.title = NOT_COMPARED[option.was.why](lastYear);
-          change.append(element("span", "sr", change.title));
+          change.append(element("small", "", NOT_COMPARED_SHORT[option.was.why]));
         } else {
-          change.append(`${points(result.change)} ${POINTS}`, element("br"), element("small", "", signed(result.votesChange, fmtInt(Math.abs(result.votesChange))) + ` ${plural(Math.abs(result.votesChange), "balsas", "balsai", "balsų")}`));
+          change.append(`${points(result.change)} ${POINTS}`, element("br"), element("small", "", signed(result.votesChange, ballots(Math.abs(result.votesChange)))));
         }
       }
       panel.replaceChildren(
@@ -462,8 +459,8 @@ function electionMapSection(page) {
   }
 
   //: Does the list have a map in the election on screen, as far as is known?
-  const stood = (id, key) => hasMap(id) && (!data || pickable(roundOf(data.votes, id, 0)).some(list => keyOf(list) === key));
+  const stood = (id, key) => !node.hidden && (!data || pickable(roundOf(data.votes, id, 0)).some(list => keyOf(list) === key));
   return { node, show, stood };
 }
 
-export { MAP_ELECTIONS, hasMap, roundOf, resultOf, resultsOf, resultText, changeText, colourOf, legendOf, chosenList, electionMapSection };
+export { hasMap, roundOf, resultOf, resultsOf, resultText, changeText, colourOf, legendOf, chosenList, electionMapSection };

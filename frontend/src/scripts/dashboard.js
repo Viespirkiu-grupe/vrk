@@ -2800,7 +2800,7 @@ function showAggregates() {
     drawn: async () => {
       if (!opensAtList) return;
       // The map above it takes its height first.
-      if (hasMap(select.value)) await ELECTION_MAP.get().catch(() => {});
+      if (hasMap(ELECTIONS.get(select.value))) await ELECTION_MAP.get().catch(() => {});
       if (token !== renderToken || !opensAtList) return;
       if (!arriving) listOrder.node.focus({ preventScroll: true });
       listOrder.node.scrollIntoView({ block: "start" });
@@ -2808,6 +2808,7 @@ function showAggregates() {
   });
   const electionMap = electionMapSection({
     data: ELECTION_MAP, makeScrollWrap, pick, failed,
+    election: (id) => ELECTIONS.get(id),
     partyLabel: (id) => partyText(INDEX.parties, id, { start: true }),
     // VRK prints the candidates' names in capitals.
     person: (name, id) => INDEX.people.find(p => p.n.toUpperCase() === name && p.e.some(e => e.id === id)),
@@ -2954,7 +2955,7 @@ function showAggregates() {
             : ELECTIONS.get(id).date < "2000"  // the councils of 1997, and no other
               ? "VRK paskelbė tik šių rinkimų sąrašų balsus, kandidatų balsų nėra."
               // Above it stands the map, which has the votes of the lists.
-              : hasMap(id) ? "Kandidatų pirmumo balsų čia dar nėra." : "Šių rinkimų balsų skaičių duomenyse nėra."
+              : hasMap(ELECTIONS.get(id)) ? "Kandidatų pirmumo balsų čia dar nėra." : "Šių rinkimų balsų skaičių duomenyse nėra."
     );
     const ranking = (title, key, unit) => {
       const rows = pairs.filter(([, e]) => e[key] != null).sort((a, b) => b[1][key] - a[1][key]).slice(0, 10);
@@ -2990,7 +2991,7 @@ function showAggregates() {
       "cv", "Balsai");
 
     // The map has said every candidate's votes, round by round.
-    if (kind === "prezidento" && hasMap(id)) votesWrap.remove();
+    if (kind === "prezidento" && hasMap(ELECTIONS.get(id))) votesWrap.remove();
 
     // Campaign finance (issue #162). Counted per campaign, never per
     // candidacy: one party campaign covers its whole list, and summing its
