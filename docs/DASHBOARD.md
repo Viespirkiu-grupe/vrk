@@ -78,7 +78,7 @@ response carries `nosniff`, a narrow CSP and `no-referrer`.
 | `/` | front page (Kandidatai) |
 | `/asmuo/<slug>-<pid>` | a person, e.g. `/asmuo/birute-vesaite-p7d185515b624` |
 | `/palyginti/<pid>,<pid>,…` | comparison of the selected people |
-| `/suvestine` | Rinkimų suvestinė |
+| `/suvestine?rinkimai=…&savivaldybe=…&sarasas=…` | Rinkimų suvestinė; every key is optional |
 | `/iskelejai` | Iškėlėjai |
 | `/apreptis` | Anketų aprėptis |
 | `/pokyciai` | Didžiausi (deklaracijų) pokyčiai |
@@ -91,6 +91,9 @@ response carries `nosniff`, a narrow CSP and `no-referrer`.
   key or a merged-away key is rewritten to the canonical path with
   `replaceState`. Clicks use `pushState`, so Back and Forward work.
 - A path naming nobody shows „Nuoroda … nieko neatitinka.“
+- The election summary writes what the reader chooses into its query, in the
+  same history entry (`frontend/src/lib/summary-address.js`). The query wins
+  over the sidebar and the kept choice; a value nobody knows is ignored.
 - Filters and the search box are not in the URL. What is chosen in a view's
   own selects is kept in its history entry (`keepChoices`), so Back, Forward
   and a reload show the same figures.
@@ -98,7 +101,7 @@ response carries `nosniff`, a narrow CSP and `no-referrer`.
 | URL | File |
 |---|---|
 | `/`, `/_astro/*`, `/branding/*`, `/fonts/*` | `frontend/dist/` |
-| `/people-{version,tables,list,workplaces,figures}.json`, `/people/<xx>.json`, `/field-labels.json` | `dashboard/` |
+| `/people-{version,tables,list,workplaces,figures,list-order}.json`, `/people/<xx>.json`, `/field-labels.json` | `dashboard/` |
 | `/data/<election>/<file>.json` | `data/` |
 | `/portraits/<pid>.webp?v=<version>` | `portraits/` |
 | `/docs/concept-map.json` | `docs/concept-map.json` |
@@ -154,6 +157,7 @@ Written to `dashboard/` by `scripts/person_index_files.py` (sizes from the
 | `people-list.json` | per person `n`, `b`, `ph`, `ak`; per candidacy election, nominator, outcome, place, office, nationality | 3.9 MB | 0.7 MB |
 | `people-workplaces.json` | per candidacy `wp` | 4.6 MB | 0.7 MB |
 | `people-figures.json` | `campaigns`; per candidacy `m`, `lt`, `ds`, `me`, `vg`, `ed`, `v`, `cv`, `ck` | 4.4 MB | 1.0 MB |
+| `people-list-order.json` | per candidacy `lp`, `pp`, `lk`, `ls`: the places on the party's list ([below](#how-voters-changed-the-lists)) | 1.0 MB | 0.2 MB |
 | `people/<xx>.json` | everything about the people whose pid starts `p<xx>`, and their campaigns | 256 × 126 KB | 256 × 27 KB |
 
 What a view fetches, besides the version and the tables:
@@ -163,7 +167,8 @@ What a view fetches, besides the version and the tables:
 | front page | the list, after the opening rows are drawn |
 | a person, a comparison | one shard per person; the list once the reader turns to it |
 | search | the list, then the workplaces |
-| `/suvestine`, `/iskelejai`, `/pokyciai` | the list and the figures |
+| `/suvestine` | the list and the figures; then the list order, for an election with lists |
+| `/iskelejai`, `/pokyciai` | the list and the figures |
 | `/partiju-keitimai` | the list |
 | `/apreptis` | nothing more until the reader turns to the list |
 | ⬇ CSV | the list, the workplaces and the figures |
@@ -171,7 +176,7 @@ What a view fetches, besides the version and the tables:
 A person, a comparison and `/apreptis` also read `docs/concept-map.json` and
 `dashboard/field-labels.json`.
 
-- The list, workplaces and figures are columnar: one array per field, over
+- The list, workplaces, figures and list order are columnar: one array per field, over
   every candidacy in list order, `len` saying how many each person has.
   Fields few candidacies fill are `[gaps, values]`. The decoder is
   `frontend/src/lib/people.js`.
@@ -263,6 +268,8 @@ records two people. The builder fails if any override key stops matching.
   its denominator. **🏛 Iškėlėjai** is the same per nominator. **▦ Aprėptis**
   is the concept × election grid. **📈 Didžiausi pokyčiai** ranks
   first-to-last declared money changes.
+- **How voters changed the lists:** a part of the election summary
+  ([below](#how-voters-changed-the-lists)).
 - *Rinkimų suvestinė* and *Didžiausi pokyčiai* apply every active facet and
   name them above their figures; *Iškėlėjai* applies all but the election and
   has a nominator picker of its own; *Partijų keitimai* and *Anketų aprėptis*
@@ -395,6 +402,36 @@ Top-level tables: `elections`, `parties` (`{n, t, f, pr, nr}`), `campaigns`,
 muted `koalicija` before its label unless the label says so; the CSV omits
 it. `pr` lists predecessors (lineages), `nr` a coalition's member ids. The
 comparison's *Iškėlė / sąrašas* row shows the raw per-election string.
+
+## How voters changed the lists
+
+A party hands its list in in one order, preference votes put it into another,
+and the list's seats follow that one. The election summary shows both (issue
+#231): how many seats of all lists went to other people than the party's order
+would have given them to, then one list at a time, as a chart and a table.
+
+- **The rule** is in `scraper/shared/saraso_vietos.py`. As many seats as the
+  list won are given out again by the party's order. Whoever won a
+  constituency or the mayor's office is left out: they need no list seat.
+- **`ls`** is its answer for one candidacy: `0` no seat in either order, `1`
+  a seat in both, `2` a seat because of the voters, `3` a seat only in the
+  party's order, `4` not compared. A list has as many `2`s as `3`s. It is
+  absent where the list won nothing or the person has no final place.
+- **`4`** is somebody passed over, or seated later in another member's place.
+  There are three, each looked up (`REVIEWED_LEFT_OUT`); the index build
+  reports a new one and exits non-zero.
+- `lp` is the party's place, `pp` the final one, and `lk` whose list it was,
+  where that is not the nominator `p`: a member of a coalition.
+- **The final order is VRK's**, never rebuilt from the votes. In the 2000
+  Seimas election the two differ, and 8 seats would move.
+- **Elections:** the general ones with lists, from 2000; not before, when
+  there was no such order, and not by-elections. Five councils of 2000 have no
+  results at VRK and are not offered. The June 2015 repeats have their own.
+- `frontend/src/lib/list-order.js` draws the section, and the line with both
+  places on an election card, which links to the list. The sidebar's filters
+  do not narrow the section, and it says so.
+- Its file loads after the summary. If that fails, the message stands in the
+  section's place and the rest of the page works.
 
 ## Votes over the years
 
@@ -532,7 +569,7 @@ rule.
 Tests: `test_person_index.py`, `test_person_index_files.py`,
 `test_identity_merge_review.py`, `test_elections_registry.py`,
 `test_serve_dashboard.py`, `test_web_portraits.py`,
-`test_dashboard_ui.py`, `test_dashboard_votes.py`,
+`test_dashboard_ui.py`, `test_dashboard_votes.py`, `test_saraso_vietos.py`,
 `test_dashboard_money_rendering.py`,
 `test_dashboard_field_labels.py`, `test_dashboard_concept_rows.py`,
 `test_pareiskimai.py`, `test_tautybe.py`.

@@ -179,6 +179,41 @@ html.nav-open { overflow: hidden; }
 .votes-legend { display: flex; flex-wrap: wrap; gap: 4px 18px; margin-top: 8px; font-size: 13px; color: var(--muted); }
 .votes-legend svg { vertical-align: -1px; margin-right: 6px; }
 .votes-table td { font-variant-numeric: tabular-nums; }
+/* How voters changed a party's list (issue #231). */
+.list-order:focus { outline: none; }
+.list-order > .aggnote { margin: 0 0 10px; }
+.list-order-picks { display: flex; flex-wrap: wrap; gap: 10px 16px; margin: 0 0 14px; }
+.list-order-picks[hidden], .list-order-pick[hidden] { display: none; }
+.list-order-pick { flex: 0 1 auto; min-width: 0; max-width: 100%; }
+.list-order-pick > span { display: block; margin-bottom: 4px; color: var(--muted); font-size: 13px; }
+.list-order-pick select { font-size: 13px; }
+.list-order-text { margin: 0 0 16px; font-size: 14px; }
+.slope { max-width: 720px; padding: 14px 16px; border: var(--border); border-radius: var(--radius-lg); background: var(--panel); }
+.slope-heads { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 8px; color: var(--muted); font-size: 12px; }
+.slope-heads > :last-child { width: 58%; padding-left: 12px; }
+.slope-body { display: grid; grid-template-columns: 30px minmax(0, 1fr) 58%; }
+.slope-left, .slope-names { position: relative; margin: 0; padding: 0; list-style: none; font-size: 13px; font-variant-numeric: tabular-nums; }
+.slope :is(.slope-left > span, .slope-names > li) { position: absolute; left: 0; right: 0; display: flex; align-items: center; height: 30px; line-height: 1.1; }
+.slope-left > span { justify-content: flex-end; padding-right: 2px; }
+.slope .unused { color: var(--muted); opacity: .7; }
+.slope-names > li { gap: 8px; padding-left: 4px; }
+.slope-place { flex: 0 0 24px; text-align: right; }
+/* Two lines at most, so that a row keeps its height on a phone. */
+.slope-names a { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; padding-bottom: 2px; color: var(--ink); text-decoration-color: var(--line); }
+.slope-names a:hover { text-decoration-color: currentColor; }
+.slope-names .gained a { color: var(--win); font-weight: 700; }
+.slope-names .missed a { color: var(--danger); font-weight: 700; }
+.slope-lines { padding: 0 9px; }
+.slope-lines svg { display: block; overflow: visible; }
+.slope line { stroke: var(--muted); stroke-width: 1; opacity: .55; }
+.slope circle { fill: var(--muted); }
+.slope .gained line { stroke: var(--win); stroke-width: 3; opacity: 1; }
+.slope .gained circle { fill: var(--win); }
+.slope .missed line { stroke: var(--danger); stroke-width: 2; stroke-dasharray: 6 4; opacity: 1; }
+.slope .missed circle { fill: var(--danger); }
+.slope .elsewhere circle { fill: var(--panel); stroke: var(--muted); stroke-width: 1.5; }
+.slope + .aggnote { margin: 10px 0 12px; }
+.ecard .list-places { margin: 10px 0 0; font-size: 14px; }
 .ecard .body { padding: 8px 20px 20px; border-top: var(--border); }
 .ecard .origin { margin: 8px 0 0; font-size: 13px; }
 .ecard .origin a { color: var(--muted); }

@@ -170,7 +170,14 @@ def mcp_problem(base: str, person: dict) -> str:
         return repr(error)
 
 
-PARTS = ("tables", "list", "workplaces", "figures")
+#: The index files by the name people-version.json gives them.
+PARTS = {
+    "tables": "people-tables.json",
+    "list": "people-list.json",
+    "workplaces": "people-workplaces.json",
+    "figures": "people-figures.json",
+    "order": "people-list-order.json",
+}
 
 
 def misaligned(parts: Dict[str, dict]) -> str:
@@ -181,6 +188,7 @@ def misaligned(parts: Dict[str, dict]) -> str:
         "ei": len(listing.get("ei") or []),
         "wp": len(parts["workplaces"].get("wp") or []),
         "m": len((parts["figures"].get("m") or [[]])[0]),
+        "lp": len(parts["order"].get("lp") or []),
     }
     wrong = [f"{name} has {length}" for name, length in lengths.items() if length != rows]
     return f"{rows} candidacies, but " + ", ".join(wrong) if wrong else ""
@@ -222,8 +230,8 @@ def run(base: str, record: Optional[str] = None) -> int:
     version = c.json("/people-version.json", c.expect("/people-version.json", 200, "application/json", NO_CACHE, gzip_ok=True))
     parts: Dict[str, dict] = {}
     if isinstance(version, dict):
-        for part in PARTS:
-            path = f"/people-{part}.json?v={urllib.parse.quote(str(version.get(part, '')))}"
+        for part, name in PARTS.items():
+            path = f"/{name}?v={urllib.parse.quote(str(version.get(part, '')))}"
             response = c.expect(path, 200, "application/json", IMMUTABLE, gzip_ok=True)
             if response is not None:
                 c.check(f"{path} is compressed when asked", response.header("content-encoding") in ("gzip", "br", "zstd"), response.header("content-encoding") or "sent uncompressed")

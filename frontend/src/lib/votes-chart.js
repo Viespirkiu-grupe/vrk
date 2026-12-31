@@ -4,18 +4,12 @@
 import { chartFrame, svgNode } from "./chart.js";
 import { NO_VOTES, shareName, shareText, voteChange, votePoints } from "./votes.js";
 import { fmtInt } from "./format.js";
+import { element } from "./dom.js";
 
 //: One line has the site's accent; several have a colour each, and a name.
 const seriesColor = (i, count) => (count > 1 ? `var(--series-${i + 1})` : "var(--accent)");
 
 const axisNumber = (n) => n.toLocaleString("lt-LT", { maximumFractionDigits: 3 });
-
-function element(tag, className, text) {
-  const node = document.createElement(tag);
-  if (className) node.className = className;
-  if (text != null) node.textContent = text;
-  return node;
-}
 
 function resultText(slot) {
   if (slot.votes == null) return NO_VOTES[slot.missing];
