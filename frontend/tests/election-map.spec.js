@@ -19,6 +19,8 @@ const person = (key, name, places) => ({
   e: places.map(([id, extra]) => ({ id, c: `test-${key}`, w: true, m: [null, null, null, null], ...extra })),
 });
 const people = [
+  person('e', 'Narė SEIME', [['2024-seimo', { p: 'lsdp', lp: 1, pp: 1, ls: 1 }]]),
+  person('f', 'Narys SEIME', [['2024-seimo', { p: 'ts-lkd', lp: 1, pp: 1, ls: 1 }]]),
   person('a', 'Vardenė PAVARDENĖ', elections.filter(e => e.kind !== 'prezidento').map(e => [e.id, { p: 'lsdp' }])),
   person('b', 'Narys KAUNIETIS', [[COUNCILS, { p: 'lsdp', sv: 0, lp: 1, pp: 1, ls: 1 }]]),
   person('c', 'Narys VILNIETIS', [[COUNCILS, { p: 'lsdp', sv: 1, lp: 1, pp: 1, ls: 1 }]]),
@@ -143,6 +145,7 @@ test('votes abroad are a globe on the map and the last choice', async ({ page })
   await expect(panel.locator('thead th').nth(1)).toHaveText('Užsienyje');
   await expect(panel).toContainText(/balsavo 32\s622 iš 52\s395/);
   await expect(panel.locator('tr.current td').first()).toHaveText('34,0 %');
+  await expect(panel.locator('thead th').nth(2)).toHaveText('Iš viso');
   await page.reload();
   await expect(panel.locator('h3')).toHaveText('Užsienyje (Pasaulio lietuvių)');
   // The constituency is the Seimas elections' own, and councils have no votes abroad.
@@ -152,6 +155,16 @@ test('votes abroad are a globe on the map and the last choice', async ({ page })
   await expect(panel.locator('h3')).toHaveText('Visa Lietuva');
   await expect(map(page).locator('.map-drawing > path[data-at]')).toHaveCount(60);
   await expect(map(page).locator('.map-caption')).toHaveCount(0);
+});
+
+test('a list picked below the map leaves its municipality, also after a reload', async ({ page }) => {
+  await page.goto('/suvestine?rinkimai=2024-seimo&savivaldybe=uzsienyje');
+  await expect(municipality(page)).toHaveValue('uzsienyje');
+  await page.locator('#listOrder').getByRole('combobox', { name: 'Sąrašas' }).selectOption('ts-lkd');
+  await expect(page).toHaveURL(/savivaldybe=uzsienyje&sarasas=ts-lkd$/);
+  await expect(municipality(page)).toHaveValue('uzsienyje');
+  await page.reload();
+  await expect(municipality(page)).toHaveValue('uzsienyje');
 });
 
 test('borders are gaps, and the pointed municipality is outlined whole', async ({ page }) => {

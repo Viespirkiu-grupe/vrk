@@ -241,9 +241,9 @@ function listOrderSection(page) {
   const picks = element("div", "list-order-picks");
   const municipality = picker("Savivaldybė", value => page.pick({ savivaldybe: value }));
   // With the municipality on screen, which may be the sidebar's: a link to a
-  // council's list has to name the council.
+  // council's list has to name the council. Elsewhere it is the map's choice.
   const party = picker("Sąrašas", value => page.pick({
-    sarasas: value, savivaldybe: municipality.wrap.hidden ? undefined : municipality.select.value,
+    sarasas: value, ...(municipality.wrap.hidden ? {} : { savivaldybe: municipality.select.value }),
   }));
   picks.append(municipality.wrap, party.wrap);
   const content = element("div");

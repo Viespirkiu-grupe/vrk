@@ -219,7 +219,8 @@ function electionMapSection(page) {
   node.append(element("h2", "", "Rezultatai žemėlapyje"), counted, ignored, content);
 
   let asked = null, data = null, view = null;
-  // On a page that opens at a list of #231 the municipality is that part's.
+  // On a page that opens at a council's list of #231 the municipality is that
+  // part's.
   let panelOpen = null;
   // This section's own wait: the files may be on their way for one the reader
   // has left since.
@@ -232,7 +233,7 @@ function electionMapSection(page) {
     node.hidden = !hasMap(page.election(id)) || !!(data && !data.votes.elections[id]);
     if (node.hidden) return;
     ignored.hidden = !filtered;
-    if (panelOpen === null) panelOpen = !!choices.savivaldybe && !choices.sarasas;
+    if (panelOpen === null) panelOpen = !!choices.savivaldybe && !(choices.sarasas && page.election(id).kind === "savivaldybiu");
     // On a council election the sidebar's municipality is the open panel's too.
     ignored.textContent = panelOpen && page.election(id).kind === "savivaldybiu"
       ? "Iš šoninių filtrų šiai daliai taikoma tik savivaldybė."
@@ -468,7 +469,8 @@ function electionMapSection(page) {
       const heads = table.createTHead().insertRow(), body = table.createTBody();
       const compared = !!round.previous;
       const columns = [election.kind === "prezidento" ? "Kandidatas" : "Sąrašas", country ? "Lietuvoje" : selected === ABROAD ? names[ABROAD] : "Savival\u00addybėje"];
-      if (!council && !country) columns.push("Lietuvoje");
+      // The figure has the votes abroad in it, so beside them it is the total.
+      if (!council && !country) columns.push(selected === ABROAD ? "Iš viso" : "Lietuvoje");
       if (compared) columns.push(`Pokytis nuo ${lastYear}\u00a0m.`);
       for (const text of columns) heads.append(element("th", "", text));
       // A council election has a hundred lists, most of them in one place.
