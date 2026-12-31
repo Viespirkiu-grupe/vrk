@@ -168,8 +168,29 @@ test('the municipality works by keyboard and by the map', async ({ page }) => {
   await expect(map(page).locator('.map-panel h3')).toHaveText('Akmenės rajono savivaldybė');
   await expect(municipality(page)).toHaveValue('akmenes-rajono-savivaldybe');
   await municipality(page).selectOption('');
-  await expect(map(page).locator('.map-panel')).toBeHidden();
+  await expect(map(page).locator('.map-panel h3')).toHaveText('Visa Lietuva');
   await expect(page).toHaveURL(/rinkimai=2024-seimo$/);
+});
+
+test('the select and the map stay in place when a municipality is picked', async ({ page }) => {
+  await page.goto('/suvestine?rinkimai=2024-seimo');
+  await expect(text(page)).toContainText('LSDP: 19,7 % balsų.');
+  const place = () => map(page).evaluate(el => {
+    const top = el.getBoundingClientRect().top;
+    return ['.map-municipality select', '.map-drawing', '.map-legend'].map(which => { const { x, y, width } = el.querySelector(which).getBoundingClientRect(); return [x, y - top, width].map(Math.round); });
+  });
+  const before = await place();
+  const panel = map(page).locator('.map-panel');
+  await expect(panel.locator('tbody tr')).toHaveCount(15);
+  await expect(panel.locator('thead th')).toHaveText(['Sąrašas', 'Lietuvoje', 'Pokytis nuo 2020 m.']);
+  await expect(panel.locator('tr.current')).toContainText(/^LSDP19,7\s%\+10,1/);
+  await municipality(page).selectOption('alytaus-rajono-savivaldybe');
+  await expect(panel.locator('h3')).toHaveText('Alytaus rajono savivaldybė');
+  await expect(panel).toBeVisible();
+  expect(await place()).toEqual(before);
+  await municipality(page).selectOption('');
+  await expect(panel.locator('h3')).toHaveText('Visa Lietuva');
+  expect(await place()).toEqual(before);
 });
 
 test('the panel stands beside the map where the section is wide enough', async ({ page }) => {
@@ -203,7 +224,7 @@ test('a council page has one municipality', async ({ page }) => {
   await page.goto(`/suvestine?rinkimai=${COUNCILS}`);
   await expect(map(page).locator('.map-legend')).toBeVisible();
   await expect(mode(page, 'Pokytis')).toBeHidden();
-  await expect(map(page).locator('.map-panel')).toBeHidden();
+  await expect(map(page).locator('.map-panel h3')).toHaveText('Visa Lietuva');
   const lists = page.locator('#listOrder').getByRole('combobox', { name: 'Savivaldybė' });
   await expect(lists).toHaveValue('vilniaus-miesto-savivaldybe');
   await municipality(page).selectOption('kauno-miesto-savivaldybe');
@@ -217,10 +238,10 @@ test('a council page has one municipality', async ({ page }) => {
   await expect(map(page).locator('.map-panel h3')).toHaveText('Kauno miesto savivaldybė');
   await expect(lists).toHaveValue('kauno-miesto-savivaldybe');
   await expect(map(page)).toContainText('Iš šoninių filtrų šiai daliai taikoma tik savivaldybė.');
-  // A link to a list of #231 does not open the panel.
+  // A link to a list of #231 leaves the whole country in the panel.
   await page.goto(`/suvestine?rinkimai=${COUNCILS}&savivaldybe=kauno-miesto-savivaldybe&sarasas=lsdp`);
   await expect(text(page)).toBeVisible();
-  await expect(map(page).locator('.map-panel')).toBeHidden();
+  await expect(map(page).locator('.map-panel h3')).toHaveText('Visa Lietuva');
   await expect(page.locator('#listOrder')).toBeInViewport();
 });
 
@@ -250,16 +271,16 @@ test('a municipality picked for another election does not open the panel', async
   await municipality(page).selectOption('kauno-miesto-savivaldybe');
   await expect(map(page).locator('.map-panel')).toBeVisible();
   await page.locator('#aggElection').selectOption(COUNCILS);
-  await expect(map(page).locator('.map-panel')).toBeHidden();
+  await expect(map(page).locator('.map-panel h3')).toHaveText('Visa Lietuva');
   await lists.selectOption('kauno-miesto-savivaldybe');
   await expect(page).toHaveURL(/savivaldybe=kauno-miesto-savivaldybe/);
-  await expect(map(page).locator('.map-panel')).toBeHidden();
+  await expect(map(page).locator('.map-panel h3')).toHaveText('Visa Lietuva');
   // Nor does a municipality nobody knows.
   await page.goto(`/suvestine?rinkimai=${COUNCILS}&savivaldybe=xx`);
   await expect(text(page)).toContainText('balsų.');
   await lists.selectOption('kauno-miesto-savivaldybe');
   await expect(page).toHaveURL(/savivaldybe=kauno-miesto-savivaldybe/);
-  await expect(map(page).locator('.map-panel')).toBeHidden();
+  await expect(map(page).locator('.map-panel h3')).toHaveText('Visa Lietuva');
 });
 
 test('the chosen small map is in view, and the row stays where it was scrolled', async ({ page }) => {

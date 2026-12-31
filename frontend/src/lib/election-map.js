@@ -215,7 +215,7 @@ function electionMapSection(page) {
   let waiting = false;
 
   function show(id, choices, filtered) {
-    // Another election starts with the panel closed.
+    // Another election starts with the whole country.
     if (asked && asked.id !== id) panelOpen = false;
     asked = { id, choices };
     node.hidden = !hasMap(page.election(id)) || !!(data && !data.votes.elections[id]);
@@ -434,18 +434,21 @@ function electionMapSection(page) {
       }
     }
 
+    //: The lists in the chosen municipality, or in the whole country without
+    //: one: the select and the map then stay where they are when one is picked.
     function drawPanel() {
-      panel.hidden = selected == null;
-      if (panel.hidden) { panel.replaceChildren(); return; }
-      const [electors, voters] = round.m[selected];
+      const country = selected == null;
+      panel.classList.toggle("map-country", country);
+      const [electors, voters] = country ? [round.electors, round.voters] : round.m[selected];
       const table = element("table", "cmp map-panel-table");
       const heads = table.createTHead().insertRow(), body = table.createTBody();
       const compared = !!round.previous;
-      const columns = [election.kind === "prezidento" ? "Kandidatas" : "Sąrašas", "Čia"];
-      if (!council) columns.push("Lietuvoje");
+      const columns = [election.kind === "prezidento" ? "Kandidatas" : "Sąrašas", country ? "Lietuvoje" : "Čia"];
+      if (!council && !country) columns.push("Lietuvoje");
       if (compared) columns.push(`Pokytis nuo ${lastYear} m.`);
       for (const text of columns) heads.append(element("th", "", text));
-      const here = round.lists.map(option => [option, resultOf(round, option, selected)]).filter(([, result]) => result);
+      // A council election has a hundred lists, most of them in one place.
+      const here = (country ? lists : round.lists).map(option => [option, resultOf(round, option, selected)]).filter(([, result]) => result);
       here.sort((a, b) => b[1].votes - a[1].votes);
       for (const [option, result] of here) {
         const cells = body.insertRow();
@@ -455,7 +458,7 @@ function electionMapSection(page) {
         name.append(named(option));
         cells.append(name);
         cells.insertCell().textContent = share(result.share);
-        if (!council) cells.insertCell().textContent = share(resultOf(round, option).share);
+        if (!council && !country) cells.insertCell().textContent = share(resultOf(round, option).share);
         if (!compared) continue;
         const change = cells.insertCell();
         if (result.change == null) {
@@ -465,7 +468,7 @@ function electionMapSection(page) {
         }
       }
       panel.replaceChildren(
-        element("h3", "", names[selected]),
+        element("h3", "sr", country ? "Visa Lietuva" : names[selected]),
         element("p", "aggnote", `Aktyvumas: ${share(percent(voters, electors))} (balsavo ${fmtInt(voters)} iš ${fmtInt(electors)}).`),
         page.makeScrollWrap(table));
     }
@@ -526,7 +529,6 @@ function electionMapSection(page) {
 
       select.value = selected == null ? "" : map.municipalities[selected].s;
       drawPanel();
-      grid.classList.toggle("with-panel", selected != null);
       abroad.hidden = !round.abroad || list.a == null;
       if (!abroad.hidden) abroad.textContent = `Užsienyje: ${share(percent(list.a, round.abroad.valid))} (${ballots(list.a)}).`;
       drawTable();

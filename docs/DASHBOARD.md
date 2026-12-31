@@ -430,7 +430,10 @@ and the change since the last election of the same kind.
 - **Address:** `zemelapis` is a party id or a candidate's name slug, `rodyti`
   is `pokytis` or absent, `turas` is `2` or absent. `savivaldybe` is one choice
   for the whole page: on a council election the part below reads it too. With a
-  `sarasas` in the address the municipality's table stays closed.
+  `sarasas` in the address the table beside the map stays the whole country's.
+- **The table beside the map** is the chosen municipality's, or the whole
+  country's, so nothing moves when one is picked. Where the section is too
+  narrow for two columns, only a municipality's shows.
 - **Colours** are `--map-*` in `tokens.css`: six steps of blue for a share, and
   orange, grey and blue for a loss, no change and a gain. Red and green would
   judge the result and are hard to tell apart for colour-blind readers. Each
