@@ -269,8 +269,10 @@ General elections from 2016 on have a map of votes per municipality in
 `/suvestine` (issue #234). By-elections and mayoral votes have none. The page
 reads two checked-in files, `frontend/src/data/municipality-map.json` and
 `frontend/src/data/municipality-votes.json`, which do not come from the corpus:
-`scripts/build_election_map.py` sums VRK's polling-station files. To add the
-next election:
+`scripts/build_election_map.py` sums VRK's polling-station files. Every `m` in
+the votes file follows the order of `municipalities` in the map file. That is
+code-point order, with Š after Z, so whatever lists the names sorts them for
+display and keeps each one's index. To add the next election:
 
 1. Find the file, one row per station and list:
    `https://www.vrk.lt/statiniai/puslapiai/rinkimai/<a>/<b>/<c>/rezultatai/<DG|VN>_<a>_<b>_<c>.csv`,

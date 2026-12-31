@@ -208,7 +208,9 @@ def slug(name: str) -> str:
 
 
 def municipality_names() -> list[str]:
-    """The 60 of today, in the order both files use."""
+    """The 60 of today, in the order both files use. That is code-point order,
+    the same on every machine, and not the Lithuanian alphabet (Š comes after
+    Z): a reader of the files sorts for display and keeps the index."""
     return sorted(entry["name"] for entry in municipalities.entries().values() if not entry.get("until"))
 
 

@@ -9,12 +9,15 @@ on made-up files. Neither needs VRK's files, `shapely` or `pyshp`.
 from __future__ import annotations
 
 import ast
+import hashlib
 import importlib.util
 import json
 import re
+import tempfile
 import unittest
 from collections import Counter
 from pathlib import Path
+from unittest import mock
 
 from scraper.shared import municipalities, parties
 
@@ -377,6 +380,9 @@ class RuleTests(unittest.TestCase):
             ("lsdp", {"lsdp", "lddp"}, {"p": ["lsdp"]}),
             ("ts-lkd", {"tevynes-sajunga", "lkd", "lsdp"}, {"p": ["lkd", "tevynes-sajunga"]}),
             ("ts-lkd", {"lkd", "lsdp"}, {"p": ["lkd"]}),
+            # Naujoji sąjunga is between the two and did not stand.
+            ("darbo-partija", {"lietuvos-liaudies-sajunga", "lsdp"}, {"p": ["lietuvos-liaudies-sajunga"]}),
+            ("darbo-partija", {"naujoji-sajunga", "lietuvos-liaudies-sajunga"}, {"p": ["naujoji-sajunga"]}),
             ("nemuno-ausra", {"lsdp"}, {"why": "new"}),
             ("llra-kss", {COALITION}, {"why": "coalition-then"}),
             (COALITION, {"llra-kss"}, {"why": "coalition-now"}),
@@ -384,6 +390,23 @@ class RuleTests(unittest.TestCase):
         ):
             with self.subTest(party_id, stood=sorted(stood)):
                 self.assertEqual(build.compared_with(party_id, stood), was)
+
+    def test_a_coalition_without_named_members_stops_the_build(self):
+        unnamed = {key: value for key, value in parties.entry(COALITION).items() if key != "nariai"}
+        with mock.patch.dict(parties.entries(), {COALITION: unnamed}):
+            with self.assertRaisesRegex(SystemExit, "nariai"):
+                build.compared_with("lsdp", {COALITION})
+
+    def test_a_round_with_a_hole_in_it_stops_the_build(self):
+        both = [row("1", 5), row("2", 4, sav=VILNIUS)]
+        abroad = row("3", 3, sav="")
+        for kind, rows, message in (
+            ("seimo", [row("1", 5), abroad], "no polling station in .*Vilniaus miesto"),
+            ("savivaldybiu", [*both, abroad], "votes abroad"),
+            ("seimo", [*both, row("1", 2, "Darbo partija"), abroad], "darbo-partija has no row in Vilniaus miesto"),
+        ):
+            with self.subTest(message), self.assertRaisesRegex(SystemExit, message):
+                build.build_round(build.tally(rows, kind), kind, [KAUNAS, VILNIUS], None)
 
     def test_an_absent_list_is_null_and_a_zero_stays_a_zero(self):
         rows = [row("1", 0), row("1", 9, "Darbo partija"), row("2", 4, "Darbo partija", sav=VILNIUS)]
@@ -411,6 +434,65 @@ class RuleTests(unittest.TestCase):
 COALITION = "koalicija-lenku-rinkimu-akcijos-ir-rusu-aljanso-koalicija-valdemaro-tomasevskio-blokas"
 
 
+ONA, JONAS, RASA = ("ONA", "ONAITĖ"), ("JONAS", "JONAITIS"), ("RASA", "RASAITĖ")
+
+
+class DeriveVotesTests(unittest.TestCase):
+    """The whole way from files to figures, on a country of one municipality."""
+
+    def derive(self, kind, before, now, comparable, wrong=None):
+        """Two made-up elections. `before` and `now` hold each round's
+        {list or candidate: votes in Kaunas}; `wrong` changes what VRK is said
+        to have published for a round."""
+        sources, elections = {}, {}
+        with tempfile.TemporaryDirectory() as folder:
+            for election_id, votes_by_round in (("then", before), ("now", now)):
+                keys = [f"{election_id}/{position}" for position in range(1, len(votes_by_round) + 1)]
+                for key, votes in zip(keys, votes_by_round):
+                    rows = [row("1", count, name) for name, count in votes.items()]
+                    rows += [row("2", 1, name, sav="") for name in votes]
+                    data, name = table(rows).encode("utf-8-sig"), key.replace("/", "_") + ".csv"
+                    (Path(folder) / name).write_bytes(data)
+                    sources[key] = {
+                        "url": f"https://www.vrk.lt/{name}", "sha256": hashlib.sha256(data).hexdigest(),
+                        "valid": sum(votes.values()) + len(votes), "turnout": 50.0,
+                        **(wrong or {}).get(key, {}),
+                    }
+                elections[election_id] = {"kind": kind, "previous": None, "rounds": keys}
+            elections["now"].update(previous="then", comparable=comparable)
+            with (
+                mock.patch.object(build, "SOURCES", sources),
+                mock.patch.object(build, "ELECTIONS", elections),
+                mock.patch.object(build, "municipality_names", lambda: [KAUNAS]),
+            ):
+                return build.derive_votes(Path(folder))["elections"]
+
+    def test_the_build_stops_at_a_total_vrk_did_not_publish(self):
+        votes = [{LSDP: 30}], [{LSDP: 20}], 1
+        self.assertEqual(self.derive("seimo", *votes)["now"]["rounds"][0]["valid"], 21)
+        for key, wrong in (("then/1", {"valid": 32}), ("now/1", {"valid": 20}), ("now/1", {"turnout": 50.01})):
+            with self.subTest(key, **wrong), self.assertRaisesRegex(SystemExit, f"{key}: .*VRK published"):
+                self.derive("seimo", *votes, wrong={key: wrong})
+
+    def test_the_build_stops_when_another_number_of_lists_compares(self):
+        votes = [{LSDP: 30}], [{LSDP: 20, "Darbo partija": 9}]
+        lists = self.derive("seimo", *votes, 1)["now"]["rounds"][0]["lists"]
+        self.assertEqual([item["was"] for item in lists], [{"p": ["lsdp"]}, {"why": "new"}])
+        for comparable in (0, 2):
+            with self.subTest(comparable), self.assertRaisesRegex(SystemExit, "^now: 1 lists .* expected"):
+                self.derive("seimo", *votes, comparable)
+
+    def test_a_candidate_is_compared_with_the_same_round(self):
+        # Jonas was in the first round only, so his second has no comparison.
+        before = [{ONA: 30, RASA: 20, JONAS: 9}, {ONA: 30, RASA: 20}]
+        now = [{ONA: 25, JONAS: 15, ("NAUJAS", "NAUJOKAS"): 3}, {ONA: 25, JONAS: 15}]
+        rounds_now = self.derive("prezidento", before, now, 2)["now"]["rounds"]
+        self.assertEqual([[item["was"] for item in figures["lists"]] for figures in rounds_now], [
+            [{"c": "ONA ONAITĖ"}, {"c": "JONAS JONAITIS"}, {"why": "candidate"}],
+            [{"c": "ONA ONAITĖ"}, {"why": "candidate"}],
+        ])
+
+
 class ScriptTests(unittest.TestCase):
     def test_the_files_are_as_the_script_writes_them(self):
         for text in (VOTES_TEXT, MAP_TEXT):
@@ -423,8 +505,6 @@ class ScriptTests(unittest.TestCase):
         self.assertEqual([key for e in build.ELECTIONS.values() for key in e["rounds"]], list(build.SOURCES))
 
     def test_a_shortened_download_is_refused(self):
-        import tempfile
-
         with tempfile.TemporaryDirectory() as folder:
             with self.assertRaisesRegex(SystemExit, "missing"):
                 build.read_source(Path(folder), build.BORDERS)
