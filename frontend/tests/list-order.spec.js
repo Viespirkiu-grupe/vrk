@@ -148,6 +148,17 @@ test('a card says both places and opens the list, and Back returns', async ({ pa
   await expect(page.locator('#person .list-places').first()).toBeVisible();
 });
 
+test('leaving and coming back while the lists load still shows them', async ({ page }) => {
+  await routeIndex(page, WHOLE, { delays: { order: 1500 } });
+  await page.goto(`/suvestine?rinkimai=${SEIMAS}`);
+  await expect(section(page)).toContainText('kraunama');
+  await page.evaluate(() => history.pushState(null, '', '/iskelejai'));
+  await page.evaluate(() => dispatchEvent(new PopStateEvent('popstate')));
+  await expect(section(page)).toHaveCount(0);
+  await page.goBack();
+  await expect(section(page).locator('.slope')).toBeVisible();
+});
+
 test('a failed load says so in its place and can be asked again', async ({ page }) => {
   await routeIndex(page, WHOLE, { failed: ['order'] });
   await page.goto(`/suvestine?rinkimai=${SEIMAS}`);
