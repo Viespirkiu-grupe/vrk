@@ -13,6 +13,11 @@ import { constituencyRounds, voteSeries, voteComparison, voteSummary } from "../
 import { votesRow } from "../lib/votes-chart.js";
 import { SUMMARY_PATH, readSummary, summaryPath } from "../lib/summary-address.js";
 import { listOrderSection, hasPlaces, withoutPlaces, placesLine } from "../lib/list-order.js";
+import { electionMapSection, hasMap } from "../lib/election-map.js";
+// As addresses and not as modules: a module that failed to load is not asked
+// for again.
+import mapUrl from "../data/municipality-map.json?url";
+import mapVotesUrl from "../data/municipality-votes.json?url";
 
 // Election names come from the index, which copies them from the one
 // registry (scraper/elections.json). No election list lives in this file:
@@ -573,6 +578,12 @@ const FIGURES = once(async () => {
 const ORDER = once(async () => {
   const [order] = await Promise.all([index.part("order"), LIST.get()]);
   addListOrder(CANDIDACIES, order);
+});
+//: The borders and the votes of the election map, built files of the page: they
+//: come with it, not with the corpus.
+const ELECTION_MAP = once(async () => {
+  const [map, votes] = await Promise.all([fetchJson(mapUrl), fetchJson(mapVotesUrl)]);
+  return { map, votes };
 });
 //: The concept map the comparison rows resolve through, so the page carries
 //: no path list of its own, and the labels of the record fields.
@@ -2757,13 +2768,14 @@ function showAggregates() {
     history.replaceState(history.state, "", summaryPath(choices));
     routedPath = location.pathname + location.search;
   }
-  //: Another election keeps the list, if it stands there, and nothing else.
+  //: Another election keeps the lists, if they stand there, and nothing else.
   function electionChosen() {
-    const { sarasas } = choices;
+    const { sarasas, zemelapis } = choices;
     choices = {};
-    choose({ sarasas });
+    choose({ sarasas, zemelapis });
     render();
     if (!listOrder.stood(sarasas)) choose({ sarasas: undefined });
+    if (!electionMap.stood(select.value, zemelapis)) choose({ zemelapis: undefined });
   }
 
   const token = renderToken;
@@ -2775,19 +2787,36 @@ function showAggregates() {
     partyLabel: (id) => partyText(INDEX.parties, id, { start: true }),
     municipalities: INDEX.municipalities || [],
     sidebarMunicipality: () => document.getElementById("fMunicipality").value,
-    pick: (changes) => { choose(changes); showListOrder(); },
-    failed: (err, again) => {
-      const div = document.createElement("div");
-      loadFailed(div, err, again);
-      return div;
-    },
-    drawn: () => {
-      if (!opensAtList || token !== renderToken) return;
+    pick, failed,
+    drawn: async () => {
+      if (!opensAtList) return;
+      // The map above it takes its height first.
+      if (hasMap(select.value)) await ELECTION_MAP.get().catch(() => {});
+      if (token !== renderToken) return;
       if (!arriving) listOrder.node.focus({ preventScroll: true });
       listOrder.node.scrollIntoView({ block: "start" });
     },
   });
-  const showListOrder = () => listOrder.show(select.value, choices, facetNote(activeFilters()).length > 0);
+  const electionMap = electionMapSection({
+    data: ELECTION_MAP, makeScrollWrap, pick, failed,
+    partyLabel: (id) => partyText(INDEX.parties, id, { start: true }),
+    // VRK prints the candidates' names in capitals.
+    person: (name, id) => INDEX.people.find(p => p.n.toUpperCase() === name && p.e.some(e => e.id === id)),
+  });
+  //: Show a part of the page, or both, by what is chosen.
+  function showParts(...parts) {
+    const filtered = facetNote(activeFilters()).length > 0;
+    for (const part of parts) part.show(select.value, choices, filtered);
+  }
+  function pick(changes) {
+    choose(changes);
+    showParts(electionMap, listOrder);
+  }
+  function failed(err, again) {
+    const div = document.createElement("div");
+    loadFailed(div, err, again);
+    return div;
+  }
 
   let showAllParties = false;
   function render() {
@@ -2828,6 +2857,9 @@ function showAggregates() {
           .map(([eid, n]) => `${electionShortName(eid)} (${fmtInt(n)})`).join(", ") + ".";
       holder.appendChild(note);
     }
+
+    holder.appendChild(electionMap.node);
+    showParts(electionMap);
 
     const section = (title, denominatorText) => {
       const wrap = document.createElement("div"); wrap.className = "sec";
@@ -2893,7 +2925,7 @@ function showAggregates() {
       }
     }
     holder.appendChild(listOrder.node);
-    showListOrder();
+    showParts(listOrder);
 
     // Votes (issue #133): the preference votes on the list and the votes of
     // the single-winner race, where the records carry them -- and a plain
@@ -2912,7 +2944,8 @@ function showAggregates() {
             ? "Pagal šiuos filtrus rodomų kandidatų balsų skaičių duomenyse nėra."
             : ELECTIONS.get(id).date < "2000"  // the councils of 1997, and no other
               ? "VRK paskelbė tik šių rinkimų sąrašų balsus, kandidatų balsų nėra."
-              : "Šių rinkimų balsų skaičių duomenyse nėra."
+              // Above it stands the map, which has the votes of the lists.
+              : hasMap(id) ? "Kandidatų pirmumo balsų čia dar nėra." : "Šių rinkimų balsų skaičių duomenyse nėra."
     );
     const ranking = (title, key, unit) => {
       const rows = pairs.filter(([, e]) => e[key] != null).sort((a, b) => b[1][key] - a[1][key]).slice(0, 10);
@@ -2946,6 +2979,9 @@ function showAggregates() {
         : date.startsWith("2011") ? "Daugiausiai balsų: patys išsikėlę kandidatai"
         : "Daugiausiai balsų mero rinkimuose (paskutinis turas)",
       "cv", "Balsai");
+
+    // The map has said every candidate's votes, round by round.
+    if (kind === "prezidento" && hasMap(id)) votesWrap.remove();
 
     // Campaign finance (issue #162). Counted per campaign, never per
     // candidacy: one party campaign covers its whole list, and summing its

@@ -1,0 +1,469 @@
+// The result of one election in every municipality (issue #234): a map per
+// party list, or per candidate for president, and the change since the last
+// election of the same kind. scripts/build_election_map.py makes the two files
+// this reads and decides which lists can be compared; here it only divides
+// and subtracts.
+import { element } from "./dom.js";
+import { svgNode } from "./chart.js";
+import { fmtInt, plural } from "./format.js";
+import { nameSlug, personPath } from "./routes.js";
+
+//: The elections of municipality-votes.json, known before it loads: the
+//: section keeps its place on the page. tests/test_election_map.py holds the
+//: two equal.
+const MAP_ELECTIONS = new Set([
+  "2016-seimo", "2020-seimo", "2024-seimo", "2019-ep", "2024-ep",
+  "2019-kovo-3-savivaldybiu-tarybu", "2023-kovo-5-savivaldybiu-tarybu-ir-meru",
+  "2019-prezidento", "2024-prezidento",
+]);
+
+const hasMap = (id) => MAP_ELECTIONS.has(id);
+
+//: How many small maps the picker opens with, and in how many municipalities
+//: a council list must have stood to get one.
+const SHOWN = 8, ENOUGH = 10;
+
+//: Percent, and percentage points, where the next colour begins.
+const RESULT_LIMITS = [5, 10, 20, 30, 45], RUNOFF_LIMITS = [20, 35, 50, 65, 80];
+const CHANGE_LIMITS = [1, 5, 10], PRESIDENT_CHANGE_LIMITS = [5, 10, 15];
+
+const percent = (part, whole) => (100 * part) / whole;
+const decimal = (n) => Math.abs(n).toFixed(1).replace(".", ",");
+const share = (n) => `${decimal(n)} %`;
+//: What rounds to nothing has no sign.
+const signed = (n, text) => (Number(text.replace(",", ".").replace(/\s/g, "")) === 0 ? text : `${n > 0 ? "+" : "−"}${text}`);
+const points = (n) => signed(n, decimal(n));
+const POINTS = "proc.\u00a0p.";
+const ballots = (n) => `${fmtInt(n)} ${plural(n, "balsas", "balsai", "balsų")}`;
+
+const keyOf = (list) => list.p || nameSlug(list.c);
+
+//: One round of an election with its earlier round, if there is one.
+function roundOf(votes, id, turn) {
+  const election = votes.elections[id];
+  const previous = election.previous ? votes.elections[election.previous].rounds[turn] : null;
+  return { ...election.rounds[turn], kind: election.kind, runoff: turn > 0, previous };
+}
+
+//: The lists a list is compared with, or null: `was` says why not.
+function earlier(round, list) {
+  if (!round.previous || !list.was || list.was.why) return null;
+  const { p, c } = list.was;
+  return round.previous.lists.filter(before => (p ? p.includes(before.p) : before.c === c));
+}
+
+const total = (lists, at) => lists.reduce((n, list) => n + (at == null ? list.v : list.m[at]), 0);
+
+//: A list's result in municipality `at`, or everywhere, votes abroad
+//: included, without one: { votes, share, before, change, votesChange }, the
+//: last three null where nothing can be compared, and null where the list did
+//: not stand.
+function resultOf(round, list, at) {
+  const votes = at == null ? list.v : list.m[at];
+  if (votes == null) return null;
+  const now = percent(votes, at == null ? round.valid : round.m[at][2]);
+  const lists = earlier(round, list);
+  if (!lists) return { votes, share: now, before: null, change: null, votesChange: null };
+  const then = total(lists, at);
+  const before = percent(then, at == null ? round.previous.valid : round.previous.m[at][2]);
+  return { votes, share: now, before, change: now - before, votesChange: votes - then };
+}
+
+//: Every municipality of the list: { at, first, ...resultOf } or null.
+function resultsOf(round, list) {
+  return round.m.map((_, at) => {
+    const result = resultOf(round, list, at);
+    if (!result) return null;
+    return { at, first: round.lists.every(other => (other.m[at] ?? 0) <= result.votes), ...result };
+  });
+}
+
+const most = (results, key) => results.reduce((a, b) => (b[key] > a[key] ? b : a));
+const least = (results, key) => results.reduce((a, b) => (b[key] < a[key] ? b : a));
+
+const inside = (name) => name.replace(/savivaldybė$/, "savivaldybėje");
+const outOf = (n) => `${fmtInt(n)} ${plural(n, "savivaldybės", "savivaldybių", "savivaldybių")}`;
+
+//: The sentence after the list's name.
+function resultText(round, list, names) {
+  const stood = resultsOf(round, list).filter(Boolean);
+  const first = stood.filter(result => result.first).length;
+  const top = most(stood, "share"), bottom = least(stood, "share");
+  return `: ${share(resultOf(round, list).share)} balsų. ` +
+    (first ? `Pirmoji vieta – ${fmtInt(first)} iš ${outOf(stood.length)}. ` : "") +
+    `Daugiausia – ${inside(names[top.at])} (${share(top.share)}), mažiausiai – ${inside(names[bottom.at])} (${share(bottom.share)}).`;
+}
+
+function changeText(round, list, names) {
+  const results = resultsOf(round, list).filter(Boolean);
+  const up = results.filter(result => result.change > 0).length, down = results.filter(result => result.change < 0).length;
+  const fell = down > results.length / 2;
+  const top = most(results, "change"), bottom = least(results, "change");
+  return `: dalis ${fell ? "sumažėjo" : "padidėjo"} ${fmtInt(fell ? down : up)} iš ${outOf(results.length)}, ` +
+    `iš viso ${points(resultOf(round, list).change)} ${POINTS} ` +
+    `Nuo ${points(bottom.change)} (${names[bottom.at]}) iki ${points(top.change)} (${names[top.at]}).`;
+}
+
+//: Why a list has no change map; `year` is the earlier election's.
+const NOT_COMPARED = {
+  new: () => "Naujas sąrašas, palyginti nėra su kuo.",
+  "coalition-then": (year) => `${year} m. dalyvavo koalicijoje.`,
+  "coalition-now": (year) => `Tokios koalicijos ${year} m. nebuvo.`,
+  candidate: (year) => `${year} m. nekandidatavo.`,
+};
+
+const stepOf = (value, limits) => limits.filter(limit => value >= limit).length;
+
+//: The colour class of a municipality: `r0`-`r5`, `g1`-`g3`, `l1`-`l3`,
+//: `same`, or `none` where the list did not stand.
+function colourOf(result, mode, round) {
+  if (!result) return "none";
+  if (mode === "result") return `r${stepOf(result.share, round.runoff ? RUNOFF_LIMITS : RESULT_LIMITS)}`;
+  const step = stepOf(Math.abs(result.change), round.kind === "prezidento" ? PRESIDENT_CHANGE_LIMITS : CHANGE_LIMITS);
+  return step ? `${result.change > 0 ? "g" : "l"}${step}` : "same";
+}
+
+//: The legend's [class, text], as numbers, in the order of the values.
+function legendOf(mode, round) {
+  if (mode === "result") {
+    const limits = round.runoff ? RUNOFF_LIMITS : RESULT_LIMITS;
+    return [...limits, null].map((limit, i) => [`r${i}`,
+      i === 0 ? `iki ${limit} %` : limit == null ? `nuo ${limits[i - 1]} %` : `${limits[i - 1]}–${limit} %`]);
+  }
+  const [a, b, c] = round.kind === "prezidento" ? PRESIDENT_CHANGE_LIMITS : CHANGE_LIMITS;
+  return [
+    ["l3", `−${c} ir mažiau`], ["l2", `nuo −${b} iki −${c}`], ["l1", `nuo −${a} iki −${b}`], ["same", `mažiau nei ${a}`],
+    ["g1", `nuo +${a} iki +${b}`], ["g2", `nuo +${b} iki +${c}`], ["g3", `+${c} ir daugiau`],
+  ];
+}
+
+//: The lists with a small map, and the one shown when nobody has chosen: the
+//: largest, or the president elected.
+const pickable = (round) => (round.kind === "savivaldybiu"
+  ? round.lists.filter(list => list.m.filter(votes => votes != null).length >= ENOUGH)
+  : round.lists);
+
+function chosenList(votes, id, turn, key) {
+  const { rounds } = votes.elections[id];
+  const lists = pickable(roundOf(votes, id, turn));
+  const winner = keyOf(rounds.at(-1).lists[0]);
+  return lists.find(list => keyOf(list) === key)
+    || (rounds.length > 1 && lists.find(list => keyOf(list) === winner)) || lists[0];
+}
+
+const COUNTED = {
+  seimo: "Balsai už sąrašus daugiamandatėje apygardoje. Procentai – nuo galiojančių balsų.",
+  savivaldybiu: "Balsai už tarybų sąrašus, ne už merus. Procentai – nuo galiojančių balsų.",
+};
+
+function toggleButton(text, act) {
+  const button = element("button", "", text);
+  button.type = "button";
+  button.addEventListener("click", act);
+  return button;
+}
+
+const press = (button, on) => {
+  button.setAttribute("aria-pressed", String(on));
+  button.classList.toggle("on", on);
+};
+
+//: One path per colour is enough for a map nobody points at.
+function smallMap(map, results, round) {
+  const svg = svgNode("svg", { viewBox: map.viewBox.join(" "), "aria-hidden": "true" });
+  const shapes = new Map();
+  results.forEach((result, at) => {
+    const colour = colourOf(result, "result", round);
+    shapes.set(colour, `${shapes.get(colour) || ""}${map.municipalities[at].d}`);
+  });
+  for (const [colour, d] of shapes) svg.append(svgNode("path", { class: colour, d }));
+  return svg;
+}
+
+//: The section „Rezultatai žemėlapyje“, made once for the view: a filter
+//: redraws everything around it and puts the same node back.
+//:
+//: `page` is what the caller has: `data` (`ready` and `get()`, giving { map,
+//: votes }), `partyLabel(id)`, `person(name, id)`, `pick(choices)`, which
+//: writes the address and shows the parts again, `makeScrollWrap`, and
+//: `failed(err, again)`, which makes the message of a failed load.
+function electionMapSection(page) {
+  const node = element("section", "sec election-map");
+  node.id = "electionMap";
+  const counted = element("p", "aggnote"), ignored = element("p", "aggnote", "Šoniniai filtrai šiai daliai netaikomi.");
+  const content = element("div", "map-content");
+  node.append(element("h2", "", "Rezultatai žemėlapyje"), counted, ignored, content);
+
+  let asked = null, data = null, view = null;
+  // On a page that opens at a list of #231 the municipality is that part's.
+  let panelOpen = null;
+
+  function show(id, choices, filtered) {
+    asked = { id, choices };
+    node.hidden = !hasMap(id);
+    if (node.hidden) return;
+    ignored.hidden = !filtered;
+    if (panelOpen === null) panelOpen = !!choices.savivaldybe && !choices.sarasas;
+    if (data) draw();
+    else if (!page.data.loading) load();
+  }
+
+  function load() {
+    content.classList.add("waiting");
+    content.replaceChildren(element("div", "loading", "kraunama…"));
+    page.data.get().then(
+      (loaded) => { data = loaded; if (node.isConnected && !node.hidden) draw(); },
+      (err) => {
+        if (!node.isConnected) return;
+        content.classList.remove("waiting");
+        content.replaceChildren(page.failed(err, load));
+      });
+  }
+
+  const label = (list) => (list.p ? page.partyLabel(list.p) : (page.person(list.c, asked.id) || { n: list.c }).n);
+  const named = (list) => {
+    const person = list.c && page.person(list.c, asked.id);
+    if (!person) return document.createTextNode(label(list));
+    const link = element("a", "", person.n);
+    link.href = personPath(person);
+    return link;
+  };
+
+  function draw() {
+    const { id, choices } = asked;
+    const election = data.votes.elections[id];
+    counted.textContent = COUNTED[election.kind] || "Procentai – nuo galiojančių balsų.";
+    const turn = choices.turas === "2" && election.rounds.length > 1 ? 1 : 0;
+    if (!view || view.id !== id || view.turn !== turn) {
+      const focused = view && content.contains(document.activeElement) && document.activeElement.dataset.turn;
+      view = build(id, turn);
+      content.classList.remove("waiting");
+      content.replaceChildren(...view.parts);
+      if (focused) content.querySelector(`[data-turn="${focused}"]`)?.focus();
+    }
+    view.update(choices);
+  }
+
+  function build(id, turn) {
+    const { map } = data;
+    const election = data.votes.elections[id];
+    const round = roundOf(data.votes, id, turn);
+    const names = map.municipalities.map(municipality => municipality.n);
+    const slugs = new Map(map.municipalities.map(({ s }, at) => [s, at]));
+    const byName = names.map((_, at) => at).sort((a, b) => names[a].localeCompare(names[b], "lt"));
+    const council = election.kind === "savivaldybiu";
+    const thisYear = id.slice(0, 4), lastYear = (election.previous || "").slice(0, 4);
+    const lists = pickable(round);
+    let list = null, mode = "result", results = [], selected = null, pointed = null;
+
+    // The rounds of a presidential election.
+    const rounds = element("div", "votes-choice map-rounds");
+    rounds.setAttribute("role", "group");
+    rounds.setAttribute("aria-label", "Turas");
+    if (election.rounds.length > 1) ["I turas", "II turas"].forEach((text, i) => {
+      const button = toggleButton(text, () => page.pick({ turas: i ? "2" : undefined }));
+      button.dataset.turn = String(i + 1);
+      press(button, i === turn);
+      rounds.append(button);
+    });
+    rounds.hidden = !rounds.childElementCount;
+
+    // The small maps, which pick the list.
+    const row = element("div", "map-picks");
+    row.setAttribute("role", "group");
+    row.setAttribute("aria-label", election.kind === "prezidento" ? "Kandidatas" : "Sąrašas");
+    const buttons = lists.map((option) => {
+      const button = toggleButton("", () => page.pick({ zemelapis: keyOf(option) }));
+      const text = label(option);
+      button.title = text;
+      button.append(smallMap(map, resultsOf(round, option), round), element("span", "map-pick-name", text), element("span", "map-pick-share", share(resultOf(round, option).share)));
+      return button;
+    });
+    row.append(...buttons);
+    const more = toggleButton("Rodyti visus", () => { reveal(); buttons[SHOWN].focus(); });
+    more.className = "map-more";
+    const reveal = () => { for (const button of buttons) button.hidden = false; more.hidden = true; };
+    buttons.forEach((button, i) => { button.hidden = i >= SHOWN; });
+    more.hidden = buttons.length <= SHOWN;
+    const fewer = council && element("p", "aggnote", `Čia tik sąrašai, dalyvavę bent ${ENOUGH} savivaldybių. Kiti – pasirinkus savivaldybę.`);
+
+    const modes = element("div", "votes-choice map-modes");
+    modes.setAttribute("role", "group");
+    modes.setAttribute("aria-label", "Ką rodo žemėlapis");
+    const resultButton = toggleButton("Rezultatas", () => page.pick({ rodyti: undefined }));
+    const changeButton = toggleButton("Pokytis", () => page.pick({ rodyti: "pokytis" }));
+    const reason = element("span", "map-reason");
+    reason.id = "mapReason";
+    modes.append(resultButton, changeButton, reason);
+    modes.hidden = !round.previous;
+
+    const sentence = element("p", "map-text");
+
+    // The map, for the eye and the pointer; the select and the table say the
+    // same to everybody else.
+    const drawing = svgNode("svg", { class: "map-drawing", viewBox: map.viewBox.join(" "), role: "img" });
+    const hatch = svgNode("pattern", { id: "mapHatch", width: 14, height: 14, patternUnits: "userSpaceOnUse", patternTransform: "rotate(45)" });
+    hatch.append(svgNode("rect", { width: 14, height: 14 }), svgNode("line", { x1: 0, y1: 0, x2: 0, y2: 14 }));
+    const defs = svgNode("defs", {});
+    defs.append(hatch);
+    const shapes = map.municipalities.map(({ d }, at) => svgNode("path", { d, "data-at": at }));
+    const outline = svgNode("path", { class: "map-chosen" });
+    drawing.append(defs, ...shapes, outline);
+    const atEvent = (event) => { const at = event.target.dataset && event.target.dataset.at; return at == null ? null : Number(at); };
+    const point = (event) => { const at = atEvent(event); if (at !== pointed) { pointed = at; say(); } };
+    drawing.addEventListener("pointermove", point);
+    drawing.addEventListener("pointerleave", () => { pointed = null; say(); });
+    drawing.addEventListener("click", (event) => { const at = atEvent(event); if (at != null) choose(map.municipalities[at].s); });
+
+    const line = element("p", "map-line");
+    const legend = element("div", "map-legend");
+    const abroad = element("p", "aggnote map-abroad");
+    const source = element("p", "aggnote", "Šaltinis: VRK. Ribos – 2023 m., supaprastintos.");
+
+    const pick = element("label", "list-order-pick map-municipality");
+    const select = element("select");
+    select.append(new Option("Visa Lietuva", ""), ...byName.map(at => new Option(names[at], map.municipalities[at].s)));
+    select.addEventListener("change", () => choose(select.value));
+    pick.append(element("span", "", "Savivaldybė"), select);
+    const panel = element("div", "map-panel");
+
+    function choose(slug) {
+      panelOpen = !!slug;
+      page.pick({ savivaldybe: slug || undefined });
+    }
+
+    function valueText(result) {
+      if (!result) return "sąrašo nebuvo";
+      return mode === "result"
+        ? `${share(result.share)} (${ballots(result.votes)})`
+        : `${points(result.change)} ${POINTS} (${lastYear} m. ${share(result.before)}, ${thisYear} m. ${share(result.share)})`;
+    }
+
+    function say() {
+      const at = pointed ?? selected;
+      line.textContent = at == null ? "Pasirinkite savivaldybę žemėlapyje arba sąraše." : `${names[at]}: ${valueText(results[at])}`;
+    }
+
+    function drawPanel() {
+      panel.hidden = selected == null;
+      if (panel.hidden) { panel.replaceChildren(); return; }
+      const [electors, voters] = round.m[selected];
+      const table = element("table", "cmp map-panel-table");
+      const heads = table.createTHead().insertRow(), body = table.createTBody();
+      const compared = !!round.previous;
+      const columns = [election.kind === "prezidento" ? "Kandidatas" : "Sąrašas", "Čia"];
+      if (!council) columns.push("Lietuvoje");
+      if (compared) columns.push(`Pokytis nuo ${lastYear} m.`);
+      for (const text of columns) heads.append(element("th", "", text));
+      const here = round.lists.map(option => [option, resultOf(round, option, selected)]).filter(([, result]) => result);
+      here.sort((a, b) => b[1].votes - a[1].votes);
+      for (const [option, result] of here) {
+        const cells = body.insertRow();
+        if (option === list) cells.className = "current";
+        const name = element("th");
+        name.scope = "row";
+        name.append(named(option));
+        cells.append(name);
+        cells.insertCell().textContent = share(result.share);
+        if (!council) cells.insertCell().textContent = share(resultOf(round, option).share);
+        if (!compared) continue;
+        const change = cells.insertCell();
+        if (result.change == null) {
+          change.className = "null";
+          change.textContent = "–";
+          change.title = NOT_COMPARED[option.was.why](lastYear);
+          change.append(element("span", "sr", change.title));
+        } else {
+          change.append(`${points(result.change)} ${POINTS}`, element("br"), element("small", "", signed(result.votesChange, fmtInt(Math.abs(result.votesChange))) + ` ${plural(Math.abs(result.votesChange), "balsas", "balsai", "balsų")}`));
+        }
+      }
+      panel.replaceChildren(
+        element("h3", "", names[selected]),
+        element("p", "aggnote", `Aktyvumas: ${share(percent(voters, electors))} (balsavo ${fmtInt(voters)} iš ${fmtInt(electors)}).`),
+        page.makeScrollWrap(table));
+    }
+
+    const whole = element("details", "campaign-list");
+    const wholeBody = element("div");
+    whole.append(element("summary", "", "Visos savivaldybės lentelėje"), wholeBody);
+
+    function drawTable() {
+      const table = element("table", "cmp map-table");
+      const heads = table.createTHead().insertRow(), body = table.createTBody();
+      const change = mode === "change";
+      const columns = change ? ["Savivaldybė", `Pokytis, ${POINTS}`, `${lastYear} m.`, `${thisYear} m.`] : ["Savivaldybė", "Dalis", "Balsai"];
+      for (const text of columns) heads.append(element("th", "", text));
+      const key = change ? "change" : "share";
+      for (const at of [...byName].sort((a, b) => (results[b]?.[key] ?? -Infinity) - (results[a]?.[key] ?? -Infinity) || 0)) {
+        const result = results[at], cells = body.insertRow();
+        const name = element("th", "", names[at]);
+        name.scope = "row";
+        cells.append(name);
+        const values = !result ? ["sąrašo nebuvo", "–"]
+          : change ? [points(result.change), share(result.before), share(result.share)] : [share(result.share), fmtInt(result.votes)];
+        for (const text of values) cells.insertCell().textContent = text;
+      }
+      wholeBody.replaceChildren(page.makeScrollWrap(table));
+    }
+
+    function update(choices) {
+      list = chosenList(data.votes, id, turn, choices.zemelapis);
+      const why = list.was && list.was.why;
+      mode = choices.rodyti === "pokytis" && round.previous && !why ? "change" : "result";
+      results = resultsOf(round, list);
+      selected = panelOpen && slugs.has(choices.savivaldybe) ? slugs.get(choices.savivaldybe) : null;
+
+      buttons.forEach((button, i) => press(button, lists[i] === list));
+      if (lists.indexOf(list) >= SHOWN) reveal();
+      press(resultButton, mode === "result");
+      press(changeButton, mode === "change");
+      changeButton.disabled = !!why;
+      reason.textContent = why ? NOT_COMPARED[why](lastYear) : "";
+      if (why) changeButton.setAttribute("aria-describedby", reason.id);
+      else changeButton.removeAttribute("aria-describedby");
+
+      sentence.replaceChildren(named(list), (mode === "result" ? resultText : changeText)(round, list, names));
+      const { p: before } = list.was || {};
+      if (mode === "change" && before && (before.length > 1 || before[0] !== list.p)) {
+        sentence.append(` Palyginta su ${lastYear} m. ${before.length > 1 ? "sąrašais, kartu sudėjus" : "sąrašu"}: ${before.map(page.partyLabel).join(", ")}.`);
+      }
+
+      const classes = results.map(result => colourOf(result, mode, round));
+      shapes.forEach((shape, at) => shape.setAttribute("class", classes[at]));
+      if (selected == null) outline.removeAttribute("d");
+      else outline.setAttribute("d", map.municipalities[selected].d);
+      drawing.setAttribute("aria-label", `${label(list)}: ${mode === "result" ? "dalis" : "dalies pokytis"} savivaldybėse. Visi skaičiai – lentelėje po žemėlapiu.`);
+      const entries = legendOf(mode, round);
+      if (classes.includes("none")) entries.push(["none", "sąrašo nebuvo"]);
+      legend.replaceChildren(...entries.map(([colour, text]) => {
+        const item = element("span"), swatch = svgNode("svg", { width: 16, height: 12, viewBox: "0 0 48 36", "aria-hidden": "true" });
+        swatch.append(svgNode("rect", { class: colour, x: 1, y: 1, width: 46, height: 34 }));
+        item.append(swatch, text);
+        return item;
+      }));
+      if (mode === "change") legend.append(element("span", "", POINTS));
+      say();
+
+      select.value = selected == null ? "" : map.municipalities[selected].s;
+      drawPanel();
+      grid.classList.toggle("with-panel", selected != null);
+      abroad.hidden = !round.abroad || list.a == null;
+      if (!abroad.hidden) abroad.textContent = `Užsienyje: ${share(percent(list.a, round.abroad.valid))} (${ballots(list.a)}).`;
+      drawTable();
+    }
+
+    const figure = element("div", "map-figure");
+    figure.append(drawing, line, legend, abroad, source);
+    const side = element("div", "map-side");
+    side.append(pick, panel);
+    const grid = element("div", "map-grid");
+    grid.append(figure, side);
+    return { id, turn, parts: [rounds, row, more, fewer, modes, sentence, grid, whole].filter(Boolean), update };
+  }
+
+  //: Does the list have a map in the election on screen, as far as is known?
+  const stood = (id, key) => hasMap(id) && (!data || pickable(roundOf(data.votes, id, 0)).some(list => keyOf(list) === key));
+  return { node, show, stood };
+}
+
+export { MAP_ELECTIONS, hasMap, roundOf, resultOf, resultsOf, resultText, changeText, colourOf, legendOf, chosenList, electionMapSection };

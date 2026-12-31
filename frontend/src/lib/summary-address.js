@@ -6,7 +6,7 @@ import { VIEW_PATHS } from "./routes.js";
 
 const SUMMARY_PATH = VIEW_PATHS.aggBtn;
 //: In the order they are written.
-const SUMMARY_KEYS = ["rinkimai", "savivaldybe", "sarasas"];
+const SUMMARY_KEYS = ["rinkimai", "zemelapis", "rodyti", "turas", "savivaldybe", "sarasas"];
 
 //: "?rinkimai=2024-seimo&sarasas=lsdp" -> { rinkimai, sarasas }.
 function readSummary(search) {

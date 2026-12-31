@@ -37,6 +37,20 @@
   --series-3: #00b894;
   --danger: #a03325;
   --error-bg: #fdf0ee;
+  /* The election map: a share in six steps, and a gain and a loss in three.
+     Mixed from the theme's own colours, so the dark one needs no second set. */
+  --map-r0: color-mix(in oklab, var(--accent) 7%, var(--panel));
+  --map-r1: color-mix(in oklab, var(--accent) 22%, var(--panel));
+  --map-r2: color-mix(in oklab, var(--accent) 40%, var(--panel));
+  --map-r3: color-mix(in oklab, var(--accent) 58%, var(--panel));
+  --map-r4: color-mix(in oklab, var(--accent) 78%, var(--panel));
+  --map-r5: var(--accent);
+  --map-g1: color-mix(in oklab, var(--accent) 28%, var(--panel));
+  --map-g2: color-mix(in oklab, var(--accent) 60%, var(--panel));
+  --map-g3: var(--accent);
+  --map-l1: color-mix(in oklab, var(--danger) 28%, var(--panel));
+  --map-l2: color-mix(in oklab, var(--danger) 60%, var(--panel));
+  --map-l3: var(--danger);
   --brand-filter: none;
   --shade: #f5f5f4;
   --radius-sm: 3px;

@@ -213,6 +213,62 @@ html.nav-open { overflow: hidden; }
 .slope .missed circle { fill: var(--danger); }
 .slope .elsewhere circle { fill: var(--panel); stroke: var(--muted); stroke-width: 1.5; }
 .slope + .aggnote { margin: 10px 0 12px; }
+/* The election map (issue #234). Its layout follows the section's own width,
+   which the sidebar changes as much as the window does. */
+.election-map { container-type: inline-size; }
+.election-map > .aggnote, .election-map .aggnote { margin: 0 0 10px; }
+/* About what the map and its texts take, so that the page below stays put. */
+.map-content.waiting { min-height: calc(620px + .763 * min(100cqi, 720px)); }
+.map-rounds[hidden], .map-modes[hidden], .map-more[hidden], .map-picks > [hidden] { display: none; }
+.map-picks { display: flex; gap: 8px; overflow-x: auto; padding: 3px 3px 10px; margin: 0 -3px; scrollbar-width: thin; }
+.map-picks > button { flex: 0 0 116px; display: flex; flex-direction: column; gap: 4px; align-items: stretch; padding: 8px; text-align: left; font-size: 12px; }
+.map-picks > button.on { border-color: var(--ink); box-shadow: 0 0 0 1px var(--ink); }
+.map-picks svg { display: block; width: 100%; height: auto; }
+.map-pick-name { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; line-height: 1.25; }
+.map-pick-share { margin-top: auto; font-weight: 700; font-variant-numeric: tabular-nums; }
+.map-more { margin: 0 0 12px; padding: 6px 12px; font-size: 12px; }
+.map-modes { align-items: center; margin-top: 6px; }
+.map-reason { color: var(--muted); font-size: 13px; }
+.map-text { margin: 10px 0 14px; font-size: 14px; max-width: 880px; }
+.map-grid { display: grid; gap: 16px 24px; }
+.map-grid > * { min-width: 0; }
+.map-drawing { display: block; width: 100%; max-width: 720px; height: auto; }
+.election-map path { stroke: var(--muted); stroke-width: .7; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.map-picks path { stroke-width: .3; }
+.map-drawing > path { cursor: pointer; }
+.map-drawing > path:hover { stroke: var(--ink); stroke-width: 1.6; }
+.map-drawing > .map-chosen { fill: none; stroke: var(--ink); stroke-width: 2.6; pointer-events: none; }
+.map-drawing pattern rect { fill: var(--panel); }
+.map-drawing pattern line { stroke: var(--muted); stroke-width: 5; }
+.election-map .r0 { fill: var(--map-r0); }
+.election-map .r1 { fill: var(--map-r1); }
+.election-map .r2 { fill: var(--map-r2); }
+.election-map .r3 { fill: var(--map-r3); }
+.election-map .r4 { fill: var(--map-r4); }
+.election-map .r5 { fill: var(--map-r5); }
+.election-map .g1 { fill: var(--map-g1); }
+.election-map .g2 { fill: var(--map-g2); }
+.election-map .g3 { fill: var(--map-g3); }
+.election-map .l1 { fill: var(--map-l1); }
+.election-map .l2 { fill: var(--map-l2); }
+.election-map .l3 { fill: var(--map-l3); }
+.election-map .same { fill: var(--shade); }
+.election-map .none { fill: url(#mapHatch); }
+.map-legend rect { stroke: var(--muted); stroke-width: 2; }
+.map-line { min-height: 2.6em; margin: 8px 0; font-size: 14px; font-variant-numeric: tabular-nums; }
+.map-legend { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 0 0 12px; color: var(--muted); font-size: 12px; }
+.map-legend svg { vertical-align: -2px; margin-right: 5px; }
+.map-panel { margin-top: 14px; }
+.map-panel h3 { margin: 0 0 4px; font-size: 15px; }
+.map-municipality select { width: auto; max-width: 100%; }
+table:is(.map-panel-table, .map-table) td { position: relative; min-width: 0; font-variant-numeric: tabular-nums; }
+table.map-panel-table :is(th, td) { padding: 7px 9px; }
+table.map-panel-table th:first-child { min-width: 0; overflow-wrap: anywhere; }
+.map-panel-table .current > * { box-shadow: inset 0 2px var(--ink), inset 0 -2px var(--ink); }
+.map-panel-table small { color: var(--muted); }
+@container (min-width: 640px) {
+  .map-grid.with-panel { grid-template-columns: minmax(0, 1fr) minmax(290px, 44%); }
+}
 .ecard .list-places { margin: 10px 0 0; font-size: 14px; }
 .ecard .body { padding: 8px 20px 20px; border-top: var(--border); }
 .ecard .origin { margin: 8px 0 0; font-size: 13px; }

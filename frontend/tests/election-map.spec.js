@@ -1,0 +1,192 @@
+import { test, expect } from '@playwright/test';
+import { installFixtures, routeIndex, index } from './fixtures.js';
+
+// The election map (issue #234), over the files the page ships. What a list
+// is compared with is held by tests/test_election_map.py, and the words by
+// tests/test_election_map_page.py; this is what a reader does with them.
+const election = (id, kind, date, shortName) => ({ id, kind, date, name: `${shortName} rinkimai`, shortName });
+const COUNCILS = '2023-kovo-5-savivaldybiu-tarybu-ir-meru';
+const elections = [
+  election('2012-seimo', 'seimo', '2012-10-14', '2012 Seimas'),
+  election('2016-seimo', 'seimo', '2016-10-09', '2016 Seimas'),
+  election(COUNCILS, 'savivaldybiu', '2023-03-05', '2023 Savivaldybės'),
+  election('2024-prezidento', 'prezidento', '2024-05-12', '2024 Prezidentas'),
+  election('2024-seimo', 'seimo', '2024-10-13', '2024 Seimas'),
+];
+const parties = { lsdp: { n: 'LSDP' }, 'ts-lkd': { n: 'TS-LKD' }, 'nemuno-ausra': { n: 'NA' } };
+const person = (key, name, places) => ({
+  pid: `test-${key}`, n: name, b: '1970-01-01', k: `${name.toUpperCase()}|1970-01-01`,
+  e: places.map(([id, extra]) => ({ id, c: `test-${key}`, w: true, m: [null, null, null, null], ...extra })),
+});
+const people = [
+  person('a', 'Vardenė PAVARDENĖ', elections.filter(e => e.kind !== 'prezidento').map(e => [e.id, { p: 'lsdp' }])),
+  person('b', 'Narys KAUNIETIS', [[COUNCILS, { p: 'lsdp', sv: 0, lp: 1, pp: 1, ls: 1 }]]),
+  person('c', 'Narys VILNIETIS', [[COUNCILS, { p: 'lsdp', sv: 1, lp: 1, pp: 1, ls: 1 }]]),
+  // VRK's file has the name in capitals.
+  person('d', 'Gitanas NAUSĖDA', [['2024-prezidento', {}]]),
+];
+const WHOLE = { ...index, elections, parties, people, municipalities: ['Kauno miesto savivaldybė', 'Vilniaus miesto savivaldybė'] };
+
+test.beforeEach(async ({ page }) => {
+  await installFixtures(page);
+  await routeIndex(page, WHOLE);
+});
+
+const map = page => page.locator('#electionMap');
+const text = page => map(page).locator('.map-text');
+const municipality = page => map(page).getByRole('combobox', { name: 'Savivaldybė' });
+const mode = (page, name) => map(page).getByRole('button', { name, exact: true });
+const noOverflow = async page => expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(1);
+
+test('an election before 2016 has no map', async ({ page }) => {
+  await page.goto('/suvestine?rinkimai=2012-seimo');
+  await expect(page.locator('#aggElection')).toHaveValue('2012-seimo');
+  await expect(map(page)).toBeHidden();
+  await expect(page.locator('#person')).toContainText('Šių rinkimų balsų skaičių duomenyse nėra.');
+});
+
+test('the picker, the switch, the panel and the table agree', async ({ page }) => {
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  await page.goto('/suvestine?rinkimai=2024-seimo');
+  await expect(text(page)).toContainText('LSDP: 19,7 % balsų. Pirmoji vieta – 37 iš 60 savivaldybių.');
+  const picks = map(page).locator('.map-picks > button');
+  await expect(picks.filter({ visible: true })).toHaveCount(8);
+  await expect(picks.first()).toHaveAttribute('aria-pressed', 'true');
+  await expect(picks.first()).toContainText('19,7 %');
+  await expect(map(page).locator('.map-drawing > path[data-at]')).toHaveCount(60);
+  await expect(map(page).locator('.map-abroad')).toHaveText(/^Užsienyje: 7,9 % \(2\s545 balsai\)\.$/);
+
+  await mode(page, 'Pokytis').click();
+  await expect(page).toHaveURL(/rinkimai=2024-seimo&rodyti=pokytis$/);
+  await expect(mode(page, 'Pokytis')).toBeFocused();
+  await expect(text(page)).toContainText('dalis padidėjo 59 iš 60 savivaldybių');
+
+  await municipality(page).selectOption({ label: 'Pakruojo rajono savivaldybė' });
+  await expect(page).toHaveURL(/savivaldybe=pakruojo-rajono-savivaldybe$/);
+  const row = map(page).locator('.map-panel tr.current');
+  await expect(row.locator('th')).toHaveText('LSDP');
+  await expect(row.locator('td')).toHaveText(['43,1 %', '19,7 %', /^\+24,1 proc\.\sp\.\+[\d\s]+ bals/]);
+  await expect(map(page).locator('.map-panel')).toContainText(/Aktyvumas: \d+,\d % \(balsavo/);
+  await expect(map(page).locator('.map-line')).toHaveText(/^Pakruojo rajono savivaldybė: \+24,1 proc\.\sp\. \(2020 m\. 19,0 %, 2024 m\. 43,1 %\)$/);
+
+  await map(page).locator('details summary').click();
+  const rows = map(page).locator('.map-table tbody tr');
+  await expect(rows).toHaveCount(60);
+  await expect(rows.first().locator('th')).toHaveText('Pakruojo rajono savivaldybė');
+  await expect(rows.first().locator('td')).toHaveText(['+24,1', '19,0 %', '43,1 %']);
+  await expect(rows.last().locator('th')).toHaveText('Neringos savivaldybė');
+  await noOverflow(page);
+  expect(errors).toEqual([]);
+});
+
+test('a new list says why it has no change', async ({ page }) => {
+  await page.goto('/suvestine?rinkimai=2024-seimo&zemelapis=nemuno-ausra&rodyti=pokytis');
+  await expect(text(page)).toContainText('NA: 15,3 % balsų');
+  await expect(mode(page, 'Pokytis')).toBeDisabled();
+  await expect(map(page).locator('.map-reason')).toHaveText('Naujas sąrašas, palyginti nėra su kuo.');
+  // Nothing before 2016 to compare with, and no switch.
+  await page.goto('/suvestine?rinkimai=2016-seimo');
+  await expect(text(page)).toContainText('balsų.');
+  await expect(mode(page, 'Pokytis')).toBeHidden();
+});
+
+test('the municipality works by keyboard and by the map', async ({ page }) => {
+  await page.goto('/suvestine?rinkimai=2024-seimo');
+  await municipality(page).focus();
+  await page.keyboard.type('Alytaus m');
+  await expect(map(page).locator('.map-panel h3')).toHaveText('Alytaus miesto savivaldybė');
+  await map(page).locator('.map-drawing > path[data-at="0"]').click();
+  await expect(map(page).locator('.map-panel h3')).toHaveText('Akmenės rajono savivaldybė');
+  await expect(municipality(page)).toHaveValue('akmenes-rajono-savivaldybe');
+  await municipality(page).selectOption('');
+  await expect(map(page).locator('.map-panel')).toBeHidden();
+  await expect(page).toHaveURL(/rinkimai=2024-seimo$/);
+});
+
+test('the panel stands beside the map where the section is wide enough', async ({ page }) => {
+  await page.goto('/suvestine?rinkimai=2024-seimo&savivaldybe=vilniaus-miesto-savivaldybe');
+  await expect(map(page).locator('.map-panel')).toBeVisible();
+  const { width, beside } = await map(page).evaluate(el => ({
+    width: el.clientWidth,
+    beside: el.querySelector('.map-side').getBoundingClientRect().left >= el.querySelector('.map-figure').getBoundingClientRect().right,
+  }));
+  expect(beside).toBe(width >= 640);
+  await noOverflow(page);
+});
+
+test('a president has rounds, and a candidate a link', async ({ page }) => {
+  await page.goto('/suvestine?rinkimai=2024-prezidento');
+  await expect(text(page)).toContainText('Gitanas NAUSĖDA: 44,3 % balsų.');
+  await expect(text(page).locator('a')).toHaveAttribute('href', '/asmuo/gitanas-nauseda-test-d');
+  await map(page).locator('.map-picks > button').nth(2).click();
+  await expect(page).toHaveURL(/zemelapis=ignas-vegele$/);
+  await mode(page, 'II turas').click();
+  // He was not in it, so the winner is shown.
+  await expect(text(page)).toContainText('Gitanas NAUSĖDA: 75,3 % balsų.');
+  await expect(mode(page, 'II turas')).toBeFocused();
+  await expect(map(page).locator('.map-legend')).toContainText('nuo 80 %');
+  await expect(page).toHaveURL(/turas=2$/);
+  // The map says all there is; the text about preference votes would not fit.
+  await expect(page.getByRole('heading', { name: 'Balsai', exact: true })).toHaveCount(0);
+});
+
+test('a council page has one municipality', async ({ page }) => {
+  await page.goto(`/suvestine?rinkimai=${COUNCILS}`);
+  await expect(map(page).locator('.map-legend')).toBeVisible();
+  await expect(mode(page, 'Pokytis')).toBeHidden();
+  await expect(map(page).locator('.map-panel')).toBeHidden();
+  const lists = page.locator('#listOrder').getByRole('combobox', { name: 'Savivaldybė' });
+  await expect(lists).toHaveValue('vilniaus-miesto-savivaldybe');
+  await municipality(page).selectOption('kauno-miesto-savivaldybe');
+  await expect(lists).toHaveValue('kauno-miesto-savivaldybe');
+  await expect(map(page).locator('.map-panel thead th')).toHaveText(['Sąrašas', 'Čia']);
+  await lists.selectOption('vilniaus-miesto-savivaldybe');
+  await expect(map(page).locator('.map-panel h3')).toHaveText('Vilniaus miesto savivaldybė');
+  // A link to a list of #231 does not open the panel.
+  await page.goto(`/suvestine?rinkimai=${COUNCILS}&savivaldybe=kauno-miesto-savivaldybe&sarasas=lsdp`);
+  await expect(text(page)).toBeVisible();
+  await expect(map(page).locator('.map-panel')).toBeHidden();
+  await expect(page.locator('#listOrder')).toBeInViewport();
+});
+
+test('a list that did not stand somewhere is hatched and named so', async ({ page }) => {
+  await page.goto(`/suvestine?rinkimai=${COUNCILS}&zemelapis=llra-kss&savivaldybe=kauno-miesto-savivaldybe`);
+  await expect(map(page).locator('.map-legend')).toContainText('sąrašo nebuvo');
+  await expect(map(page).locator('.map-line')).toHaveText('Kauno miesto savivaldybė: sąrašo nebuvo');
+  await expect(text(page)).toContainText('2 iš 11 savivaldybių');
+  await expect(map(page).locator('.map-drawing > path.none')).toHaveCount(49);
+});
+
+test('a link and a reload open the same map; another election keeps the list', async ({ page }) => {
+  await page.goto('/suvestine?rinkimai=2024-seimo&zemelapis=ts-lkd&rodyti=pokytis');
+  await expect(text(page)).toContainText('TS-LKD: dalis sumažėjo');
+  await page.reload();
+  await expect(text(page)).toContainText('TS-LKD: dalis sumažėjo');
+  await page.locator('#aggElection').selectOption('2016-seimo');
+  await expect(page).toHaveURL(/rinkimai=2016-seimo&zemelapis=ts-lkd$/);
+  await expect(text(page)).toContainText('TS-LKD: 22,6 % balsų.');
+  await page.locator('#aggElection').selectOption('2024-prezidento');
+  await expect(page).toHaveURL(/rinkimai=2024-prezidento$/);
+});
+
+test('a failed load offers another try and leaves the page', async ({ page }) => {
+  await page.route('**/_astro/municipality-votes*', route => route.abort());
+  await page.goto('/suvestine?rinkimai=2024-seimo');
+  await expect(map(page).locator('.error-state')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Iškėlusios partijos ir komitetai' })).toBeVisible();
+  await page.unroute('**/_astro/municipality-votes*');
+  await map(page).getByRole('button', { name: 'Įkelti dar kartą' }).click();
+  await expect(text(page)).toContainText('LSDP: 19,7 % balsų.');
+});
+
+for (const colorScheme of ['light', 'dark']) {
+  test(`the steps are told apart in the ${colorScheme} theme`, async ({ page }) => {
+    await page.emulateMedia({ colorScheme });
+    await page.goto('/suvestine?rinkimai=2024-seimo&rodyti=pokytis');
+    await expect(map(page).locator('.map-legend rect')).toHaveCount(7);
+    const fills = await map(page).locator('.map-legend rect').evaluateAll(all => all.map(el => getComputedStyle(el).fill));
+    expect(new Set(fills).size).toBe(7);
+    await noOverflow(page);
+  });
+}
