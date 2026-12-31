@@ -1161,7 +1161,8 @@ test('without votes the statistics say why, in a visitor\'s words', async ({ pag
   await routeIndex(page, { ...index, people: without2024 });
   await ready(page, '/suvestine');
   const votes = page.locator('#person .sec').filter({ has: page.getByRole('heading', { name: 'Balsai' }) });
-  await expect(votes).toContainText('Šių rinkimų balsų skaičių duomenyse nėra.');
+  // The map above it has the votes of the lists.
+  await expect(votes).toContainText('Kandidatų pirmumo balsų čia dar nėra.');
   // 2020 has them, only not for the one candidate the filter leaves.
   await page.locator('#aggElection').selectOption('2020-seimo');
   await expect(votes).toContainText('Pirmumo balsai žinomi 1 iš 2');
@@ -1228,7 +1229,7 @@ test('every summary view remains usable', async ({ page }) => {
     await selectView(page, button);
     await expect(page.locator('#person h1')).toHaveText(heading);
     await expect(page.locator('#topstats')).toHaveCount(0);
-    await expect(page.locator('#person table').first()).toBeVisible();
+    await expect(page.locator('#person table:visible').first()).toBeVisible();
     if (button === 'aggBtn') {
       await expect(page.locator('#aggElection option')).toHaveText(['2024 Seimas', '2020 Seimas']);
     } else if (button === 'nominatorBtn') {
@@ -1239,7 +1240,7 @@ test('every summary view remains usable', async ({ page }) => {
     } else if (button === 'moversBtn') {
       await expect(page.locator('table.ranking tbody tr').first().locator('td').last()).toHaveText(/\+10\s000\s€/);
     }
-    for (const select of await page.locator('#person select').all()) {
+    for (const select of await page.locator('#person select:visible').all()) {
       await expect(select).toHaveAccessibleName(/\S/);
     }
     await noPageOverflow(page);

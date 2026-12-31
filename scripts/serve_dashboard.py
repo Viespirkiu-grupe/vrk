@@ -2,7 +2,7 @@
 
 Build first with `cd frontend && npm ci && npm run build`, then run this script
 from any directory. The site root `/` is frontend/dist (issue #184); the index
-(`/people-version.json`, the four files it names and `/people/<xx>.json`) and
+(`/people-version.json`, the five files it names and `/people/<xx>.json`) and
 `/field-labels.json` are served beside the page from where the builders write
 them, `dashboard/`. Besides those, only data/, portraits/ and docs/concept-map.json are reachable. The
 page's own routes (`/asmuo/<pid>`, `/suvestine`, …; see `ROUTE_PATHS`) answer
@@ -92,6 +92,7 @@ VERSIONED_FILES = {
     "list": "people-list.json",
     "workplaces": "people-workplaces.json",
     "figures": "people-figures.json",
+    "order": "people-list-order.json",
 }
 INDEX_FILES = (VERSION_FILE, *VERSIONED_FILES.values(), "field-labels.json")
 

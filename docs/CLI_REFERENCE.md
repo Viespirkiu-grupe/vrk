@@ -364,7 +364,8 @@ output is the same with any number.
 
 **Per-election steps**, run for a new election: `backfill_url_portraits.py`,
 `refetch_campaign_subtabs.py` (campaign sub-tabs an interrupted scrape left
-behind).
+behind), `build_election_map.py` (the next general election's municipality map;
+see [ADDING_AN_ELECTION.md](ADDING_AN_ELECTION.md#7-the-result-map)).
 
 **Reports**: `constituency_report.py`, `build_place_vocabulary.py`,
 `find_identity_merge_candidates.py`.

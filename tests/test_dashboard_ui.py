@@ -371,7 +371,7 @@ class DeepLinkTests(unittest.TestCase):
         # does not re-enter the router.
         self.assertIn("main.href = personPath(p);", SOURCE)
         self.assertIn('return `${PERSON_PREFIX}${slug ? `${slug}-` : ""}${encodeURIComponent(p.pid)}`;', SOURCE)
-        self.assertIn('if (location.pathname + location.hash !== path) history.replaceState(null, "", path);', SOURCE)
+        self.assertIn('if (location.pathname + location.hash !== path) history.replaceState(null, "", path + query);', SOURCE)
         self.assertNotIn("location.hash = p.pid;", SOURCE)
         self.assertNotIn("location.hash = encodeURIComponent(p.k)", SOURCE)
         self.assertNotIn('"#" + p.pid', SOURCE)

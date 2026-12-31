@@ -75,6 +75,7 @@ def hand_made() -> dict:
                         "id": "2016-seimo", "c": "jonas-1", "w": True, "m": [1000, None, 25000.5, 1000],
                         "lt": True, "ds": True, "me": [2], "vg": True, "p": "ts-lkd", "sv": 0, "r": "tm", "wt": True, "wm": False,
                         "wp": "Vilniaus universitetas", "ed": 9, "v": 1234, "cv": 4321, "ap": 0, "ck": 0, "tb": 0,
+                        "lp": 9, "pp": 2, "lk": "lsdp", "ls": 2,
                     },
                     {"id": "2019-prezidento", "c": "jonas-2", "w": False},
                 ],
@@ -123,6 +124,10 @@ class SplitTests(unittest.TestCase):
         self.assertEqual(figures["ck"], [[0], [0]])
         self.assertEqual(figures["me"], [[0], [[2]]])
         self.assertEqual(figures["vg"], [[0], [1]])
+        self.assertEqual(
+            {name: column for name, column in documents["order"].items() if name != "build"},
+            {"lp": [9, None, None, None], "pp": [2, None, None, None], "lk": [[0], ["lsdp"]], "ls": [2, None, None, None]},
+        )
         # The record's file name is in the people files alone.
         self.assertNotIn("jonas-1", json.dumps(documents))
 
@@ -365,12 +370,13 @@ class WriteTests(unittest.TestCase):
 DECODE = """
 import fs from "node:fs";
 const [lib, dir] = process.argv.slice(2);
-const { decodeList, decodeFirst, addWorkplaces, addFigures } = await import(`file://${lib}/people.js`);
+const { decodeList, decodeFirst, addWorkplaces, addFigures, addListOrder } = await import(`file://${lib}/people.js`);
 const read = (name) => JSON.parse(fs.readFileSync(`${dir}/${name}`, "utf8"));
 const tables = read("people-tables.json");
 const { people, candidacies } = decodeList(read("people-list.json"), tables);
 addWorkplaces(candidacies, read("people-workplaces.json"));
 addFigures(candidacies, read("people-figures.json"));
+addListOrder(candidacies, read("people-list-order.json"));
 const plain = (p) => ({ k: p.k, pid: p.pid, ak: p.ak, n: p.n, b: p.b, ph: p.ph, e: p.e });
 const first = decodeFirst(tables.first, tables);
 process.stdout.write(JSON.stringify({

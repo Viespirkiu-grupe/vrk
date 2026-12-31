@@ -18,6 +18,8 @@ before it could show a single name, then a list and a details file, 1.30 and
 - `people-workplaces.json` and `people-figures.json`: the other candidacy
   fields, aligned with the list -- workplaces for the search box, and declared
   money, votes, education and `campaigns` for the statistics views and the CSV.
+- `people-list-order.json`: the places on the parties' lists, for the part of
+  the election summary that shows how voters changed them (issue #231).
 - `people/<xx>.json`: every person whole, in 256 shards by the first two hex
   digits of the pid, each with the `campaigns` rows its people point at. A
   person page and a comparison load only these, so a shared link does not wait
@@ -67,6 +69,7 @@ PARTS = {
     "list": LIST_NAME,
     "workplaces": "people-workplaces.json",
     "figures": "people-figures.json",
+    "order": "people-list-order.json",
 }
 SHARD_DIR = "people"
 SHARD_NAME = re.compile(r"[0-9a-f]{2}\.json")
@@ -77,13 +80,15 @@ SHARD_NAME = re.compile(r"[0-9a-f]{2}\.json")
 #: only, because only a person page and a comparison open records.
 CANDIDACY_KEYS = (
     "id", "c", "w", "m", "lt", "ds", "me", "vg", "p", "sv", "r", "wt", "wm", "wp", "ed", "v", "cv", "ap", "ck", "tb",
+    "lp", "pp", "lk", "ls",
 )
 LIST_COLUMNS = ("w", "sv", "r", "wt", "wm", "ap", "tb")
 WORKPLACE_COLUMNS = ("wp",)
 FIGURE_COLUMNS = ("m", "lt", "ds", "me", "vg", "ed", "v", "cv", "ck")
+ORDER_COLUMNS = ("lp", "pp", "lk", "ls")
 #: Columns few candidacies fill, written as `[gaps, values]`: how far each
 #: filled candidacy is from the one before it, and its value.
-SPARSE_COLUMNS = frozenset({"r", "wt", "wm", "ap", "lt", "ds", "me", "vg", "v", "cv", "ck"})
+SPARSE_COLUMNS = frozenset({"r", "wt", "wm", "ap", "lt", "ds", "me", "vg", "v", "cv", "ck", "lk"})
 #: The person keys in build order; `ph` is appended by the portrait pass.
 PERSON_KEYS = ("k", "pid", "ak", "n", "b", "e", "ph")
 #: A candidacy's declared amounts, `m`: always this many.
@@ -98,8 +103,8 @@ FIRST_ROWS = 300
 #: its build id leaves the commit out, and `load_index` checks that id.
 VOLATILE_STATS = ("generatedAt", "parserCommit")
 
-assert {"id", "c", "p", *LIST_COLUMNS, *WORKPLACE_COLUMNS, *FIGURE_COLUMNS} == set(CANDIDACY_KEYS)
-assert len(LIST_COLUMNS + WORKPLACE_COLUMNS + FIGURE_COLUMNS) + 3 == len(CANDIDACY_KEYS)
+assert {"id", "c", "p", *LIST_COLUMNS, *WORKPLACE_COLUMNS, *FIGURE_COLUMNS, *ORDER_COLUMNS} == set(CANDIDACY_KEYS)
+assert len(LIST_COLUMNS + WORKPLACE_COLUMNS + FIGURE_COLUMNS + ORDER_COLUMNS) + 3 == len(CANDIDACY_KEYS)
 
 
 def compact(value: Any) -> bytes:
@@ -233,6 +238,8 @@ def split_index(index: dict) -> tuple[dict[str, dict], dict[str, dict]]:
         **{name: _column(name, candidacies) for name in FIGURE_COLUMNS if name != "m"},
     }
 
+    order = {"build": build, **{name: _column(name, candidacies) for name in ORDER_COLUMNS}}
+
     by_shard: dict[str, list[dict]] = defaultdict(list)
     for person in people:
         by_shard[shard_of(person["pid"])].append(person)
@@ -243,7 +250,7 @@ def split_index(index: dict) -> tuple[dict[str, dict], dict[str, dict]]:
             "campaigns": {str(ck): index["campaigns"][ck] for ck in used},
             "people": {person["pid"]: person for person in members},
         }
-    return {"tables": tables, "list": listing, "workplaces": workplaces, "figures": figures}, shards
+    return {"tables": tables, "list": listing, "workplaces": workplaces, "figures": figures, "order": order}, shards
 
 
 def join_index(tables: dict, campaigns: list[dict], shards: dict[str, dict]) -> dict:

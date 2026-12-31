@@ -263,7 +263,47 @@ candidate did not win.
    rewrites `photos/`. `build_distribution.py` refuses to run without a
    matching `portraits/`.
 
-## 7. Before you open the PR
+## 7. The result map
+
+General elections from 2016 on have a map of votes per municipality in
+`/suvestine` (issue #234). By-elections and mayoral votes have none. The page
+reads two checked-in files, `frontend/src/data/municipality-map.json` and
+`frontend/src/data/municipality-votes.json`, which do not come from the corpus:
+`scripts/build_election_map.py` sums VRK's polling-station files. Every `m` in
+the votes file follows the order of `municipalities` in the map file. That is
+code-point order, with Š after Z, so whatever lists the names sorts them for
+display and keeps each one's index. To add the next election:
+
+1. Find the file, one row per station and list:
+   `https://www.vrk.lt/statiniai/puslapiai/rinkimai/<a>/<b>/<c>/rezultatai/<DG|VN>_<a>_<b>_<c>.csv`,
+   `DG` for lists and `VN` for a president's round, with the numbers from the
+   results pages' own addresses. Compare its length with `Content-Length`: VRK
+   can answer 200 with half a file.
+2. Add it to `SOURCES`: address, SHA-256, and the valid votes and turnout read
+   from VRK's results page, not from the file. The script writes nothing until
+   the file comes to them.
+3. Add the election to `ELECTIONS`: `kind`, `rounds`, and `previous`, the last
+   general election of the same kind. Councils keep `None`. `comparable` is how
+   many lists have something to subtract from. Count them by hand from the
+   rules in the script's docstring.
+4. If the build stops at a list name, add the form to `scraper/parties.json` as
+   an alias, or to `LIST_FORMS` when it is VRK's typo. A list that continues
+   another needs `predecessors`, a coalition needs `nariai`: the change map
+   follows both.
+5. Look at the marked rows (`PAPILDOMO_PROTOKOLO_POZYMIS`). Which of them count
+   has differed by year and kind, and the totals show it.
+6. Run it, read the diff, and update the counts in `tests/test_election_map.py`:
+
+   ```bash
+   python scripts/build_election_map.py --source DIR --update
+   ```
+
+`DIR` needs every file in `SOURCES` and `BORDERS`, and the Python needs
+`shapely` and `pyshp`, which are not in `requirements.txt`: use a separate
+environment. The borders are the 2023 ones for every year. Replace them only if
+the municipalities themselves change, and then for all elections at once.
+
+## 8. Before you open the PR
 
 ```bash
 python scripts/field_coverage.py                     # the gate, before the baseline moves
@@ -296,7 +336,7 @@ python scripts/field_coverage.py                     # last: no findings
    expected. See [ANOMALY_DETECTION.md](ANOMALY_DETECTION.md).
 5. **Leave the corpus equal to the parsers:** `reparse_diff.py` exits 0.
 
-## 8. Changing a parser that already has a corpus
+## 9. Changing a parser that already has a corpus
 
 A parser fix does not reach `data/` by itself. **A parser change is not done
 until the gate is green, or the elections it touches are regenerated.**

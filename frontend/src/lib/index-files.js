@@ -10,6 +10,7 @@ const PART_FILES = {
   list: "people-list.json",
   workplaces: "people-workplaces.json",
   figures: "people-figures.json",
+  order: "people-list-order.json",
 };
 
 //: Something loaded at most once, on first use. A failure is not kept, so

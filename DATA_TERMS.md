@@ -23,6 +23,24 @@ selection and arrangement, the normalized layer, the cross-election
 identity, the derived tables, the documentation — is what the licence below
 covers.
 
+### Results per municipality and their map
+
+The election summary's maps use two more VRK publications, which are not part
+of the corpus or its releases:
+
+- **Results files**: votes, electors and turnout per polling station for the
+  general elections since 2016, eleven files on <https://www.vrk.lt>.
+- **Borders**: the municipal layer of the 2023 council and mayoral elections,
+  from VRK's page of [GIS data on election
+  territories](https://www.vrk.lt/lt/rinkimu-teritoriju-gis-duomenys).
+
+VRK allows both to be reused if it is named as the source and the data is not
+misrepresented. The site ships them changed: the votes summed by municipality,
+the borders simplified and used for every year. Anyone who reuses
+`frontend/src/data/municipality-votes.json` or `municipality-map.json` names
+VRK as the source and says as much. `scripts/build_election_map.py` lists the
+address and checksum of every file.
+
 ## Licence of the compilation
 
 The corpus — every release asset (`candidacies.csv.gz`, `campaigns.csv.gz`,

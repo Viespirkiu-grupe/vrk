@@ -37,6 +37,12 @@
   --series-3: #00b894;
   --danger: #a03325;
   --error-bg: #fdf0ee;
+  /* The election map: a share in six steps of blue, and a loss (orange) and a
+     gain (blue) in three each around a grey. Each theme has its own steps: the
+     dark accent is too pale to mix them from. Neighbouring steps, and a small
+     loss beside a small gain, are apart for colour-blind readers too. */
+  --map-r0: #d3e6f2; --map-r1: #a6d2ee; --map-r2: #78bae3; --map-r3: #4196cc; --map-r4: #1a6fa5; --map-r5: #0c466f;
+  --map-l3: #983803; --map-l2: #da7134; --map-l1: #f3c39d; --map-same: #e4e2e0; --map-g1: #a5d5f3; --map-g2: #4398ce; --map-g3: #005486;
   --brand-filter: none;
   --shade: #f5f5f4;
   --radius-sm: 3px;
@@ -68,6 +74,8 @@
   --danger: #fca5a5;
   --error-bg: #3b2020;
   --shade: #292524;
+  --map-r0: #23323f; --map-r1: #2a4e6b; --map-r2: #316e9b; --map-r3: #3e93c9; --map-r4: #62bbeb; --map-r5: #a1e3fd;
+  --map-l3: #fda856; --map-l2: #ca662b; --map-l1: #794229; --map-same: #373533; --map-g1: #28577c; --map-g2: #378ec8; --map-g3: #7dd0fa;
   --brand-filter: invert(1);
 }
 @media (prefers-color-scheme: dark) {
@@ -88,6 +96,8 @@
   --danger: #fca5a5;
   --error-bg: #3b2020;
   --shade: #292524;
+  --map-r0: #23323f; --map-r1: #2a4e6b; --map-r2: #316e9b; --map-r3: #3e93c9; --map-r4: #62bbeb; --map-r5: #a1e3fd;
+  --map-l3: #fda856; --map-l2: #ca662b; --map-l1: #794229; --map-same: #373533; --map-g1: #28577c; --map-g2: #378ec8; --map-g3: #7dd0fa;
   --brand-filter: invert(1);
   }
 }

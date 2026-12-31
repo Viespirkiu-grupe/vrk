@@ -179,6 +179,144 @@ html.nav-open { overflow: hidden; }
 .votes-legend { display: flex; flex-wrap: wrap; gap: 4px 18px; margin-top: 8px; font-size: 13px; color: var(--muted); }
 .votes-legend svg { vertical-align: -1px; margin-right: 6px; }
 .votes-table td { font-variant-numeric: tabular-nums; }
+/* How voters changed a party's list (issue #231). */
+.list-order:focus { outline: none; }
+.list-order > .aggnote { margin: 0 0 10px; }
+.list-order-picks { display: flex; flex-wrap: wrap; gap: 10px 16px; margin: 0 0 14px; }
+.list-order-picks[hidden], .list-order-pick[hidden] { display: none; }
+.list-order-pick { flex: 0 1 auto; min-width: 0; max-width: 100%; }
+.list-order-pick > span { display: block; margin-bottom: 4px; color: var(--muted); font-size: 13px; }
+.list-order-pick select { font-size: 13px; }
+.list-order-text { margin: 0 0 16px; font-size: 14px; }
+.slope { max-width: 720px; padding: 14px 16px; border: var(--border); border-radius: var(--radius-lg); background: var(--panel); }
+.slope-heads { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 8px; color: var(--muted); font-size: 12px; }
+.slope-heads > :last-child { width: 58%; padding-left: 12px; }
+.slope-body { display: grid; grid-template-columns: 30px minmax(0, 1fr) 58%; }
+.slope-left, .slope-names { position: relative; margin: 0; padding: 0; list-style: none; font-size: 13px; font-variant-numeric: tabular-nums; }
+.slope :is(.slope-left > span, .slope-names > li) { position: absolute; left: 0; right: 0; display: flex; align-items: center; height: 30px; line-height: 1.1; }
+.slope-left > span { justify-content: flex-end; padding-right: 2px; }
+.slope .unused { color: var(--muted); opacity: .7; }
+.slope-names > li { gap: 8px; padding-left: 4px; }
+.slope-place { flex: 0 0 24px; text-align: right; }
+/* Two lines at most, so that a row keeps its height on a phone. */
+.slope-names a { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; padding-bottom: 2px; color: var(--ink); text-decoration-color: var(--line); }
+.slope-names a:hover { text-decoration-color: currentColor; }
+/* The election map's colours: gained and lost. */
+.slope-names .gained a { color: var(--map-g3); font-weight: 700; }
+.slope-names .missed a { color: var(--map-l3); font-weight: 700; }
+.slope-lines { padding: 0 9px; }
+.slope-lines svg { display: block; overflow: visible; }
+.slope line { stroke: var(--muted); stroke-width: 1; opacity: .55; }
+.slope circle { fill: var(--muted); }
+.slope .gained line { stroke: var(--map-g3); stroke-width: 3; opacity: 1; }
+.slope .gained circle { fill: var(--map-g3); }
+.slope .missed line { stroke: var(--map-l3); stroke-width: 2; stroke-dasharray: 6 4; opacity: 1; }
+.slope .missed circle { fill: var(--map-l3); }
+.slope .elsewhere circle { fill: var(--panel); stroke: var(--muted); stroke-width: 1.5; }
+.list-order > .aggnote { max-width: 880px; }
+table.cmp.list-order-table :is(th, td) { min-width: 0; padding: 7px 9px; font-variant-numeric: tabular-nums; }
+table.cmp.list-order-table .gained td:last-child { color: var(--map-g3); font-weight: 700; }
+table.cmp.list-order-table .missed td:last-child { color: var(--map-l3); font-weight: 700; }
+table.cmp.list-order-table .not-seated td:last-child { color: var(--muted); }
+@media (min-width: 900px) {
+  table.cmp.list-order-table :is(th, td):nth-child(2) { width: 320px; }
+  table.cmp.list-order-table :is(th, td):nth-child(3) { width: 150px; }
+}
+@media (max-width: 899px) {
+  table.cmp.list-order-table :is(th, td) { padding: 7px 6px; }
+  table.cmp.list-order-table :is(th, td):first-child { min-width: 0; white-space: normal; }
+}
+.slope + .whole-table { margin-top: 14px; }
+/* The election map (issue #234). Its layout follows the section's own width,
+   which the sidebar changes as much as the window does. */
+.election-map { container-type: inline-size; }
+.election-map > .aggnote, .election-map .aggnote { margin: 0 0 10px; }
+/* About what the map and its texts take, so that the page below stays put. */
+.map-content.waiting { min-height: calc(620px + .763 * min(100cqi, 720px)); }
+.map-rounds[hidden], .map-modes[hidden], .map-picks > [hidden] { display: none; }
+.map-picks { display: flex; gap: 8px; overflow-x: auto; padding: 3px 3px 10px; margin: 0 -3px; scrollbar-width: thin; }
+.map-picks > button { flex: 0 1 116px; min-width: 108px; display: flex; flex-direction: column; gap: 4px; align-items: stretch; padding: 8px; text-align: left; font-size: 12px; }
+.map-picks > button.on { border-color: var(--ink); box-shadow: 0 0 0 1px var(--ink); }
+.map-picks svg { display: block; width: 100%; height: auto; }
+.map-pick-name { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; line-height: 1.25; }
+.map-pick-share { margin-top: auto; font-weight: 700; font-variant-numeric: tabular-nums; }
+.map-picks > .map-more { align-items: center; justify-content: center; text-align: center; color: var(--muted); }
+.map-more strong { color: var(--ink); font-size: 20px; }
+.map-modes { align-items: center; margin-top: 6px; }
+.map-reason { color: var(--muted); font-size: 13px; }
+.map-text { margin: 10px 0 14px; font-size: 14px; max-width: 880px; }
+.map-grid { display: grid; gap: 16px 24px; }
+.map-grid > * { min-width: 0; }
+.map-stage { position: relative; max-width: 720px; }
+.map-drawing { display: block; width: 100%; height: auto; }
+/* Beside the globe: HTML, so that it stays readable where the map is small. */
+.map-caption { position: absolute; left: 8.4%; top: 92.4%; transform: translateY(-50%); padding: 5px 0; color: var(--muted); font-size: 12px; cursor: pointer; }
+/* The globe: land in the result's colour, the sea in a paler one. */
+.map-drawing > .map-sea { fill: color-mix(in oklab, var(--map-fill) 35%, var(--bg)); stroke: none; }
+.map-drawing > .map-land { stroke: none; pointer-events: none; }
+/* Borders in the colour behind the map: gaps, not lines. In the map's own
+   units, so they thin with it: 2px where it is widest. */
+.election-map path { fill: var(--map-fill); stroke: var(--bg); stroke-width: 2.8; stroke-linejoin: round; }
+.map-picks path { stroke: var(--panel); stroke-width: 6; }
+/* Neringa is so thin that a gap around it would leave nothing of it. */
+.election-map .map-alone { stroke: var(--map-fill); }
+.map-drawing > path { cursor: pointer; }
+/* Pointing and choosing only recolour the gap: .4 more than its 2.8, not seen
+   as wider, or its soft edge shows beside the line as a torn one. */
+.map-drawing > :is(.map-pointed, .map-chosen) { fill: none; stroke: var(--ink); stroke-width: 3.2; pointer-events: none; }
+.map-drawing pattern rect { fill: color-mix(in oklab, var(--muted) 14%, var(--panel)); }
+.map-drawing pattern line { stroke: color-mix(in oklab, var(--muted) 50%, var(--panel)); stroke-width: 3; }
+.election-map .r0 { --map-fill: var(--map-r0); }
+.election-map .r1 { --map-fill: var(--map-r1); }
+.election-map .r2 { --map-fill: var(--map-r2); }
+.election-map .r3 { --map-fill: var(--map-r3); }
+.election-map .r4 { --map-fill: var(--map-r4); }
+.election-map .r5 { --map-fill: var(--map-r5); }
+.election-map .g1 { --map-fill: var(--map-g1); }
+.election-map .g2 { --map-fill: var(--map-g2); }
+.election-map .g3 { --map-fill: var(--map-g3); }
+.election-map .l1 { --map-fill: var(--map-l1); }
+.election-map .l2 { --map-fill: var(--map-l2); }
+.election-map .l3 { --map-fill: var(--map-l3); }
+.election-map .same { --map-fill: var(--map-same); }
+.election-map .none { --map-fill: url(#mapHatch); }
+.map-legend rect { fill: var(--map-fill); }
+.map-line { min-height: 2.6em; margin: 8px 0; font-size: 14px; font-variant-numeric: tabular-nums; }
+.map-legend { max-width: 460px; margin: 0 0 14px; color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+.map-legend svg { display: block; }
+.map-legend rect { stroke: var(--muted); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.map-scale { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; }
+.map-scale rect { stroke: var(--bg); }
+.map-limits { position: relative; height: 18px; margin-top: 3px; }
+.map-limits > span { position: absolute; transform: translateX(-50%); white-space: nowrap; }
+.map-ends { display: flex; justify-content: space-between; }
+.map-absent { display: flex; align-items: center; gap: 6px; margin-top: 6px; }
+.map-panel { margin-top: 12px; }
+/* Under the map it would only keep the reader from what follows. */
+.map-country { display: none; }
+.map-municipality select { width: auto; max-width: 100%; }
+table.cmp:is(.map-panel-table, .map-table) td { position: relative; min-width: 0; font-variant-numeric: tabular-nums; }
+/* The only thing in its box, so it fills it: the box is the table's border. */
+.campaign-list.whole-table > :not(summary) { margin: 0; }
+.whole-table table.cmp tr > :first-child { border-left: 0; }
+.whole-table table.cmp tr > :last-child { border-right: 0; }
+.whole-table table.cmp tbody tr:last-child > * { border-bottom: 0; }
+table.cmp.map-panel-table :is(th, td) { padding: 7px 6px; }
+table.cmp.map-panel-table td { white-space: nowrap; }
+table.cmp.map-panel-table th:first-child { min-width: 0; overflow-wrap: anywhere; }
+table.cmp.map-panel-table .current > * { box-shadow: inset 0 2px var(--ink), inset 0 -2px var(--ink); }
+.map-panel-table small { color: var(--muted); }
+@container (min-width: 640px) {
+  /* In sight also where the row is longer than the section. */
+  .map-picks > .map-more { position: sticky; right: 3px; z-index: 1; box-shadow: -5px 0 var(--bg), 6px 0 var(--bg); }
+  .map-grid { grid-template-columns: minmax(0, 1fr) minmax(290px, 42%); }
+  .map-country { display: block; }
+  table.cmp.map-panel-table :is(th, td) { padding: 7px 9px; }
+  /* The figures stand by the names, however wide the page. */
+  .map-table tr > :first-child { width: 280px; }
+  .map-table tr > :not(:first-child, :last-child) { width: 150px; }
+}
+.ecard .list-places { margin: 10px 0 0; font-size: 14px; }
 .ecard .body { padding: 8px 20px 20px; border-top: var(--border); }
 .ecard .origin { margin: 8px 0 0; font-size: 13px; }
 .ecard .origin a { color: var(--muted); }
@@ -204,6 +342,7 @@ dd a { font-size: 12px; }
 }
 .tablewrap[data-more-left] { --l: var(--fade); }
 .tablewrap[data-more-right] { --r: var(--fade); }
+.whole-table .tablewrap { border-radius: 0 0 var(--radius-md) var(--radius-md); }
 .chart { width: max-content; }
 .chart > svg { display: block; max-width: none; font-family: var(--font-sans); }
 /* Laid over the chart's own left margin, whose columns pass under it. */

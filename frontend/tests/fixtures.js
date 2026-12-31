@@ -134,7 +134,9 @@ Object.assign(records['/data/2024-seimo/test-jonas-2024-seimo.json'].normalized.
 // Tests write one whole index and `routeIndex` serves it. Every id here is
 // readable, so none is its key's hash and all of them travel in `pid`.
 const FLAGS = new Set(['w', 'wt', 'wm', 'lt', 'ds', 'vg']);
-const SPARSE = new Set(['r', 'wt', 'wm', 'ap', 'lt', 'ds', 'me', 'vg', 'v', 'cv', 'ck']);
+const SPARSE = new Set(['r', 'wt', 'wm', 'ap', 'lt', 'ds', 'me', 'vg', 'v', 'cv', 'ck', 'lk']);
+// Every other file is named people-<part>.json.
+const PART_NAMES = { 'list-order': 'order' };
 
 export function splitIndex(whole) {
   const build = 'b' + JSON.stringify(whole).length;
@@ -159,7 +161,7 @@ export function splitIndex(whole) {
   }
   return {
     version: {
-      build, tables: `${build}t`, list: `${build}l`, workplaces: `${build}w`, figures: `${build}f`,
+      build, tables: `${build}t`, list: `${build}l`, workplaces: `${build}w`, figures: `${build}f`, order: `${build}o`,
       people: Object.fromEntries(Object.keys(shards).map(name => [name, `${build}${name}`])),
     },
     tables: {
@@ -185,6 +187,7 @@ export function splitIndex(whole) {
       m: [0, 1, 2, 3].map(i => candidacies.map(e => (e.m ? e.m[i] : null))),
       ...columns(['lt', 'ds', 'me', 'vg', 'ed', 'v', 'cv', 'ck']),
     },
+    order: { build, ...columns(['lp', 'pp', 'lk', 'ls']) },
     shards,
   };
 }
@@ -198,8 +201,9 @@ export async function routeIndex(page, whole, { status = 200, delays = {}, faile
     const code = failed.includes(part) ? 503 : status;
     return route.fulfill({ status: doc ? code : 404, contentType: 'application/json', body: JSON.stringify(doc && code === 200 ? doc : { error: 'fixture unavailable' }) });
   };
-  await page.route(url => /^\/people-\w+\.json$/.test(url.pathname), route => {
-    const part = new URL(route.request().url()).pathname.slice('/people-'.length, -'.json'.length);
+  await page.route(url => /^\/people-[\w-]+\.json$/.test(url.pathname), route => {
+    const name = new URL(route.request().url()).pathname.slice('/people-'.length, -'.json'.length);
+    const part = PART_NAMES[name] || name;
     return serve(route, part, files[part]);
   });
   await page.route(url => /^\/people\/[^/]+\.json$/.test(url.pathname), route => {

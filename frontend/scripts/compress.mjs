@@ -11,7 +11,7 @@ import { extname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { brotliCompressSync, constants } from 'node:zlib';
 
-const TYPES = new Set(['.html', '.js', '.css', '.svg']);
+const TYPES = new Set(['.html', '.js', '.css', '.svg', '.json']);
 const dist = process.argv[2] || fileURLToPath(new URL('../dist', import.meta.url));
 
 let before = 0;
