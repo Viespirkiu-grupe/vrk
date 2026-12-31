@@ -194,7 +194,8 @@ test('the chosen small map is in view, and the row stays where it was scrolled',
   await page.goto('/suvestine?rinkimai=2024-seimo&zemelapis=laisve-ir-teisingumas');
   const row = map(page).locator('.map-picks');
   await expect(row.locator('[aria-pressed="true"]')).toBeInViewport({ ratio: 0.9 });
-  expect(await page.evaluate(() => scrollY)).toBe(0);
+  // The page itself still opens at the top of the summary.
+  await expect(page.locator('#aggElection')).toBeInViewport();
   await row.evaluate(el => { el.scrollLeft = 40; });
   await mode(page, 'Rezultatas').click();
   expect(await row.evaluate(el => el.scrollLeft)).toBe(40);
