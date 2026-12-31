@@ -46,27 +46,28 @@ const noOverflow = async page => expect(await page.evaluate(() => document.docum
 
 test('the sentence, the chart and the table say the same', async ({ page }) => {
   await page.goto(`/suvestine?rinkimai=${SEIMAS}`);
-  await expect(section(page).locator('.aggnote').first()).toHaveText('Rinkėjai pakeitė 1 iš 7 sąrašų mandatų.');
-  // The most changed list opens, though the other has more seats.
+  // The largest list opens.
+  await expect(selects(page)).toHaveValue('antra');
+  await selects(page).selectOption('pirma');
   await expect(selects(page)).toHaveCount(1);
-  await expect(selects(page).locator('option')).toHaveText(['Antroji partija (0 iš 4)', 'Pirmoji partija (1 iš 3)']);
+  await expect(selects(page).locator('option')).toHaveText(['Antroji partija', 'Pirmoji partija']);
   await expect(selects(page)).toHaveValue('pirma');
   await expect(section(page).locator('.list-order-text')).toHaveText(
-    'Pirmoji partija: rinkėjai pakeitė 1 iš 3 sąrašo mandatų. Didžiausias šuolis į Seimą: Pirmininkas 30, iš 30 vietos į 1.');
+    'Pirmoji partija: dėl pirmumo balsų pateko 1 iš 3 išrinktųjų. Didžiausias šuolis: Pirmininkas 30, iš 30 vietos į 1.');
 
   await expect(section(page).locator('.slope .gained line')).toHaveCount(2); // the line and its legend
   await expect(section(page).locator('.slope .missed line')).toHaveCount(2);
   await expect(section(page).locator('.slope-names .gained a')).toHaveText('Pirmininkas 30');
   await expect(section(page).locator('.slope-names .missed a')).toHaveText('Pirmininkas 4');
-  await expect(section(page).locator('.slope-legend')).toContainText('Išrinktas (-a) vienmandatėje apygardoje');
+  await expect(section(page).locator('.slope-legend')).toContainText('Išrinkti vienmandatėje apygardoje');
 
   await expect(section(page).locator('details')).not.toHaveAttribute('open');
   await section(page).locator('details summary').click();
   const rows = section(page).locator('table tbody tr');
   await expect(rows).toHaveCount(20);
-  await expect(rows.nth(0).locator('td')).toHaveText(['1', 'Pirmininkas 30', '30', 'taip, dėl rinkėjų']);
-  await expect(rows.nth(1).locator('td').last()).toHaveText('išrinktas (-a) vienmandatėje apygardoje');
-  await expect(rows.nth(19).locator('td').last()).toHaveText('ne, bet pagal partijos eilę būtų gavęs (-usi)');
+  await expect(rows.nth(0).locator('td')).toHaveText(['1', 'Pirmininkas 30', '30', 'taip, dėl pirmumo balsų']);
+  await expect(rows.nth(1).locator('td').last()).toHaveText('taip, vienmandatėje apygardoje');
+  await expect(rows.nth(19).locator('td').last()).toHaveText('ne, nors pagal partijos eilę būtų');
   await noOverflow(page);
 });
 
@@ -83,9 +84,11 @@ test('every line ends at its person', async ({ page }) => {
 
 test('a choice is in the address, and a reload keeps it', async ({ page }) => {
   await page.goto(`/suvestine?rinkimai=${SEIMAS}`);
+  await expect(selects(page)).toHaveValue('antra');
+  await selects(page).selectOption('pirma');
   await selects(page).selectOption('antra');
   await expect(page).toHaveURL(new RegExp(`rinkimai=${SEIMAS}&sarasas=antra$`));
-  await expect(section(page).locator('.list-order-text')).toHaveText('Antroji partija: rinkėjai sąrašo mandatų nepakeitė.');
+  await expect(section(page).locator('.list-order-text')).toHaveText('Antroji partija: pirmumo balsai išrinktųjų nepakeitė.');
   await page.reload();
   await expect(selects(page)).toHaveValue('antra');
   await expect(section(page)).toBeInViewport();
@@ -95,9 +98,9 @@ test('councils have a municipality to choose', async ({ page }) => {
   await page.goto(`/suvestine?rinkimai=${COUNCILS}`);
   await expect(selects(page)).toHaveCount(2);
   await expect(selects(page).first()).toHaveValue('vilniaus-miesto-savivaldybe');
-  await expect(section(page).locator('.list-order-text')).toContainText('Didžiausias šuolis į tarybą: Vietinis 3, iš 3 vietos į 1.');
+  await expect(section(page).locator('.list-order-text')).toContainText('Didžiausias šuolis: Vietinis 3, iš 3 vietos į 1.');
   await selects(page).first().selectOption('akmenes-rajono-savivaldybe');
-  await expect(selects(page).last().locator('option')).toHaveText(['Pirmoji partija (1 iš 1)']);
+  await expect(selects(page).last().locator('option')).toHaveText(['Pirmoji partija']);
   await expect(page).toHaveURL(/savivaldybe=akmenes-rajono-savivaldybe/);
   await noOverflow(page);
 });
@@ -152,7 +155,7 @@ test('a card says both places and opens the list, and Back returns', async ({ pa
   await page.goto(`/asmuo/${LIFTED}`);
   const card = page.locator('#person details.ecard').first();
   if (await card.getAttribute('open') === null) await card.locator('summary').first().click();
-  await expect(card.locator('.list-places')).toHaveText('Sąraše: partijos skirta vieta 30, galutinė 1. Mandatas dėl rinkėjų. Visas sąrašas');
+  await expect(card.locator('.list-places')).toHaveText('Sąraše: partijos skirta vieta 30, galutinė 1. Išrinktas (-a) dėl pirmumo balsų. Visas sąrašas');
   // Said once: the raw rows of the same places are gone.
   await expect(card).not.toContainText('Numeris sąraše');
   await card.locator('.list-places a').click();

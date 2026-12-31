@@ -167,6 +167,27 @@ test('a list picked below the map leaves its municipality, also after a reload',
   await expect(municipality(page)).toHaveValue('uzsienyje');
 });
 
+test('the map and the lists show the same party, whichever is asked', async ({ page }) => {
+  const order = page.locator('#listOrder');
+  const lists = order.getByRole('combobox', { name: 'Sąrašas' });
+  const pressed = map(page).locator('.map-picks > [aria-pressed="true"]');
+  await page.goto('/suvestine?rinkimai=2024-seimo');
+  await expect(lists).toHaveValue('lsdp');
+  await lists.selectOption('ts-lkd');
+  await expect(pressed).toContainText('TS-LKD');
+  await expect(text(page)).toContainText('TS-LKD: 18,4 % balsų.');
+  await map(page).locator('.map-picks > button').first().click();
+  await expect(lists).toHaveValue('lsdp');
+  await expect(page).toHaveURL(/rinkimai=2024-seimo&zemelapis=lsdp$/);
+  // A list with a map and no seat says so, and the others stay on offer.
+  await map(page).locator('.map-picks > button', { hasText: 'NA' }).first().click();
+  await expect(lists).toHaveValue('nemuno-ausra');
+  await expect(order).toContainText('NA: pagal šį sąrašą niekas neišrinktas.');
+  await lists.selectOption('lsdp');
+  await expect(order.locator('.slope')).toBeVisible();
+  await expect(pressed).toContainText('LSDP');
+});
+
 test('borders are gaps, and the pointed municipality is outlined whole', async ({ page }) => {
   await page.goto('/suvestine?rinkimai=2024-seimo');
   const shapes = map(page).locator('.map-drawing > path[data-at]');

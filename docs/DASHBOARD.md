@@ -455,8 +455,8 @@ and the change since the last election of the same kind.
 
 A party hands its list in in one order, preference votes put it into another,
 and the list's seats follow that one. The election summary shows both (issue
-#231): how many seats of all lists went to other people than the party's order
-would have given them to, then one list at a time, as a chart and a table.
+#231): one list at a time, as a chart and a table in the election map's
+colours, with how many of its people were elected because of the voters.
 
 - **The rule** is in `scraper/shared/saraso_vietos.py`. As many seats as the
   list won are given out again by the party's order. Whoever won a
@@ -476,6 +476,11 @@ would have given them to, then one list at a time, as a chart and a table.
 - **Elections:** the general ones with lists, from 2000; not before, when
   there was no such order, and not by-elections. Five councils of 2000 have no
   results at VRK and are not offered. The June 2015 repeats have their own.
+- **One list with the map:** a list picked in either part shows in both. The
+  address has `zemelapis` when it was picked on the map and `sarasas` when it was
+  picked here, and then opens at this part. Unasked, both show the map's default,
+  or this part the largest list where that one won nothing. A picked list without
+  a seat says so; a council's local list has no map, and the map stays.
 - `frontend/src/lib/list-order.js` draws the section, and the line with both
   places on an election card, which links to the list. The sidebar's filters
   do not narrow the section, except that its municipality picks the council;

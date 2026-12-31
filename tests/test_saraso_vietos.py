@@ -226,23 +226,17 @@ class PageTests(unittest.TestCase):
             {"lp": 1, "pp": 3, "ls": 3}, {"lp": 2, "pp": 4, "ls": 3},
         )
         lists = "order.electionLists(people, () => true)"
-        self.assertEqual(run(f"order.totalText({lists})", people=people), "Rinkėjai pakeitė 2 iš 2 sąrašų mandatų.")
         self.assertEqual(
-            run(f"order.listText({lists}[0], 'A', 'seimo')", people=people),
-            "A: rinkėjai pakeitė 2 iš 2 sąrašo mandatų. Didžiausias šuolis į Seimą: Narys 1, iš 14 vietos į 1.",
+            run(f"order.listText({lists}[0], 'A')", people=people),
+            "A: dėl pirmumo balsų pateko 2 iš 2 išrinktųjų. Didžiausias šuolis: Narys 1, iš 14 vietos į 1.",
         )
         same = on_page({"lp": 1, "pp": 1, "ls": 1, "w": True}, {"lp": 2, "pp": 2, "ls": 0})
-        self.assertEqual(run(f"order.totalText({lists})", people=same), "Rinkėjai nepakeitė nė vieno iš 1 sąrašų mandato.")
-        self.assertEqual(run(f"order.listText({lists}[0], 'A', 'ep')", people=same), "A: rinkėjai sąrašo mandatų nepakeitė.")
+        self.assertEqual(run(f"order.listText({lists}[0], 'A')", people=same), "A: pirmumo balsai išrinktųjų nepakeitė.")
 
     def test_a_coalition_is_one_list_and_a_list_without_seats_is_none(self):
         people = on_page({"lp": 1, "pp": 1, "ls": 1, "lk": "ab"}, {"lp": 2, "pp": 2, "ls": 0, "p": "b", "lk": "ab"}, {"lp": 1, "pp": 1})
         lists = run("order.electionLists(people, () => true)", people=people)
         self.assertEqual([(one["party"], one["seats"], len(one["members"])) for one in lists], [("ab", 1, 2)])
-
-    def test_the_most_changed_list_opens_and_then_the_biggest(self):
-        lists = [{"n": i, "changed": c, "seats": s} for i, (c, s) in enumerate([(1, 9), (3, 5), (3, 8), (0, 20)])]
-        self.assertEqual(run("order.mostChanged(lists).n", lists=lists), 2)
 
     def test_the_rows_of_the_chart(self):
         # Two seats and 40 names: twelve places, and under the gap the

@@ -201,18 +201,32 @@ html.nav-open { overflow: hidden; }
 /* Two lines at most, so that a row keeps its height on a phone. */
 .slope-names a { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; padding-bottom: 2px; color: var(--ink); text-decoration-color: var(--line); }
 .slope-names a:hover { text-decoration-color: currentColor; }
-.slope-names .gained a { color: var(--win); font-weight: 700; }
-.slope-names .missed a { color: var(--danger); font-weight: 700; }
+/* The election map's colours: gained and lost. */
+.slope-names .gained a { color: var(--map-g3); font-weight: 700; }
+.slope-names .missed a { color: var(--map-l3); font-weight: 700; }
 .slope-lines { padding: 0 9px; }
 .slope-lines svg { display: block; overflow: visible; }
 .slope line { stroke: var(--muted); stroke-width: 1; opacity: .55; }
 .slope circle { fill: var(--muted); }
-.slope .gained line { stroke: var(--win); stroke-width: 3; opacity: 1; }
-.slope .gained circle { fill: var(--win); }
-.slope .missed line { stroke: var(--danger); stroke-width: 2; stroke-dasharray: 6 4; opacity: 1; }
-.slope .missed circle { fill: var(--danger); }
+.slope .gained line { stroke: var(--map-g3); stroke-width: 3; opacity: 1; }
+.slope .gained circle { fill: var(--map-g3); }
+.slope .missed line { stroke: var(--map-l3); stroke-width: 2; stroke-dasharray: 6 4; opacity: 1; }
+.slope .missed circle { fill: var(--map-l3); }
 .slope .elsewhere circle { fill: var(--panel); stroke: var(--muted); stroke-width: 1.5; }
-.slope + .aggnote { margin: 10px 0 12px; }
+.list-order > .aggnote { max-width: 880px; }
+table.cmp.list-order-table :is(th, td) { min-width: 0; padding: 7px 9px; font-variant-numeric: tabular-nums; }
+table.cmp.list-order-table .gained td:last-child { color: var(--map-g3); font-weight: 700; }
+table.cmp.list-order-table .missed td:last-child { color: var(--map-l3); font-weight: 700; }
+table.cmp.list-order-table .not-seated td:last-child { color: var(--muted); }
+@media (min-width: 900px) {
+  table.cmp.list-order-table :is(th, td):nth-child(2) { width: 320px; }
+  table.cmp.list-order-table :is(th, td):nth-child(3) { width: 150px; }
+}
+@media (max-width: 899px) {
+  table.cmp.list-order-table :is(th, td) { padding: 7px 6px; }
+  table.cmp.list-order-table :is(th, td):first-child { min-width: 0; white-space: normal; }
+}
+.slope + .whole-table { margin-top: 14px; }
 /* The election map (issue #234). Its layout follows the section's own width,
    which the sidebar changes as much as the window does. */
 .election-map { container-type: inline-size; }
@@ -283,10 +297,10 @@ html.nav-open { overflow: hidden; }
 .map-municipality select { width: auto; max-width: 100%; }
 table.cmp:is(.map-panel-table, .map-table) td { position: relative; min-width: 0; font-variant-numeric: tabular-nums; }
 /* The only thing in its box, so it fills it: the box is the table's border. */
-.campaign-list.map-whole > :not(summary) { margin: 0; }
-.map-whole table.cmp tr > :first-child { border-left: 0; }
-.map-whole table.cmp tr > :last-child { border-right: 0; }
-.map-whole table.cmp tbody tr:last-child > * { border-bottom: 0; }
+.campaign-list.whole-table > :not(summary) { margin: 0; }
+.whole-table table.cmp tr > :first-child { border-left: 0; }
+.whole-table table.cmp tr > :last-child { border-right: 0; }
+.whole-table table.cmp tbody tr:last-child > * { border-bottom: 0; }
 table.cmp.map-panel-table :is(th, td) { padding: 7px 6px; }
 table.cmp.map-panel-table td { white-space: nowrap; }
 table.cmp.map-panel-table th:first-child { min-width: 0; overflow-wrap: anywhere; }
@@ -328,7 +342,7 @@ dd a { font-size: 12px; }
 }
 .tablewrap[data-more-left] { --l: var(--fade); }
 .tablewrap[data-more-right] { --r: var(--fade); }
-.map-whole .tablewrap { border-radius: 0 0 var(--radius-md) var(--radius-md); }
+.whole-table .tablewrap { border-radius: 0 0 var(--radius-md) var(--radius-md); }
 .chart { width: max-content; }
 .chart > svg { display: block; max-width: none; font-family: var(--font-sans); }
 /* Laid over the chart's own left margin, whose columns pass under it. */

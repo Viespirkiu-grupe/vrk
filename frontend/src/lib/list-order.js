@@ -11,14 +11,14 @@ import { summaryPath } from "./summary-address.js";
 //: A candidacy's `ls`; saraso_vietos.py says what each means.
 const SEAT_EITHER_WAY = 1, SEAT_BY_VOTERS = 2, SEAT_LOST_BY_VOTERS = 3, LEFT_OUT = 4;
 
-const ELECTED_TO = { seimo: "į Seimą", ep: "į Europos Parlamentą", savivaldybiu: "į tarybą" };
+const KINDS = new Set(["seimo", "ep", "savivaldybiu"]);
 const DEFAULT_MUNICIPALITY = "vilniaus-miesto-savivaldybe";
 
 const listParty = (e) => e.lk || e.p;
 
 //: May this election have such lists? By-elections to the Seimas have none.
 function hasLists({ kind, date, parent } = {}) {
-  return date >= "2000" && kind in ELECTED_TO && !(kind === "seimo" && parent);
+  return date >= "2000" && KINDS.has(kind) && !(kind === "seimo" && parent);
 }
 
 //: The lists that won a seat: { party, sv, seats, changed, members }, the
@@ -42,25 +42,13 @@ function electionLists(people, inTerm) {
   return won;
 }
 
-const mostChanged = (lists) => lists.reduce((best, list) =>
-  (list.changed - best.changed || list.seats - best.seats) > 0 ? list : best);
-
-const seatsOf = (list) => `${fmtInt(list.changed)} iš ${fmtInt(list.seats)}`;
-
-function totalText(lists) {
-  const changed = lists.reduce((n, list) => n + list.changed, 0);
-  const seats = lists.reduce((n, list) => n + list.seats, 0);
-  const of = `${fmtInt(seats)} sąrašų ${plural(seats, "mandato", "mandatų", "mandatų")}`;
-  return changed ? `Rinkėjai pakeitė ${fmtInt(changed)} iš ${of}.` : `Rinkėjai nepakeitė nė vieno iš ${of}.`;
-}
-
-function listText(list, name, kind) {
-  if (!list.changed) return `${name}: rinkėjai sąrašo mandatų nepakeitė.`;
-  const first = `${name}: rinkėjai pakeitė ${seatsOf(list)} sąrašo ${plural(list.seats, "mandato", "mandatų", "mandatų")}.`;
+function listText(list, name) {
+  if (!list.changed) return `${name}: pirmumo balsai išrinktųjų nepakeitė.`;
+  const first = `${name}: dėl pirmumo balsų pateko ${fmtInt(list.changed)} iš ${fmtInt(list.seats)} ${plural(list.seats, "išrinktojo", "išrinktųjų", "išrinktųjų")}.`;
   const jump = ({ e }) => e.lp - e.pp;
   const best = list.members.filter(({ e }) => e.ls === SEAT_BY_VOTERS).reduce((a, b) => (jump(b) > jump(a) ? b : a));
   return jump(best) > 0
-    ? `${first} Didžiausias šuolis ${ELECTED_TO[kind]}: ${best.p.n}, iš ${best.e.lp} vietos į ${best.e.pp}.`
+    ? `${first} Didžiausias šuolis: ${best.p.n}, iš ${best.e.lp} vietos į ${best.e.pp}.`
     : first;
 }
 
@@ -92,19 +80,21 @@ function chartRows({ members }) {
 
 //: Won in a constituency or as mayor, so needed no seat of the list.
 const wonElsewhere = (e) => e.w === true && !(e.ls >= SEAT_EITHER_WAY);
-const elsewhereText = (kind) => (kind === "seimo" ? "išrinktas (-a) vienmandatėje apygardoje" : "išrinktas (-a) meru (-e)");
+const elsewhere = (kind) => (kind === "seimo"
+  ? { one: "išrinktas (-a) vienmandatėje apygardoje", all: "išrinkti vienmandatėje apygardoje", cell: "taip, vienmandatėje apygardoje" }
+  : { one: "išrinktas (-a) meru (-e)", all: "išrinkti merais", cell: "taip, meru (-e)" });
 
 const LINES = {
-  [SEAT_BY_VOTERS]: { class: "gained", text: "mandatas dėl rinkėjų" },
-  [SEAT_LOST_BY_VOTERS]: { class: "missed", text: "pagal partijos eilę būtų gavęs (-usi) mandatą" },
+  [SEAT_BY_VOTERS]: { class: "gained", one: "išrinktas (-a) dėl pirmumo balsų", all: "išrinkti dėl pirmumo balsų" },
+  [SEAT_LOST_BY_VOTERS]: { class: "missed", one: "pagal partijos eilę būtų išrinktas (-a)", all: "būtų išrinkti pagal partijos eilę" },
 };
 
 function seatText(e, kind) {
   if (e.ls === SEAT_EITHER_WAY) return "taip";
-  if (e.ls === SEAT_BY_VOTERS) return "taip, dėl rinkėjų";
-  if (e.ls === SEAT_LOST_BY_VOTERS) return "ne, bet pagal partijos eilę būtų gavęs (-usi)";
-  if (e.ls === LEFT_OUT && e.w === true) return "vėliau, kito nario vietoje";
-  return wonElsewhere(e) ? elsewhereText(kind) : "ne";
+  if (e.ls === SEAT_BY_VOTERS) return "taip, dėl pirmumo balsų";
+  if (e.ls === SEAT_LOST_BY_VOTERS) return "ne, nors pagal partijos eilę būtų";
+  if (e.ls === LEFT_OUT && e.w === true) return "taip, vėliau, kito nario vietoje";
+  return wonElsewhere(e) ? elsewhere(kind).cell : "ne";
 }
 
 const ROW = 30;
@@ -160,7 +150,7 @@ function slopeChart(list, kind) {
     const link = personLink(p);
     link.title = p.n;
     row.append(element("span", "slope-place", String(e.pp)), link);
-    row.append(element("span", "sr", `, partijos eilėje ${e.lp}${line ? `, ${line.text}` : wonElsewhere(e) ? `, ${elsewhereText(kind)}` : ""}`));
+    row.append(element("span", "sr", `, partijos eilėje ${e.lp}${line ? `, ${line.one}` : wonElsewhere(e) ? `, ${elsewhere(kind).one}` : ""}`));
     names.append(row);
   }
   if (total > rows) {
@@ -180,9 +170,9 @@ function slopeChart(list, kind) {
     legend.append(item);
   };
   for (const [ls, line] of Object.entries(LINES)) {
-    if (lines.some(({ e }) => e.ls === Number(ls))) explain(legendMark(line.class), line.text);
+    if (lines.some(({ e }) => e.ls === Number(ls))) explain(legendMark(line.class), line.all);
   }
-  if (lines.some(({ e }) => wonElsewhere(e))) explain(legendMark("other elsewhere", true), elsewhereText(kind));
+  if (lines.some(({ e }) => wonElsewhere(e))) explain(legendMark("other elsewhere", true), elsewhere(kind).all);
   if (legend.childElementCount) chart.append(legend);
   return chart;
 }
@@ -190,24 +180,24 @@ function slopeChart(list, kind) {
 function listTable({ members }, kind) {
   const table = element("table", "cmp ranking list-order-table");
   const heads = table.createTHead().insertRow(), body = table.createTBody();
-  for (const text of ["Galutinė vieta", "Asmuo", "Partijos skirta vieta", "Mandatas"]) heads.append(element("th", "", text));
+  for (const text of ["Galutinė vieta", "Asmuo", "Vieta partijos eilėje", "Ar išrinktas (-a)"]) heads.append(element("th", "", text));
   for (const { p, e } of members) {
-    const row = body.insertRow();
+    const row = body.insertRow(), seat = seatText(e, kind);
+    row.className = (LINES[e.ls] || {}).class || (seat === "ne" ? "not-seated" : "");
     row.insertCell().textContent = e.pp ?? "—";
     row.insertCell().append(personLink(p));
     row.insertCell().textContent = e.lp;
-    row.insertCell().textContent = seatText(e, kind);
+    row.insertCell().textContent = seat;
   }
   return table;
 }
 
 function drawList(list, name, kind, makeScrollWrap) {
-  const whole = element("details", "campaign-list");
+  const whole = element("details", "campaign-list whole-table");
   whole.append(element("summary", "", "Visas sąrašas lentelėje"), makeScrollWrap(listTable(list, kind)));
   return [
-    element("p", "list-order-text", listText(list, name, kind)),
+    element("p", "list-order-text", listText(list, name)),
     slopeChart(list, kind),
-    element("p", "aggnote", "Palyginta su tuo, kas mandatus būtų gavęs pagal partijos eilę."),
     whole,
   ];
 }
@@ -229,31 +219,32 @@ function offer(select, options, chosen) {
 //:
 //: `page` is what the caller has: `order` (the index file, `ready` and
 //: `get()`), `people()`, `election(id)`, `inElection`, `partyLabel`,
-//: `municipalities`, `sidebarMunicipality()`, `pick(choices)`, which writes the
+//: `municipalities`, `sidebarMunicipality()`, `mapList(id, choices)`, the list
+//: the election map shows, or null, `onMap(id, party)`, `pick(choices)`, which writes the
 //: address and shows the view again, `makeScrollWrap`, `failed(err, again)`,
 //: which makes the message of a failed load, and `drawn()`, called once.
 function listOrderSection(page) {
   const node = element("section", "sec list-order");
   node.id = "listOrder";
   node.tabIndex = -1;
-  const total = element("p", "aggnote");
   const ignored = element("p", "aggnote");
   const picks = element("div", "list-order-picks");
   const municipality = picker("Savivaldybė", value => page.pick({ savivaldybe: value }));
   // With the municipality on screen, which may be the sidebar's: a link to a
   // council's list has to name the council. Elsewhere it is the map's choice.
   const party = picker("Sąrašas", value => page.pick({
-    sarasas: value, ...(municipality.wrap.hidden ? {} : { savivaldybe: municipality.select.value }),
+    // The map shows it too, or stays as it is if it has none of this list.
+    sarasas: value, ...(page.onMap(asked.id, value) ? { zemelapis: undefined } : {}), ...(municipality.wrap.hidden ? {} : { savivaldybe: municipality.select.value }),
   }));
   picks.append(municipality.wrap, party.wrap);
   const content = element("div");
-  node.append(element("h2", "", "Kaip rinkėjai pakeitė sąrašus"), total, ignored, picks, content);
+  node.append(element("h2", "", "Kaip rinkėjai pakeitė sąrašus"), ignored, picks, content);
 
   let asked = null, known = null, lists = [], onScreen = null, told = false;
 
   const wait = (parts) => {
     onScreen = null;
-    for (const part of [total, picks]) part.hidden = true;
+    picks.hidden = true;
     content.replaceChildren(...parts);
   };
 
@@ -277,8 +268,7 @@ function listOrderSection(page) {
     }
     node.hidden = !lists.length;
     if (!lists.length) return;
-    for (const part of [total, picks]) part.hidden = false;
-    total.textContent = totalText(lists);
+    picks.hidden = false;
 
     let here = lists;
     municipality.wrap.hidden = election.kind !== "savivaldybiu";
@@ -290,10 +280,20 @@ function listOrderSection(page) {
       offer(municipality.select, options, chosen);
       here = lists.filter(list => list.sv === names.get(chosen));
     }
-    const list = here.find(({ party: id }) => id === choices.sarasas) || mostChanged(here);
-    const bySeats = [...here].sort((a, b) => b.seats - a.seats || b.changed - a.changed || a.party.localeCompare(b.party));
-    offer(party.select, bySeats.map(option => [option.party, `${page.partyLabel(option.party)} (${seatsOf(option)})`]), list.party);
-    if (list !== onScreen) content.replaceChildren(...drawList(list, page.partyLabel(list.party), election.kind, page.makeScrollWrap));
+    // One choice with the map. A list picked there that won no seat here is
+    // said to have won none; one nobody picked gives way to the largest.
+    const bySeats = [...here].sort((a, b) => b.seats - a.seats || a.party.localeCompare(b.party));
+    const onMap = page.mapList(id, choices);
+    const find = (key) => here.find(({ party }) => party === key);
+    const picked = onMap && (choices.sarasas || choices.zemelapis) === onMap;
+    const list = find(choices.sarasas) || find(onMap) || (picked ? null : bySeats[0]);
+    const shown = list ? list.party : onMap;
+    offer(party.select, [...bySeats.map(option => option.party), ...(list ? [] : [onMap])].map(key => [key, page.partyLabel(key)]), shown);
+    if (list) {
+      if (list !== onScreen) content.replaceChildren(...drawList(list, page.partyLabel(shown), election.kind, page.makeScrollWrap));
+    } else {
+      content.replaceChildren(element("p", "list-order-text", `${page.partyLabel(shown)}: ${municipality.wrap.hidden ? "" : "šioje savivaldybėje "}pagal šį sąrašą niekas neišrinktas.`));
+    }
     onScreen = list;
     if (!told) { told = true; page.drawn(); }
   }
@@ -341,8 +341,8 @@ function withoutPlaces(value, key) {
 //: name of the council's.
 function placesLine(e, municipality) {
   const line = element("p", "list-places", `Sąraše: partijos skirta vieta ${e.lp}, galutinė ${e.pp}.`);
-  if (e.ls === SEAT_BY_VOTERS) line.append(" Mandatas dėl rinkėjų.");
-  if (e.ls === SEAT_LOST_BY_VOTERS) line.append(" Pagal partijos eilę būtų gavęs (-usi) mandatą.");
+  if (e.ls === SEAT_BY_VOTERS) line.append(" Išrinktas (-a) dėl pirmumo balsų.");
+  if (e.ls === SEAT_LOST_BY_VOTERS) line.append(" Pagal partijos eilę būtų išrinktas (-a).");
   if (e.ls != null) {
     const link = element("a", "", "Visas sąrašas");
     link.href = summaryPath({ rinkimai: e.id, sarasas: listParty(e), savivaldybe: municipality && nameSlug(municipality) });
@@ -351,4 +351,4 @@ function placesLine(e, municipality) {
   return line;
 }
 
-export { hasLists, electionLists, mostChanged, totalText, listText, chartRows, seatText, listOrderSection, hasPlaces, withoutPlaces, placesLine };
+export { hasLists, electionLists, listText, chartRows, seatText, listOrderSection, hasPlaces, withoutPlaces, placesLine };

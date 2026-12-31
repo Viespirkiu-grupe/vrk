@@ -13,7 +13,7 @@ import { constituencyRounds, voteSeries, voteComparison, voteSummary } from "../
 import { votesRow } from "../lib/votes-chart.js";
 import { SUMMARY_PATH, readSummary, summaryPath } from "../lib/summary-address.js";
 import { listOrderSection, hasPlaces, withoutPlaces, placesLine } from "../lib/list-order.js";
-import { electionMapSection, hasMap } from "../lib/election-map.js";
+import { chosenList, electionMapSection, hasMap } from "../lib/election-map.js";
 // As addresses and not as modules: a module that failed to load is not asked
 // for again.
 import mapUrl from "../data/municipality-map.json?url";
@@ -581,8 +581,10 @@ const ORDER = once(async () => {
 });
 //: The borders and the votes of the election map, built files of the page: they
 //: come with it, not with the corpus.
+let MAP_VOTES = null;
 const ELECTION_MAP = once(async () => {
   const [map, votes] = await Promise.all([fetchJson(mapUrl), fetchJson(mapVotesUrl)]);
+  MAP_VOTES = votes;
   return { map, votes };
 });
 //: The concept map the comparison rows resolve through, so the page carries
@@ -2778,8 +2780,9 @@ function showAggregates() {
     render();
     const dropAbsent = () => {
       if (token !== renderToken || select.value !== id) return;
-      if (!listOrder.stood(sarasas)) choose({ sarasas: undefined });
-      if (!electionMap.stood(id, zemelapis)) choose({ zemelapis: undefined });
+      // A list without a seat here may still have a map.
+      if (!listOrder.stood(sarasas)) choose({ sarasas: undefined, zemelapis: choices.zemelapis || sarasas });
+      if (!electionMap.stood(id, choices.zemelapis)) choose({ zemelapis: undefined });
     };
     dropAbsent();
     // Not known before the lists are in.
@@ -2791,7 +2794,15 @@ function showAggregates() {
   let opensAtList = !!choices.sarasas;
   const focusedAtStart = document.activeElement;
   const listOrder = listOrderSection({
-    order: ORDER, inElection, makeScrollWrap,
+    // The two parts open at the same list, so this one waits for the map's
+    // votes; without them it chooses by itself.
+    order: {
+      get ready() { return ORDER.ready && (ELECTION_MAP.ready || !hasMap(ELECTIONS.get(select.value))); },
+      get: () => Promise.all([ORDER.get(), hasMap(ELECTIONS.get(select.value)) && ELECTION_MAP.get().catch(() => {})]),
+    },
+    mapList: (id, { sarasas, zemelapis }) => (MAP_VOTES && MAP_VOTES.elections[id] ? chosenList(MAP_VOTES, id, 0, sarasas, zemelapis).p || null : null),
+    onMap: (id, party) => electionMap.stood(id, party),
+    inElection, makeScrollWrap,
     people: () => INDEX.people,
     election: (id) => ELECTIONS.get(id),
     partyLabel: (id) => partyText(INDEX.parties, id, { start: true }),

@@ -163,11 +163,12 @@ const pickable = (round) => (round.kind === "savivaldybiu"
   ? round.lists.filter(list => list.m.filter(votes => votes != null).length >= ENOUGH)
   : round.lists);
 
-function chosenList(votes, id, turn, key) {
+//: The first of `keys` that has a map, or else the default.
+function chosenList(votes, id, turn, ...keys) {
   const { rounds } = votes.elections[id];
   const lists = pickable(roundOf(votes, id, turn));
   const winner = keyOf(rounds.at(-1).lists[0]);
-  return lists.find(list => keyOf(list) === key)
+  return keys.map(key => lists.find(list => keyOf(list) === key)).find(Boolean)
     || (rounds.length > 1 && lists.find(list => keyOf(list) === winner)) || lists[0];
 }
 
@@ -312,7 +313,7 @@ function electionMapSection(page) {
     row.setAttribute("role", "group");
     row.setAttribute("aria-label", election.kind === "prezidento" ? "Kandidatas" : "Sąrašas");
     const buttons = lists.map((option) => {
-      const button = toggleButton("", () => page.pick({ zemelapis: keyOf(option) }));
+      const button = toggleButton("", () => page.pick({ zemelapis: keyOf(option), sarasas: undefined }));
       const text = label(option);
       button.title = text;
       button.append(smallMap(map, resultsOf(round, option), round), element("span", "map-pick-name", text), element("span", "map-pick-share", share(resultOf(round, option).share)));
@@ -499,7 +500,7 @@ function electionMapSection(page) {
         page.makeScrollWrap(table));
     }
 
-    const whole = element("details", "campaign-list map-whole");
+    const whole = element("details", "campaign-list map-whole whole-table");
     const wholeBody = element("div");
     whole.append(element("summary", "", "Visos savivaldybės lentelėje"), wholeBody);
 
@@ -524,7 +525,7 @@ function electionMapSection(page) {
     }
 
     function update(choices) {
-      list = chosenList(data.votes, id, turn, choices.zemelapis);
+      list = chosenList(data.votes, id, turn, choices.sarasas, choices.zemelapis);
       const why = list.was && list.was.why;
       mode = choices.rodyti === "pokytis" && round.previous && !why ? "change" : "result";
       results = resultsOf(round, list);
