@@ -257,11 +257,15 @@ function listOrderSection(page) {
     content.replaceChildren(...parts);
   };
 
+  // This section's own wait: the file may be on its way for one the reader
+  // has left since.
+  let waiting = false;
   function load() {
+    waiting = true;
     wait([element("div", "loading", "kraunama…")]);
     page.order.get().then(
-      () => { if (node.isConnected) draw(); },
-      (err) => { if (node.isConnected) wait([page.failed(err, load)]); });
+      () => { waiting = false; if (node.isConnected) draw(); },
+      (err) => { waiting = false; if (node.isConnected) wait([page.failed(err, load)]); });
   }
 
   function draw() {
@@ -301,7 +305,7 @@ function listOrderSection(page) {
     node.hidden = !hasLists(page.election(id));
     if (node.hidden) return;
     if (page.order.ready) draw();
-    else if (!page.order.loading) load();
+    else if (!waiting) load();
   }
 
   //: Did the list stand in the election on screen, as far as is known?
