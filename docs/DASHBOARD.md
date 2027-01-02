@@ -75,7 +75,7 @@ response carries `nosniff`, a narrow CSP and `no-referrer`.
 
 | Path | View |
 |---|---|
-| `/` | front page (Kandidatai) |
+| `/?q=…&rinkimai=…&partija=…&savivaldybe=…&apygarda=…&pareigos=…&rezultatas=…&tautybe=…` | front page (Kandidatai) with its search and filters; every key is optional |
 | `/asmuo/<slug>-<pid>` | a person, e.g. `/asmuo/birute-vesaite-p7d185515b624` |
 | `/palyginti/<pid>,<pid>,…` | comparison of the selected people |
 | `/suvestine?rinkimai=…&zemelapis=…&rodyti=pokytis&turas=2&savivaldybe=…&sarasas=…` | Rinkimų suvestinė; every key is optional |
@@ -94,8 +94,10 @@ response carries `nosniff`, a narrow CSP and `no-referrer`.
 - The election summary writes what the reader chooses into its query, in the
   same history entry (`frontend/src/lib/summary-address.js`). The query wins
   over the sidebar and the kept choice; a value nobody knows is ignored.
-- Filters and the search box are not in the URL. What is chosen in a view's
-  own selects is kept in its history entry (`keepChoices`), so Back, Forward
+- The front page's address holds the search and the filters, in the same
+  history entry; an unknown value is ignored. Beside another view the list
+  keeps its filters, but they are not in that view's address.
+- What is chosen in a view's own selects is kept in its history entry (`keepChoices`), so Back, Forward
   and a reload show the same figures.
 
 | URL | File |
