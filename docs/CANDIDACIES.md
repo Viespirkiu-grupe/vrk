@@ -127,7 +127,13 @@ Every candidacy has votes or a reason; a full build fails when one has neither.
 - The bare "Aukštasis", the only higher option the 1996–2007 forms offered,
   is `aukstasis-nedetalizuotas`. Compare eras with `education_higher` (rank ≥
   that tier).
-- `education_unfinished`, `education_degree` (`nera` < `bakalauras` <
+- Since 2024 VRK marks unfinished studies in the graduation-year column
+  („Nebaigtas“). Such an entry counts as the unfinished level: an unfinished
+  „Aukštasis universitetinis“ is `nebaigtas-aukstasis`, an unfinished
+  „Aukštesnysis“ is `vidurinis`. A finished level or a stated degree wins
+  over it.
+- `education_unfinished` (whether `education_level` itself was not finished),
+  `education_degree` (`nera` < `bakalauras` <
   `magistras` < `daktaras` < `habilituotas-daktaras`), `education_entries`
   (JSON).
 
@@ -268,6 +274,9 @@ treasurer's and auditor's phone and e-mail (both layers; listed in
 `PUBLIC_PROFILE_DROPS` in `scripts/pii_inventory.py`) and the campaign's own
 contact line where it repeats one. It also strips Exif, XMP, IPTC and
 comment blocks from portraits (`scraper/shared/image_metadata.py`).
+Every valid personal code (asmens kodas) in a record, and a mistyped one
+written after „a. k.“, is replaced with eleven `x`, in whatever field it stands (`scraper/shared/personal_codes.py`), and the
+build stops if one is left anywhere in the database.
 `--profile full` ships the archive verbatim. `MANIFEST.json` records
 `profile`, the `redaction` paths, the number of values removed and
 `counts.photosStripped`.

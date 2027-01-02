@@ -117,6 +117,23 @@ _RULES: tuple[tuple[re.Pattern[str], str], ...] = tuple(
 
 _UNFINISHED = re.compile(r"nebaigt|numatom")
 
+#: The tier a level counts as when its own entry says it was not finished
+#: (issue #252). Since 2024 VRK prints "Nebaigtas" in the graduation-year
+#: column, beside a level that reads like a finished one. An unfinished
+#: master's is a finished bachelor's, as in `_RULES`, and an unfinished
+#: aukštesnysis, which has no tier of its own, a finished secondary school.
+#: Every tier left out stands as it is.
+UNFINISHED_TIER = {
+    "vidurinis": "nebaigtas-vidurinis",
+    "profesinis-vidurinis": "nebaigtas-vidurinis",
+    "aukstesnysis": "vidurinis",
+    "aukstasis-nedetalizuotas": "nebaigtas-aukstasis",
+    "aukstasis-neuniversitetinis": "nebaigtas-aukstasis",
+    "aukstasis-universitetinis": "nebaigtas-aukstasis",
+    "aukstasis-bakalauras": "nebaigtas-aukstasis",
+    "aukstasis-magistras": "aukstasis-bakalauras",
+}
+
 
 def level_of(text: Any) -> str | None:
     """The tier one surface form states, or None for the unmappable tail."""
@@ -325,7 +342,11 @@ def issilavinimas(record: dict[str, Any], election_id: str | None = None) -> dic
 
     `lygis` is the highest tier stated by any of the record's level values —
     `irasai[].issilavinimas` plus the `aprasas` the 2000/2002 municipal form
-    answers with. `laipsnis` reads the degree fields independently, so a
+    answers with. An entry whose `baigimo-metai` is "Nebaigtas" counts as its
+    UNFINISHED_TIER, so it does not outrank what the person did finish, and
+    `nebaigtas` says whether `lygis` itself was not finished. A stated degree
+    overrules the mark on a higher-education entry: one 2024 candidate is a
+    habilitated doctor whose only entry says "Nebaigtas". `laipsnis` reads the degree fields independently, so a
     record with no level can still carry a doctorate (935 do). `irasai` is the
     stored entry list with the `2004-ep` institution-key spelling folded into
     the corpus-wide one.
@@ -333,17 +354,17 @@ def issilavinimas(record: dict[str, Any], election_id: str | None = None) -> dic
     election_id = election_id or record.get("electionId")
     block = _education_block(record) or {}
 
-    candidates: list[str] = []
+    candidates: list[tuple[str, bool]] = []  # (level text, its entry says unfinished)
     aprasas = block.get("aprasas")
     if isinstance(aprasas, str) and aprasas.strip():
-        candidates.append(aprasas)
+        candidates.append((aprasas, False))
     entries = []
     for entry in block.get("irasai") or []:
         if not isinstance(entry, dict):
             continue
         level_text = entry.get("issilavinimas")
         if isinstance(level_text, str) and level_text.strip():
-            candidates.append(level_text)
+            candidates.append((level_text, is_unfinished(entry.get("baigimo-metai"))))
         institution = next(
             (entry[key] for key in INSTITUTION_KEYS if entry.get(key)), None
         )
@@ -356,12 +377,6 @@ def issilavinimas(record: dict[str, Any], election_id: str | None = None) -> dic
             }
         )
 
-    best: tuple[int, str, str] | None = None  # (rank, tier, source text)
-    for text in candidates:
-        tier = level_of(text)
-        if tier is not None and (best is None or RANK[tier] > best[0]):
-            best = (RANK[tier], tier, text)
-
     degree: str | None = None
     for value in _degree_fields(record):
         found = degree_of(value)
@@ -369,15 +384,31 @@ def issilavinimas(record: dict[str, Any], election_id: str | None = None) -> dic
             degree is None or DEGREE_RANK[found] > DEGREE_RANK[degree]
         ):
             degree = found
+    has_degree = degree is not None and DEGREE_RANK[degree] >= DEGREE_RANK["bakalauras"]
+
+    best: tuple[int, bool, str] | None = None  # (rank, finished, tier)
+    for text, unfinished in candidates:
+        tier = level_of(text)
+        if tier is None:
+            continue
+        finished = not is_unfinished(text)
+        if unfinished:
+            lower = UNFINISHED_TIER.get(tier, tier)
+            if lower != "nebaigtas-aukstasis" or not has_degree:
+                finished = lower != tier and not lower.startswith("nebaigtas-")
+                tier = lower
+        found = (RANK[tier], finished, tier)
+        if best is None or found > best:
+            best = found
 
     if best is not None:
-        rank, tier, source = best
+        rank, finished, tier = best
         return {
             "busena": STATUS_STATED,
             "lygis": tier,
             "rangas": rank,
             "aukstasis": rank >= AUKSTASIS_RANK,
-            "nebaigtas": is_unfinished(source),
+            "nebaigtas": not finished,
             "laipsnis": degree,
             "irasai": entries,
         }

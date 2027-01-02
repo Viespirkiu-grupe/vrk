@@ -29,6 +29,8 @@ import unittest
 import unittest.mock
 from pathlib import Path
 
+from scraper.shared.personal_codes import MASK
+
 REPO_ROOT = Path(__file__).resolve().parents[1]
 
 _spec = importlib.util.spec_from_file_location(
@@ -71,6 +73,10 @@ JPEG_SHA = hashlib.sha256(JPEG).hexdigest()
 #: profile removes (issue #142).
 TREASURER_PHONE = "+370 600 00000"
 TREASURER_EMAIL = "izdininke@example.lt"
+
+#: A made-up personal code (serial 000 is never issued), as VRK's pages carry
+#: them: typed into free text and inside an address (issue #251).
+PERSONAL_CODE = "39001010000"
 
 
 def campaign_block() -> tuple[dict, dict]:
@@ -195,6 +201,8 @@ class DistributionBuild(unittest.TestCase):
         petras = make_record("petras-c-3", "Petras C")
         petras["rawData"]["profile"]["photoSrc"] = "https://www.vrk.lt/petras.jpg"
         del petras["kandidatavimas"]
+        petras["rawData"]["tekstas"] = f"Sandoris su Jonu, a. k. {PERSONAL_CODE}"
+        petras["normalized"]["tekstas"] = f"https://example.lt/{PERSONAL_CODE}.jpg"
 
         # `candidateNote` present *and null* — the shape 27,472 of the 27,478
         # records that carry the key have, and the one a TEXT column could
@@ -206,7 +214,7 @@ class DistributionBuild(unittest.TestCase):
         for record in cls.records.values():
             write_record(data_dir, record)
         (data_dir / "anomalies.jsonl").write_text(
-            json.dumps({"stage": "parse", "type": "TestEvent", "electionId": ELECTION})
+            json.dumps({"stage": "parse", "type": "TestEvent", "electionId": ELECTION, "text": PERSONAL_CODE})
             + "\n",
             encoding="utf-8",
         )
@@ -242,6 +250,13 @@ class DistributionBuild(unittest.TestCase):
         for row in rows:
             self.assertEqual(row["record_file"], f"{row['candidate_id']}.json")
             rebuilt = dist_mod.reconstruct_record(row)
+            if row["candidate_id"] == "petras-c-3":
+                # The codes are masked in both layers, the rest is as it was.
+                self.assertEqual(rebuilt["rawData"]["tekstas"], f"Sandoris su Jonu, a. k. {MASK}")
+                self.assertEqual(rebuilt["normalized"]["tekstas"], f"https://example.lt/{MASK}.jpg")
+                original = json.dumps(self.records["petras-c-3"])
+                self.assertEqual(rebuilt, json.loads(original.replace(PERSONAL_CODE, MASK)))
+                continue
             if row["candidate_id"] != "ona-a-1":
                 self.assertEqual(rebuilt, self.records[row["candidate_id"]])
                 continue
@@ -315,7 +330,26 @@ class DistributionBuild(unittest.TestCase):
         anomalies = connection.execute("SELECT election_id, event_json FROM anomalies").fetchall()
         self.assertEqual(len(anomalies), 1)
         self.assertEqual(anomalies[0]["election_id"], ELECTION)
-        self.assertEqual(json.loads(anomalies[0]["event_json"])["type"], "TestEvent")
+        event = json.loads(anomalies[0]["event_json"])
+        self.assertEqual(event["type"], "TestEvent")
+        self.assertEqual(event["text"], MASK)
+
+    def test_a_code_left_anywhere_stops_a_public_build(self):
+        dist_mod.check_no_personal_codes(self.dist / "vrk-corpus.sqlite")
+        path = self.root / "leftover.sqlite"
+        connection = sqlite3.connect(path)
+        connection.execute("CREATE TABLE candidacies (person_id TEXT, workplace TEXT, votes INTEGER)")
+        connection.executemany(
+            "INSERT INTO candidacies VALUES (?, ?, ?)",
+            [("p1", "Mokykla", 5), ("p2", f"IĮ {PERSONAL_CODE}", 7)],
+        )
+        connection.commit()
+        connection.close()
+        with self.assertRaises(SystemExit) as stopped:
+            dist_mod.check_no_personal_codes(path)
+        message = str(stopped.exception)
+        self.assertIn("candidacies.workplace: 1 row(s)", message)
+        self.assertNotIn(PERSONAL_CODE, message)
 
     def test_manifest_checksums_match_the_artifacts(self):
         manifest = json.loads((self.dist / "MANIFEST.json").read_text(encoding="utf-8"))
@@ -340,6 +374,8 @@ class DistributionBuild(unittest.TestCase):
         # 4 treasurer/auditor values per layer, plus the contact phone that
         # repeated the treasurer's, per layer.
         self.assertEqual(manifest["redaction"]["valuesRemoved"], 10)
+        # One per layer, and one in the anomaly (issue #251).
+        self.assertEqual(manifest["redaction"]["personalCodesMasked"], 3)
         self.assertEqual(manifest["counts"]["photosStripped"], 1)
         self.assertEqual(manifest["counts"]["photosMetadataUntouched"], 0)
         self.assertEqual(manifest["counts"]["photosMalformed"], 0)
@@ -881,6 +917,7 @@ class FullProfileBuild(unittest.TestCase):
         normalized_campaign, raw_campaign = campaign_block()
         ona["normalized"]["politines-kampanijos-dalyvio-duomenys"] = normalized_campaign
         ona["rawData"]["politinesKampanijosDalyvioDuomenys"] = raw_campaign
+        ona["rawData"]["tekstas"] = PERSONAL_CODE
         cls.record = ona
         write_record(data_dir, ona)
         cls.dist = cls.root / "dist"
@@ -900,7 +937,7 @@ class FullProfileBuild(unittest.TestCase):
         self.assertEqual(part.execute("SELECT data FROM photos").fetchone()[0], JPEG)
         manifest = json.loads((self.dist / "MANIFEST.json").read_text(encoding="utf-8"))
         self.assertEqual(manifest["profile"], "full")
-        self.assertEqual(manifest["redaction"], {"paths": [], "conditionalPaths": [], "valuesRemoved": 0})
+        self.assertEqual(manifest["redaction"], {"paths": [], "conditionalPaths": [], "valuesRemoved": 0, "personalCodesMasked": 0})
         self.assertEqual(manifest["counts"]["photosStripped"], 0)
 
     def test_an_unknown_profile_is_refused(self):

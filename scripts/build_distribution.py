@@ -85,6 +85,11 @@ What makes the artifact trustworthy:
   everything verbatim, for a mirror of the archive; `MANIFEST.json` says
   which profile built the assets and how many values were removed.
 
+* No personal code leaves in a public build (issue #251). Every one in a
+  record or an anomaly is masked, whatever field it stands in
+  (`scraper/shared/personal_codes.py`), and the finished database is then
+  searched from end to end: one left anywhere stops the build.
+
 Run from the repo root:
 
     python scripts/build_distribution.py                    # full corpus + gate, public profile
@@ -119,7 +124,7 @@ import build_candidacy_table as table  # noqa: E402
 import build_person_index as identity  # noqa: E402
 import build_web_portraits as web_portraits  # noqa: E402
 from pii_inventory import PUBLIC_PROFILE_CONDITIONAL, PUBLIC_PROFILE_DROPS  # noqa: E402
-from scraper.shared import provenance  # noqa: E402
+from scraper.shared import personal_codes, provenance  # noqa: E402
 from scraper.shared.corpus_pool import add_jobs_option, jobs_for  # noqa: E402
 from scraper.shared.files import PORTRAIT_KEYS, write_json  # noqa: E402
 from scraper.shared.image_metadata import strip_metadata  # noqa: E402
@@ -337,6 +342,32 @@ def redact_record(record: dict[str, Any]) -> int:
     return removed
 
 
+def check_no_personal_codes(path: Path) -> None:
+    """Refuse a public database with a personal code left in any cell
+    (issue #251). It reads the finished file, so it also covers the analysis
+    tables, which nothing masks: none has held one so far. The error names
+    the place and never prints the code."""
+    connection = sqlite3.connect(path)
+    try:
+        found: Counter[str] = Counter()
+        tables = [name for (name,) in connection.execute("SELECT name FROM sqlite_master WHERE type = 'table'")]
+        for name in tables:
+            cursor = connection.execute(f'SELECT * FROM "{name}"')
+            columns = [column[0] for column in cursor.description]
+            for row in cursor:
+                for column, cell in zip(columns, row):
+                    if isinstance(cell, (str, int)) and personal_codes.mask_value(cell)[1]:
+                        found[f"{name}.{column}"] += 1
+    finally:
+        connection.close()
+    if found:
+        places = "\n".join(f"    {place}: {count} row(s)" for place, count in sorted(found.items()))
+        raise SystemExit(
+            f"{path.name} still holds personal codes, and a public build must not:\n{places}\n"
+            "Mask them where the value is written (scraper/shared/personal_codes.py)."
+        )
+
+
 def _envelope_string(record: dict[str, Any], key: str, record_path: Path) -> str | None:
     value = record.get(key)
     if value is None or isinstance(value, str):
@@ -524,7 +555,7 @@ def write_corpus_sqlite(
     key: `unpack_corpus.py --prune` must not take the rest for removed.
 
     Returns counts: records, per_election, photos (unique), photo_records,
-    photo_bytes (as stored), anomalies, redacted_values, photos_stripped,
+    photo_bytes (as stored), anomalies, redacted_values, masked_codes, photos_stripped,
     photos_untouched (containers the stripper leaves alone), photos_malformed,
     and photo_parts -- one {name, photos, photoBytes, elections} per part.
     """
@@ -541,6 +572,7 @@ def write_corpus_sqlite(
         "photo_bytes": 0,
         "anomalies": 0,
         "redacted_values": 0,
+        "masked_codes": 0,
         "photos_stripped": 0,
         "photos_untouched": 0,
         "photos_malformed": 0,
@@ -644,6 +676,7 @@ def write_corpus_sqlite(
 
                 if public:
                     counts["redacted_values"] += redact_record(record)
+                    counts["masked_codes"] += personal_codes.mask_value(record)[1]
 
                 try:
                     connection.execute(
@@ -685,9 +718,13 @@ def write_corpus_sqlite(
                 for line in anomalies_path.read_text(encoding="utf-8").splitlines():
                     if not line.strip():
                         continue
+                    event = json.loads(line)
+                    if public:
+                        event, masked = personal_codes.mask_value(event)
+                        counts["masked_codes"] += masked
                     connection.execute(
                         "INSERT INTO anomalies VALUES (?, ?)",
-                        (eid, _compact(json.loads(line))),
+                        (eid, _compact(event)),
                     )
                     counts["anomalies"] += 1
 
@@ -838,6 +875,7 @@ def write_manifest(
             "paths": list(PUBLIC_PROFILE_DROPS) if profile == "public" else [],
             "conditionalPaths": list(PUBLIC_PROFILE_CONDITIONAL) if profile == "public" else [],
             "valuesRemoved": corpus_counts["redacted_values"],
+            "personalCodesMasked": corpus_counts["masked_codes"],
         },
         "counts": {
             "records": corpus_counts["records"],
@@ -1040,6 +1078,9 @@ def build_distribution(
                 f" rows, the records table holds {corpus_counts['records']}"
             )
 
+        if profile == "public":
+            check_no_personal_codes(staging / "vrk-corpus.sqlite")
+
         corpus_counts["web_portraits"] = (
             write_web_portraits_tar(repo_root / web_portraits.PORTRAITS_DIR, staging / WEB_PORTRAITS_ASSET)
             if subset is None
@@ -1064,7 +1105,7 @@ def build_distribution(
     finally:
         shutil.rmtree(staging, ignore_errors=True)
 
-    print(f"profile:      {profile}" + (f" — {corpus_counts['redacted_values']} value(s) removed" if profile == "public" else " (the archive verbatim)"))
+    print(f"profile:      {profile}" + (f" — {corpus_counts['redacted_values']} value(s) removed, {corpus_counts['masked_codes']} personal code(s) masked" if profile == "public" else " (the archive verbatim)"))
     print(f"candidacies:  {stats['records']} rows / {stats['elections']} election(s)")
     print(f"persons:      {stats['persons']}, campaigns: {stats['campaigns']}")
     print(
