@@ -100,12 +100,15 @@ const DECLARATION_COUNTS = new Set([
 ]);
 
 //: An amount as it was declared, and in euros where that was in litas:
-//: „1 005 000 Lt (291 068 €)“. The form's own cents are kept.
+//: „1 005 000 Lt (291 068 €)“. The form's own cents are kept, and so are those
+//: of a sum that whole euros would round to nothing.
 function amountText(amount, litas) {
-  const cents = Number.isInteger(amount) ? 0 : 2;
-  const declared = amount.toLocaleString("lt-LT", { minimumFractionDigits: cents, maximumFractionDigits: cents });
+  const withCents = (n) => n.toLocaleString("lt-LT", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const declared = Number.isInteger(amount) ? amount.toLocaleString("lt-LT") : withCents(amount);
   if (!litas) return `${declared} €`;
-  return amount ? `${declared} Lt (${fmtEUR(amount / LITAS_PER_EURO)})` : `${declared} Lt`;
+  if (!amount) return `${declared} Lt`;
+  const euros = amount / LITAS_PER_EURO;
+  return `${declared} Lt (${Math.abs(euros) < 1 ? `${withCents(euros)} €` : fmtEUR(euros)})`;
 }
 
 //: A declaration in a reader's words: its bare numbers as money, its slugs

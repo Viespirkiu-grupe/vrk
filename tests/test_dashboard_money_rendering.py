@@ -182,6 +182,9 @@ class ReadableDeclarationTests(unittest.TestCase):
             },
         )
 
+    def test_a_litas_is_not_worth_nothing(self):
+        self.assertEqual(run_in_node("[1, 3.4528].map(n => amountText(n, true))"), ["1 Lt (0,29 €)", "3,45 Lt (1 €)"])
+
     def test_euros_have_a_sign_and_keep_their_cents(self):
         self.assertEqual(
             self.readable({"privalomas-registruoti-turtas": 359450, "turto-pardavimo-pajamos": 0.13, "pinigines-lesos": None}, False),
