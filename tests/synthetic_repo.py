@@ -86,6 +86,7 @@ def make_repo(root: Path, portraits: bool = True) -> Path:
         '<script type="module" src="/_astro/index.abc.js"></script></head><body>'
         + "<p>Kandidatai</p>" * 40 + "</body></html>",
     )
+    write("frontend/dist/404.html", "<!doctype html><title>Puslapis nerastas</title>\n")
     write("frontend/dist/mcp/index.html", "<!doctype html><title>MCP serveris</title>\n")
     write("frontend/dist/_astro/index.abc.js", "console.log('page');\n" * 40)
     write("frontend/dist/_astro/index.abc.css", "body { color: #1b313f; }\n" * 40)

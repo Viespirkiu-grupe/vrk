@@ -91,6 +91,8 @@ class AgainstServeDashboard(unittest.TestCase):
             "ok    GET /dashboard/ -> 404",
             "ok    GET /scripts/ -> 404",
             "ok    GET /.git/ -> 404",
+            "ok    /no-such-page says so on a page of the site",
+            "ok    /asmuo/p000000000000 says so on a page of the site",
         ):
             self.assertIn(line, out)
 

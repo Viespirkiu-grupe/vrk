@@ -587,7 +587,11 @@ for (const [path, key] of [
 ]) {
   test(`${path} names nobody and says so`, async ({ page }) => {
     await ready(page, path);
-    await expect(page.locator('#person .placeholder')).toHaveText(`Nuoroda „${key}“ nieko neatitinka.`);
+    const said = page.locator('#person .placeholder');
+    await expect(said).toContainText(`Nuoroda „${key}“ nieko neatitinka.`);
+    await said.getByRole('link', { name: 'Kandidatų paieška' }).click();
+    await expect(page).toHaveURL(/\/$/);
+    await expect(page.locator('#person .overview')).toBeVisible();
   });
 }
 

@@ -1081,6 +1081,12 @@ function route() {
 
 function nobody(key) {
   showPlaceholder(`Nuoroda „${key}“ nieko neatitinka.`);
+  const search = document.createElement("a");
+  search.href = "/";
+  search.textContent = "Kandidatų paieška";
+  const line = document.createElement("p");
+  line.append(search);
+  document.querySelector("#person .placeholder").append(line);
   wantList();
 }
 

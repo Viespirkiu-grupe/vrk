@@ -1,0 +1,21 @@
+---
+// What scripts/serve_dashboard.py answers, with status 404, to a browser that
+// asks for a page or a person the site does not have (issue #259). After the
+// one on https://viespirkiai.org.
+import Layout from '../layouts/Layout.astro';
+---
+<Layout title="Puslapis nerastas – Viešpirkiai" description="Tokio puslapio nėra.">
+  <main id="workspace" class="not-found" tabindex="-1">
+    <p class="code" aria-hidden="true">404</p>
+    <h1>Puslapis nerastas</h1>
+    <p>Puslapis, kurio ieškote, nerastas.</p>
+    <p><a href="/">Kandidatų paieška</a> · <a href="/suvestine">Rinkimų suvestinė</a></p>
+  </main>
+</Layout>
+<style>
+  .not-found { align-items: center; padding: 24px 20px 96px; text-align: center; color: var(--muted); }
+  .not-found:focus:not(:focus-visible) { outline: none; }
+  .not-found h1 { margin: 12px 0 16px; font-size: 24px; color: var(--ink); }
+  .not-found p { margin: 0 0 16px; }
+  .not-found .code { margin: 0; font-size: 60px; line-height: 1.2; font-weight: 700; opacity: .45; }
+</style>
