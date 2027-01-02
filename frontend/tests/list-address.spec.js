@@ -101,3 +101,13 @@ test('until the list is in, a filtered address shows nobody', async ({ page }) =
   await expect(page).toHaveURL('/?q=ona&rezultatas=isrinkti');
   await expect(rows(page)).toHaveCount(1);
 });
+
+test('a browser that refuses another address still searches', async ({ page }) => {
+  await page.goto('/');
+  await expect(rows(page)).toHaveCount(3);
+  await page.evaluate(() => { history.replaceState = () => { throw new DOMException('too many', 'SecurityError'); }; });
+  await page.locator('#search').fill('jonas');
+  await expect(rows(page)).toHaveCount(1);
+  await rows(page).locator('.rowmain').click();
+  await expect(page.locator('#person h1')).toHaveText('Jonas BANDOMASIS');
+});

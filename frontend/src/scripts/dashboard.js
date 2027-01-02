@@ -1292,7 +1292,9 @@ function writeListAddress() {
   if (parsePath(location.pathname).view !== "front") return;
   const path = listPath();
   if (path === location.pathname + location.search) return;
-  history.replaceState(history.state, "", path);
+  // Safari throws after a hundred of these in half a minute. The list goes on,
+  // and the next change brings the address up to date.
+  try { history.replaceState(history.state, "", path); } catch { return; }
   routedPath = path;
 }
 
