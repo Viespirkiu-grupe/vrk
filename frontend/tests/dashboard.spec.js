@@ -1524,6 +1524,28 @@ test('the sidebar border meets the footer on a tall desktop window', async ({ pa
 // The concept map's paths end in container keys (`irasai`, `aprasas`), which
 // took the label of whichever concept came last: schools and past offices
 // stood under „Teistumo detalės“, conviction details.
+test('a declared amount says its currency, and litas their value in euros (#253)', async ({ page }) => {
+  await page.route('**/data/2020-seimo/test-anna-2020-seimo.json', route => route.fulfill({ json: { normalized: {
+    'turto-ir-pajamu-deklaracijos': {
+      valiuta: 'Lt', 'deklaracijos-metai': 2007, 'privalomas-registruoti-turtas': 1005000, 'gautos-pajamos': 0,
+      deklaracijos: [{ rusis: 'pajamu', apimtis: 'gyventojo-seimos', reiksmes: { 'gautos-pajamos': 34821.19 } }],
+    },
+  } } }));
+  await ready(page, ANNA);
+  const litas = page.locator('details.ecard', { hasText: '2020 m.' });
+  const answer = (card, label) => card.locator('dt', { hasText: label }).first().locator('xpath=following-sibling::dd[1]');
+  await expect(answer(litas, 'Privalomas registruoti turtas')).toHaveText('1 005 000 Lt (291 068 €)');
+  await expect(answer(litas, 'Gautos pajamos')).toHaveText('0 Lt');
+  await expect(litas).toContainText('2007');
+  await expect(litas).toContainText('34 821,19 Lt (10 085 €)');
+  await expect(litas).toContainText('gyventojo ir jo šeimos');
+  await expect(litas).not.toContainText('gyventojo-seimos');
+  const euros = page.locator('details.ecard', { hasText: '2024 m.' });
+  await expect(answer(euros, 'Privalomas registruoti turtas')).toHaveText('20 000 €');
+  await expect(euros).not.toContainText('Lt');
+  await noPageOverflow(page);
+});
+
 test('an answer stands under its own name, never under another question\'s', async ({ page }) => {
   await page.route('**/data/2020-seimo/test-anna-2020-seimo.json', route => route.fulfill({
     contentType: 'application/json',

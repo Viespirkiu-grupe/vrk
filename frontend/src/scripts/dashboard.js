@@ -1,7 +1,7 @@
 import { fold, PLURAL, plural, fmtInt, capitalize, deslug, csvField, csvMoney, median, pct, fmtEUR } from "../lib/format.js";
 import { recordFile, resolvePath, ROOT_SECTIONS, isFilledValue, walkValue } from "../lib/records.js";
 import { partyTypeWord, partyText, partyTitle, partyCoalitions, partyOrder } from "../lib/parties.js";
-import { MONEY_SERIES, parseMoney, LITAS_PER_EURO, declaredInLitas, INCOME_PATH, EMPLOYMENT_INCOME_PATH, declaredIncome, incomeIsEmploymentOnly, moneyEUR } from "../lib/finance.js";
+import { DECLARATION_SCOPES, readableDeclaration, MONEY_SERIES, parseMoney, LITAS_PER_EURO, declaredInLitas, INCOME_PATH, EMPLOYMENT_INCOME_PATH, declaredIncome, incomeIsEmploymentOnly, moneyEUR } from "../lib/finance.js";
 import { collapseRuns, electionKinds, nominatorRuns, runYears, organisationRoots, partySwitches } from "../lib/nominators.js";
 import { VIEW_PATHS, nameSlug, personPath, comparePath, parsePath, resolvePersonKey, isRoutableClick } from "../lib/routes.js";
 import { attachTooltip, closeTooltip } from "../lib/tooltip.js";
@@ -279,13 +279,6 @@ function priorOfficeCell(value) {
   return !Array.isArray(value) && value.aprasas ? String(value.aprasas) : null;
 }
 
-// Whose wealth a declaration covers (`deklaracijos-apimtis`, issue #162): the
-// resident's alone, or with the family's. The record stores the slug.
-const DECLARATION_SCOPES = {
-  "gyventojo": "gyventojo (kandidato)",
-  "gyventojo-seimos": "gyventojo ir jo šeimos",
-  "seimos": "šeimos",
-};
 function declarationScopeCell(value) {
   if (value == null || value === "") return null;
   if (typeof value !== "string") return compactValue(value);
@@ -2474,7 +2467,8 @@ async function showPerson(p) {
         sections.push(["kandidatavimas", r.kandidatavimas]);
       }
       for (const [sec, whole] of sections) {
-        const val = hasPlaces(e) ? withoutPlaces(whole, sec) : whole;
+        let val = hasPlaces(e) ? withoutPlaces(whole, sec) : whole;
+        if (sec === "turto-ir-pajamu-deklaracijos") val = readableDeclaration(val, declaredInLitas(r));
         const wrap = document.createElement("div"); wrap.className = "sec";
         const h = document.createElement("h2"); h.textContent = labelFor(sec);
         wrap.appendChild(h);
