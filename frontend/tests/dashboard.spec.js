@@ -1895,8 +1895,9 @@ test.describe('loading', () => {
   });
 
   test('an id nobody has is looked up in the list, then said out loud', async ({ page }) => {
-    await page.goto('/asmuo/p0a0000000000');
-    await expect(page.locator('#person .placeholder')).toHaveText('Nuoroda „p0a0000000000“ nieko neatitinka.');
+    // An old link: the server answers the path with a 404 of its own (#259).
+    await page.goto('/#p0a0000000000');
+    await expect(page.locator('#person .placeholder')).toContainText('Nuoroda „p0a0000000000“ nieko neatitinka.');
     await expect(page.locator('#results .row')).toHaveCount(3);
   });
 
