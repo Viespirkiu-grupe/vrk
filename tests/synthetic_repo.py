@@ -81,7 +81,7 @@ def make_repo(root: Path, portraits: bool = True) -> Path:
     index_files.write_index(index, root / "dashboard")
     write(
         "frontend/dist/index.html",
-        '<!doctype html><html><head><link rel="preload" href="/_astro/ubuntu.abc.woff2" as="font" crossorigin>'
+        '<!doctype html><html><head><title>Kandidatai</title><link rel="preload" href="/_astro/ubuntu.abc.woff2" as="font" crossorigin>'
         '<link rel="stylesheet" href="/_astro/index.abc.css">'
         '<script type="module" src="/_astro/index.abc.js"></script></head><body>'
         + "<p>Kandidatai</p>" * 40 + "</body></html>",

@@ -39,6 +39,10 @@ production needs beside them.
 The page is sent with a `Link: …; rel=preload` header naming the index files
 its URL will read, so the browser asks for them together with the script
 rather than after running it (`preloads`).
+
+A person's and an election's page carry their own title, description and
+address in the head, for link previews and for crawlers that run no script
+(issue #258, `page_head`).
 """
 
 from __future__ import annotations
@@ -46,6 +50,7 @@ from __future__ import annotations
 import argparse
 import gzip
 import hashlib
+import html
 import json
 import os
 import re
@@ -56,11 +61,12 @@ from email.utils import formatdate
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import BinaryIO
-from urllib.parse import unquote
+from urllib.parse import parse_qs, unquote
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import mcp_server  # noqa: E402
+from smoke_check import person_path  # noqa: E402
 
 DEFAULT_PORT = 8791
 DEFAULT_BIND = "127.0.0.1"
@@ -140,25 +146,69 @@ NOT_FOUND_PAGE = os.path.join(BUILD_DIR, "404.html")
 PERSON_PID = re.compile(r"/asmuo/(?:[^/]*-)?(p([0-9a-f]{2})[0-9a-f]{10})/?")
 
 
-def names_nobody(url_path: str, root: Path) -> bool:
-    """Is this the address of a person whose id nobody has, or ever had?
+def named_person(url_path: str, root: Path) -> dict | None:
+    """The person whose address this is, or {} if nobody has or ever had the id.
 
-    An id a merge has replaced still opens its person. Without an index to
-    tell by, and for an address that ends in no id (an old name or key, which
-    the page looks up), the page is sent and says what it finds.
+    An id a merge has replaced still opens its person. None without an index
+    to tell by, and for an address that ends in no id (an old name or key,
+    which the page looks up): then the page is sent and says what it finds.
     """
     named = PERSON_PID.fullmatch(unquote(url_path.split("#", 1)[0].split("?", 1)[0]))
     if not named:
-        return False
+        return None
     pid, shard = named.groups()
     try:
         # There is a file only for the digits somebody's id starts with.
         file = root / INDEX_DIR / "people" / f"{shard}.json"
-        if file.is_file() and pid in json.loads(file.read_bytes())["people"]:
-            return False
-        return pid not in mcp_server.load_index(root).by_former_pid
+        people = json.loads(file.read_bytes())["people"] if file.is_file() else {}
+        if pid in people:
+            return people[pid]
+        index = mcp_server.load_index(root)
+        return index.person(pid) if pid in index.by_former_pid else {}
     except (OSError, ValueError, LookupError, TypeError, mcp_server.ToolError):
-        return False
+        return None
+
+
+#: A description names this many of a person's elections, the latest first.
+DESCRIBED_ELECTIONS = 5
+
+
+def page_head(url_path: str, person: dict | None, root: Path) -> tuple[str, str, str]:
+    """The path, title and description of a route's page.
+
+    The last two are empty where the page keeps its own. The titles are the
+    ones dashboard.js sets. What a person declared and their convictions stay
+    out: a preview shows them to people who did not open the page.
+    """
+    path, _, query = url_path.split("#", 1)[0].partition("?")
+    path = path.rstrip("/")
+    try:
+        elections = {e["id"]: e for e in json.loads(_read(root / INDEX_DIR / VERSIONED_FILES["tables"]))["elections"]}
+        if person:
+            stood = list(dict.fromkeys(elections.get(e["id"], {}).get("shortName") or e["id"] for e in reversed(person["e"])))
+            named = ", ".join(stood[:DESCRIBED_ELECTIONS]) + (" ir kt." if len(stood) > DESCRIBED_ELECTIONS else ".")
+            return person_path(person), f"{person['n']} – Viešpirkiai", f"Kandidatavo: {named} Anketos ir rinkimų rezultatai iš viešų VRK duomenų."
+        election = elections.get(parse_qs(query).get("rinkimai", [""])[0]) if path == "/suvestine" else None
+        if election:
+            short, name = (election.get(key) or election["id"] for key in ("shortName", "name"))
+            return f"{path}?rinkimai={election['id']}", f"{short} – rinkimų suvestinė – Viešpirkiai", f"{name}: kandidatai, iškėlėjai ir rezultatai."
+    except (OSError, ValueError, LookupError, TypeError):
+        pass
+    return path, "", ""
+
+
+def fill_head(page: str, path: str, title: str, description: str) -> str:
+    """The built page with these in its head, where frontend/src/layouts/Layout.astro has the front page's."""
+    values = {
+        r'(<link rel="canonical" href="[^"]*)/(?=")': path,
+        r'(<meta property="og:url" content="[^"]*)/(?=")': path,
+    }
+    if title:
+        values[r"(<title>)[^<]*"] = values[r'(<meta property="og:title" content=")[^"]*'] = title
+        values[r'(<meta name="description" content=")[^"]*'] = values[r'(<meta property="og:description" content=")[^"]*'] = description
+    for pattern, value in values.items():
+        page = re.sub(pattern, lambda kept: kept[1] + html.escape(value), page, count=1)  # noqa: B023 - called at once
+    return page
 
 
 #: Anything else under the repository root is not the dashboard's business.
@@ -597,7 +647,8 @@ class GzipHandler(SimpleHTTPRequestHandler):
             return
         path = Path(self.translate_path(self.path))
         # Under its own name the page for a missing address is missing too.
-        if path == Path(self.directory) / NOT_FOUND_PAGE or names_nobody(self.path, Path(self.directory)):
+        person = named_person(self.path, Path(self.directory))
+        if path == Path(self.directory) / NOT_FOUND_PAGE or person == {}:
             self._not_found()
             return
         if self._redirect_directory(path):
@@ -610,7 +661,10 @@ class GzipHandler(SimpleHTTPRequestHandler):
             # equal answers are the bytes the ones the hash is of. A rollback
             # brings back a version whose address open tabs still have.
             version = content_hash(path) if is_versioned(self.path) else None
-            coding, body = self._representation(path)
+            if is_route(self.path):
+                coding, body = self._routed_page(path, person)
+            else:
+                coding, body = self._representation(path)
         except (OSError, ValueError):
             # Missing or unreadable, or a name no file can have: a NUL, a
             # segment over 255 bytes. A directory has no listing either: one
@@ -622,7 +676,7 @@ class GzipHandler(SimpleHTTPRequestHandler):
         if path.suffix == ".html":
             # No Last-Modified: the page changes with index.html and with the
             # index its links name, and one date cannot show that either went
-            # back. It is 2 KB, so sending it again costs what a 304 does.
+            # back. It is 3 KB, so sending it again costs what a 304 does.
             links = preload_header(self.path, Path(self.directory) / INDEX_DIR)
         else:
             last_modified = formatdate(mtime, usegmt=True)
@@ -717,6 +771,14 @@ class GzipHandler(SimpleHTTPRequestHandler):
         status, answer = mcp_server.respond(body, self.headers.get, Path(os.getcwd()), self._base())
         # ASCII with escapes: an id echoed back may hold what UTF-8 cannot.
         self._answer(status, "application/json" if answer else "", json.dumps(answer).encode() if answer else b"", Connection="close")
+
+    def _routed_page(self, path: Path, person: dict | None) -> tuple[str, bytes]:
+        """The page with this address's own head, and its coding."""
+        body = fill_head(_read(path).decode(), *page_head(self.path, person, Path(self.directory))).encode()
+        if "gzip" not in accepted_encodings(self.headers.get("Accept-Encoding", "")):
+            return "", body
+        # Without the time in it, which would change the ETag every second.
+        return "gzip", gzip.compress(body, compresslevel=6, mtime=0)
 
     def _representation(self, path: Path) -> tuple[str, bytes]:
         """The best body this client accepts, with its coding ("" for none)."""

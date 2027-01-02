@@ -90,6 +90,12 @@ response carries `nosniff`, a narrow CSP and `no-referrer`.
 - A wrong or missing slug, a bare pid, an old `/#<pid>` hash, a `name|birth`
   key or a merged-away key is rewritten to the canonical path with
   `replaceState`. Clicks use `pushState`, so Back and Forward work.
+- The server puts a person's or an election's own title, description, `og:` tags
+  and canonical address in the page's head (`page_head` in
+  `scripts/serve_dashboard.py`), for link previews and crawlers; the other views
+  get only their address. A description names the elections, never what somebody
+  declared or a conviction. `frontend/public/branding/share.png` is the picture
+  of every page.
 - A path naming nobody shows „Nuoroda … nieko neatitinka.“
 - The election summary writes what the reader chooses into its query, in the
   same history entry (`frontend/src/lib/summary-address.js`). The query wins

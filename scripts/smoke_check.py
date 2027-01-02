@@ -24,7 +24,8 @@ What it asks, each a pass or a failure:
   names another.
 - That person's portrait, `/portraits/<pid>.webp?v=<version>`, is 200
   `image/webp` and `immutable`.
-- Their page, `/asmuo/<slug>-<pid>`, and `/suvestine` answer with the page.
+- Their page, `/asmuo/<slug>-<pid>`, and `/suvestine` answer with the page,
+  and theirs has their name in its title.
 - `/field-labels.json` and `/docs/concept-map.json` are 200 JSON.
 - `/mcp`, the address for AI assistants, finds that person too, and shows a
   browser its own page.
@@ -37,6 +38,7 @@ from __future__ import annotations
 
 import argparse
 import gzip
+import html
 import json
 import re
 import sys
@@ -272,7 +274,10 @@ def run(base: str, record: Optional[str] = None) -> int:
         for path in (person_path(person), "/suvestine"):
             routed = c.expect(path, 200, "text/html", NO_CACHE)
             if routed is not None and page is not None:
-                c.check(f"{path} answers with the page", routed.text() == page.text())
+                # The heads differ: each address has its own.
+                c.check(f"{path} answers with the page", routed.text().partition("</head>")[2] == page.text().partition("</head>")[2])
+                if path == person_path(person):
+                    c.check(f"{path} is titled {person['n']}", f"<title>{html.escape(person['n'])} – " in routed.text())
         problem = mcp_problem(base, person)
         c.check(f"POST /mcp finds {person['pid']}", not problem, problem)
 

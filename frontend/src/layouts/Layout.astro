@@ -1,17 +1,19 @@
 ---
 import SiteHeader from '../components/SiteHeader.astro';
 import SiteFooter from '../components/SiteFooter.astro';
+import { SITE_TITLE } from '../lib/routes.js';
 import '../styles/global.css';
 import ubuntuLatin from '../assets/fonts/ubuntu-latin.woff2?url';
 import ubuntuLatinExt from '../assets/fonts/ubuntu-latin-ext.woff2?url';
 
 interface Props { title?: string; description?: string; }
 const {
-  title = 'Kandidatai ir rinkimai – Viešpirkiai',
+  title = SITE_TITLE,
   description = 'Lietuvos rinkimų kandidatai, jų anketos ir deklaracijos vienoje vietoje. Ieškokite, palyginkite ir tyrinėkite viešus VRK duomenis.',
 } = Astro.props;
 const base = import.meta.env.BASE_URL;
 const onDashboard = Astro.url.pathname === base;
+const address = new URL(Astro.url.pathname.replace(/(.)\/$/, '$1'), Astro.site).href;
 ---
 <!doctype html>
 <html lang="lt">
@@ -21,11 +23,20 @@ const onDashboard = Astro.url.pathname === base;
     <meta name="color-scheme" content="light dark" />
     <meta name="theme-color" content="#fafaf9" />
     <meta name="format-detection" content="telephone=no" />
+    <!-- scripts/serve_dashboard.py (`fill_head`) puts a person's or an election's
+         own title, description and address in the tags below. -->
     <meta name="description" content={description} />
+    <link rel="canonical" href={address} />
     <meta property="og:site_name" content="Viešpirkiai" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
+    <meta property="og:url" content={address} />
+    <meta property="og:type" content="website" />
     <meta property="og:locale" content="lt_LT" />
+    <meta property="og:image" content={new URL(`${base}branding/share.png`, Astro.site).href} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
     <!-- Every page has Lithuanian text, so both files are always read; asked for
          here, they arrive before the first rows and no line wraps twice. -->
     <link rel="preload" href={ubuntuLatin} as="font" type="font/woff2" crossorigin />

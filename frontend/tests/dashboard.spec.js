@@ -2357,10 +2357,28 @@ test.describe('loading', () => {
     await page.locator('#results .row .rowmain').first().click();
     await expect(page).toHaveTitle('Ona NAUJOJI – Viešpirkiai');
     await selectView(page, 'aggBtn');
-    await expect(page).toHaveTitle('Rinkimų suvestinė – Viešpirkiai');
+    await expect(page).toHaveTitle('2024 Seimas – rinkimų suvestinė – Viešpirkiai');
+    await page.locator('#aggElection').selectOption('2020-seimo');
+    await expect(page).toHaveTitle('2020 Seimas – rinkimų suvestinė – Viešpirkiai');
     await page.goBack();
     await expect(page).toHaveTitle('Ona NAUJOJI – Viešpirkiai');
     await page.goBack();
     await expect(page).toHaveTitle(site);
+  });
+
+  // The index here is made up, so the server knows no person or election:
+  // tests/test_serve_dashboard.py has those.
+  test('each page names its own address, and a shared one has a picture', async ({ page, request }) => {
+    const SITE = 'https://vrk.viespirkiai.org';
+    for (const path of ['/', '/mcp', '/iskelejai', '/suvestine', '/palyginti/a,b']) {
+      const html = await (await request.get(path)).text();
+      expect(html).toContain(`<link rel="canonical" href="${SITE}${path}">`);
+      expect(html).toContain(`<meta property="og:url" content="${SITE}${path}">`);
+      expect(html).toContain(`<meta property="og:image" content="${SITE}/branding/share.png">`);
+    }
+    expect((await request.get('/branding/share.png')).headers()['content-type']).toBe('image/png');
+    // A phone would share it instead of the address in the bar.
+    await ready(page);
+    await expect(page.locator('link[rel="canonical"]')).toHaveCount(0);
   });
 });
