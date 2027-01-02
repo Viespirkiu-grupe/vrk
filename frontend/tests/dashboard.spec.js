@@ -587,7 +587,11 @@ for (const [path, key] of [
 ]) {
   test(`${path} names nobody and says so`, async ({ page }) => {
     await ready(page, path);
-    await expect(page.locator('#person .placeholder')).toHaveText(`Nuoroda „${key}“ nieko neatitinka.`);
+    const said = page.locator('#person .placeholder');
+    await expect(said).toContainText(`Nuoroda „${key}“ nieko neatitinka.`);
+    await said.getByRole('link', { name: 'Kandidatų paieška' }).click();
+    await expect(page).toHaveURL(/\/$/);
+    await expect(page.locator('#person .overview')).toBeVisible();
   });
 }
 
@@ -1913,8 +1917,9 @@ test.describe('loading', () => {
   });
 
   test('an id nobody has is looked up in the list, then said out loud', async ({ page }) => {
-    await page.goto('/asmuo/p0a0000000000');
-    await expect(page.locator('#person .placeholder')).toHaveText('Nuoroda „p0a0000000000“ nieko neatitinka.');
+    // An old link: the server answers the path with a 404 of its own (#259).
+    await page.goto('/#p0a0000000000');
+    await expect(page.locator('#person .placeholder')).toContainText('Nuoroda „p0a0000000000“ nieko neatitinka.');
     await expect(page.locator('#results .row')).toHaveCount(3);
   });
 

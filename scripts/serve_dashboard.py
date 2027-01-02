@@ -8,7 +8,8 @@ them, `dashboard/`. Besides those, only data/, portraits/ and docs/concept-map.j
 page's own routes (`/asmuo/<pid>`, `/suvestine`, …; see `ROUTE_PATHS`) answer
 with the built index.html, which routes on the client. Every other URL
 resolves inside the build, so no source directory, repository file or listing
-is served.
+is served. One that names nothing, or a person whose id nobody has, is a 404
+with a page of the site for a browser (issue #259).
 
 The server sends a precompressed `.br` or `.gz` copy where the builder left
 one beside the file and the client accepts it, else gzips on the fly into an
@@ -55,6 +56,7 @@ from email.utils import formatdate
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import BinaryIO
+from urllib.parse import unquote
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
@@ -128,6 +130,36 @@ def is_route(url_path: str) -> bool:
         path.startswith(prefix) and "/" not in path[len(prefix) :].rstrip("/")
         for prefix in ROUTE_PREFIXES
     )
+
+
+#: The page for an address the site does not have (issue #259), sent with
+#: status 404 to whoever asks for HTML; frontend/src/pages/404.astro.
+NOT_FOUND_PAGE = os.path.join(BUILD_DIR, "404.html")
+
+#: The pid a person's address ends in, as frontend/src/lib/pid.js reads it.
+PERSON_PID = re.compile(r"/asmuo/(?:[^/]*-)?(p([0-9a-f]{2})[0-9a-f]{10})/?")
+
+
+def names_nobody(url_path: str, root: Path) -> bool:
+    """Is this the address of a person whose id nobody has, or ever had?
+
+    An id a merge has replaced still opens its person. Without an index to
+    tell by, and for an address that ends in no id (an old name or key, which
+    the page looks up), the page is sent and says what it finds.
+    """
+    named = PERSON_PID.fullmatch(unquote(url_path.split("#", 1)[0].split("?", 1)[0]))
+    if not named:
+        return False
+    pid, shard = named.groups()
+    try:
+        # There is a file only for the digits somebody's id starts with.
+        file = root / INDEX_DIR / "people" / f"{shard}.json"
+        if file.is_file() and pid in json.loads(file.read_bytes())["people"]:
+            return False
+        return pid not in mcp_server.load_index(root).by_former_pid
+    except (OSError, ValueError, LookupError, TypeError, mcp_server.ToolError):
+        return False
+
 
 #: Anything else under the repository root is not the dashboard's business.
 
@@ -490,6 +522,19 @@ class GzipHandler(SimpleHTTPRequestHandler):
         if self.command != "HEAD":
             self.wfile.write(body)
 
+    def _not_found(self) -> None:
+        """404: the site's own page for a browser, a line for anything else."""
+        if "text/html" in self.headers.get("Accept", "").lower():
+            try:
+                coding, body = self._representation(Path(self.directory) / NOT_FOUND_PAGE)
+            except OSError:
+                pass
+            else:
+                encoding = {"Content-Encoding": coding} if coding else {}
+                self._answer(404, "text/html", body, Vary="Accept, Accept-Encoding", **encoding)
+                return
+        self._refuse(404, "File not found")
+
     def _host(self) -> str:
         return (self.headers.get("Host") or "").rsplit(":", 1)[0].strip("[]").lower()
 
@@ -551,6 +596,10 @@ class GzipHandler(SimpleHTTPRequestHandler):
             self._answer(405, Allow="GET, POST")
             return
         path = Path(self.translate_path(self.path))
+        # Under its own name the page for a missing address is missing too.
+        if path == Path(self.directory) / NOT_FOUND_PAGE or names_nobody(self.path, Path(self.directory)):
+            self._not_found()
+            return
         if self._redirect_directory(path):
             return
         if os.path.isdir(path):
@@ -566,7 +615,7 @@ class GzipHandler(SimpleHTTPRequestHandler):
             # Missing or unreadable, or a name no file can have: a NUL, a
             # segment over 255 bytes. A directory has no listing either: one
             # of `data/` would name 55 elections.
-            self._refuse(404, "File not found")
+            self._not_found()
             return
 
         links = last_modified = ""

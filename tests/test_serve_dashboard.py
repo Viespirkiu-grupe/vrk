@@ -39,6 +39,7 @@ _spec = importlib.util.spec_from_file_location(
 )
 serve = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(serve)
+import person_index_files  # noqa: E402 - serve_dashboard puts scripts/ on the path
 
 
 class ServerTests(unittest.TestCase):
@@ -55,6 +56,7 @@ class ServerTests(unittest.TestCase):
             '<html><body>Astro dashboard<script type="module" src="/_astro/app.js"></script></body></html>',
             encoding="utf-8",
         )
+        (build / "404.html").write_text("<html><body>Puslapis nerastas</body></html>", encoding="utf-8")
         (build / "_astro" / "app.js").write_text('console.log("Astro bundle");', encoding="utf-8")
         (build / "_astro" / "ubuntu.woff2").write_bytes(b"wOF2")
         (build / "_astro" / "app.css").write_text('body { color: #1b313f; }', encoding="utf-8")
@@ -573,6 +575,42 @@ class ServerTests(unittest.TestCase):
                 self.assertNotIn(b"Astro dashboard", body)
                 self.assertNotIn(b"secret", body)
 
+    # Issue #259: the stdlib's English page, and a 200 for a person nobody is.
+
+    BROWSER = {"Accept": "text/html,application/xhtml+xml,*/*;q=0.8"}
+
+    def test_a_browser_gets_the_sites_own_404(self):
+        for path in ("/nera-tokio", "/suvestine/x", "/_astro/", "/data/2016-seimo/", "/404.html"):
+            for headers in (self.BROWSER, {**self.BROWSER, **self.GZIP}):
+                with self.subTest(path=path, headers=headers):
+                    status, got, body = self.get(path, headers)
+                    if headers.get("Accept-Encoding"):
+                        body = __import__("gzip").decompress(body)
+                    self.assertEqual(status, 404)
+                    self.assertTrue(got["Content-Type"].startswith("text/html"))
+                    self.assertEqual(got["Cache-Control"], "no-store")
+                    self.assertIn("Content-Security-Policy", got)
+                    self.assertIn(b"Puslapis nerastas", body)
+        status, got, body = self.get("/nera-tokio", self.BROWSER, "HEAD")
+        self.assertEqual((status, body), (404, b""))
+        self.assertGreater(int(got["Content-Length"]), 0)
+
+    def test_what_asks_for_no_page_gets_none(self):
+        for headers in ({}, {"Accept": "*/*"}, {"Accept": "application/json"}):
+            with self.subTest(headers):
+                status, _, body = self.get("/data/2016-seimo/missing.json", headers)
+                self.assertEqual(status, 404)
+                self.assertNotIn(b"Puslapis nerastas", body)
+
+    def test_a_build_without_the_page_still_answers_404(self):
+        page = self.root / serve.NOT_FOUND_PAGE
+        text = page.read_text(encoding="utf-8")
+        page.unlink()
+        try:
+            self.assertEqual(self.get("/nera-tokio", self.BROWSER)[0], 404)
+        finally:
+            page.write_text(text, encoding="utf-8")
+
     def test_route_matching(self):
         for path, expected in (
             ("/asmuo/x", True),
@@ -765,6 +803,41 @@ class ServerTests(unittest.TestCase):
                     if rule.strip().startswith("script-src ")
                 )
                 self.assertNotIn("unsafe-inline", script_policy)
+
+
+class NamesNobodyTests(unittest.TestCase):
+    """Issue #259: a person's address is a 404 once nobody has its id."""
+
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls._tmp = tempfile.TemporaryDirectory()
+        cls.addClassCleanup(cls._tmp.cleanup)
+        cls.root = Path(cls._tmp.name)
+        person = {"k": "ONA NAUJOJI|1980-01-02", "ak": ["ONA SENOJI|1980-01-02"], "n": "Ona NAUJOJI", "b": "1980-01-02", "e": [{"id": "2020-seimo", "c": "ona"}]}
+        cls.pid, cls.former = (person_index_files.person_pid(key) for key in (person["k"], *person["ak"]))
+        person["pid"] = cls.pid
+        person_index_files.write_index({"elections": [{"id": "2020-seimo"}], "parties": {}, "people": [person]}, cls.root / "dashboard")
+
+    def test_a_person_is_somebody_by_their_id_or_one_a_merge_replaced(self):
+        for pid in (self.pid, self.former):
+            for path in (f"/asmuo/{pid}", f"/asmuo/ona-{pid}/", f"/asmuo/bet-kas-{pid}?x=1"):
+                with self.subTest(path):
+                    self.assertFalse(serve.names_nobody(path, self.root))
+
+    def test_an_id_nobody_has_is_nobody(self):
+        # The second starts as a real id does, so its file exists.
+        for pid in ("p000000000000", self.pid[:-1] + ("0" if self.pid[-1] != "0" else "1")):
+            for path in (f"/asmuo/{pid}", f"/asmuo/ona-naujoji-{pid}/", f"/asmuo/%70{pid[1:]}"):
+                with self.subTest(path):
+                    self.assertTrue(serve.names_nobody(path, self.root))
+
+    def test_what_only_the_page_can_tell_is_left_to_it(self):
+        for path in ("/", "/suvestine", "/asmuo/ona-naujoji", "/asmuo/ONA%20SENOJI%7C1980-01-02", "/palyginti/p000000000000,p000000000001"):
+            with self.subTest(path):
+                self.assertFalse(serve.names_nobody(path, self.root))
+
+    def test_without_an_index_nobody_is_refused(self):
+        self.assertFalse(serve.names_nobody("/asmuo/p000000000000", self.root / "nowhere"))
 
 
 class PreloadTests(unittest.TestCase):

@@ -107,7 +107,10 @@ response carries `nosniff`, a narrow CSP and `no-referrer`.
 | `/docs/concept-map.json` | `docs/concept-map.json` |
 
 The page fetches these by absolute URL. Only the view paths fall back to
-`index.html`; a mistyped asset or data URL stays a 404. The server's
+`index.html`; a mistyped asset or data URL stays a 404. So is `/asmuo/` with a
+person id nobody has; an id a merge has replaced still opens its person. A
+browser gets `frontend/src/pages/404.astro` with the 404, anything else the
+standard error. The server's
 `ROUTE_PATHS`/`ROUTE_PREFIXES` must equal the page's list
 (`tests/test_dashboard_ui.py` checks), so a new view is added in both.
 

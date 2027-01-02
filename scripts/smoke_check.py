@@ -50,6 +50,8 @@ IMMUTABLE = "immutable"
 NO_CACHE = "no-cache"
 SECURITY_HEADERS = ("content-security-policy", "x-content-type-options", "referrer-policy")
 MUST_404 = ("/dashboard/", "/scripts/", "/.git/", "/.git/config", "/_astro/no-such-asset.js", "/data/")
+#: A person's address with an id nobody has.
+NOBODY = "/asmuo/p000000000000"
 
 
 class Response:
@@ -81,10 +83,12 @@ class _NoRedirect(urllib.request.HTTPRedirectHandler):
 _OPENER = urllib.request.build_opener(_NoRedirect)
 
 
-def fetch(base: str, path: str, gzip_ok: bool = False, timeout: float = 30.0, message: Optional[dict] = None) -> Response:
+def fetch(base: str, path: str, gzip_ok: bool = False, timeout: float = 30.0, message: Optional[dict] = None, accept: str = "") -> Response:
     """A GET, or a POST of `message` as JSON."""
     request = urllib.request.Request(base.rstrip("/") + path, headers={"User-Agent": "vrk-smoke-check/1"})
     request.add_header("Accept-Encoding", "gzip" if gzip_ok else "identity")
+    if accept:
+        request.add_header("Accept", accept)
     if message is not None:
         request.data = json.dumps(message).encode()
         request.add_header("Content-Type", "application/json")
@@ -123,15 +127,15 @@ class Checker:
             self.failures.append(label)
         return ok
 
-    def get(self, path: str, gzip_ok: bool = False) -> Optional[Response]:
+    def get(self, path: str, gzip_ok: bool = False, accept: str = "") -> Optional[Response]:
         try:
-            return fetch(self.base, path, gzip_ok)
+            return fetch(self.base, path, gzip_ok, accept=accept)
         except (urllib.error.URLError, OSError, ValueError) as error:
             self.check(f"GET {path}", False, str(error))
             return None
 
-    def expect(self, path: str, status: int = 200, content_type: str = "", cache: str = "", gzip_ok: bool = False) -> Optional[Response]:
-        response = self.get(path, gzip_ok)
+    def expect(self, path: str, status: int = 200, content_type: str = "", cache: str = "", gzip_ok: bool = False, accept: str = "") -> Optional[Response]:
+        response = self.get(path, gzip_ok, accept)
         if response is None:
             return None
         problems = []
@@ -278,6 +282,10 @@ def run(base: str, record: Optional[str] = None) -> int:
 
     for path in MUST_404:
         c.expect(path, 404)
+    for path in ("/no-such-page", NOBODY):
+        missing = c.expect(path, 404, accept="text/html")
+        if missing is not None:
+            c.check(f"{path} says so on a page of the site", "Puslapis nerastas" in missing.text())
 
     if c.failures:
         print(f"\n{len(c.failures)} check(s) failed against {base}", file=sys.stderr)

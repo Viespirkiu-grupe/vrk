@@ -12,7 +12,7 @@ const onDashboard = Astro.url.pathname === base;
     <div id="siteMenu" class="site-menu">
       <DashboardNav links={!onDashboard} />
       <nav class="navbar-links" aria-label="Viešpirkiai">
-        <a href="/mcp" aria-current={onDashboard ? undefined : 'page'}>MCP</a>
+        <a href="/mcp" aria-current={Astro.url.pathname.startsWith('/mcp') ? 'page' : undefined}>MCP</a>
         <a href="https://viespirkiai.org/apie">Apie projektą</a>
         <a href="https://viespirkiai.org" class="external-link">Viešpirkiai.org</a>
       </nav>
