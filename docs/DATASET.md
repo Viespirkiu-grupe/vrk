@@ -30,15 +30,16 @@ with an income figure), declared convictions (1,630 candidacies, 1,321 with
 detail), campaign finances and portrait, as VRK published them. It also
 names people who never stood: children (67,141 records), spouses (59,590),
 family members and business partners in private-interest declarations,
-campaign donors, and 790 campaign treasurers and auditors with their phone
+campaign donors, and 790 campaign treasurers and 25 auditors with their phone
 and e-mail.
 
-- [PERSONAL_DATA.md](PERSONAL_DATA.md) classifies each of the 1,169 leaf
+- [PERSONAL_DATA.md](PERSONAL_DATA.md) classifies each of the 1,177 leaf
   paths by whose data it is and how sensitive. `scripts/pii_inventory.py`
   generates it, and a test fails when a parser emits a path it does not
   classify.
 - `build_distribution.py --profile public`, the default, drops the
-  treasurers' and auditors' phone and e-mail, masks every personal code and
+  treasurers' and auditors' phone and e-mail (not from the raw layer of 15,801
+  records from 2007–2015), masks every personal code and
   strips Exif/XMP/IPTC from every portrait before writing `vrk-corpus.sqlite`. `data/` and
   `samples-full/` stay as fetched.
 
@@ -70,7 +71,7 @@ steps per election:
 
 `FETCH_PORTRAITS=0` stops after step 1 and says what is missing. Both
 scripts are resumable: a candidate whose JSON exists is skipped. Candidate
-samples go to a temporary directory, so the fixtures under `samples/html/`
+pages go to `samples-full/`, so the fixtures under `samples/html/`
 are never touched.
 
 ### The re-parse gate

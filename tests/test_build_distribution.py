@@ -598,11 +598,13 @@ class CorpusRoundTrip(unittest.TestCase):
         finally:
             connection.close()
         self.assertEqual(version, dist_mod.SCHEMA_VERSION)
+        # The licence does not cover portraits (issue #247).
+        self.assertFalse({"dataLicense", "attribution"} & set(meta))
+        self.assertEqual(meta["terms"], dist_mod.TERMS_URL)
         self.assertEqual(
             (meta["part"], meta["parts"], meta["photos"], meta["elections"]), ("1", "1", "1", ELECTION)
         )
         self.assertEqual(meta["profile"], "full")
-        self.assertEqual(meta["attribution"], dist_mod.ATTRIBUTION)
 
 
 class UnpackOverAnOlderTree(unittest.TestCase):

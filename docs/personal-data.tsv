@@ -98,7 +98,7 @@ kandidatavimas.vrkCandidateId	100078	29	none	technical	ship
 kandidatavimas.vrkRegistrationId	22	2	none	technical	ship	
 kandidatavimas.vrkSprendimas.label	1	1	none	technical	ship	
 kandidatavimas.vrkSprendimas.url	1	1	none	technical	ship	
-normalized.anketa.adresas	105715	45	candidate	contact	ship	the residence as published: a municipality or locality on all but four of 89,949 values (issue #142)
+normalized.anketa.adresas	105715	45	candidate	contact	ship	the residence as published: usually a municipality or locality; 7,676 records of the 2002 council election name the street
 normalized.anketa.anksciau-isrinktas	6386	2	candidate	biographical	ship	education, work, activity, languages, hobbies, free text
 normalized.anketa.anksciau-isrinktas.aprasas	88385	39	candidate	biographical	ship	education, work, activity, languages, hobbies, free text
 normalized.anketa.anksciau-isrinktas.irasai[]	72201	33	candidate	biographical	ship	education, work, activity, languages, hobbies, free text
@@ -110,7 +110,7 @@ normalized.anketa.gimimo-data-saltinis	743	8	none	technical	ship	where a recover
 normalized.anketa.gimimo-metai	913	8	candidate	identifying	ship	
 normalized.anketa.gimimo-vieta	95336	43	candidate	identifying	ship	
 normalized.anketa.gimimo-vietos-saltinis	29	6	none	technical	ship	where a recovered value came from
-normalized.anketa.gyvenamoji-vieta	6386	2	candidate	contact	ship	the residence as published: a municipality or locality on all but four of 89,949 values (issue #142)
+normalized.anketa.gyvenamoji-vieta	6386	2	candidate	contact	ship	the residence as published: usually a municipality or locality; 7,676 records of the 2002 council election name the street
 normalized.anketa.issilavinimas	1194	2	candidate	biographical	ship	education, work, activity, languages, hobbies, free text
 normalized.anketa.issilavinimas.aprasas	93636	42	candidate	biographical	ship	education, work, activity, languages, hobbies, free text
 normalized.anketa.issilavinimas.irasai[]	32132	26	candidate	biographical	ship	education, work, activity, languages, hobbies, free text
@@ -212,7 +212,7 @@ normalized.biografija.tekstas	23200	38	candidate	biographical	ship	education, wo
 normalized.biografija.uzsienio-kalbos[]	17666	11	candidate	biographical	ship	education, work, activity, languages, hobbies, free text
 normalized.biografija.vaiku-vardai-pavardes	1753	1	family	identifying	ship	a spouse's or the children's names, published on the 1996-2020 questionnaires
 normalized.biografija.visuomenine-veikla	17666	11	candidate	biographical	ship	education, work, activity, languages, hobbies, free text
-normalized.gyvenamoji-vieta	950	6	candidate	contact	ship	the residence as published: a municipality or locality on all but four of 89,949 values (issue #142)
+normalized.gyvenamoji-vieta	950	6	candidate	contact	ship	the residence as published: usually a municipality or locality; 7,676 records of the 2002 council election name the street
 normalized.kandidatavimas.iskele	6386	2	candidate	political	ship	who nominated the candidate and on which list
 normalized.kandidatavimas.iskele-nuoroda	6386	2	none	technical	ship	
 normalized.kandidatavimas.isrinktas	6386	2	candidate	public-record	ship	the candidacy: office, constituency, list position, votes, outcome

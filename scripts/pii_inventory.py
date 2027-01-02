@@ -1,6 +1,6 @@
 """What personal data the corpus carries, path by path, and about whom (issue #142).
 
-The corpus is a register of people: 113,073 candidacies of about 60,700
+The corpus is a register of people: 113,073 candidacies of about 60,600
 named persons, with birth dates, birth places, declared wealth and income,
 declared convictions, campaign finances and portraits. It also carries
 people who never stood for election -- children's names on 67,141 records,
@@ -9,8 +9,8 @@ their phone and e-mail -- and nothing in the repository said so, or said
 which of it a release ships. This script is the inventory.
 
 One pass over `data/` collects every leaf path a record holds (list indices
-collapsed to `[]`, so the corpus is a finite list: 1,169 paths across the
-`normalized`, `rawData` and envelope layers on 2026-09-08) with the number of
+collapsed to `[]`, so the corpus is a finite list: 1,177 paths across the
+`normalized`, `rawData` and envelope layers on 2026-12-30) with the number of
 records and elections carrying it, and classifies each through the RULES
 table below: **who** the value is about (the candidate, their family, a
 third party, or nobody -- an id, a URL, a vote count) and **how sensitive**
@@ -54,8 +54,8 @@ SUBJECTS = {
     "none": "not about a person: an election fact, an organisation, an identifier, a URL, a hash",
 }
 SENSITIVITIES = {
-    "identifying": "a name, a birth date or place, a portrait, a residence",
-    "contact": "a phone number, an e-mail address, a website",
+    "identifying": "a name, a birth date or place, a portrait",
+    "contact": "a phone number, an e-mail address, a website, a residence",
     "financial": "declared wealth, income, loans, transactions, donations, gifts",
     "criminal": "a conviction declaration and its detail",
     "eligibility": "the statutory declarations: citizenship, oaths, service, collaboration with foreign services",
@@ -137,7 +137,7 @@ RULES: tuple[Rule, ...] = (
     # --- questionnaire ---------------------------------------------------------
     Rule(r"normalized\.(anketa|biografija)\.(gimimo-data|gimimo-metai|gimimo-vieta)$", _C, "identifying"),
     Rule(r"normalized\.anketa\.(gimimo-data-saltinis|gimimo-vietos-saltinis)", _N, "technical", "where a recovered value came from"),
-    Rule(r"normalized\.anketa\.(adresas|gyvenamoji-vieta)|normalized\.gyvenamoji-vieta", _C, "contact", "the residence as published: a municipality or locality on all but four of 89,949 values (issue #142)"),
+    Rule(r"normalized\.anketa\.(adresas|gyvenamoji-vieta)|normalized\.gyvenamoji-vieta", _C, "contact", "the residence as published: usually a municipality or locality; 7,676 records of the 2002 council election name the street"),
     Rule(r"normalized\.anketa\.kontaktai\..*", _C, "contact", "the candidate's own contact line (2019-2021 forms; `Neskelbiamas` on most)"),
     Rule(r"normalized\.(anketa|biografija)\.tautybe", _C, "ethnic"),
     Rule(r"normalized\.(anketa|biografija)\.seimine-padetis", _C, "family"),
@@ -419,6 +419,10 @@ def render_document(rows: list[Row], total_records: int, measured_on: str) -> st
         "dashboard's comparison rows, so the public profile costs nothing a consumer\n"
         "of those can see. `MANIFEST.json` records the profile and how many values\n"
         "were removed.\n"
+        "\n"
+        "The list is not complete. The raw layer of 15,801 records from 2007-2015 names\n"
+        "these fields in Lithuanian (`izdininkas`, `auditorius`), and the phones and\n"
+        "e-mails there stay, as VRK published them.\n"
     )
     out.append("| path | records | why |\n|---|---:|---|")
     for row in dropped:
@@ -453,7 +457,10 @@ def render_document(rows: list[Row], total_records: int, measured_on: str) -> st
         "Deliberately *not* surfaced: the spouse's and children's names are measured\n"
         "by the fill gate and read by no column, row or index field, and the home\n"
         "address is mapped nowhere -- VRK prints them for the voter reading one page,\n"
-        "not for a register. One local tool compares the family's names:\n"
+        "not for a register. Both are still in the full questionnaire, which a\n"
+        "candidate's page and the `/mcp` service show.\n"
+        "\n"
+        "One local tool compares the family's names:\n"
         "`scripts/find_identity_merge_candidates.py`, because the same spouse and\n"
         "children are the best sign that two entries are one person. Its report,\n"
         "`dashboard/merge-review.csv`, prints them side by side; it is gitignored, in\n"
