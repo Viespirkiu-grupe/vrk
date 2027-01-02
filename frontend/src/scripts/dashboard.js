@@ -3,7 +3,7 @@ import { recordFile, resolvePath, ROOT_SECTIONS, isFilledValue, walkValue } from
 import { partyTypeWord, partyText, partyTitle, partyCoalitions, partyOrder } from "../lib/parties.js";
 import { DECLARATION_SCOPES, readableDeclaration, MONEY_SERIES, parseMoney, LITAS_PER_EURO, declaredInLitas, INCOME_PATH, EMPLOYMENT_INCOME_PATH, declaredIncome, incomeIsEmploymentOnly, moneyEUR } from "../lib/finance.js";
 import { collapseRuns, electionKinds, nominatorRuns, runYears, organisationRoots, partySwitches } from "../lib/nominators.js";
-import { VIEW_PATHS, nameSlug, personPath, comparePath, parsePath, resolvePersonKey, isRoutableClick } from "../lib/routes.js";
+import { VIEW_PATHS, SITE_TITLE, nameSlug, personPath, comparePath, parsePath, resolvePersonKey, isRoutableClick } from "../lib/routes.js";
 import { attachTooltip, closeTooltip } from "../lib/tooltip.js";
 import { personPid, pidIn } from "../lib/pid.js";
 import { decodeList, decodeFirst, addWorkplaces, addFigures, addListOrder } from "../lib/people.js";
@@ -794,6 +794,9 @@ function drawStats() {
 //: Everything on the page answers from the first moment: a control used
 //: before its file is in waits for that file, not for all of them.
 function boot() {
+  // A phone shares the canonical address rather than the one in its bar, and
+  // this one stays that of the page the visit began at.
+  document.querySelector('link[rel="canonical"]')?.remove();
   // Typing rebuilds 300 rows -- some 2,000 elements -- per keystroke, over a
   // scan that costs 14.0 ms for "SIMONYTE" and 13.2 ms with two facets on:
   // "KAZLAUSKAS" was ten of those. A short debounce collapses a burst of
@@ -1118,7 +1121,6 @@ function openComparison(persons) {
 }
 
 //: The tab, the history entry and a bookmark name what is on screen.
-const SITE_TITLE = document.title;
 function setTitle(name) {
   document.title = name ? `${name} – Viešpirkiai` : SITE_TITLE;
 }
@@ -2859,6 +2861,7 @@ function showAggregates() {
   let showAllParties = false;
   function render() {
     const id = select.value;
+    setTitle(`${electionShortName(id)} – rinkimų suvestinė`);
     const f = scopedFilters(id);
     facetLine.replaceChildren();
     appendFacetNote(facetLine, facetNote(f), clearFacets);

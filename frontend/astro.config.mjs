@@ -4,6 +4,7 @@ import { defineConfig } from 'astro/config';
 // into frontend/dist, never the release artifacts in the root dist directory.
 const dataOrigin = `http://127.0.0.1:${process.env.VRK_DATA_PORT || '8793'}`;
 export default defineConfig({
+  site: 'https://vrk.viespirkiai.org',
   output: 'static',
   trailingSlash: 'always',
   server: { host: '127.0.0.1', port: 4321 },

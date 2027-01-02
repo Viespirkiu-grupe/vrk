@@ -20,6 +20,7 @@ import importlib.util
 import io
 import json
 import os
+import re
 import shutil
 import socket
 import subprocess
@@ -805,7 +806,7 @@ class ServerTests(unittest.TestCase):
                 self.assertNotIn("unsafe-inline", script_policy)
 
 
-class NamesNobodyTests(unittest.TestCase):
+class NamedPersonTests(unittest.TestCase):
     """Issue #259: a person's address is a 404 once nobody has its id."""
 
     @classmethod
@@ -822,22 +823,109 @@ class NamesNobodyTests(unittest.TestCase):
         for pid in (self.pid, self.former):
             for path in (f"/asmuo/{pid}", f"/asmuo/ona-{pid}/", f"/asmuo/bet-kas-{pid}?x=1"):
                 with self.subTest(path):
-                    self.assertFalse(serve.names_nobody(path, self.root))
+                    self.assertEqual(serve.named_person(path, self.root)["pid"], self.pid)
 
     def test_an_id_nobody_has_is_nobody(self):
         # The second starts as a real id does, so its file exists.
         for pid in ("p000000000000", self.pid[:-1] + ("0" if self.pid[-1] != "0" else "1")):
             for path in (f"/asmuo/{pid}", f"/asmuo/ona-naujoji-{pid}/", f"/asmuo/%70{pid[1:]}"):
                 with self.subTest(path):
-                    self.assertTrue(serve.names_nobody(path, self.root))
+                    self.assertEqual(serve.named_person(path, self.root), {})
 
     def test_what_only_the_page_can_tell_is_left_to_it(self):
         for path in ("/", "/suvestine", "/asmuo/ona-naujoji", "/asmuo/ONA%20SENOJI%7C1980-01-02", "/palyginti/p000000000000,p000000000001"):
             with self.subTest(path):
-                self.assertFalse(serve.names_nobody(path, self.root))
+                self.assertIsNone(serve.named_person(path, self.root))
 
     def test_without_an_index_nobody_is_refused(self):
-        self.assertFalse(serve.names_nobody("/asmuo/p000000000000", self.root / "nowhere"))
+        self.assertIsNone(serve.named_person("/asmuo/p000000000000", self.root / "nowhere"))
+
+
+class PageHeadTests(unittest.TestCase):
+    """Issue #258: a shared link says whose page or which election it is."""
+
+    #: As frontend/src/layouts/Layout.astro builds it; scripts/smoke_check.py
+    #: asks the real build for a person's title.
+    PAGE = (
+        '<head><meta name="description" content="Visi"><link rel="canonical" href="https://vrk.example/">'
+        '<meta property="og:title" content="Pradžia"><meta property="og:description" content="Visi">'
+        '<meta property="og:url" content="https://vrk.example/"><title>Pradžia</title></head><body>Astro</body>'
+    )
+    YEARS = (2004, 2008, 2012, 2016, 2020, 2024)
+
+    @classmethod
+    def setUpClass(cls) -> None:
+        tmp = tempfile.TemporaryDirectory()
+        cls.addClassCleanup(tmp.cleanup)
+        cls.root = Path(tmp.name)
+        elections = [{"id": f"{y}-seimo", "name": f"{y} m. Seimo „rinkimai“ <&>", "shortName": f"{y} Seimas"} for y in cls.YEARS]
+        declared = {"m": [987654, None, None, None], "r": "s"}
+        ona = {"k": "ONA|1980", "ak": ["SENA|1980"], "n": 'Ona "<b>\\1</b>" ŠALNĖ', "b": "1980", "e": [{"id": e["id"], "c": "ona", **declared} for e in elections]}
+        jonas = {"k": "JONAS|1970", "n": "Jonas", "b": "1970", "e": [{"id": "2020-seimo", "c": "jonas", **declared}]}
+        for person in (ona, jonas):
+            person["pid"] = person_index_files.person_pid(person["k"])
+        cls.ona, cls.jonas, cls.former = ona["pid"], jonas["pid"], person_index_files.person_pid("SENA|1980")
+        person_index_files.write_index({"elections": elections, "parties": {}, "people": [ona, jonas]}, cls.root / "dashboard")
+        (cls.root / "frontend" / "dist").mkdir(parents=True)
+        (cls.root / "frontend" / "dist" / "index.html").write_text(cls.PAGE, encoding="utf-8")
+        cls.addClassCleanup(os.chdir, os.getcwd())
+        os.chdir(cls.root)
+        server = serve.make_server(port=0)
+        cls.port = server.server_address[1]
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        cls.addClassCleanup(server.server_close)
+        cls.addClassCleanup(server.shutdown)
+
+    def get(self, path, headers=None):
+        connection = http.client.HTTPConnection("127.0.0.1", self.port, timeout=10)
+        self.addCleanup(connection.close)
+        connection.request("GET", path, headers=headers or {})
+        response = connection.getresponse()
+        return response.status, dict(response.getheaders()), response.read()
+
+    def head(self, path) -> dict:
+        page = self.get(path)[2].decode()
+        found = dict(re.findall(r'(?:name|property|rel)="([^"]+)" (?:content|href)="([^"]*)"', page))
+        return {**found, "title": re.search("<title>([^<]*)</title>", page)[1]}
+
+    def test_a_person(self):
+        for pid in (self.ona, self.former):
+            head = self.head(f"/asmuo/bet-kas-{pid}?x=1")
+            self.assertEqual(head["canonical"], f"https://vrk.example/asmuo/ona-b-1-b-salne-{self.ona}")
+            self.assertEqual(head["og:url"], head["canonical"])
+            # Escaped, and the backslash is not a group of the pattern.
+            self.assertEqual(head["title"], "Ona &quot;&lt;b&gt;\\1&lt;/b&gt;&quot; ŠALNĖ – Viešpirkiai")
+            self.assertEqual(head["og:title"], head["title"])
+            self.assertEqual(
+                head["description"],
+                "Kandidatavo: 2024 Seimas, 2020 Seimas, 2016 Seimas, 2012 Seimas, 2008 Seimas ir kt."
+                " Anketos ir rinkimų rezultatai iš viešų VRK duomenų.",
+            )
+            self.assertEqual(head["og:description"], head["description"])
+        self.assertTrue(self.head(f"/asmuo/{self.jonas}")["description"].startswith("Kandidatavo: 2020 Seimas. Anketos"))
+
+    def test_an_election(self):
+        head = self.head("/suvestine/?sarasas=x&rinkimai=2020-seimo")
+        self.assertEqual(head["canonical"], "https://vrk.example/suvestine?rinkimai=2020-seimo")
+        self.assertEqual(head["title"], "2020 Seimas – rinkimų suvestinė – Viešpirkiai")
+        self.assertEqual(head["description"], "2020 m. Seimo „rinkimai“ &lt;&amp;&gt;: kandidatai, iškėlėjai ir rezultatai.")
+
+    def test_any_other_page_keeps_its_words_and_has_its_address(self):
+        for path, canonical in (
+            ("/", "/"), ("/?q=ona", "/"), ("/iskelejai", "/iskelejai"), ("/suvestine?rinkimai=1812-seimo", "/suvestine"),
+            ("/asmuo/ona%22%3E", "/asmuo/ona%22%3E"), ('/asmuo/o"><script>', "/asmuo/o&quot;&gt;&lt;script&gt;"),
+        ):
+            with self.subTest(path):
+                head = self.head(path)
+                self.assertEqual(head["canonical"], "https://vrk.example" + canonical)
+                self.assertEqual((head["title"], head["description"]), ("Pradžia", "Visi"))
+
+    def test_it_is_compressed_and_revalidated(self):
+        path, gzipped = f"/asmuo/{self.ona}", {"Accept-Encoding": "gzip"}
+        with unittest.mock.patch("time.time", return_value=1.0):
+            _, headers, body = self.get(path, gzipped)
+        self.assertIn("ŠALNĖ", __import__("gzip").decompress(body).decode())
+        self.assertEqual(self.get(path, {**gzipped, "If-None-Match": headers["ETag"]})[0], 304)
 
 
 class PreloadTests(unittest.TestCase):

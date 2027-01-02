@@ -11,6 +11,9 @@ const VIEW_PATHS = {
   switchesBtn: "/partiju-keitimai",
 };
 
+//: The front page's title, and of any page without one of its own.
+const SITE_TITLE = "Kandidatai ir rinkimai – Viešpirkiai";
+
 const PERSON_PREFIX = "/asmuo/";
 const COMPARE_PREFIX = "/palyginti/";
 
@@ -77,4 +80,4 @@ function isRoutableClick(ev, a) {
   );
 }
 
-export { VIEW_PATHS, nameSlug, personPath, comparePath, parsePath, resolvePersonKey, isRoutableClick };
+export { VIEW_PATHS, SITE_TITLE, nameSlug, personPath, comparePath, parsePath, resolvePersonKey, isRoutableClick };
