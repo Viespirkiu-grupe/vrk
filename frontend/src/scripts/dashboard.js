@@ -802,7 +802,7 @@ function boot() {
   let searchTimer = 0;
   document.getElementById("search").addEventListener("input", (ev) => {
     clearTimeout(searchTimer);
-    searchTimer = setTimeout(renderList, SEARCH_DEBOUNCE_MS);
+    searchTimer = setTimeout(() => { writeListAddress(); renderList(); }, SEARCH_DEBOUNCE_MS);
     if (ev.target.value.trim()) wantWorkplaces();
   });
   document.getElementById("search").addEventListener("keydown", (ev) => {
@@ -1012,6 +1012,9 @@ let routedPath = null;
 //: Go to a view: a new history entry, then the router draws it. The same
 //: path again redraws without a second entry.
 function navigate(path) {
+  // A word typed a moment ago may not be in the address yet.
+  writeListAddress();
+  if (path === "/") path = listPath();
   if (path !== location.pathname + location.search || location.hash) history.pushState(null, "", path);
   arriving = false;
   route();
@@ -1050,6 +1053,7 @@ function route() {
     let legacy = location.hash.slice(1);
     try { legacy = decodeURIComponent(legacy); } catch { /* keep it raw */ }
     if (legacy) { openPeople([legacy], openPerson); return; }
+    readListAddress();
     showPlaceholder();
     wantList();
     return;
@@ -1234,10 +1238,12 @@ function facetsIgnoredLine() {
 
 function facetChanged(selectId) {
   renderList();
+  writeListAddress();
   if (facetedView && facetedView.token === renderToken) facetedView.redraw(selectId);
 }
 
 function resetFilters() {
+  unreadFilters = null;
   document.getElementById("search").value = "";
   for (const id of ["fElection", ...FACET_LABELS.map(([, selectId]) => selectId)]) {
     document.getElementById(id).value = "";
@@ -1260,6 +1266,57 @@ function announce(text) {
 // candidacy level: a person matches when at least one of their candidacies
 // passes every active filter.
 // ---------------------------------------------------------------------------
+
+//: The front page's address holds the search and the filters (issue #257), so
+//: a link, a reload and Back show the same list. Beside another view the list
+//: keeps its filters, but the address is that view's.
+const LIST_KEYS = [
+  ["rinkimai", "fElection"], ["partija", "fParty"], ["savivaldybe", "fMunicipality"], ["apygarda", "fConstituency"],
+  ["pareigos", "fRole"], ["rezultatas", "fWon"], ["tautybe", "fNationality"],
+];
+//: Filters an address named before the selects were built.
+let unreadFilters = null;
+//: An option's value in the address. Some values are positions in the index,
+//: which the next corpus may move, so those options carry a name.
+const addressValue = (option) => option?.dataset.slug ?? option?.value;
+
+function listPath() {
+  const filters = unreadFilters ||
+    Object.fromEntries(LIST_KEYS.map(([key, id]) => [key, addressValue(document.getElementById(id).selectedOptions[0])]));
+  const choices = { q: document.getElementById("search").value.trim(), ...filters };
+  const params = new URLSearchParams(Object.entries(choices).filter(([, value]) => value));
+  return params.size ? `/?${params}` : "/";
+}
+
+function writeListAddress() {
+  if (parsePath(location.pathname).view !== "front") return;
+  const path = listPath();
+  if (path === location.pathname + location.search) return;
+  history.replaceState(history.state, "", path);
+  routedPath = path;
+}
+
+function readListAddress() {
+  if (listPath() === location.pathname + location.search) return;
+  const params = new URLSearchParams(location.search);
+  const search = document.getElementById("search");
+  // What was typed before this script ran stays.
+  const typed = arriving && search.value;
+  if (!typed) search.value = params.get("q") || "";
+  const filters = Object.fromEntries(LIST_KEYS.map(([key]) => [key, params.get(key)]).filter(([, value]) => value));
+  if (filtersBuilt) chooseFilters(filters);
+  else unreadFilters = Object.keys(filters).length ? filters : null;
+  renderList();
+  if (typed) writeListAddress();
+}
+
+//: A value that no option has chooses nothing.
+function chooseFilters(filters) {
+  for (const [key, id] of LIST_KEYS) {
+    const select = document.getElementById(id);
+    select.value = [...select.options].find(option => addressValue(option) === filters[key])?.value ?? "";
+  }
+}
 
 function addOption(select, value, label) {
   const option = document.createElement("option");
@@ -1359,8 +1416,9 @@ function buildFilters() {
     if (!coalitions.length) return;
     const count = peopleIn([id, ...coalitions]);
     PARTY_SETS.set(PARTY_COALITIONS_PREFIX + id, new Set([id, ...coalitions]));
-    addOption(select, PARTY_COALITIONS_PREFIX + id, `${indent}${partyLabel(id)} su koalicijomis (${fmtInt(count)})`).title =
-      "Kartu su bendraisiais sąrašais, kuriuose ji dalyvavo: " + coalitions.map(c => partyText(INDEX.parties, c)).join("; ");
+    const option = addOption(select, PARTY_COALITIONS_PREFIX + id, `${indent}${partyLabel(id)} su koalicijomis (${fmtInt(count)})`);
+    option.title = "Kartu su bendraisiais sąrašais, kuriuose ji dalyvavo: " + coalitions.map(c => partyText(INDEX.parties, c)).join("; ");
+    option.dataset.slug = `${id}-su-koalicijomis`;
   };
   PARTY_SETS = new Map();
   for (const { root, lineage, ran } of partyOrder(INDEX.parties || {}, INDEX.people)) {
@@ -1374,8 +1432,9 @@ function buildFilters() {
     group.label = partyLabel(root);
     group.title = partyTitle(INDEX.parties, root);
     fParty.appendChild(group);
-    addOption(group, PARTY_LINEAGE_PREFIX + root, `${partyLabel(root)} ir pirmtakai (${fmtInt(ran)})`).title =
-      "Kartu su organizacijomis, iš kurių ši išaugo: susijungimai, pakeista teisinė forma, perimta registracija";
+    const whole = addOption(group, PARTY_LINEAGE_PREFIX + root, `${partyLabel(root)} ir pirmtakai (${fmtInt(ran)})`);
+    whole.dataset.slug = `${root}-ir-pirmtakai`;
+    whole.title = "Kartu su organizacijomis, iš kurių ši išaugo: susijungimai, pakeista teisinė forma, perimta registracija";
     for (const { id, depth } of lineage) {
       addPartyOption(group, id, `${"· ".repeat(depth)}${partyLabel(id)} (${fmtInt(peopleIn([id]))})`);
       addCoalitionsOption(group, id, "· ".repeat(depth));
@@ -1403,11 +1462,11 @@ function buildFilters() {
     .sort((a, b) => a[0].localeCompare(b[0], "lt"))
     .forEach(([name, i]) => {
       const group = municipalityGroups.get(municipalityCounties[i]);
-      if (group) addOption(group, String(i), name);
+      if (group) addOption(group, String(i), name).dataset.slug = nameSlug(name);
       else ungrouped.push([name, i]);
     });
   for (const group of municipalityGroups.values()) if (!group.children.length) group.remove();
-  for (const [name, i] of ungrouped) addOption(fMunicipality, String(i), name);
+  for (const [name, i] of ungrouped) addOption(fMunicipality, String(i), name).dataset.slug = nameSlug(name);
 
   // The single-mandate constituency by name (issue #133): one name per
   // district across the four label eras (scraper/shared/apygardos.py), which
@@ -1440,7 +1499,7 @@ function buildFilters() {
     .sort((a, b) => a[0].localeCompare(b[0], "lt"))
     .forEach(([name, i]) => {
       const groups = (memberships[i] || []).map(label => constituencyGroups.get(label)).filter(Boolean);
-      for (const group of groups.length ? groups : [constituencyGroups.get("Be apskrities")]) addOption(group, String(i), name);
+      for (const group of groups.length ? groups : [constituencyGroups.get("Be apskrities")]) addOption(group, String(i), name).dataset.slug = nameSlug(name);
     });
   for (const group of constituencyGroups.values()) if (!group.children.length) group.remove();
 
@@ -1455,20 +1514,22 @@ function buildFilters() {
     for (const tb of new Set(p.e.map(e => e.tb))) if (tb != null) nationalityCounts.set(tb, (nationalityCounts.get(tb) || 0) + 1);
   }
   (INDEX.nationalities || []).forEach((n, i) => {
-    addOption(fNationality, String(i), `${capitalize(n.label)} (${fmtInt(nationalityCounts.get(i) || 0)})`);
+    addOption(fNationality, String(i), `${capitalize(n.label)} (${fmtInt(nationalityCounts.get(i) || 0)})`).dataset.slug = nameSlug(n.label);
   });
 
   const fRole = document.getElementById("fRole");
   addOption(fRole, "", "— visos pareigos —");
-  for (const [code, label] of ROLE_LABELS) addOption(fRole, code, label);
+  for (const [code, label] of ROLE_LABELS) addOption(fRole, code, label).dataset.slug = nameSlug(label);
 
   const fWon = document.getElementById("fWon");
   addOption(fWon, "", "— visi rezultatai —");
-  addOption(fWon, "won", "tik išrinkti");
-  addOption(fWon, "lost", "tik neišrinkti");
-  addOption(fWon, "unknown", "be rezultatų duomenų");
+  addOption(fWon, "won", "tik išrinkti").dataset.slug = "isrinkti";
+  addOption(fWon, "lost", "tik neišrinkti").dataset.slug = "neisrinkti";
+  addOption(fWon, "unknown", "be rezultatų duomenų").dataset.slug = "be-duomenu";
 
-  for (const id of ["fElection", "fParty", "fMunicipality", "fConstituency", "fRole", "fWon", "fNationality"]) {
+  if (unreadFilters) chooseFilters(unreadFilters);
+  unreadFilters = null;
+  for (const [, id] of LIST_KEYS) {
     document.getElementById(id).addEventListener("change", () => facetChanged(id));
   }
 }
@@ -1558,6 +1619,7 @@ function matchingPeople(words, f) {
 }
 
 function renderList() {
+  if (unreadFilters && LIST.ready) buildFilters();
   updateFilterToggle();
   if (!INDEX) return;
   const words = searchWords();
@@ -1565,7 +1627,7 @@ function renderList() {
   const countLine = document.getElementById("count");
   // Here as well as on typing: a word may be in the box before this script is.
   if (words.length) wantWorkplaces();
-  if ((words.length || f.any) && !LIST.ready) {
+  if ((words.length || f.any || unreadFilters) && !LIST.ready) {
     // The rows on screen stay until there is an answer to replace them with.
     countLine.textContent = "kraunama…";
     listAwaited = true;

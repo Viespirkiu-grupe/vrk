@@ -2013,6 +2013,7 @@ test.describe('loading', () => {
     await page.locator('#search').fill('Bandymų universitetas');
     await expect(page.locator('#results .row')).toHaveCount(1, { timeout: 8000 });
     await expect(page.locator('#count')).toHaveText('rasta 1');
+    await expect(page).toHaveURL('/?q=Bandym%C5%B3+universitetas');
   });
   test('the keyboard keeps its place when the row it is on is not among the results', async ({ page }) => {
     await serve(page, { delays: { list: 1200 } });
@@ -2205,7 +2206,7 @@ test.describe('loading', () => {
   test('newer data on the server is offered, not forced, on someone with a selection', async ({ page }) => {
     const files = splitIndex(index);
     let loads = 0;
-    page.on('framenavigated', () => { loads += 1; });
+    page.on('load', () => { loads += 1; });
     await ready(page);
     await openFilters(page);
     await page.locator('#fElection').selectOption('2024-seimo');

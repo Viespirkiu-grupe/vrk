@@ -1700,7 +1700,7 @@ class FacetUsabilityTests(unittest.TestCase):
         # renderList rebuilds 300 rows over a scan costing 14.0 ms; measured
         # live, "KAZLAUSKAS" now renders the list once instead of ten times.
         self.assertIn("const SEARCH_DEBOUNCE_MS = 120;", SOURCE)
-        self.assertIn("searchTimer = setTimeout(renderList, SEARCH_DEBOUNCE_MS);", SOURCE)
+        self.assertIn("searchTimer = setTimeout(() => { writeListAddress(); renderList(); }, SEARCH_DEBOUNCE_MS);", SOURCE)
         self.assertNotIn('addEventListener("input", renderList)', SOURCE)
         # A select fires once, so the facets stay immediate.
         self.assertIn('document.getElementById(id).addEventListener("change", () => facetChanged(id));', SOURCE)
