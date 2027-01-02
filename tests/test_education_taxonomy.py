@@ -179,6 +179,54 @@ class Resolver(unittest.TestCase):
         self.assertEqual(answer["lygis"], "aukstasis-universitetinis")
         self.assertTrue(answer["aukstasis"])
 
+    def _resolve(self, *studies):
+        record = _record("2024-seimo", section="biografija", levels=[level for level, _ in studies])
+        entries = record["normalized"]["biografija"]["issilavinimas"]["irasai"]
+        for entry, (_, year) in zip(entries, studies):
+            entry["baigimo-metai"] = year
+        return issilavinimas(record)
+
+    def test_unfinished_in_the_year_column_is_not_a_degree(self):
+        # Since 2024 VRK prints "Nebaigtas" where the graduation year goes,
+        # beside a level that reads like a finished one (issue #252). The
+        # first case is a 2025 mayoral candidate's page.
+        for studies, tier, higher, unfinished in (
+            ([("Aukštasis neuniversitetinis", "Nebaigtas")], "nebaigtas-aukstasis", False, True),
+            ([("Aukštasis universitetinis", "Nebaigtas"), ("Vidurinis", "1998")], "nebaigtas-aukstasis", False, True),
+            ([("Aukštasis", "Nebaigtas")], "nebaigtas-aukstasis", False, True),
+            # A finished degree below the unfinished one is the level.
+            ([("Aukštasis universitetinis", "Nebaigtas"), ("Aukštasis neuniversitetinis", "2010")], "aukstasis-neuniversitetinis", True, False),
+            # An unfinished level below the finished one changes nothing.
+            ([("Aukštasis universitetinis", "2001"), ("Aukštesnysis", "Nebaigtas")], "aukstasis-universitetinis", True, False),
+            # The same level twice, finished once, in either order.
+            ([("Aukštasis universitetinis", "Nebaigtas"), ("Aukštasis universitetinis", "2005")], "aukstasis-universitetinis", True, False),
+            ([("Aukštasis universitetinis", "2005"), ("Aukštasis universitetinis", "Nebaigtas")], "aukstasis-universitetinis", True, False),
+            ([("Aukštasis universitetinis magistras", "Nebaigtas")], "aukstasis-bakalauras", True, False),
+            ([("Specialusis vidurinis", "Nebaigtas")], "nebaigtas-vidurinis", False, True),
+            ([("Vidurinis", "Nebaigtas")], "nebaigtas-vidurinis", False, True),
+            ([("Aukštesnysis", "Nebaigtas")], "vidurinis", False, False),
+            ([("Aukštesnysis", "Nebaigtas"), ("Vidurinis", "1990")], "vidurinis", False, False),
+        ):
+            with self.subTest(studies):
+                answer = self._resolve(*studies)
+                self.assertEqual(
+                    (answer["lygis"], answer["aukstasis"], answer["nebaigtas"]), (tier, higher, unfinished)
+                )
+                self.assertEqual(answer["rangas"], RANK[tier])
+                # The entries stay as the page printed them.
+                self.assertEqual([e["baigimo-metai"] for e in answer["irasai"]], [year for _, year in studies])
+
+    def test_a_stated_degree_overrules_the_unfinished_mark(self):
+        # A 2024 candidate: a habilitated doctor whose one entry says "Nebaigtas".
+        record = _record("2024-seimo", section="biografija", levels=("Aukštasis universitetinis",), degree="Habilituotas daktaras")
+        entry = record["normalized"]["biografija"]["issilavinimas"]["irasai"][0]
+        entry["baigimo-metai"] = "Nebaigtas"
+        answer = issilavinimas(record)
+        self.assertEqual((answer["lygis"], answer["aukstasis"], answer["nebaigtas"]), ("aukstasis-universitetinis", True, False))
+        # "Neturiu" is an answer, not a degree.
+        record["normalized"]["biografija"]["mokslo-laipsnis"] = "Neturiu"
+        self.assertEqual(issilavinimas(record)["lygis"], "nebaigtas-aukstasis")
+
     def test_aprasas_is_a_level_source(self):
         # 2000-kovo-19 and 2002-gruodzio-22 answer the level in `aprasas`
         # with empty irasai — 19,861 records a consumer reading only irasai

@@ -1510,7 +1510,7 @@ party on all 27), `daugiamandate` null. No list fields, no
 `pastaba` null, `nuotrauka`, and `kita` exactly `apygarda`/`iskele`.
 
 **The photo URL contains the candidate's asmens kodas**
-(`…/kandidatai/45705040120_17.jpg`, all 27). It is kept as the source link;
+(`…/kandidatai/<asmens-kodas>_17.jpg`, all 27). It is kept as the source link;
 nothing is derived from it. The stray space before the filename is
 stripped.
 

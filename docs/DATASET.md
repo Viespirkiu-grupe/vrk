@@ -38,8 +38,8 @@ and e-mail.
   generates it, and a test fails when a parser emits a path it does not
   classify.
 - `build_distribution.py --profile public`, the default, drops the
-  treasurers' and auditors' phone and e-mail and strips Exif/XMP/IPTC from
-  every portrait before writing `vrk-corpus.sqlite`. `data/` and
+  treasurers' and auditors' phone and e-mail, masks every personal code and
+  strips Exif/XMP/IPTC from every portrait before writing `vrk-corpus.sqlite`. `data/` and
   `samples-full/` stay as fetched.
 
 ## Rebuilding it

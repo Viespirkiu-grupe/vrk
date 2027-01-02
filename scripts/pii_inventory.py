@@ -426,6 +426,16 @@ def render_document(rows: list[Row], total_records: int, measured_on: str) -> st
     for row in conditional:
         out.append(f"| `{row.path}` (where it repeats a dropped value) | {_fmt(row.records)} | {row.note} |")
     out.append("")
+    out.append("## Personal codes\n")
+    out.append(
+        "Some of VRK's pages hold a personal code (asmens kodas), the candidate's own\n"
+        "or someone else's. The public profile replaces each one with eleven `x`, in\n"
+        "whatever field it stands: `scraper/shared/personal_codes.py` knows a code by\n"
+        "its date and check digit, and a mistyped one by the \"a. k.\" before it, so no\n"
+        "list of fields has to be kept. The build then\n"
+        "searches the finished database and stops if one is left. `MANIFEST.json`\n"
+        "counts them as `personalCodesMasked`.\n"
+    )
     out.append("## What the derived layers surface\n")
     out.append(
         "The release carries every record whole; what the candidacy table, the person\n"

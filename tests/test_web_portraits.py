@@ -371,7 +371,7 @@ class DistributionTarTests(unittest.TestCase):
         tar = dist / self.dist_mod.WEB_PORTRAITS_ASSET
         web = self.dist_mod.write_web_portraits_tar(self.corpus.out, tar)
         corpus_counts = {
-            "photo_parts": [], "web_portraits": web, "parser_commits": {}, "redacted_values": 0,
+            "photo_parts": [], "web_portraits": web, "parser_commits": {}, "redacted_values": 0, "masked_codes": 0,
             "records": 0, "photos": 0, "photo_records": 0, "photo_bytes": 0, "photos_stripped": 0,
             "photos_untouched": 0, "photos_malformed": 0, "anomalies": 0, "per_election": {},
         }

@@ -205,6 +205,16 @@ were removed.
 | `rawData.politinesKampanijosDalyvioDuomenys.campaigns[].participant.email` (where it repeats a dropped value) | 3,367 | the campaign's contact line; dropped by the public profile where it repeats the treasurer's or auditor's |
 | `rawData.politinesKampanijosDalyvioDuomenys.campaigns[].participant.inquiryPhone` (where it repeats a dropped value) | 3,367 | the campaign's contact line; dropped by the public profile where it repeats the treasurer's or auditor's |
 
+## Personal codes
+
+Some of VRK's pages hold a personal code (asmens kodas), the candidate's own
+or someone else's. The public profile replaces each one with eleven `x`, in
+whatever field it stands: `scraper/shared/personal_codes.py` knows a code by
+its date and check digit, and a mistyped one by the "a. k." before it, so no
+list of fields has to be kept. The build then
+searches the finished database and stops if one is left. `MANIFEST.json`
+counts them as `personalCodesMasked`.
+
 ## What the derived layers surface
 
 The release carries every record whole; what the candidacy table, the person

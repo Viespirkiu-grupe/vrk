@@ -53,7 +53,7 @@ Nobody was elected: all four constituencies failed on turnout, so
 ``turai`` carries the one round's votes (``results.py``).
 
 The photo is linked, never mined. Its filename is the candidate's
-asmens kodas (``…/kandidatai/ 45705040120_17.jpg`` for a candidate
+asmens kodas (``…/kandidatai/ <asmens-kodas>_17.jpg`` for a candidate
 whose Q5 reads ``1957 05 04`` — true on all 27), so the record's ids
 and birth dates come from the ``kand_anketa_l-id=`` value and the
 questionnaire, never from the URL. The ``src`` has a stray space before
@@ -150,7 +150,7 @@ def _content_div(soup: BeautifulSoup) -> Tag | None:
 
 
 def _photo_src(value: str) -> str:
-    # "…/kandidatai/ 45705040120_17.jpg" — the template writes a space
+    # "…/kandidatai/ <asmens-kodas>_17.jpg" — the template writes a space
     # before the filename, and the URL 404s until it is gone.
     return normalize_space(value).replace("/ ", "/")
 
