@@ -71,6 +71,11 @@ def run_in_node(expression: str) -> object:
             "fmtEUR",
             "moneyCell",
             "incomeCell",
+            "DECLARATION_SCOPES",
+            "DECLARATION_WORDS",
+            "DECLARATION_COUNTS",
+            "amountText",
+            "readableDeclaration",
         )
     )
     script = f"{helpers}\nconsole.log(JSON.stringify({expression}));"
@@ -157,6 +162,57 @@ class MoneyCellTests(unittest.TestCase):
 
     def test_string_figures_with_spaces_and_commas_parse(self):
         self.assertEqual(run_in_node(f'moneyCell("34 528,00", {json.dumps(euro(0))})'), f"34{NB}528 €")
+
+
+@unittest.skipIf(NODE is None, "node not installed — behavioural checks skipped")
+class ReadableDeclarationTests(unittest.TestCase):
+    """A person's first tab printed „1005000“ for litas and euros alike (issue #253)."""
+
+    def readable(self, declaration, litas):
+        return run_in_node(f"readableDeclaration({json.dumps(declaration)}, {json.dumps(litas)})")
+
+    def test_litas_are_printed_as_declared_with_the_euros_beside_them(self):
+        self.assertEqual(
+            self.readable({"privalomas-registruoti-turtas": 1005000, "gautos-pajamos": 34821.19, "suteiktos-paskolos": 0, "valiuta": "Lt"}, True),
+            {
+                "privalomas-registruoti-turtas": f"1{NB}005{NB}000 Lt (291{NB}068 €)",
+                "gautos-pajamos": f"34{NB}821,19 Lt (10{NB}085 €)",
+                "suteiktos-paskolos": "0 Lt",
+                "valiuta": "Lt",
+            },
+        )
+
+    def test_euros_have_a_sign_and_keep_their_cents(self):
+        self.assertEqual(
+            self.readable({"privalomas-registruoti-turtas": 359450, "turto-pardavimo-pajamos": 0.13, "pinigines-lesos": None}, False),
+            {"privalomas-registruoti-turtas": f"359{NB}450 €", "turto-pardavimo-pajamos": "0,13 €", "pinigines-lesos": None},
+        )
+
+    def test_years_and_people_are_not_money(self):
+        counts = {"deklaracijos-metai": 2007, "seimos-nariu-skaicius": 4, "islaikytiniu-skaicius": 2, "seimos-nariu-iki-18-metu": 1}
+        self.assertEqual(self.readable(counts, True), counts)
+
+    def test_every_extract_is_read_the_same_way(self):
+        declaration = {
+            "deklaracijos-apimtis": "gyventojo-seimos",
+            "darboviete": "gyventojo",
+            "deklaracijos": [
+                {"rusis": "turto", "apimtis": "sutuoktinio", "metai": 2011, "reiksmes": {"pinigines-lesos": 3452.8}},
+                {"rusis": "pajamu", "apimtis": None, "reiksmes": {"gautos-pajamos": 0}},
+            ],
+        }
+        self.assertEqual(
+            self.readable(declaration, True),
+            {
+                "deklaracijos-apimtis": "gyventojo ir jo šeimos",
+                # A workplace is the candidate's own text, whatever it says.
+                "darboviete": "gyventojo",
+                "deklaracijos": [
+                    {"rusis": "turto", "apimtis": "sutuoktinio", "metai": 2011, "reiksmes": {"pinigines-lesos": f"3{NB}452,80 Lt (1{NB}000 €)"}},
+                    {"rusis": "pajamų", "apimtis": None, "reiksmes": {"gautos-pajamos": "0 Lt"}},
+                ],
+            },
+        )
 
 
 if __name__ == "__main__":

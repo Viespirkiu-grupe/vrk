@@ -1,6 +1,7 @@
 // Shared financial interpretation, mirrored by scripts/build_person_index.py.
 // MONEY_SERIES order must match the index m-array. Missing values are never zero.
 // Income uses the declared total, or the explicitly marked employment-only fallback.
+import { fmtEUR } from "./format.js";
 import { resolvePath } from "./records.js";
 // Money series for the assets & income chart. The first three are the keys
 // every election from 2007 on declares under. The fourth exists because the
@@ -76,4 +77,45 @@ function moneyEUR(record, path) {
   return declaredInLitas(record) ? v / LITAS_PER_EURO : v;
 }
 
-export { MONEY_SERIES, parseMoney, LITAS_PER_EURO, declaredInLitas, INCOME_PATH, EMPLOYMENT_INCOME_PATH, declaredIncome, incomeIsEmploymentOnly, moneyEUR };
+// Whose wealth a declaration covers (`deklaracijos-apimtis`, issue #162): the
+// resident's alone, or with the family's. The record stores the slug.
+const DECLARATION_SCOPES = {
+  "gyventojo": "gyventojo (kandidato)",
+  "gyventojo-seimos": "gyventojo ir jo šeimos",
+  "seimos": "šeimos",
+  "sutuoktinio": "sutuoktinio",
+};
+
+//: The other slugs a declaration stores, by field.
+const DECLARATION_WORDS = {
+  "deklaracijos-apimtis": DECLARATION_SCOPES,
+  "apimtis": DECLARATION_SCOPES,
+  "rusis": { "turto": "turto", "pajamu": "pajamų" },
+};
+
+//: The numbers of a declaration that are not money. Measured over all 113,073
+//: records (issue #253): every other number in the section is an amount.
+const DECLARATION_COUNTS = new Set([
+  "metai", "deklaracijos-metai", "seimos-nariu-skaicius", "islaikytiniu-skaicius", "seimos-nariu-iki-18-metu",
+]);
+
+//: An amount as it was declared, and in euros where that was in litas:
+//: „1 005 000 Lt (291 068 €)“. The form's own cents are kept.
+function amountText(amount, litas) {
+  const cents = Number.isInteger(amount) ? 0 : 2;
+  const declared = amount.toLocaleString("lt-LT", { minimumFractionDigits: cents, maximumFractionDigits: cents });
+  if (!litas) return `${declared} €`;
+  return amount ? `${declared} Lt (${fmtEUR(amount / LITAS_PER_EURO)})` : `${declared} Lt`;
+}
+
+//: A declaration in a reader's words: its bare numbers as money, its slugs
+//: spelled out (issue #253). The record's shape stays, for `renderValue`.
+function readableDeclaration(value, litas, key = null) {
+  if (typeof value === "number") return DECLARATION_COUNTS.has(key) ? value : amountText(value, litas);
+  if (typeof value === "string") return (DECLARATION_WORDS[key] || {})[value] || value;
+  if (Array.isArray(value)) return value.map(item => readableDeclaration(item, litas, key));
+  if (value == null || typeof value !== "object") return value;
+  return Object.fromEntries(Object.entries(value).map(([k, x]) => [k, readableDeclaration(x, litas, k)]));
+}
+
+export { DECLARATION_SCOPES, amountText, readableDeclaration, MONEY_SERIES, parseMoney, LITAS_PER_EURO, declaredInLitas, INCOME_PATH, EMPLOYMENT_INCOME_PATH, declaredIncome, incomeIsEmploymentOnly, moneyEUR };
