@@ -12,7 +12,8 @@ Central Electoral Commission** (Lietuvos Respublikos vyriausioji rinkimų
 komisija, VRK, <https://www.vrk.lt>): the questionnaires, asset and income
 declaration extracts, private-interest declarations, campaign-finance pages
 and portraits VRK publishes for every registered candidate under the
-Republic of Lithuania's election law. VRK publishes them so that voters can
+Republic of Lithuania's election law. Votes and who was elected also come from
+its results pages. VRK publishes them so that voters can
 know who is asking for their vote; this project retains the pages as
 fetched, parses them, and republishes the result in a form that can be
 compared across elections.
@@ -22,6 +23,10 @@ facts on them are what the candidates declared. What this project adds — the
 selection and arrangement, the normalized layer, the cross-election
 identity, the derived tables, the documentation — is what the licence below
 covers.
+
+It does **not** cover what is VRK's or a third party's: the portraits, the text
+of VRK's pages and documents, and the saved pages in `samples/`. We can
+give no permission for them.
 
 ### Results per municipality and their map
 
@@ -44,10 +49,10 @@ address and checksum of every file.
 ## Licence of the compilation
 
 The corpus — every release asset (`candidacies.csv.gz`, `campaigns.csv.gz`,
-`coverage.tsv`, `vrk.sqlite.gz`, `vrk-corpus.sqlite.gz` and `.xz`, the
-`vrk-photos-N.sqlite` portrait parts, `MANIFEST.json`), the record files
+`coverage.tsv`, `vrk.sqlite.gz`, `vrk-corpus.sqlite.gz` and `.xz`,
+`MANIFEST.json`), the record files
 under `data/`, the person index in `dashboard/` and the documentation describing
-them — is published under the **Creative Commons Attribution 4.0
+them — is, apart from what is listed above as not ours, published under the **Creative Commons Attribution 4.0
 International licence (CC BY 4.0)**:
 <https://creativecommons.org/licenses/by/4.0/>.
 
@@ -66,7 +71,7 @@ end with the attribution line.
 
 ## Personal data and removal
 
-The corpus is a register of **people**: 113,073 candidacies of about 60,700
+The corpus is a register of **people**: 113,073 candidacies of about 60,600
 named persons, with birth dates, birth places, declared assets and income,
 declared convictions, campaign finances and portraits, exactly as VRK
 published them. It also carries third parties who never stood for election
@@ -79,9 +84,10 @@ and which fields the public release drops.
 
 Three things follow:
 
-- **Reuse it as what it is: public election records.** Do not use it to
-  profile or contact individuals, and do not combine it with other sources
-  to derive facts about a person that VRK did not publish.
+- **Reuse it as what it is: public election records.** We ask you not to use
+  it to profile or contact individuals, or to combine it with other sources
+  to derive facts about a person that VRK did not publish. This is a request,
+  not a condition of the licence; data protection law applies to you anyway.
 - **VRK is the source of the facts.** A record that misstates what a page
   said is a parser defect and this project's to fix; a page whose content
   is wrong is VRK's to correct, and the record will follow when the page is
@@ -91,8 +97,11 @@ Three things follow:
   <viespirkiai@viespirkiai.org>, naming the election and the candidate. A
   request from the person concerned, or someone acting for them, is acted
   on in the next release: the record is dropped or corrected in the release
-  assets and in the person index in `dashboard/`, the retained source page is kept
-  offline only, and the change is noted in the release notes. Anything
+  assets, on the website and in its `/mcp` service, and the change is noted in
+  the release notes without naming the person. After a removal, the files of
+  older releases that hold the record are withdrawn, and its saved page leaves
+  `samples/` if it is there; the git history is not rewritten, and the source
+  page is kept offline only. Anything
   already downloaded by others is outside this project's reach — the
   licence above permits redistribution — which is why the request is acted
   on quickly rather than debated.

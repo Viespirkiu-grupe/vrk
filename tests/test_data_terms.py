@@ -37,10 +37,10 @@ class CodeLicenseTests(unittest.TestCase):
         self.assertTrue(LICENSE.startswith("MIT License"))
         self.assertIn("Permission is hereby granted, free of charge", LICENSE)
 
-    def test_the_licence_file_points_at_the_data_terms(self):
-        # The code licence does not cover the corpus; a reader of LICENSE
-        # alone must be sent to the file that does.
-        self.assertIn("DATA_TERMS.md", LICENSE)
+    def test_the_licence_file_is_the_mit_text_alone(self):
+        # With a note after it GitHub named the licence „Other“ (issue #247).
+        # What it does not cover is in README.md and DATA_TERMS.md.
+        self.assertTrue(LICENSE.rstrip().endswith("SOFTWARE."))
 
 
 class DataTermsTests(unittest.TestCase):

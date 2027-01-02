@@ -272,7 +272,8 @@ once the manifest exists, so a failed build leaves `dist/` as it was.
 treasurer's and auditor's phone and e-mail (both layers; listed in
 [PERSONAL_DATA.md](PERSONAL_DATA.md#what-the-public-release-drops) and
 `PUBLIC_PROFILE_DROPS` in `scripts/pii_inventory.py`) and the campaign's own
-contact line where it repeats one. It also strips Exif, XMP, IPTC and
+contact line where it repeats one. They remain in the raw layer of 15,801
+records from 2007–2015, under other field names. It also strips Exif, XMP, IPTC and
 comment blocks from portraits (`scraper/shared/image_metadata.py`).
 Every valid personal code (asmens kodas) in a record, and a mistyped one
 written after „a. k.“, is replaced with eleven `x`, in whatever field it stands (`scraper/shared/personal_codes.py`), and the

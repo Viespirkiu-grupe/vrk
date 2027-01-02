@@ -749,7 +749,8 @@ def write_corpus_sqlite(
             **({"subset": "1"} if subset else {}),
         })
         connection.commit()
-        part_meta = terms
+        # A part holds portraits alone, which the licence does not cover.
+        part_meta = {key: value for key, value in terms.items() if key not in ("dataLicense", "attribution")}
     finally:
         parts.close(part_meta)
         connection.close()
@@ -1152,11 +1153,11 @@ def release_notes_footer(version: str) -> str:
     attribution a reuser owes, and the address for a removal request. The
     same four facts sit in MANIFEST.json and DATA_TERMS.md."""
     return (
-        f"Source: the public candidate pages of the Lithuanian Central Electoral"
+        f"Source: the public candidate and results pages of the Lithuanian Central Electoral"
         f" Commission ({SOURCE_URL}). Code {CODE_LICENSE}-licensed; the corpus is"
         f" published under {DATA_LICENSE_NAME}"
-        f" — reuse it with the attribution below, and see {TERMS_URL} for the"
-        f" terms and for how to ask that a person's record be removed or corrected.\n\n"
+        f" — reuse it with the attribution below, and see {TERMS_URL} for what"
+        f" the licence does not cover and for how to ask that a person's record be removed or corrected.\n\n"
         f"> {ATTRIBUTION} Release {version}."
     )
 

@@ -126,7 +126,9 @@ the page printed, each with these keys:
 is the yes/no field, in 19 of 20 elections (`2019-prezidento` has none). For
 details, see the traps.
 
-**Elected.** `kandidatavimas.isrinktas` is `true`/`false` on every record:
+**Elected.** `kandidatavimas.isrinktas` is `true` or `false`, and `null` on 806
+records of the 2000 council election, whose results VRK does not publish for
+five municipalities:
 
 - 1996–2015: joined from VRK's results trees. `isrinktasKaip` names the seat,
   `rezultatuSaltinis` the page.

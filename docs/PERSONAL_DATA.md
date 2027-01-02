@@ -23,8 +23,8 @@ records carry at least that field -- not a sum over paths.
 
 | sensitivity | paths | records | what |
 |---|---:|---:|---|
-| `identifying` | 16 | 113,073 | a name, a birth date or place, a portrait, a residence |
-| `contact` | 14 | 105,715 | a phone number, an e-mail address, a website |
+| `identifying` | 16 | 113,073 | a name, a birth date or place, a portrait |
+| `contact` | 14 | 105,715 | a phone number, an e-mail address, a website, a residence |
 | `financial` | 127 | 112,218 | declared wealth, income, loans, transactions, donations, gifts |
 | `criminal` | 21 | 105,696 | a conviction declaration and its detail |
 | `eligibility` | 22 | 89,814 | the statutory declarations: citizenship, oaths, service, collaboration with foreign services |
@@ -40,7 +40,7 @@ records carry at least that field -- not a sum over paths.
 
 | sensitivity | paths | records | what |
 |---|---:|---:|---|
-| `identifying` | 19 | 95,157 | a name, a birth date or place, a portrait, a residence |
+| `identifying` | 19 | 95,157 | a name, a birth date or place, a portrait |
 | `financial` | 5 | 352 | declared wealth, income, loans, transactions, donations, gifts |
 | `family` | 3 | 17,651 | marital status, family composition and counts |
 | `biographical` | 14 | 35,094 | education, work, activity, languages, hobbies, free text about oneself |
@@ -49,8 +49,8 @@ records carry at least that field -- not a sum over paths.
 
 | sensitivity | paths | records | what |
 |---|---:|---:|---|
-| `identifying` | 30 | 18,888 | a name, a birth date or place, a portrait, a residence |
-| `contact` | 12 | 20,195 | a phone number, an e-mail address, a website |
+| `identifying` | 30 | 18,888 | a name, a birth date or place, a portrait |
+| `contact` | 12 | 20,195 | a phone number, an e-mail address, a website, a residence |
 | `financial` | 26 | 16,918 | declared wealth, income, loans, transactions, donations, gifts |
 | `organisation` | 47 | 22,300 | a legal person: its name, code, form |
 
@@ -190,6 +190,10 @@ dashboard's comparison rows, so the public profile costs nothing a consumer
 of those can see. `MANIFEST.json` records the profile and how many values
 were removed.
 
+The list is not complete. The raw layer of 15,801 records from 2007-2015 names
+these fields in Lithuanian (`izdininkas`, `auditorius`), and the phones and
+e-mails there stay, as VRK published them.
+
 | path | records | why |
 |---|---:|---|
 | `normalized.politines-kampanijos-dalyvio-duomenys[].auditorius.el-pastas` | 18,874 | the treasurer's / auditor's phone and e-mail; DROPPED by the public profile |
@@ -232,7 +236,10 @@ dashboard row that lists only the answers departing from the usual one.
 Deliberately *not* surfaced: the spouse's and children's names are measured
 by the fill gate and read by no column, row or index field, and the home
 address is mapped nowhere -- VRK prints them for the voter reading one page,
-not for a register. One local tool compares the family's names:
+not for a register. Both are still in the full questionnaire, which a
+candidate's page and the `/mcp` service show.
+
+One local tool compares the family's names:
 `scripts/find_identity_merge_candidates.py`, because the same spouse and
 children are the best sign that two entries are one person. Its report,
 `dashboard/merge-review.csv`, prints them side by side; it is gitignored, in
